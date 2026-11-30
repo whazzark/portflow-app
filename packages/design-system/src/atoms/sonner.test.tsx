@@ -130,9 +130,7 @@ test('the text of a toast and of its action follow the density', async () => {
     showUndoToast({ message: 'Hold resized', undoLabel: 'Undo', onUndo: () => {} })
   })
 
-  const item = (await screen.findByText('Hold resized')).closest<HTMLElement>(
-    '[data-sonner-toast]',
-  )
+  const item = (await screen.findByText('Hold resized')).closest<HTMLElement>('[data-sonner-toast]')
   expect(item).toHaveClass('text-body!')
   expect(within(item ?? document.body).getByRole('button', { name: 'Undo' })).toHaveClass(
     'text-label!',
@@ -146,9 +144,7 @@ test('a toast takes the shadow of what floats, which its focus ring composes wit
     showUndoToast({ message: 'Hold lifted', undoLabel: 'Undo', onUndo: () => {} })
   })
 
-  const item = (await screen.findByText('Hold lifted')).closest<HTMLElement>(
-    '[data-sonner-toast]',
-  )
+  const item = (await screen.findByText('Hold lifted')).closest<HTMLElement>('[data-sonner-toast]')
   expect(item).toHaveClass('shadow-overlay!')
   expect(item).toHaveClass('focus-visible:ring-3!')
 })
