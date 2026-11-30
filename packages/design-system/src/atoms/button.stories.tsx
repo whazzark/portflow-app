@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { PlusIcon, XIcon } from 'lucide-react'
 
 import { Button } from '@portflow/design-system/atoms/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@portflow/design-system/atoms/tooltip'
 import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'
 
 const meta = {
@@ -22,7 +23,12 @@ const VARIANTS = [
   ['link', 'Link'],
 ] as const
 
-/** Every variant and state: enabled, disabled, with an icon, an icon button, a link. */
+const LONG_LABEL = 'Export the weighings of the discharge as a spreadsheet'
+
+/**
+ * Every variant and state: enabled, disabled, with an icon, an icon button, a link, and a
+ * label longer than its room, truncated, with the whole label in a tooltip.
+ */
 function AllVariants() {
   return (
     <div className="flex flex-col gap-3">
@@ -54,6 +60,14 @@ function AllVariants() {
         <Button asChild variant="outline">
           <a href="#home">Back to the home page</a>
         </Button>
+      </div>
+      <div className="max-w-48">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="secondary">{LONG_LABEL}</Button>
+          </TooltipTrigger>
+          <TooltipContent>{LONG_LABEL}</TooltipContent>
+        </Tooltip>
       </div>
     </div>
   )
