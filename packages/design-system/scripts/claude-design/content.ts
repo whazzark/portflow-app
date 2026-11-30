@@ -125,7 +125,8 @@ pending state of its request.
 
 - \`pending\`: while the action runs, the button looks disabled, shows a spinner, says it
   is busy (\`aria-busy\`) and cannot be pressed, so that the action is never sent twice.
-  It keeps its label and the focus: it is \`aria-disabled\`, not \`disabled\`.
+  It keeps its label and the focus: it is \`aria-disabled\`, not \`disabled\`. While it
+  shows the keyboard focus it is not dimmed, so that its focus ring stays opaque.
 - Takes the \`variant\` and the \`size\` of \`Button\`, which it is built on.
 `,
     `h('div', { className: 'flex flex-wrap gap-2' },
