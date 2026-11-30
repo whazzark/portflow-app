@@ -262,7 +262,6 @@ test('the list of a select opens below its trigger by default', async () => {
   await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
   const list = document.querySelector('[data-slot=select-content]')
   expect(list).toHaveAttribute('data-side', 'bottom')
-  expect(list).toHaveClass('data-[side=bottom]:translate-y-1')
   // At least as wide as its trigger.
   expect(list?.querySelector('[data-radix-select-viewport]')).toHaveClass(
     'min-w-(--radix-select-trigger-width)',
@@ -283,4 +282,36 @@ test('a caller can still align the list over its trigger', async () => {
 
   await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
   expect(document.querySelector('[data-slot=select-content]')).not.toHaveAttribute('data-side')
+})
+
+// Its left edge lines up with the trigger's: a list wider than the trigger grows to the
+// right, never centred on it.
+test('the list of a select lines up with the start of its trigger', async () => {
+  render(<BerthSelect />)
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
+  expect(document.querySelector('[data-slot=select-content]')).toHaveAttribute(
+    'data-align',
+    'start',
+  )
+})
+
+// The gap below the trigger is a side offset, which the placement counts when it flips
+// the list; a translate would only move what is drawn.
+test('the list of a select keeps its gap with a side offset, not a translate', async () => {
+  render(<BerthSelect />)
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
+  const list = document.querySelector('[data-slot=select-content]')
+  expect(list?.className).not.toMatch(/translate-/)
+})
+
+// A long option wraps inside the room the window leaves: the list never runs off a phone.
+test('the list of a select is never wider than the room it has', async () => {
+  render(<BerthSelect />)
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
+  expect(document.querySelector('[data-slot=select-content]')).toHaveClass(
+    'max-w-(--radix-select-content-available-width)',
+  )
 })
