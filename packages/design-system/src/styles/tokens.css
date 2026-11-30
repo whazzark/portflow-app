@@ -1,7 +1,8 @@
 /*
  * The tokens of the Portflow design system: the only source of visual values (ADR 0012).
- * Every value here is a proposal: the palette, the typeface and the look of the three
- * themes are the human's decision.
+ * The colours are the Steel palette chosen in issue #82: cool blue-grey neutrals, a deep
+ * marine blue for actions, and clear state colours. The other values are a proposal
+ * awaiting the human's decision.
  *
  * Themes are sets of colour values, chosen by `data-theme` on any element (usually
  * `<html>`): light (the default), dark, and contrast, for field screens in sunlight.
@@ -14,54 +15,54 @@
 [data-theme='light'] {
   /* The controls and scrollbars the browser draws follow the theme. */
   color-scheme: light;
-  --background: #ffffff;
+  --background: #f4f9fc;
   --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --border: #e2e8f0;
-  --border-strong: #64748b;
-  --ring: #1d4ed8;
-  --primary: #1d4ed8;
+  --surface-muted: #e8eff4;
+  --text: #18242d;
+  --text-muted: #505d68;
+  --border: #d3dbe2;
+  --border-strong: #6d7b84;
+  --ring: #295489;
+  --primary: #295489;
   --primary-text: #ffffff;
-  --secondary: #e2e8f0;
-  --secondary-text: #0f172a;
-  --danger: #b91c1c;
+  --secondary: #dfe8f1;
+  --secondary-text: #18242d;
+  --danger: #be4b43;
   --danger-text: #ffffff;
-  --success: #15803d;
+  --success: #32844a;
   --success-text: #ffffff;
-  --warning: #b45309;
+  --warning: #a3680b;
   --warning-text: #ffffff;
-  --info: #0e7490;
+  --info: #1b7b92;
   --info-text: #ffffff;
-  --overlay: #0f172a99;
+  --overlay: #18242d99;
   /* The colour of the shadows. The dark theme darkens it: this one would not show there. */
   --shadow-color: rgb(0 0 0 / 0.1);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --background: #020617;
-  --surface: #0f172a;
-  --surface-muted: #1e293b;
-  --text: #f8fafc;
-  --text-muted: #94a3b8;
-  --border: #334155;
-  --border-strong: #94a3b8;
-  --ring: #60a5fa;
-  --primary: #60a5fa;
-  --primary-text: #020617;
-  --secondary: #334155;
-  --secondary-text: #f8fafc;
-  --danger: #f87171;
-  --danger-text: #020617;
-  --success: #4ade80;
-  --success-text: #020617;
-  --warning: #fbbf24;
-  --warning-text: #020617;
-  --info: #22d3ee;
-  --info-text: #020617;
-  --overlay: #000000b3;
+  --background: #10151a;
+  --surface: #181e23;
+  --surface-muted: #1f262d;
+  --text: #e2e8ee;
+  --text-muted: #9fabb5;
+  --border: #2b333b;
+  --border-strong: #67757e;
+  --ring: #7196bf;
+  --primary: #7196bf;
+  --primary-text: #10151a;
+  --secondary: #374149;
+  --secondary-text: #e2e8ee;
+  --danger: #c77972;
+  --danger-text: #10151a;
+  --success: #639a72;
+  --success-text: #10151a;
+  --warning: #b18f61;
+  --warning-text: #10151a;
+  --info: #6797a4;
+  --info-text: #10151a;
+  --overlay: #10151ab3;
   --shadow-color: rgb(0 0 0 / 0.5);
 }
 
@@ -70,15 +71,15 @@
   color-scheme: light;
   --background: #ffffff;
   --surface: #ffffff;
-  --surface-muted: #ebebeb;
+  --surface-muted: #e5ebef;
   --text: #000000;
-  --text-muted: #1f1f1f;
+  --text-muted: #1a232b;
   --border: #000000;
   --border-strong: #000000;
-  --ring: #0033a0;
-  --primary: #0033a0;
+  --ring: #0a3a7a;
+  --primary: #0a3a7a;
   --primary-text: #ffffff;
-  --secondary: #ffffff;
+  --secondary: #86929b;
   --secondary-text: #000000;
   --danger: #9b0000;
   --danger-text: #ffffff;
