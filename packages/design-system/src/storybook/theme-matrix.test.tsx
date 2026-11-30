@@ -2,38 +2,33 @@ import { render, screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 
 import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'
-import { DENSITIES, THEMES } from '@portflow/design-system/styles/constants'
+import { THEMES } from '@portflow/design-system/styles/constants'
 
-const PANELS = THEMES.flatMap((theme) => DENSITIES.map((density) => [theme, density] as const))
-
-test('the matrix renders one panel per theme and density', () => {
+test('the matrix renders one panel per theme', () => {
   render(
     <ThemeMatrix>
       <p>Content</p>
     </ThemeMatrix>,
   )
 
-  expect(screen.getAllByRole('region')).toHaveLength(THEMES.length * DENSITIES.length)
-  expect(screen.getAllByText('Content')).toHaveLength(THEMES.length * DENSITIES.length)
+  expect(screen.getAllByRole('region')).toHaveLength(THEMES.length)
+  expect(screen.getAllByText('Content')).toHaveLength(THEMES.length)
 })
 
-test.each(PANELS)(
-  'the %s theme, %s density panel sets its own theme and density',
-  (theme, density) => {
-    render(
-      <ThemeMatrix>
-        <p>Content</p>
-      </ThemeMatrix>,
-    )
-    const name = `${theme} theme, ${density} density`
-    const panel = screen.getByRole('region', { name })
+test.each(THEMES)('the %s theme panel sets its own theme, and no density', (theme) => {
+  render(
+    <ThemeMatrix>
+      <p>Content</p>
+    </ThemeMatrix>,
+  )
+  const name = `${theme} theme`
+  const panel = screen.getByRole('region', { name })
 
-    expect(panel).toHaveAttribute('data-theme', theme)
-    expect(panel).toHaveAttribute('data-density', density)
-    expect(within(panel).getByRole('heading', { name })).toBeInTheDocument()
-    expect(within(panel).getByText('Content')).toBeInTheDocument()
-  },
-)
+  expect(panel).toHaveAttribute('data-theme', theme)
+  expect(panel).not.toHaveAttribute('data-density')
+  expect(within(panel).getByRole('heading', { name })).toBeInTheDocument()
+  expect(within(panel).getByText('Content')).toBeInTheDocument()
+})
 
 test('a panel draws its own page, so that it does not take the theme of the document', () => {
   render(
