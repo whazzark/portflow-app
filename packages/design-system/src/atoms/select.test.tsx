@@ -262,10 +262,6 @@ test('the list of a select opens below its trigger by default', async () => {
   await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
   const list = document.querySelector('[data-slot=select-content]')
   expect(list).toHaveAttribute('data-side', 'bottom')
-  // At least as wide as its trigger.
-  expect(list?.querySelector('[data-radix-select-viewport]')).toHaveClass(
-    'min-w-(--radix-select-trigger-width)',
-  )
 })
 
 test('a caller can still align the list over its trigger', async () => {
@@ -306,12 +302,13 @@ test('the list of a select keeps its gap with a side offset, not a translate', a
   expect(list?.className).not.toMatch(/translate-/)
 })
 
-// A long option wraps inside the room the window leaves: the list never runs off a phone.
-test('the list of a select is never wider than the room it has', async () => {
+// The list is as wide as its trigger, so both its edges line up with the trigger's: a long
+// option wraps. Wider, it would be pushed left wherever the window lacks room on the right.
+test('the list of a select is as wide as its trigger', async () => {
   render(<BerthSelect />)
 
   await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
-  expect(document.querySelector('[data-slot=select-content]')).toHaveClass(
-    'max-w-(--radix-select-content-available-width)',
-  )
+  const list = document.querySelector('[data-slot=select-content]')
+  expect(list).toHaveClass('w-(--radix-select-trigger-width)')
+  expect(list?.className).not.toMatch(/(min|max)-w-\(--radix-select-(content|trigger)/)
 })
