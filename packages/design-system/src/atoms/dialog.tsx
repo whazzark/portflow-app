@@ -58,8 +58,8 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           'fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100%-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-card border bg-surface dark:border-border-strong p-6 text-text shadow-dialog duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:data-[state=closed]:zoom-out-100 motion-reduce:data-[state=open]:zoom-in-100 overflow-y-auto sm:max-w-lg',
-          // The close button covers the top right corner: the header leaves it 40px, 20px
-          // more than the button reaches into the content, so that a long title wraps before it.
+          // The close button covers the top right corner, 32px into the content: the header
+          // leaves it 40px, so that a long title wraps 8px before it.
           showCloseButton && '**:data-[slot=dialog-header]:pr-10',
           className,
         )}
@@ -70,10 +70,10 @@ function DialogContent({
           <DialogPrimitive.Close
             data-slot="dialog-close"
             className={cn(
-              // A hit area of a control. The icon is solid: a muted icon at 70% opacity fell
-              // to 3.3:1 on the light surface; it darkens on hover, on the fill of a ghost
-              // button.
-              'absolute top-2 right-2 flex size-control items-center justify-center rounded-item text-text-muted transition-colors hover:bg-accent hover:text-text disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
+              // A hit area of a control, centred on the first line of the title (38px from
+              // the top). The icon is solid: a muted icon at 70% opacity fell to 3.3:1 on the
+              // light surface; it darkens on hover, on the fill of a ghost button.
+              'absolute top-5 right-5 flex size-control items-center justify-center rounded-item text-text-muted transition-colors hover:bg-accent hover:text-text disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
               // The ring of a ghost button, on keyboard focus only. `outline-hidden`: a
               // transparent outline, which forced colours paint where they drop the ring.
               'outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden',
