@@ -83,21 +83,3 @@ export const Variants: Story = {
     </ThemeMatrix>
   ),
 }
-
-export const WithLabel: Story = {
-  render: (args) => (
-    <div className="flex max-w-sm flex-col gap-2">
-      <Label htmlFor="berth">Berth</Label>
-      <Select {...args}>
-        <SelectTrigger id="berth" className="w-full">
-          <SelectValue placeholder="Choose a berth" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="north">North quay</SelectItem>
-          <SelectItem value="south">South quay</SelectItem>
-          <SelectItem value="east">East quay</SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
-  ),
-}
