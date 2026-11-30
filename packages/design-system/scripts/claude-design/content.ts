@@ -251,6 +251,9 @@ parts, never configured through props.
   whose children assemble \`field.Field\`, \`field.Label\`, \`field.TextInput\` or
   \`field.NumberInput\` (the decimal keyboard) and \`field.Error\`; then
   \`form.SubmitButton\`, a \`PendingButton\` while the form is sent.
+- \`disabled\` on \`field.Field\` disables its input and dims its label (the label sits
+  before the input, so only the field can tell it). An input can also be disabled by
+  itself; a disabled field wins over it.
 - The schema of the form (Zod) goes in \`validators.onDynamic\`. A field is checked when
   it loses the focus and when the form is submitted, then at each change once it shows
   an error.
