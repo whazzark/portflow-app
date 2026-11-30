@@ -245,3 +245,12 @@ test('the trigger of a select never grows past its container', () => {
 
   expect(screen.getByRole('combobox', { name: 'Berth' })).toHaveClass('w-fit', 'max-w-full')
 })
+
+// A disabled trigger does not react to the pointer: in the dark theme its fill stays.
+test('a disabled trigger keeps its dark fill when hovered', () => {
+  render(<BerthSelect disabled />)
+
+  const trigger = screen.getByRole('combobox', { name: 'Berth' })
+  expect(trigger).toHaveClass('dark:hover:enabled:bg-input/35')
+  expect(trigger).not.toHaveClass('dark:hover:bg-input/35')
+})
