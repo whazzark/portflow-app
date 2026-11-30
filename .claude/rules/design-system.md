@@ -129,7 +129,8 @@ components draw (a new colour adds its pairs there), the pairs of one theme only
 borderless `secondary` fill on the page in `contrast`), the placeholder and the value on
 every `bg-input/NN` fill the atoms give a dark control (read from the atoms: 30% at rest,
 35% hovered), and the label of a hovered primary or destructive button on its
-`bg-primary/90` or `bg-destructive/90` fill; it refuses a ring drawn with an alpha, which would blend below 3:1.
+`bg-primary/90` or `bg-destructive/90` fill; it refuses a ring drawn with an alpha, which
+would blend below 3:1.
 
 ## Components
 
