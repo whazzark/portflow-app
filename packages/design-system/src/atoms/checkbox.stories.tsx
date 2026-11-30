@@ -46,34 +46,3 @@ export const Variants: Story = {
     </ThemeMatrix>
   ),
 }
-
-export const WithLabel: Story = {
-  render: (args) => (
-    <div className="flex flex-col gap-3">
-      <Label>
-        <Checkbox {...args} /> Night shift
-      </Label>
-      <Label>
-        <Checkbox defaultChecked {...args} /> Rain stop
-      </Label>
-      <Label>
-        <Checkbox disabled {...args} /> Closed hold
-      </Label>
-    </div>
-  ),
-}
-
-/** A label that wraps, at the width of a phone. */
-export const LongLabelOnPhone: Story = {
-  globals: { viewport: { value: 'phone', isRotated: false } },
-  render: (args) => (
-    <div className="flex flex-col gap-3">
-      <Label>
-        <Checkbox {...args} /> Include the suspended trucks of every transport company in the list
-      </Label>
-      <Label>
-        <Checkbox defaultChecked {...args} /> Night shift
-      </Label>
-    </div>
-  ),
-}
