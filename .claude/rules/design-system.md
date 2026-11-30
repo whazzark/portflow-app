@@ -24,6 +24,8 @@ src/
   molecules/  generic composites of several atoms, with no domain vocabulary
   templates/  page layouts with slots, no data
   lib/        cn
+  storybook/  theme-matrix.tsx: ThemeMatrix and ThemeMatrixSurface, the helper of the
+              Variants stories; Storybook only, not in the exports of the package
 scripts/claude-design/   what the sync with Claude Design builds and publishes
 ```
 
@@ -50,6 +52,16 @@ scripts/claude-design/   what the sync with Claude Design builds and publishes
   to atoms only.
 - Each component has its stories; one with behaviour (keyboard, open and close, focus)
   has its tests by role and accessible name.
+- Each component has a `Variants` story built on `ThemeMatrix`, so that the human reviews
+  it on one page without switching the toolbar. It shows every variant and state of the
+  component, on the page and on a surface (`ThemeMatrixSurface`). `Variants` is the first
+  story of the file, the one Storybook opens; no `Default` story is needed. Import the
+  helper by its name inside the package,
+  `import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'`:
+  it renders its children once per theme of `THEMES`, each panel with its own
+  `data-theme`, page and text, so that it renders the same whatever the toolbar chose.
+  What a component opens in a portal (dialog, select, tooltip, toast) leaves the panel and
+  takes the theme of the toolbar: show such a state with the toolbar.
 
 ## Tokens
 
@@ -61,6 +73,8 @@ neutrals, a deep marine blue for `primary` and `ring`, state fills with white te
 a coarse pointer when the document chose none, and always while a `FieldLayout` is shown: it sets it on the
 document, for the overlays too). Each theme sets the `color-scheme` of the browser
 (`light`, `dark`, `light` for contrast), so that its scrollbars and native controls match.
+A theme set on an element wins over the one of its ancestors, the `dark:` variant too: it
+applies up to the nearest element that sets another theme (`@scope` in `theme.css`).
 
 | Token (CSS variable) | Tailwind utility | Use |
 |---|---|---|
