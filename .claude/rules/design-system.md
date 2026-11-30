@@ -126,10 +126,10 @@ those of Tailwind, unchanged.
 **Contrast.** In each theme, every text pair reaches 4.5:1, and every control border,
 focus ring and error border 3:1. `src/styles/contrast.test.ts` measures each pair the
 components draw (a new colour adds its pairs there), the pairs of one theme only (the
-borderless `secondary` fill on the page in `contrast`), the placeholder on the
-`bg-input/30` fill of a dark control and the label of a hovered destructive button on its
-`bg-destructive/90` fill; it refuses a ring drawn with an alpha, which would blend below
-3:1.
+borderless `secondary` fill on the page in `contrast`), the placeholder and the value on
+every `bg-input/NN` fill the atoms give a dark control (read from the atoms: 30% at rest,
+35% hovered), and the label of a hovered destructive button on its `bg-destructive/90`
+fill; it refuses a ring drawn with an alpha, which would blend below 3:1.
 
 ## Components
 
