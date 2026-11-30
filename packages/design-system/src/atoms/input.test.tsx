@@ -100,16 +100,18 @@ test('a hovered input darkens its border', () => {
   expect(input.className).not.toMatch(/hover:[^\s]+:border-text/)
 })
 
-// An invalid input draws no ring at rest: only a ring width set on focus draws one.
-test('an invalid input draws its ring in danger, on focus only', () => {
+// An invalid input keeps its danger border and draws no ring at rest. On focus it draws
+// the ordinary ring, in `ring`, over its danger border: focus reads the same everywhere.
+test('an invalid input draws the ordinary focus ring over its danger border', () => {
   render(<Input aria-label="Gross weight" aria-invalid />)
 
   const input = screen.getByRole('textbox', { name: 'Gross weight' })
   expect(input).toHaveClass(
     'aria-invalid:border-destructive',
-    'aria-invalid:ring-destructive',
     'focus-visible:ring-3',
+    'focus-visible:ring-ring',
   )
+  expect(input.className).not.toMatch(/(^|\s)[^\s]*:ring-destructive(\s|$)/)
   expect(input.className).not.toMatch(/(^|\s)(aria-invalid:)?ring-\d/)
 })
 
