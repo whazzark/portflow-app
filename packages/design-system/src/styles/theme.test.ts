@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, test } from 'vitest'
 
 import {
   RADIUS_ROLES,
+  RING_WIDTH_ROLES,
   SHADOW_ROLES,
   SPACING_ROLES,
   THEMES,
@@ -117,6 +118,18 @@ describe('the type sizes of the tokens', () => {
   })
 })
 
+describe('the width of the focus ring', () => {
+  // One width for every focus ring: an atom names the role, never a raw `ring-2` or `ring-3`.
+  test('ring-focus draws the focus ring at the width of the tokens', () => {
+    const declarations = rule('ring-focus')
+    expect(declarations).toMatch(
+      /--tw-ring-shadow: .*calc\(var\(--focus-ring-width\) \+ var\(--tw-ring-offset-width\)\)/,
+    )
+    expect(declarations).toMatch(/box-shadow:/)
+    expect(block(':root', true).get('focus-ring-width')).toBeDefined()
+  })
+})
+
 describe('the raw scale, until the atoms have moved', () => {
   test.each([
     ['text-sm', /font-size:/],
@@ -148,6 +161,7 @@ describe('the roles that cn knows', () => {
     ['radius', RADIUS_ROLES],
     ['shadow', SHADOW_ROLES],
     ['spacing', SPACING_ROLES],
+    ['ring-width', RING_WIDTH_ROLES],
   ])('every semantic %s of theme.css is listed in constants.ts', (namespace, roles) => {
     expect(names(namespace)).toEqual([...roles].toSorted())
   })
