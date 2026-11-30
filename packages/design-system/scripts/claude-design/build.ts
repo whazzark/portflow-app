@@ -74,7 +74,7 @@ const COLOUR_USAGE: Record<string, string> = {
   border:
     'Hairlines between rows and around cards: decoration, never the only boundary of a control.',
   'border-strong':
-    'The border of a control (input, select, checkbox): 3:1 on its ground. In the dark theme, 30% of it fills a control, and its placeholder in text-muted keeps 4.5:1 on that fill.',
+    'The border of a control (input, select, checkbox): 3:1 on its ground. In the dark theme, 30% of it fills a control (35% hovered), and its placeholder in text-muted keeps 4.5:1 on that fill.',
   ring: 'The focus ring of every control: 3:1 on the page.',
   primary: 'The main action of an area and links; text in primary reaches 4.5:1 on the page.',
   'primary-text': 'Text and icons on primary.',
