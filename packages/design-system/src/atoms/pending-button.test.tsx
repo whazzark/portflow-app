@@ -28,3 +28,14 @@ test('a button disabled for another reason stays disabled when it is not pending
 
   expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
 })
+
+test('a pending button shows a spinner that assistive technologies do not read', () => {
+  const { rerender } = render(<PendingButton pending>Save</PendingButton>)
+
+  const spinner = screen.getByRole('button', { name: 'Save' }).querySelector('svg')
+  expect(spinner).toHaveAttribute('aria-hidden', 'true')
+
+  rerender(<PendingButton pending={false}>Save</PendingButton>)
+
+  expect(screen.getByRole('button', { name: 'Save' }).querySelector('svg')).toBeNull()
+})
