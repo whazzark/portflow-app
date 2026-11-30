@@ -43,8 +43,8 @@ every review.
   built with two themes and one density.
 - A style issue looks at two themes and at its widths: the style issue form drops the
   `contrast` theme and the densities.
-- `text-task-title`, the title of a field screen, has no consumer any more. It stays
-  until a style issue drops or reuses it.
+- `text-task-title`, the title of a field screen, is removed: without the field
+  layout, a screen is a page, and its title is `text-page-title`.
 - The responsive rules of ADR 0004 and of the front-end rules (every width, from a
   phone) are not changed by this ADR: whether they still hold for users at a computer
   is for the human to decide.
