@@ -5,11 +5,43 @@ import { expect, test } from 'vitest'
 import { Button } from '@portflow/design-system/atoms/button'
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@portflow/design-system/atoms/dialog'
+
+function CloseHoldDialog() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Close the hold</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Close hold 3</DialogTitle>
+          <DialogDescription>No more weighings can be recorded on it.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Cancel</Button>
+          </DialogClose>
+          <Button>Close the hold</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+async function openDialog(): Promise<HTMLElement> {
+  await userEvent.tab()
+  await userEvent.keyboard('{Enter}')
+
+  return screen.getByRole('dialog', { name: 'Close hold 3' })
+}
 
 test('a dialog opens from the keyboard, is named by its title, and closes with Escape', async () => {
   render(
@@ -32,4 +64,80 @@ test('a dialog opens from the keyboard, is named by its title, and closes with E
   await userEvent.keyboard('{Escape}')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Close the hold' })).toHaveFocus()
+})
+
+test('a dialog is described by its description', async () => {
+  render(<CloseHoldDialog />)
+
+  const dialog = await openDialog()
+  expect(dialog).toHaveAccessibleDescription('No more weighings can be recorded on it.')
+})
+
+test('the close button closes the dialog from the keyboard and gives the focus back', async () => {
+  render(<CloseHoldDialog />)
+
+  await openDialog()
+  screen.getByRole('button', { name: 'Close' }).focus()
+  await userEvent.keyboard('{Enter}')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Close the hold' })).toHaveFocus()
+})
+
+test('a dialog takes the type, radius, shadow and colours of its role', async () => {
+  render(<CloseHoldDialog />)
+
+  const dialog = await openDialog()
+  // A dialog sits on the page, as a card does: the surface, not the page colour.
+  expect(dialog).toHaveClass('rounded-card', 'shadow-dialog', 'bg-surface', 'text-text')
+  expect(dialog).not.toHaveClass('rounded-lg', 'shadow-lg', 'bg-background')
+  const title = screen.getByRole('heading', { name: 'Close hold 3' })
+  expect(title).toHaveClass('text-section-title')
+  expect(title).not.toHaveClass('text-lg', 'font-semibold', 'leading-none')
+  const description = screen.getByText('No more weighings can be recorded on it.')
+  expect(description).toHaveClass('text-body', 'text-text-muted')
+  expect(description).not.toHaveClass('text-sm')
+})
+
+test('the close button has the radius of an item, a hit area of a control, and a solid icon', async () => {
+  render(<CloseHoldDialog />)
+
+  await openDialog()
+  const close = screen.getByRole('button', { name: 'Close' })
+  expect(close).toHaveClass('rounded-item', 'size-control', 'text-text-muted', 'hover:text-text')
+  expect(close).not.toHaveClass('rounded-sm', 'opacity-70')
+  // Radix gives its close button no `data-state`: these were never applied.
+  expect(close.className).not.toContain('data-[state=open]')
+})
+
+test('the close button draws the focus ring of a ghost button and keeps an outline in forced colours', async () => {
+  render(<CloseHoldDialog />)
+
+  await openDialog()
+  const close = screen.getByRole('button', { name: 'Close' })
+  // On keyboard focus only, the opaque ring of every control; `outline-hidden` is a
+  // transparent outline that forced colours paint where they drop the ring.
+  expect(close).toHaveClass(
+    'outline-none',
+    'focus-visible:outline-hidden',
+    'focus-visible:ring-3',
+    'focus-visible:ring-ring',
+  )
+  expect(close).not.toHaveClass('focus:ring-2', 'focus:outline-hidden', 'outline-hidden')
+})
+
+test('the header keeps the title clear of the close button', async () => {
+  render(<CloseHoldDialog />)
+
+  await openDialog()
+  const header = screen.getByRole('heading', { name: 'Close hold 3' }).parentElement
+  // The close button covers the top right corner: a long title wraps before it.
+  expect(header).toHaveClass('pr-10')
+})
+
+test('a dialog taller than the window scrolls inside it', async () => {
+  render(<CloseHoldDialog />)
+
+  const dialog = await openDialog()
+  // Within 1rem of each edge of the window, as for its width, then it scrolls.
+  expect(dialog).toHaveClass('max-h-[calc(100%-2rem)]', 'overflow-y-auto')
 })
