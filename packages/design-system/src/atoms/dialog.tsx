@@ -60,9 +60,17 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-2 right-2 flex size-control items-center justify-center rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className={cn(
+              // A hit area of a control. The icon is solid: a muted icon at 70% opacity fell
+              // to 3.3:1 on the light surface; it darkens on hover, on the fill of a ghost
+              // button.
+              'absolute top-2 right-2 flex size-control items-center justify-center rounded-item text-text-muted transition-colors hover:bg-accent hover:text-text disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
+              // The ring of a ghost button, on keyboard focus only. `outline-hidden`: a
+              // transparent outline, which forced colours paint where they drop the ring.
+              'outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden',
+            )}
           >
-            <XIcon />
+            <XIcon aria-hidden />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}
