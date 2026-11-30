@@ -138,3 +138,17 @@ test('the text of a toast and of its action follow the density', async () => {
     'text-label!',
   )
 })
+
+test('a toast takes the shadow of what floats, which its focus ring composes with', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    showUndoToast({ message: 'Hold lifted', undoLabel: 'Undo', onUndo: () => {} })
+  })
+
+  const item = (await screen.findByText('Hold lifted')).closest<HTMLElement>(
+    '[data-sonner-toast]',
+  )
+  expect(item).toHaveClass('shadow-overlay!')
+  expect(item).toHaveClass('focus-visible:ring-3!')
+})
