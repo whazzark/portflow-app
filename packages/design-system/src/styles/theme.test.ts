@@ -209,3 +209,21 @@ describe('the colour of the shadows', () => {
     }
   })
 })
+
+describe('the colour scheme of the browser', () => {
+  /** The `color-scheme` the block of a theme declares. */
+  function scheme(theme: string): string | undefined {
+    const blocks = [...TOKENS.replaceAll(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    const body = blocks.find(([, head = '']) => head.includes(`[data-theme='${theme}']`))?.[2]
+
+    return /(?:^|;|\s)color-scheme:\s*([^;]+);/.exec(body ?? '')?.[1]?.trim()
+  }
+
+  test.each([
+    ['light', 'light'],
+    ['dark', 'dark'],
+    ['contrast', 'light'],
+  ])('the %s theme draws the controls and scrollbars of the browser %s', (theme, expected) => {
+    expect(scheme(theme)).toBe(expected)
+  })
+})
