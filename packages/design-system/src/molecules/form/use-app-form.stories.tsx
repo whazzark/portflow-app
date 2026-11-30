@@ -18,7 +18,12 @@ const schema = z.object({
 
 type WeighingValues = z.input<typeof schema>
 
-function WeighingForm() {
+type WeighingFormProps = {
+  /** Disables the truck field: its input, and its label dims. */
+  truckDisabled?: boolean
+}
+
+function WeighingForm({ truckDisabled }: WeighingFormProps) {
   const form = useAppForm({
     defaultValues: { truck: '', tonnage: '' } satisfies WeighingValues,
     validators: { onDynamic: schema },
@@ -33,7 +38,7 @@ function WeighingForm() {
       <form.Form aria-label="Weighing" className="max-w-sm">
         <form.AppField name="truck">
           {(field) => (
-            <field.Field>
+            <field.Field disabled={truckDisabled}>
               <field.Label>Truck</field.Label>
               <field.TextInput />
               <field.Error />
@@ -70,4 +75,9 @@ export const Default: Story = {
       <WeighingForm />
     </>
   ),
+}
+
+/** A disabled field: its input is disabled and its label takes the muted colour. */
+export const DisabledField: Story = {
+  render: () => <WeighingForm truckDisabled />,
 }
