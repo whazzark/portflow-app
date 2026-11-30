@@ -142,9 +142,10 @@ function AllStates() {
 }
 
 /**
- * Every state in each theme, open over a page and its surface, behind the overlay. At a
- * phone width (below `sm`) the header is centred and the actions stack, the main one on
- * top.
+ * Every state in each theme, open over a page and its surface, behind the overlay. In dark
+ * the dialog draws the border of a control, since the overlay barely dims the page. The
+ * header is left aligned at every width; at a phone width (below `sm`) the actions stack,
+ * the main one on top.
  */
 export const Variants: Story = {
   render: () => (
