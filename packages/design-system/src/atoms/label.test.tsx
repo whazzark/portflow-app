@@ -78,3 +78,18 @@ test('a label aligns the control inside it with its first line', () => {
     'checkbox',
   )
 })
+
+test('a label shows the pointer over an enabled checkbox inside it, not over a disabled one', () => {
+  render(
+    <Label>
+      <Checkbox /> Night shift
+    </Label>,
+  )
+
+  // Clicking the text toggles the box: the pointer says so. Scoped to an enabled checkbox, it
+  // never meets `has-disabled:cursor-not-allowed`, whatever the order of the two in the CSS.
+  expect(screen.getByText('Night shift')).toHaveClass(
+    'has-[[data-slot=checkbox]:enabled]:cursor-pointer',
+    'has-disabled:cursor-not-allowed',
+  )
+})
