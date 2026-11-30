@@ -100,14 +100,24 @@ describe('the type sizes that follow the density', () => {
   const field = block(`[data-density='field']`)
   const coarse = block(`:root:not([data-density])`)
 
-  test.each(['body', 'control', 'label'])('text-%s reads its size from the density', (role) => {
-    expect(rule(`text-${role}`)).toMatch(
-      new RegExp(String.raw`font-size: var\(--type-${role}-size\)`),
-    )
-    for (const density of [office, field, coarse]) {
-      expect(density.get(`type-${role}-size`)).toBeDefined()
-      expect(density.get(`type-${role}-line-height`)).toBeDefined()
-    }
+  test.each(['body', 'control', 'label', 'badge'])(
+    'text-%s reads its size from the density',
+    (role) => {
+      expect(rule(`text-${role}`)).toMatch(
+        new RegExp(String.raw`font-size: var\(--type-${role}-size\)`),
+      )
+      for (const density of [office, field, coarse]) {
+        expect(density.get(`type-${role}-size`)).toBeDefined()
+        expect(density.get(`type-${role}-line-height`)).toBeDefined()
+      }
+    },
+  )
+
+  test('a badge is 12/16px in the office density and 14/20px in the field density', () => {
+    expect(office.get('type-badge-size')).toBe('0.75rem')
+    expect(office.get('type-badge-line-height')).toBe('1rem')
+    expect(field.get('type-badge-size')).toBe('0.875rem')
+    expect(field.get('type-badge-line-height')).toBe('1.25rem')
   })
 
   test('a touch screen with no density chosen gets the sizes of the field density', () => {
