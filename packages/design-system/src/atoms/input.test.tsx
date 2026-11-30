@@ -85,8 +85,8 @@ function outlineClasses(): string[] {
 // The button of a file input takes the look of an outline button: its border, its fill in
 // light and dark, its shadow and its hover, the corners, the type and the padding of a
 // control. It takes the height of the content box, under the height of a control, so that
-// it fits and sits centred, with a gap before the file name. In dark its border is
-// text-muted: border-strong on the 30% fill of the input would fall under 3:1.
+// it fits and sits centred, with a gap before the file name. Its border is the outline
+// button's in both themes: no dark exception.
 test('the button of a file input takes the look of an outline button', () => {
   render(<Input aria-label="Weighing ticket" type="file" />)
 
@@ -104,7 +104,6 @@ test('the button of a file input takes the look of an outline button', () => {
     'file:text-foreground',
     'file:px-control-x',
     'file:transition-colors',
-    'dark:file:border-text-muted',
     'file:me-2',
     'file:h-full',
     'file:items-center',
@@ -116,6 +115,7 @@ test('the button of a file input takes the look of an outline button', () => {
     'file:h-control',
     'file:border-0',
   )
+  expect(input).not.toHaveClass('dark:file:border-text-muted')
 })
 
 test('an input keeps a focus outline in forced colours', () => {
