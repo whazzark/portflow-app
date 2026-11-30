@@ -58,23 +58,6 @@ export const Variants: Story = {
   ),
 }
 
-/** A badge that leads somewhere: the status of a truck that opens it. */
-export const Linked: Story = {
-  render: () => (
-    <div className="flex flex-wrap gap-2">
-      <Badge asChild variant="success">
-        <a href="#truck-1">Available</a>
-      </Badge>
-      <Badge asChild variant="warning">
-        <a href="#truck-2">Suspended</a>
-      </Badge>
-      <Badge asChild variant="info">
-        <a href="#truck-3">In progress</a>
-      </Badge>
-    </div>
-  ),
-}
-
 type PanelProps = Readonly<{ theme: Theme; density: Density }>
 
 function Panel({ theme, density }: PanelProps) {

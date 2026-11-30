@@ -147,6 +147,7 @@ A short status next to a datum: open, planned, refused.
   \`-text\` token, as the toasts of the same state.
 - \`text-badge\` and \`rounded-pill\`: the same size in both densities.
 - Words, never colour alone: the label says the status.
+- Never a link, never focusable: nothing changes on hover or focus.
 `,
     `h('div', { className: 'flex flex-wrap gap-2' },
       h(P.Badge, null, 'Open'),
