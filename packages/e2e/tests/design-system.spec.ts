@@ -280,9 +280,7 @@ test('a page has controls 36px high, whatever the pointer', async ({ page }) => 
   expect(height).toBe('2.25rem')
 })
 
-test('the toolbar switches the theme without reloading the story', async ({
-  page,
-}, testInfo) => {
+test('the toolbar switches the theme without reloading the story', async ({ page }, testInfo) => {
   // The toolbar is the one of Storybook, not a screen of Portflow: at a phone width
   // Storybook folds it away. The stories themselves are checked at both widths below.
   test.skip(testInfo.project.name === 'phone', 'the toolbar of Storybook is a desktop tool')

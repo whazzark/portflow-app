@@ -78,8 +78,7 @@ const COLOUR_USAGE: Record<string, string> = {
   ring: 'The focus ring of every control: 3:1 on the page.',
   primary: 'The main action of an area and links; text in primary reaches 4.5:1 on the page.',
   'primary-text': 'Text and icons on primary.',
-  secondary:
-    'A secondary action, the current item of a navigation.',
+  secondary: 'A secondary action, the current item of a navigation.',
   'secondary-text': 'Text on secondary.',
   danger:
     'Deleting actions, refusals, the border of an error state or of an invalid control, the error under a field; text in danger reaches 4.5:1 on the page.',
@@ -187,10 +186,7 @@ function typeTokens(values: Map<string, string>) {
         family: 'sans',
         styles: [
           role('page-title', 'text-page-title: the title of a page (h1).'),
-          role(
-            'task-title',
-            'text-task-title: the title of a task (h1).',
-          ),
+          role('task-title', 'text-task-title: the title of a task (h1).'),
           role(
             'section-title',
             'text-section-title: the title of a section, an empty state or a dialog.',

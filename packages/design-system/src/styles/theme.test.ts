@@ -89,8 +89,9 @@ describe('the semantic utilities', () => {
 function block(selector: string, exact = false): Map<string, string> {
   const blocks = [...TOKENS.replaceAll(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   const body =
-    blocks.find(([, head = '']) => (exact ? head.trim() === selector : head.includes(selector)))?.[2] ??
-    ''
+    blocks.find(([, head = '']) =>
+      exact ? head.trim() === selector : head.includes(selector),
+    )?.[2] ?? ''
 
   return new Map(
     [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name = '', value = '']) => [
