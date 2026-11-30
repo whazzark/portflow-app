@@ -185,8 +185,8 @@ The name of a control, read by assistive technologies and clickable to focus it.
 - Pair it with an \`Input\` or a \`Select\` through \`htmlFor\`; wrap a \`Checkbox\` in it.
 - \`text-label\`, 14/20px medium: a long label wraps, and the checkbox it holds stays on
   its first line.
-- Its text dims to half when its control is disabled: by itself when it wraps the control
-  or follows it; a label before its control takes \`data-disabled\`.
+- Its text takes \`text-muted\` when its control is disabled: by itself when it wraps
+  the control or follows it; a label before its control takes \`data-disabled\`.
 `,
     `h('div', { className: 'flex max-w-xs flex-col gap-3' },
       h(P.Label, null, 'Berth'),
