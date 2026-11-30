@@ -239,11 +239,19 @@ describe('a form', () => {
     )
 
     const { user, record } = await fillAndRecord()
-    expect(record).toBeDisabled()
+    expect(isUnavailable(record)).toBe(true)
     expect(record).toHaveAttribute('aria-busy', 'true')
     await user.click(record)
 
-    await vi.waitFor(() => expect(record).toBeEnabled())
+    await vi.waitFor(() => expect(isUnavailable(record)).toBe(false))
     expect(requests).toBe(1)
   })
 })
+
+/**
+ * A busy submit button cannot be pressed: `disabled`, or `aria-disabled` when it keeps
+ * the focus while its request runs.
+ */
+function isUnavailable(button: HTMLElement) {
+  return button.matches(':disabled') || button.getAttribute('aria-disabled') === 'true'
+}
