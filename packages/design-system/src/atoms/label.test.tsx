@@ -41,6 +41,22 @@ test('a label dims its text when it is marked disabled or follows a disabled con
   )
 })
 
+test('a disabled label takes the disabled colour of the system in forced colours', () => {
+  render(
+    <Label>
+      <Checkbox disabled /> Closed hold
+    </Label>,
+  )
+
+  // Forced colours replace the dimmed colour with the text colour: `GrayText` survives them.
+  expect(screen.getByText('Closed hold')).toHaveClass(
+    'forced-colors:has-disabled:text-[GrayText]',
+    'forced-colors:peer-disabled:text-[GrayText]',
+    'forced-colors:data-[disabled=true]:text-[GrayText]',
+    'forced-colors:group-data-[disabled=true]:text-[GrayText]',
+  )
+})
+
 test('a label aligns the control inside it with its first line', () => {
   render(
     <Label>
