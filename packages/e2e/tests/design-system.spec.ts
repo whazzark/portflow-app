@@ -40,7 +40,9 @@ type Focus = { name: string; visible: boolean; reason: string }
  * when nothing in the story has the focus or when it comes back to an element already
  * measured. The indicator is an outline or a ring (a box-shadow with a spread and no blur)
  * whose colour, once its transition is over, made opaque by the opacity of the element and
- * its ancestors, reaches 3:1 against the page, and that no scrolling ancestor cuts off.
+ * its ancestors, reaches 3:1 against what is behind it (the first ancestor with an opaque
+ * background: a panel of `ThemeMatrix`, a surface, the page), and that no scrolling
+ * ancestor cuts off.
  */
 async function measureFocus(page: Page): Promise<Focus | undefined> {
   return page.evaluate(async () => {
@@ -89,7 +91,16 @@ async function measureFocus(page: Page): Promise<Focus | undefined> {
     for (let node: HTMLElement | null = element; node; node = node.parentElement) {
       opacity *= Number(getComputedStyle(node).opacity)
     }
-    const pageColour = rgba(getComputedStyle(document.body).backgroundColor)
+    // What is behind the element: the first ancestor whose background is opaque, up to the
+    // page. A theme set on a panel gives it its own background.
+    let behind = rgba(getComputedStyle(document.documentElement).backgroundColor)
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      const background = rgba(getComputedStyle(node).backgroundColor)
+      if (background[3] === 255) {
+        behind = background
+        break
+      }
+    }
     const style = getComputedStyle(element)
 
     const drawn: { colour: string; width: number }[] = []
@@ -136,7 +147,7 @@ async function measureFocus(page: Page): Promise<Focus | undefined> {
     const reasons = drawn.map(({ colour, width }) => {
       const [red = 0, green = 0, blue = 0, alpha = 0] = rgba(colour)
       if ((alpha / 255) * opacity < 1) return `${colour} is not opaque`
-      if (ratio([red, green, blue], pageColour) < 3) return `${colour} is below 3:1`
+      if (ratio([red, green, blue], behind) < 3) return `${colour} is below 3:1`
       const cut = cutOff(width)
       if (cut) return `${colour}: ${cut}`
       return ''
