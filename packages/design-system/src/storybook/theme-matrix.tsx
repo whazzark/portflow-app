@@ -1,35 +1,29 @@
 import { useId, type ReactNode } from 'react'
 
-import {
-  DENSITIES,
-  type Density,
-  type Theme,
-  THEMES,
-} from '@portflow/design-system/styles/constants'
+import { type Theme, THEMES } from '@portflow/design-system/styles/constants'
 
 /*
  * The helper of the `Variants` story of every component: Storybook only, outside the
  * `exports` of the package, so that no app imports it.
  */
 
-type ThemeMatrixPanelProps = Readonly<{ theme: Theme; density: Density; children: ReactNode }>
+type ThemeMatrixPanelProps = Readonly<{ theme: Theme; children: ReactNode }>
 
 /**
- * One theme and one density. The panel sets them on itself and draws its own page and
- * text from the tokens, so that it renders the same whatever the toolbar chose.
+ * One theme. The panel sets it on itself and draws its own page and text from the
+ * tokens, so that it renders the same whatever the toolbar chose.
  */
-function ThemeMatrixPanel({ theme, density, children }: ThemeMatrixPanelProps) {
+function ThemeMatrixPanel({ theme, children }: ThemeMatrixPanelProps) {
   const headingId = useId()
 
   return (
     <section
       data-theme={theme}
-      data-density={density}
       aria-labelledby={headingId}
       className="flex min-w-0 flex-col gap-3 rounded-card border bg-background p-4 font-sans text-text"
     >
       <h2 id={headingId} className="text-caption text-text-muted">
-        {theme} theme, {density} density
+        {theme} theme
       </h2>
       {children}
     </section>
@@ -39,20 +33,18 @@ function ThemeMatrixPanel({ theme, density, children }: ThemeMatrixPanelProps) {
 type ThemeMatrixProps = Readonly<{ children: ReactNode }>
 
 /**
- * Renders its children once per theme and density, side by side: one column on a phone,
- * two from `lg`. Overlays a component opens in a portal (dialog, select, tooltip, toast)
- * leave the panel and take the theme of the document.
+ * Renders its children once per theme, side by side: one column on a phone, one per
+ * theme from `lg`. Overlays a component opens in a portal (dialog, select, tooltip,
+ * toast) leave the panel and take the theme of the document.
  */
 export function ThemeMatrix({ children }: ThemeMatrixProps) {
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      {THEMES.flatMap((theme) =>
-        DENSITIES.map((density) => (
-          <ThemeMatrixPanel key={`${theme}-${density}`} theme={theme} density={density}>
-            {children}
-          </ThemeMatrixPanel>
-        )),
-      )}
+    <div className="grid gap-4 lg:auto-cols-fr lg:grid-flow-col">
+      {THEMES.map((theme) => (
+        <ThemeMatrixPanel key={theme} theme={theme}>
+          {children}
+        </ThemeMatrixPanel>
+      ))}
     </div>
   )
 }
