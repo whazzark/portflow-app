@@ -73,23 +73,3 @@ export const Variants: Story = {
     </ThemeMatrix>
   ),
 }
-
-/** At a phone width: the buttons of a screen, stacked. */
-export const Phone: Story = {
-  globals: { viewport: { value: 'phone', isRotated: false } },
-  render: () => (
-    <ThemeMatrix>
-      <div className="flex flex-col gap-2">
-        <Button>Close the hold</Button>
-        <Button variant="outline">Cancel</Button>
-        <Button variant="destructive">Delete the weighing</Button>
-      </div>
-    </ThemeMatrix>
-  ),
-}
-
-/**
- * One button that follows the theme of the toolbar, driven by the controls. The
- * end-to-end test switches the toolbar on it: it stays out of the matrix.
- */
-export const Default: Story = {}
