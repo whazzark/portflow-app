@@ -6,8 +6,9 @@
  *
  * Themes are sets of colour values, chosen by `data-theme` on any element (usually
  * `<html>`): light (the default) and dark. There is one density, for a computer with a
- * mouse and a keyboard (ADR 0022). A user who needs more contrast gets it from the
- * operating system: the components honour forced colours and `prefers-contrast`.
+ * mouse and a keyboard (ADR 0022). A user who needs more contrast uses the high contrast
+ * of the operating system: forced colours, which the components honour. No token reacts
+ * to `prefers-contrast` yet.
  */
 
 :root,

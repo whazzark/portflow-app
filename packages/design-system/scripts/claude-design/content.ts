@@ -27,8 +27,8 @@ again. When the two differ, the code is right.
   (\`text-section-title\`, \`rounded-card\`, \`shadow-overlay\`), never a raw colour or a
   step of a scale. The raw scales stay only until every component has moved.
 - **Two themes, one set of names.** \`light\` is the default, \`dark\` for dim rooms.
-  A theme changes values, never components. A user who needs more contrast gets it from
-  the operating system: the components honour forced colours and \`prefers-contrast\`.
+  A theme changes values, never components. A user who needs more contrast uses the
+  high contrast of the operating system: forced colours, which the components honour.
 - **One density.** Every user works at a computer, with a mouse and a keyboard: controls
   36px high, dense tables.
 - **Every width.** From a phone (below 640px) to a wide screen, with no horizontal scroll
