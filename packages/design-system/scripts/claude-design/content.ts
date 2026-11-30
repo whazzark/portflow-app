@@ -168,11 +168,15 @@ A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
 
 - Its height is that of a control, its value in \`text-control\`. The placeholder is an
   example, never the label.
+- In light it is filled with \`surface\`, a white well on the page; in dark, with a
+  30% fill of \`border-strong\`.
 - Hovering darkens its border; on focus, its border and a 3px ring take the \`ring\`
   colour, at once.
-- \`aria-invalid\` draws its border in \`danger\`, and its focus ring too; the message is a
-  text next to it, never the colour alone. \`disabled\` dims it and takes it out of the
-  tab order; \`readOnly\` keeps it in the tab order, its value selectable.
+- \`aria-invalid\` draws its border in \`danger\`; on focus it draws the ordinary
+  \`ring\` over that border. The message is a text next to it, never the colour alone.
+  \`disabled\` dims it and takes it out of the tab order; \`readOnly\` fills it with
+  \`surface-muted\`, so that it does not look editable, and keeps it in the tab order,
+  its value selectable.
 - \`inputMode="decimal"\` for weights, so that a phone opens its number keyboard.
 `,
     `h('div', { className: 'flex max-w-sm flex-col gap-4' },
