@@ -101,9 +101,10 @@ The action of a screen: it does something, where a link goes somewhere.
 
 - \`variant\`: \`default\` (the main action, one per area), \`secondary\`, \`outline\`, \`ghost\`
   (toolbars, navigation), \`destructive\` (an action that deletes), \`link\`.
-- \`size\`: \`default\` follows the density (36px office, 44px field); \`sm\`, \`lg\` and the
-  \`icon\` sizes are for office screens only.
+- \`size\`: \`default\` follows the density (36px office, 44px field), its label too (14px
+  office, 16px field); \`icon\` is a square of the same height, named by its \`aria-label\`.
 - \`asChild\` renders the child element (a router link) with the look of a button.
+- The focus ring is set apart from the fill by a halo of the page colour.
 - A disabled button says why next to it, and how to unblock it.
 `,
     `h('div', { className: 'flex flex-wrap gap-2' },
