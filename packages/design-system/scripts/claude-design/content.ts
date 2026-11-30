@@ -209,7 +209,7 @@ An option that is on or off, inside its \`Label\` so that the whole label is the
   card(
     'Select',
     'Forms',
-    96,
+    156,
     `# Select
 
 One choice in a short list, named by a \`Label\`.
@@ -218,11 +218,25 @@ One choice in a short list, named by a \`Label\`.
   (its \`placeholder\`), \`SelectContent\`, \`SelectItem\`.
 - Opened and chosen with the keyboard. A long list that needs a search is another
   component, not this one.
+- The trigger is a control: hovering it darkens its border, its focus ring is drawn in
+  \`ring\`, and its border keeps that colour while its list is open. A value longer than
+  the trigger ends with an ellipsis.
+- \`disabled\` on \`Select\` dims it and takes it out of the tab order; \`aria-invalid\`
+  on \`SelectTrigger\` draws its border in \`danger\`.
+- In the list, the highlighted option is filled with \`primary\`, the chosen one carries a
+  check, and a \`disabled\` option is dimmed and skipped by the keyboard.
 `,
     `h('div', { className: 'flex max-w-sm flex-col gap-2' },
       h(P.Label, { htmlFor: 'berth' }, 'Berth'),
       h(P.Select, null,
         h(P.SelectTrigger, { id: 'berth', className: 'w-full' }, h(P.SelectValue, { placeholder: 'Choose a berth' })),
+        h(P.SelectContent, null,
+          h(P.SelectItem, { value: 'north' }, 'North quay'),
+          h(P.SelectItem, { value: 'south' }, 'South quay'),
+          h(P.SelectItem, { value: 'west', disabled: true }, 'West quay (closed)'))),
+      h(P.Label, { htmlFor: 'berth-invalid' }, 'Next berth'),
+      h(P.Select, { defaultValue: 'south' },
+        h(P.SelectTrigger, { id: 'berth-invalid', className: 'w-full', 'aria-invalid': true }, h(P.SelectValue, { placeholder: 'Choose a berth' })),
         h(P.SelectContent, null,
           h(P.SelectItem, { value: 'north' }, 'North quay'),
           h(P.SelectItem, { value: 'south' }, 'South quay'))))`,
