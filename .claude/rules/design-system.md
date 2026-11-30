@@ -53,10 +53,12 @@ scripts/claude-design/   what the sync with Claude Design builds and publishes
 
 ## Tokens
 
-Semantic names only. Three themes, chosen by `data-theme`: `light` (the default),
-`dark`, and `contrast` for sunlight. Two densities, chosen by `data-density`: `office`
-(the default with a fine pointer) and `field` (the default with a coarse pointer when the
-document chose none, and always while a `FieldLayout` is shown: it sets it on the
+Semantic names only. The colours are the Steel palette (issue #82): cool blue-grey
+neutrals, a deep marine blue for `primary` and `ring`, state fills with white text in
+`light` and muted fills with dark text in `dark`. Three themes, chosen by `data-theme`:
+`light` (the default), `dark`, and `contrast` for sunlight. Two densities, chosen by
+`data-density`: `office` (the default with a fine pointer) and `field` (the default with
+a coarse pointer when the document chose none, and always while a `FieldLayout` is shown: it sets it on the
 document, for the overlays too). Each theme sets the `color-scheme` of the browser
 (`light`, `dark`, `light` for contrast), so that its scrollbars and native controls match.
 
@@ -70,7 +72,7 @@ document, for the overlays too). Each theme sets the `color-scheme` of the brows
 | `--primary`, `--primary-text` | `bg-primary`, `text-primary-foreground` | Main action, links |
 | `--secondary`, `--secondary-text` | `bg-secondary`, `text-secondary-foreground` | Secondary action |
 | `--danger`, `--success`, `--warning` (+ `-text`) | `bg-danger`, `text-danger-foreground`... | States |
-| `--info`, `--info-text` | `bg-info`, `text-info-foreground`, `text-info` | Neutral information: an informative toast or status. A cyan, never read as an action |
+| `--info`, `--info-text` | `bg-info`, `text-info-foreground`, `text-info` | Neutral information: an informative toast or status. A teal cyan, apart from the marine primary, never read as an action |
 | `--overlay` | `bg-overlay` | Behind a dialog |
 | `--shadow-color` | (in every `shadow-*`) | The colour of the shadows: a 10% black in light and contrast, 50% in dark, so that a shadow shows on a dark page. `shadow-control` takes half of it |
 | `--control-height` | `h-control`, `size-control` | 36px office, 44px field |
@@ -123,8 +125,10 @@ those of Tailwind, unchanged.
 
 **Contrast.** In each theme, every text pair reaches 4.5:1, and every control border,
 focus ring and error border 3:1. `src/styles/contrast.test.ts` measures each pair the
-components draw (a new colour adds its pairs there) and refuses a ring drawn with an
-alpha, which would blend below 3:1.
+components draw (a new colour adds its pairs there), the pairs of one theme only (the
+borderless `secondary` fill on the page in `contrast`), and the placeholder on the
+`bg-input/30` fill of a dark control; it refuses a ring drawn with an alpha, which would
+blend below 3:1.
 
 ## Components
 
