@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Badge } from '@portflow/design-system/atoms/badge'
-import { type Theme, THEMES } from '@portflow/design-system/styles/constants'
+import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'
 
 const meta = {
   title: 'Atoms/Badge',
@@ -26,36 +26,20 @@ function AllVariants() {
   )
 }
 
-type PanelProps = Readonly<{ theme: Theme }>
-
-function Panel({ theme }: PanelProps) {
-  return (
-    <section
-      data-theme={theme}
-      aria-label={`${theme} theme`}
-      className="flex min-w-0 flex-col gap-3 rounded-card border bg-background p-4 text-text"
-    >
-      <h2 className="text-caption text-text-muted">{theme} theme</h2>
+/** Every variant in each theme, on the page and on a surface, next to a datum. */
+export const Variants: Story = {
+  render: () => (
+    <ThemeMatrix>
       <AllVariants />
-      <div className="flex flex-col gap-2 rounded-card border bg-surface p-3">
+      <ThemeMatrixSurface>
+        <AllVariants />
         <p className="flex flex-wrap items-center gap-2 text-body">
           Truck AB-123-CD <Badge variant="warning">Suspended</Badge>
         </p>
         <p className="flex flex-wrap items-center gap-2 text-body">
           Truck EF-456-GH <Badge variant="success">Available</Badge>
         </p>
-      </div>
-    </section>
-  )
-}
-
-/** Every variant in each theme, on the page and next to a datum on a surface. */
-export const Variants: Story = {
-  render: () => (
-    <div className="grid gap-4 lg:grid-cols-2">
-      {THEMES.map((theme) => (
-        <Panel key={theme} theme={theme} />
-      ))}
-    </div>
+      </ThemeMatrixSurface>
+    </ThemeMatrix>
   ),
 }
