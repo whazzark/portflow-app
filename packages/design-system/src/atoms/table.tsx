@@ -56,7 +56,9 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot="table-head"
       className={cn(
-        'h-control px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5',
+        // The header row is as tall as a control; a row header in the body takes the padding
+        // of a cell, so that a row is as tall with one as without.
+        'px-2 py-cell text-left align-middle text-label whitespace-nowrap text-text [thead_&]:h-control [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5',
         className,
       )}
       {...props}
