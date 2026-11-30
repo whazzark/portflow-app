@@ -161,18 +161,27 @@ A short status next to a datum: active, planned, refused.
   card(
     'Input',
     'Forms',
-    96,
+    176,
     `# Input
 
 A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
 
-- Its height is that of a control. \`aria-invalid\` shows an error; the message is a text
-  next to it, never the colour alone.
+- Its height is that of a control, its value in \`text-control\`. The placeholder is an
+  example, never the label.
+- Hovering darkens its border; on focus, its border and a 3px ring take the \`ring\`
+  colour, at once.
+- \`aria-invalid\` draws its border in \`danger\`, and its focus ring too; the message is a
+  text next to it, never the colour alone. \`disabled\` dims it and takes it out of the
+  tab order; \`readOnly\` keeps it in the tab order, its value selectable.
 - \`inputMode="decimal"\` for weights, so that a phone opens its number keyboard.
 `,
-    `h('div', { className: 'flex max-w-sm flex-col gap-2' },
-      h(P.Label, { htmlFor: 'vessel' }, 'Vessel'),
-      h(P.Input, { id: 'vessel', placeholder: 'Name of the vessel' }))`,
+    `h('div', { className: 'flex max-w-sm flex-col gap-4' },
+      h('div', { className: 'flex flex-col gap-2' },
+        h(P.Label, { htmlFor: 'vessel' }, 'Vessel'),
+        h(P.Input, { id: 'vessel', placeholder: 'Name of the vessel' })),
+      h('div', { className: 'flex flex-col gap-2' },
+        h(P.Label, { htmlFor: 'weight' }, 'Gross weight (t)'),
+        h(P.Input, { id: 'weight', 'aria-invalid': true, defaultValue: '-3' })))`,
   ),
   card(
     'Label',
