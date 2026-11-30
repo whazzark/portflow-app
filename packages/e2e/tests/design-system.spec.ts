@@ -4,9 +4,9 @@ import { STORYBOOK_URL } from '../constants.ts'
 import { expectNoHorizontalScroll } from '../support/layout.ts'
 
 // The design system (#14, ADR 0019), through its built Storybook: every story is usable
-// at a phone width and at a desktop width, the toolbar switches the theme and the
-// density without reloading, and what has the keyboard focus can be seen. Chore, so no
-// requirement to reference.
+// at a phone width and at a desktop width, the toolbar switches the theme without
+// reloading, the controls have one height whatever the pointer (ADR 0022), and what has
+// the keyboard focus can be seen. Chore, so no requirement to reference.
 
 /** Opens one story alone, as the iframe of Storybook shows it. */
 async function openStory(page: Page, id: string): Promise<void> {
@@ -163,7 +163,7 @@ async function tabThrough(
   return { measured, unseen }
 }
 
-for (const theme of ['light', 'dark', 'contrast'] as const) {
+for (const theme of ['light', 'dark'] as const) {
   test(`every element of every story shows the keyboard focus, ${theme} theme`, async ({
     page,
   }) => {
@@ -266,26 +266,21 @@ test('a tab panel that has the focus shows it', async ({ page }) => {
 })
 
 test('the action of a toast takes the height of a control', async ({ page }) => {
-  await page.goto(
-    `${STORYBOOK_URL}/iframe.html?id=atoms-toasts--undo&viewMode=story&globals=density:field`,
-  )
+  await gotoStory(page, 'atoms-toasts--undo')
   await page.getByRole('button', { name: 'Delete the weighing' }).click()
-  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCSS('height', '44px')
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCSS('height', '36px')
 })
 
-// A document that chose no density takes the one of its pointer: the web app sets none.
-test('a page with no density takes the one of the pointer', async ({ page }, testInfo) => {
+// One density (ADR 0022): a touch screen gets the same controls as a mouse.
+test('a page has controls 36px high, whatever the pointer', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('html')).not.toHaveAttribute('data-density')
   const height = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--control-height').trim(),
   )
-  expect(height).toBe(testInfo.project.name === 'phone' ? '2.75rem' : '2.25rem')
+  expect(height).toBe('2.25rem')
 })
 
-test('the toolbar switches theme and density without reloading the story', async ({
-  page,
-}, testInfo) => {
+test('the toolbar switches the theme without reloading the story', async ({ page }, testInfo) => {
   // The toolbar is the one of Storybook, not a screen of Portflow: at a phone width
   // Storybook folds it away. The stories themselves are checked at both widths below.
   test.skip(testInfo.project.name === 'phone', 'the toolbar of Storybook is a desktop tool')
@@ -303,35 +298,14 @@ test('the toolbar switches theme and density without reloading the story', async
   await page.getByRole('button', { name: /^Theme of the tokens/ }).click()
   await page
     .getByRole('listbox', { name: 'Theme of the tokens' })
-    .getByRole('option', { name: 'contrast' })
+    .getByRole('option', { name: 'dark' })
     .click()
-  await expect(html).toHaveAttribute('data-theme', 'contrast')
-
-  await page.getByRole('button', { name: /^Density of the controls/ }).click()
-  await page
-    .getByRole('listbox', { name: 'Density of the controls' })
-    .getByRole('option', { name: 'field' })
-    .click()
-  await expect(html).toHaveAttribute('data-density', 'field')
-  await expect(button).toHaveCSS('height', '44px')
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await expect(button).toHaveCSS('height', '36px')
+  await expect(page.getByRole('button', { name: /^Density of the controls/ })).toHaveCount(0)
 
   expect(await frame?.evaluate(() => 'notReloaded' in window)).toBe(true)
 })
-
-// On a touch screen the field density is the default, but a density chosen by the
-// document wins: the office density stays reachable on a tablet.
-for (const [density, height] of [
-  ['office', '36px'],
-  ['field', '44px'],
-] as const) {
-  test(`the ${density} density gives controls ${height} high`, async ({ page }) => {
-    await page.goto(
-      `${STORYBOOK_URL}/iframe.html?id=atoms-button--default&viewMode=story&globals=density:${density}`,
-    )
-    await expect(page.locator('html')).toHaveAttribute('data-density', density)
-    await expect(page.getByRole('button', { name: 'Save' })).toHaveCSS('height', height)
-  })
-}
 
 test('the office layout keeps its navigation and its content reachable', async ({ page }) => {
   await openStory(page, 'templates-office-layout--default')
@@ -341,17 +315,6 @@ test('the office layout keeps its navigation and its content reachable', async (
   await lastSection.scrollIntoViewIfNeeded()
   await expect(lastSection).toBeInViewport()
   await expect(page.getByRole('table', { name: 'Vessels of the week' })).toBeVisible()
-  await expectNoHorizontalScroll(page)
-})
-
-test('the field layout keeps its actions in reach, as touch targets', async ({ page }) => {
-  await openStory(page, 'templates-field-layout--default')
-
-  await expect(page.getByRole('heading', { level: 1, name: 'Record a weighing' })).toBeVisible()
-  const record = page.getByRole('button', { name: 'Record' })
-  await expect(record).toBeInViewport()
-  const box = await record.boundingBox()
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
   await expectNoHorizontalScroll(page)
 })
 

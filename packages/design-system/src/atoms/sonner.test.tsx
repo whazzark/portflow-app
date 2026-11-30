@@ -123,7 +123,7 @@ test('a toast and its action take the radius of their role', async () => {
   )
 })
 
-test('the text of a toast and of its action follow the density', async () => {
+test('the text of a toast and of its action take the type roles', async () => {
   render(<Toaster />)
 
   act(() => {
