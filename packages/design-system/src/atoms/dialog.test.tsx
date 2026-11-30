@@ -128,10 +128,30 @@ test('the close button draws the focus ring of a ghost button and keeps an outli
 test('the header keeps the title clear of the close button', async () => {
   render(<CloseHoldDialog />)
 
-  await openDialog()
-  const header = screen.getByRole('heading', { name: 'Close hold 3' }).parentElement
-  // The close button covers the top right corner: a long title wraps before it.
-  expect(header).toHaveClass('pr-10')
+  const dialog = await openDialog()
+  // The close button covers the top right corner: a long title wraps before it. The
+  // dialog gives its header that room, so that a header with no close button keeps it.
+  expect(dialog).toHaveClass('**:data-[slot=dialog-header]:pr-10')
+  expect(screen.getByRole('heading', { name: 'Close hold 3' }).parentElement).not.toHaveClass(
+    'pr-10',
+  )
+})
+
+test('a header with no close button beside it keeps its whole width', () => {
+  render(
+    <Dialog open>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>Discharge started</DialogTitle>
+          <DialogDescription>The first weighing can be recorded.</DialogDescription>
+        </DialogHeader>
+      </DialogContent>
+    </Dialog>,
+  )
+
+  expect(screen.getByRole('dialog', { name: 'Discharge started' })).not.toHaveClass(
+    '**:data-[slot=dialog-header]:pr-10',
+  )
 })
 
 test('a dialog taller than the window scrolls inside it', async () => {
