@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 
+import { buttonVariants } from '@portflow/design-system/atoms/button'
 import { Input } from '@portflow/design-system/atoms/input'
 import { Label } from '@portflow/design-system/atoms/label'
 
@@ -71,27 +72,50 @@ test('an input takes the type, the radius and the shadow of its role', () => {
   expect(input).not.toHaveClass('rounded-md', 'shadow-xs', 'file:text-sm', 'file:font-medium')
 })
 
-// The button of a file input is outlined, so that it reads as a button and not as a
-// value: a hairline on its transparent fill, the corners of an item, a gap before the
-// file name, the full height of the content box so that it sits centred. Its border is
-// that of the input, and text-muted in dark, where border-strong on the 30% fill would
-// fall under 3:1.
-test('the button of a file input is outlined', () => {
+// The classes of the outline variant of the button, without those it shares with the link
+// variant: the base and the size of every button.
+function outlineClasses(): string[] {
+  const link = new Set(buttonVariants({ variant: 'link' }).split(/\s+/))
+
+  return buttonVariants({ variant: 'outline' })
+    .split(/\s+/)
+    .filter((name) => !link.has(name))
+}
+
+// The button of a file input takes the look of an outline button: its border, its fill in
+// light and dark, its shadow and its hover, the corners, the type and the padding of a
+// control. It takes the height of the content box, under the height of a control, so that
+// it fits and sits centred, with a gap before the file name. In dark its border is
+// text-muted: border-strong on the 30% fill of the input would fall under 3:1.
+test('the button of a file input takes the look of an outline button', () => {
   render(<Input aria-label="Weighing ticket" type="file" />)
 
   const input = screen.getByLabelText('Weighing ticket')
+  const outline = outlineClasses()
+  expect(outline).toContain('border-input')
+  for (const name of outline) {
+    expect(input).toHaveClass(
+      name.startsWith('dark:') ? `dark:file:${name.slice(5)}` : `file:${name}`,
+    )
+  }
   expect(input).toHaveClass(
-    'file:border',
-    'file:border-input',
+    'file:rounded-control',
+    'file:text-label',
+    'file:text-foreground',
+    'file:px-control-x',
+    'file:transition-colors',
     'dark:file:border-text-muted',
-    'file:bg-transparent',
-    'file:rounded-item',
-    'file:px-2',
     'file:me-2',
     'file:h-full',
     'file:items-center',
   )
-  expect(input).not.toHaveClass('file:border-0', 'file:h-7')
+  expect(input).not.toHaveClass(
+    'file:bg-transparent',
+    'file:rounded-item',
+    'file:px-2',
+    'file:h-control',
+    'file:border-0',
+  )
 })
 
 test('an input keeps a focus outline in forced colours', () => {
@@ -168,6 +192,6 @@ test('an input is filled with the surface in light and bg-input in dark', () => 
   render(<Input aria-label="Vessel" />)
 
   const input = screen.getByRole('textbox', { name: 'Vessel' })
-  expect(input).toHaveClass('bg-surface', 'dark:bg-input/30', 'file:bg-transparent')
+  expect(input).toHaveClass('bg-surface', 'dark:bg-input/30')
   expect(input).not.toHaveClass('bg-transparent')
 })
