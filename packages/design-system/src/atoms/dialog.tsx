@@ -58,6 +58,9 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           'fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100%-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-card border bg-surface p-6 text-text shadow-dialog duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 overflow-y-auto sm:max-w-lg',
+          // The close button covers the top right corner: the header leaves it 40px, 20px
+          // more than the button reaches into the content, so that a long title wraps before it.
+          showCloseButton && '**:data-[slot=dialog-header]:pr-10',
           className,
         )}
         {...props}
@@ -89,7 +92,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn('flex flex-col gap-2 pr-10 text-center sm:text-left', className)}
+      className={cn('flex flex-col gap-2 text-center sm:text-left', className)}
       {...props}
     />
   )
