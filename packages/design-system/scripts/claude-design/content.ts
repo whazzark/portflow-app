@@ -102,6 +102,8 @@ The action of a screen: it does something, where a link goes somewhere.
 - \`asChild\` renders the child element (a router link) with the look of a button.
 - On a filled button (\`default\`, \`destructive\`), the focus ring is set apart from the
   fill by a halo of the page colour.
+- A label longer than its room ends with an ellipsis: wrap such a button in a \`Tooltip\`
+  that gives the whole label.
 - A disabled button says why next to it, and how to unblock it.
 `,
     `h('div', { className: 'flex flex-wrap gap-2' },

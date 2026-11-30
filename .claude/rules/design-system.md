@@ -158,7 +158,10 @@ would blend below 3:1.
 `background` halo (`ring-offset-2 ring-offset-background`): the ring is the colour of the
 primary fill, and `destructive` on a destructive button, so without it the ring would
 merge with the fill. The other variants draw it with no halo. Every variant takes
-`outline-hidden`, which forced colours paint where they drop the ring.
+`outline-hidden`, which forced colours paint where they drop the ring. A label longer than
+its room is truncated (`max-w-full`, its text in a `truncate` span; with `asChild` the
+child truncates its own text): an atom imports no other atom, so the screen wraps such a
+button in a `Tooltip` that gives the whole label.
 
 **Toasts.** The `Toaster` turns on Sonner's rich colours and binds them to the tokens:
 a success, an error, a warning and an information are filled with `success`, `danger`,
