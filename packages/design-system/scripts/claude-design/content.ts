@@ -296,7 +296,18 @@ A task that must be finished or cancelled before going on, over the page.
 
 - Parts: \`Dialog\`, \`DialogTrigger\`, \`DialogContent\` (with its close button),
   \`DialogHeader\`, \`DialogTitle\` (its accessible name), \`DialogDescription\`,
-  \`DialogFooter\`, \`DialogClose\`.
+  \`DialogBody\`, \`DialogFooter\`, \`DialogClose\`.
+- It sits on the \`surface\`, with \`rounded-card\` and \`shadow-dialog\`; the title is a
+  \`text-section-title\`, the description \`text-body\` in \`text-muted\`. In \`dark\` its
+  border is \`border-strong\`: the overlay barely dims a dark page.
+- Its close button, named "Close", sits in the top right corner, centred on the first
+  line of the title; a long title wraps before it. A dialog with one way out puts it in
+  the footer instead (\`showCloseButton\` false on the content, true on the footer).
+- The header is left aligned at every width. On a phone the actions stack, the main one
+  on top; from \`sm\` they sit on the right, the main one last.
+- It stays 1rem from each edge of the window. What may be longer than the window goes
+  in \`DialogBody\`: it scrolls, and the header and the actions stay in view.
+- It fades and zooms in; under reduced motion it only fades.
 - Closed with Escape; the focus comes back to the trigger.
 - Prefer a visible correction path (an undo toast) to a confirmation dialog.
 `,
