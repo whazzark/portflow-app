@@ -123,6 +123,35 @@ test('a ghost button hovers in the full accent in every theme', () => {
   expect(button.className).not.toMatch(/bg-accent\/\d+/)
 })
 
+// At 80% of its fill over the page, a hovered secondary button barely changed (1.03:1 in
+// light): it darkens to the `border` fill instead.
+test('a hovered secondary button darkens to the border fill', () => {
+  render(<Button variant="secondary">Export</Button>)
+
+  const button = screen.getByRole('button', { name: 'Export' })
+  expect(button).toHaveClass('hover:bg-border')
+  expect(button.className).not.toMatch(/bg-secondary\/\d+/)
+})
+
+// A label longer than the room it has ends with an ellipsis: the text sits in a span that
+// truncates, the button never grows past its container, and its name stays whole.
+test('a button truncates a long label and keeps its whole name', () => {
+  const label = 'Export the weighings of the discharge as a spreadsheet'
+  render(
+    <Button>
+      <svg aria-hidden />
+      {label}
+    </Button>,
+  )
+
+  const button = screen.getByRole('button', { name: label })
+  expect(button).toHaveClass('max-w-full')
+  const text = screen.getByText(label)
+  expect(text.tagName).toBe('SPAN')
+  expect(text).toHaveClass('truncate')
+  expect(button.querySelector('svg')?.parentElement).toBe(button)
+})
+
 test('an icon button is named by its aria-label and is as high as it is wide', () => {
   render(
     <Button size="icon" aria-label="Close">
