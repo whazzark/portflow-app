@@ -134,3 +134,12 @@ test('a read-only input takes the muted fill, and only a read-only one', () => {
   expect(input).toHaveClass('[&[readonly]]:bg-surface-muted')
   expect(input.className).not.toMatch(/(^|\s)read-only:/)
 })
+
+// In light the input is a white well on the tinted page; in dark, a fill of border-strong.
+test('an input is filled with the surface in light and bg-input in dark', () => {
+  render(<Input aria-label="Vessel" />)
+
+  const input = screen.getByRole('textbox', { name: 'Vessel' })
+  expect(input).toHaveClass('bg-surface', 'dark:bg-input/30', 'file:bg-transparent')
+  expect(input).not.toHaveClass('bg-transparent')
+})
