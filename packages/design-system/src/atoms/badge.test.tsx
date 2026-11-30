@@ -1,0 +1,45 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, test } from 'vitest'
+
+import { Badge } from '@portflow/design-system/atoms/badge'
+
+test('a badge says its status in words and takes no keyboard focus', async () => {
+  render(<Badge variant="success">Discharged</Badge>)
+
+  expect(screen.getByText('Discharged')).toBeVisible()
+  await userEvent.tab()
+  expect(document.body).toHaveFocus()
+})
+
+test('a linked badge is reached with Tab and named by its status', async () => {
+  render(
+    <Badge asChild variant="info">
+      <a href="#hold-2">Waiting</a>
+    </Badge>,
+  )
+
+  await userEvent.tab()
+  expect(screen.getByRole('link', { name: 'Waiting' })).toHaveFocus()
+})
+
+test.each(['success', 'warning', 'info'] as const)(
+  'a %s badge is filled with its state colour and writes in its text colour',
+  (state) => {
+    render(<Badge variant={state}>Status</Badge>)
+
+    const badge = screen.getByText('Status')
+    expect(badge).toHaveAttribute('data-variant', state)
+    expect(badge).toHaveClass(`bg-${state}`, `text-${state}-foreground`)
+  },
+)
+
+test('a badge takes the type and the corners of its role, not a step of a scale', () => {
+  render(<Badge>Open</Badge>)
+
+  const badge = screen.getByText('Open')
+  expect(badge).toHaveClass('text-badge', 'rounded-pill')
+  for (const raw of ['text-xs', 'font-medium', 'rounded-full']) {
+    expect(badge).not.toHaveClass(raw)
+  }
+})
