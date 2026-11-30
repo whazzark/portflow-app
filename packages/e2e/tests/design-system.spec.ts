@@ -33,7 +33,7 @@ function contrast(first: string, second: string): number {
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05)
 }
 
-type Focus = { name: string; visible: boolean; reason: string }
+type Focus = { name: string; visible: boolean; reason: string; guard?: boolean }
 
 /**
  * Measures the focus indicator of the element that has the focus, in the page: undefined
@@ -49,6 +49,13 @@ async function measureFocus(page: Page): Promise<Focus | undefined> {
     const element = document.activeElement as HTMLElement | null
     if (!element || element === document.body || element.dataset.focusMeasured) return undefined
     element.dataset.focusMeasured = 'true'
+    // The empty spans Radix puts at both ends of the body while a dialog is open, so that
+    // the focus can be caught there: a modal dialog keeps the focus inside, but a dialog
+    // shown open and not modal in each theme panel (the Variants story of the dialog) lets
+    // Tab reach them. They are not an element of the story.
+    if (element.hasAttribute('data-radix-focus-guard')) {
+      return { name: 'focus guard', visible: true, reason: '', guard: true }
+    }
     // A browser scrolls the focused element into view in its scrolling ancestors; headless
     // Chromium does not always do it, so the test does it the same way.
     element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -168,6 +175,7 @@ async function tabThrough(
     await page.keyboard.press('Tab')
     const focus = await measureFocus(page)
     if (!focus) break
+    if (focus.guard) continue
     measured += 1
     if (!focus.visible) unseen.push(`${where}: ${focus.name}: ${focus.reason}`)
   }
