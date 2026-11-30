@@ -133,12 +133,14 @@ test('the submit button cannot be pressed again while the form is sent', async (
   await user.type(tonnage, '12')
 
   await user.click(save)
-  expect(save).toBeDisabled()
+  expect(save).toHaveAttribute('aria-disabled', 'true')
   expect(save).toHaveAttribute('aria-busy', 'true')
+  expect(save).toHaveFocus()
   await user.click(save)
+  await user.type(tonnage, '{Enter}')
 
   resolve?.()
-  await vi.waitFor(() => expect(save).toBeEnabled())
+  await vi.waitFor(() => expect(save).not.toHaveAttribute('aria-disabled'))
   expect(onSubmit).toHaveBeenCalledOnce()
   expect(onSubmit.mock.calls[0]?.[0].value).toEqual({ name: 'Hold 1', tonnage: '12' })
 })
