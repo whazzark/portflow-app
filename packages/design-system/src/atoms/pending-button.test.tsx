@@ -115,3 +115,13 @@ test('a pending button shows a spinner that assistive technologies do not read',
 
   expect(screen.getByRole('button', { name: 'Save' }).querySelector('svg')).toBeNull()
 })
+
+// Opacity dims what an element draws, its focus ring included: a pending button keeps
+// the focus, so it is dimmed only while it does not show it.
+test('a pending button is dimmed, except while it shows the keyboard focus', () => {
+  render(<PendingButton pending>Save</PendingButton>)
+
+  const button = screen.getByRole('button', { name: 'Save' })
+  expect(button).toHaveClass('aria-disabled:not-focus-visible:opacity-50')
+  expect(button).not.toHaveClass('aria-disabled:opacity-50')
+})
