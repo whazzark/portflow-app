@@ -13,7 +13,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive'] as const
+const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const
 
 /** Each variant at rest, while its action runs, and disabled for another reason. */
 function AllVariants() {
