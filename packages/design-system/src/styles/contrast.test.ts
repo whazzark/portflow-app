@@ -63,15 +63,29 @@ const THEME_PAIRS: [Theme, string, string, number][] = [
 
 /*
  * In the dark theme an input, a select, an outlined button and the active tab are filled
- * with `bg-input/30`: 30% of border-strong over the ground they sit on. The placeholder
- * of an input is text-muted on that fill.
+ * with `bg-input/NN`: NN% of border-strong over the ground they sit on, more when
+ * hovered. The placeholder (text-muted) and the value or label (text) are drawn on that
+ * fill. Every alpha an atom gives it, at rest or in a state, is read from the atoms.
  */
-const INPUT_FILL_ALPHA = 0.3
+const ATOMS = new URL('../atoms/', import.meta.url)
+
+const INPUT_FILL = /(?<![\w-])dark:(?:[^\s'"`:]+:)*bg-input\/(\d+)/g
+
+const INPUT_FILL_ALPHAS = [
+  ...new Set(
+    readdirSync(ATOMS, { encoding: 'utf8' })
+      .filter((path) => /\.tsx$/.test(path) && !/\.(test|stories)\.tsx$/.test(path))
+      .flatMap((path) => [...readFileSync(new URL(path, ATOMS), 'utf8').matchAll(INPUT_FILL)])
+      .map(([, percent = '']) => Number(percent)),
+  ),
+].toSorted((a, b) => a - b)
 
 /** [foreground, ground under the fill, minimum ratio], in the dark theme. */
 const DARK_INPUT_PAIRS: [string, string, number][] = [
   ['text-muted', 'background', TEXT],
   ['text-muted', 'surface', TEXT],
+  ['text', 'background', TEXT],
+  ['text', 'surface', TEXT],
 ]
 
 /*
@@ -158,21 +172,28 @@ test.each(THEME_PAIRS)(
   },
 )
 
-test.each(DARK_INPUT_PAIRS)(
-  'the dark theme: %s on the input fill over %s reaches %s:1',
-  (foreground, ground, minimum) => {
-    const values = colours('dark')
-    const fg = values.get(foreground)
-    const fill = values.get('border-strong')
-    const under = values.get(ground)
-    expect(fg, `--${foreground} in dark`).toBeDefined()
-    expect(fill, '--border-strong in dark').toBeDefined()
-    expect(under, `--${ground} in dark`).toBeDefined()
-    const ratio = contrast(fg ?? '', blend(fill ?? '', INPUT_FILL_ALPHA, under ?? ''))
-    console.info(`dark\t${foreground} on input fill over ${ground}\t${ratio.toFixed(2)}:1`)
-    expect(ratio).toBeGreaterThanOrEqual(minimum)
-  },
-)
+test('the atoms fill a dark control with bg-input', () => {
+  expect(INPUT_FILL_ALPHAS.length).toBeGreaterThan(0)
+})
+
+describe.each(INPUT_FILL_ALPHAS)('the dark theme, a control filled with bg-input/%s', (percent) => {
+  const values = colours('dark')
+
+  test.each(DARK_INPUT_PAIRS)(
+    '%s on the fill over %s reaches %s:1',
+    (foreground, ground, minimum) => {
+      const fg = values.get(foreground)
+      const fill = values.get('border-strong')
+      const under = values.get(ground)
+      expect(fg, `--${foreground} in dark`).toBeDefined()
+      expect(fill, '--border-strong in dark').toBeDefined()
+      expect(under, `--${ground} in dark`).toBeDefined()
+      const ratio = contrast(fg ?? '', blend(fill ?? '', percent / 100, under ?? ''))
+      console.info(`dark\t${foreground} on input/${percent} over ${ground}\t${ratio.toFixed(2)}:1`)
+      expect(ratio).toBeGreaterThanOrEqual(minimum)
+    },
+  )
+})
 
 describe.each(THEMES)('the %s theme, hovered', (theme) => {
   const values = colours(theme)
