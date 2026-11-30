@@ -128,8 +128,8 @@ focus ring and error border 3:1. `src/styles/contrast.test.ts` measures each pai
 components draw (a new colour adds its pairs there), the pairs of one theme only (the
 borderless `secondary` fill on the page in `contrast`), the placeholder and the value on
 every `bg-input/NN` fill the atoms give a dark control (read from the atoms: 30% at rest,
-35% hovered), and the label of a hovered destructive button on its `bg-destructive/90`
-fill; it refuses a ring drawn with an alpha, which would blend below 3:1.
+35% hovered), and the label of a hovered primary or destructive button on its
+`bg-primary/90` or `bg-destructive/90` fill; it refuses a ring drawn with an alpha, which would blend below 3:1.
 
 ## Components
 
@@ -138,6 +138,11 @@ fill; it refuses a ring drawn with an alpha, which would blend below 3:1.
 | Atoms | `button`, `pending-button`, `input`, `label`, `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `responsive-table`, `tabs`, `tooltip`, `loading-state`, `empty-state`, `error-state` |
 | Molecules | `form/` (`use-app-form`: `useAppForm` and its field family, ADR 0021) |
 | Templates | `page-layout`, `office-layout`, `field-layout` |
+
+**Button.** Every variant draws its focus ring with a `background` halo
+(`ring-offset-2 ring-offset-background`): the ring is the colour of the primary fill, and
+`destructive` on a destructive button, so without it the ring would merge with the fill.
+It takes `outline-hidden`, which forced colours paint where they drop the ring.
 
 **Toasts.** The `Toaster` turns on Sonner's rich colours and binds them to the tokens:
 a success, an error, a warning and an information are filled with `success`, `danger`,
