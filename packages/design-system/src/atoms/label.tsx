@@ -12,7 +12,14 @@ function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimiti
         // A control inside the label sits on its first line, not in the middle of all its
         // lines: the 16px checkbox, 2px down, is centred on the 20px line.
         '*:data-[slot=checkbox]:mt-0.5',
-        'group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
+        // Disabled, the text dims to half: when the control is inside the label, after it
+        // (`peer`), in a disabled group, or when the label says so (`data-disabled`), as a
+        // label before its control cannot see it. The colour, not the opacity: a control
+        // inside the label dims itself, and an opacity would dim it twice.
+        'has-disabled:cursor-not-allowed has-disabled:text-current/50',
+        'peer-disabled:cursor-not-allowed peer-disabled:text-current/50',
+        'data-[disabled=true]:cursor-not-allowed data-[disabled=true]:text-current/50',
+        'group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:text-current/50',
         className,
       )}
       {...props}
