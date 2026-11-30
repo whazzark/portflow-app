@@ -204,7 +204,7 @@ for (const theme of ['light', 'dark'] as const) {
     const unseen: string[] = []
 
     await page.goto(
-      `${STORYBOOK_URL}/iframe.html?id=atoms-dialog--default&viewMode=story&globals=theme:${theme}`,
+      `${STORYBOOK_URL}/iframe.html?id=atoms-dialog--modal&viewMode=story&globals=theme:${theme}`,
     )
     await page.getByRole('button', { name: 'Close the hold' }).focus()
     await page.keyboard.press('Enter')
