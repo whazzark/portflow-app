@@ -49,8 +49,8 @@ again. When the two differ, the code is right.
   the dark theme stays calm, with muted fills and dark text, never neon. Every text pair
   reaches 4.5:1 and every control border and focus ring 3:1, in both themes.
 - **Type.** The system typeface of the device, no web font to load on a weak network.
-  Eight roles, each with its size, line height and weight: \`page-title\`,
-  \`task-title\` and \`section-title\` (semibold); \`body\` and \`control\` (regular)
+  Seven roles, each with its size, line height and weight: \`page-title\` and
+  \`section-title\` (semibold); \`body\` and \`control\` (regular)
   and \`label\` (medium), 14px; \`caption\` (regular) and \`badge\` (medium), 12px.
 - **Shape.** Small radii by role (\`item\` 4px, \`control\` and \`overlay\` 6px, \`card\`
   8px, \`pill\` for badges), hairline borders between rows, soft shadows only on what

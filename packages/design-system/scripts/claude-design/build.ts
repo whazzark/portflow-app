@@ -186,7 +186,6 @@ function typeTokens(values: Map<string, string>) {
         family: 'sans',
         styles: [
           role('page-title', 'text-page-title: the title of a page (h1).'),
-          role('task-title', 'text-task-title: the title of a task (h1).'),
           role(
             'section-title',
             'text-section-title: the title of a section, an empty state or a dialog.',
@@ -209,7 +208,7 @@ function typeTokens(values: Map<string, string>) {
         family: 'sans',
         styles: [
           raw('2xl', 600, 'use text-page-title.'),
-          raw('xl', 600, 'use text-task-title.'),
+          raw('xl', 600, 'use text-page-title.'),
           raw('lg', 600, 'use text-section-title.'),
           raw('base', 400, 'use text-body or text-control.'),
           raw('sm', 400, 'use text-body, text-control or text-label.'),
