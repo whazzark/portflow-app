@@ -1,5 +1,5 @@
 name: Style
-description: A change to the visual layer of the design system (tokens, themes, densities, the look of its components), with no change in product behaviour.
+description: A change to the visual layer of the design system (tokens, themes, the look of its components), with no change in product behaviour.
 labels: ["style"]
 body:
   - type: markdown
@@ -11,7 +11,7 @@ body:
     id: subject
     attributes:
       label: Component or tokens
-      description: The atom, molecule or template, or the tokens, themes or densities concerned.
+      description: The atom, molecule or template, or the tokens or themes concerned.
       placeholder: "atoms/button"
     validations:
       required: true
@@ -28,14 +28,6 @@ body:
       options:
         - label: light
         - label: dark
-        - label: contrast
-  - type: checkboxes
-    id: densities
-    attributes:
-      label: Densities to look at
-      options:
-        - label: office
-        - label: field
   - type: checkboxes
     id: widths
     attributes:

@@ -6,7 +6,9 @@ Changed by ADR 0019: the tokens, atoms, molecules and templates are in the works
 `packages/design-system`, not in `apps/web/src/shared/`; Storybook shows them, and the
 design system in Claude Design is generated from that package. Changed by ADR 0021: a
 component built on one shadcn/ui primitive, or on plain elements, is an atom; a molecule
-assembles several primitives. The text below is kept as it was decided.
+assembles several primitives. Superseded in part by ADR 0022: one density (the former
+office one) and two themes (light, dark); no high-contrast theme, no field density. The
+text below is kept as it was decided.
 
 Completes ADR 0004, which chooses shadcn/ui and a feature-sliced structure without
 saying how components are layered or where the visual language is decided.

@@ -52,14 +52,14 @@
   --color-destructive-foreground: var(--danger-text);
   --color-input: var(--border-strong);
 
-  /* Densities. */
+  /* The sizes of the controls. */
   --spacing-control: var(--control-height);
   --spacing-control-x: var(--control-padding-x);
   --spacing-cell: var(--cell-padding-y);
   /* Around a control smaller than the control height (a checkbox): its hit area. */
   --spacing-hit: calc((var(--control-height) - 1rem) / 2);
 
-  /* Type that follows the density: body text, the value of a control, a label. */
+  /* The type of body text, the value of a control, a label, set in `tokens.css`. */
   --text-body: var(--type-body-size);
   --text-body--line-height: var(--type-body-line-height);
   --text-body--font-weight: 400;
@@ -94,9 +94,6 @@
   --text-page-title: 1.5rem;
   --text-page-title--line-height: 2rem;
   --text-page-title--font-weight: 600;
-  --text-task-title: 1.25rem;
-  --text-task-title--line-height: 1.75rem;
-  --text-task-title--font-weight: 600;
   --text-section-title: 1.125rem;
   --text-section-title--line-height: 1.75rem;
   --text-section-title--font-weight: 600;
