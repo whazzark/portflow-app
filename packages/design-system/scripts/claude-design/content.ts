@@ -97,9 +97,13 @@ The action of a screen: it does something, where a link goes somewhere.
 
 - \`variant\`: \`default\` (the main action, one per area), \`secondary\`, \`outline\`, \`ghost\`
   (toolbars, navigation), \`destructive\` (an action that deletes), \`link\`.
-- \`size\`: \`default\` is the height of a control (36px); \`sm\`, \`lg\` and the
-  \`icon\` sizes beside it.
+- \`size\`: \`default\` is the height of a control (36px), its label 14px; \`icon\` is a
+  square of the same height, named by its \`aria-label\`.
 - \`asChild\` renders the child element (a router link) with the look of a button.
+- On a filled button (\`default\`, \`destructive\`), the focus ring is set apart from the
+  fill by a halo of the page colour.
+- A label longer than its room ends with an ellipsis: wrap such a button in a \`Tooltip\`
+  that gives the whole label.
 - A disabled button says why next to it, and how to unblock it.
 `,
     `h('div', { className: 'flex flex-wrap gap-2' },
@@ -133,15 +137,24 @@ pending state of its request.
     56,
     `# Badge
 
-A short status next to a datum: open, planned, refused.
+A short status next to a datum: active, planned, refused.
 
-- \`variant\`: \`default\`, \`secondary\` (a neutral status), \`destructive\` (a refusal or
-  an error), \`outline\` (a closed or archived item).
+- \`variant\`: \`default\`, \`secondary\` (a neutral status), \`success\` (a state that
+  is fine: available, done), \`warning\` (a state that needs attention: suspended,
+  late), \`info\` (a neutral state under way), \`destructive\` (a refusal or an error),
+  \`outline\` (a closed or archived item).
+- \`success\`, \`warning\` and \`info\` are filled with their state token, the text in its
+  \`-text\` token, as the toasts of the same state.
+- \`text-badge\` and \`rounded-pill\`: 12px, medium.
 - Words, never colour alone: the label says the status.
+- Never a link, never focusable: nothing changes on hover or focus.
 `,
     `h('div', { className: 'flex flex-wrap gap-2' },
-      h(P.Badge, null, 'Open'),
+      h(P.Badge, null, 'Active'),
       h(P.Badge, { variant: 'secondary' }, 'Planned'),
+      h(P.Badge, { variant: 'success' }, 'Available'),
+      h(P.Badge, { variant: 'warning' }, 'Suspended'),
+      h(P.Badge, { variant: 'info' }, 'In progress'),
       h(P.Badge, { variant: 'destructive' }, 'Refused'),
       h(P.Badge, { variant: 'outline' }, 'Closed'))`,
   ),

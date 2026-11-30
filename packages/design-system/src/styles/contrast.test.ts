@@ -28,6 +28,8 @@ const PAIRS: [string, string, number][] = [
   ['primary', 'surface', TEXT],
   ['primary-text', 'primary', TEXT],
   ['secondary-text', 'secondary', TEXT],
+  // A hovered secondary button is filled with `border`.
+  ['secondary-text', 'border', TEXT],
   ['danger-text', 'danger', TEXT],
   ['success-text', 'success', TEXT],
   ['warning-text', 'warning', TEXT],
@@ -83,13 +85,16 @@ const DARK_INPUT_PAIRS: [string, string, number][] = [
 ]
 
 /*
- * A hovered destructive button is filled with `bg-destructive/90`: 90% of danger over
- * the ground it sits on. Its label stays danger-text.
+ * A hovered primary or destructive button is filled with `bg-primary/90` or
+ * `bg-destructive/90`: 90% of its colour over the ground it sits on. Its label stays
+ * primary-text or danger-text.
  */
 const HOVER_FILL_ALPHA = 0.9
 
 /** [foreground, fill, ground under the fill, minimum ratio], in every theme. */
 const HOVER_PAIRS: [string, string, string, number][] = [
+  ['primary-text', 'primary', 'background', TEXT],
+  ['primary-text', 'primary', 'surface', TEXT],
   ['danger-text', 'danger', 'background', TEXT],
   ['danger-text', 'danger', 'surface', TEXT],
 ]

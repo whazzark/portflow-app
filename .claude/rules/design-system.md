@@ -142,8 +142,9 @@ those of Tailwind, unchanged.
 focus ring and error border 3:1. `src/styles/contrast.test.ts` measures each pair the
 components draw (a new colour adds its pairs there), the placeholder and the value on
 every `bg-input/NN` fill the atoms give a dark control (read from the atoms: 30% at rest,
-35% hovered), and the label of a hovered destructive button on its `bg-destructive/90`
-fill; it refuses a ring drawn with an alpha, which would blend below 3:1.
+35% hovered), and the label of a hovered primary or destructive button on its
+`bg-primary/90` or `bg-destructive/90` fill; it refuses a ring drawn with an alpha, which
+would blend below 3:1.
 
 ## Components
 
@@ -152,6 +153,15 @@ fill; it refuses a ring drawn with an alpha, which would blend below 3:1.
 | Atoms | `button`, `pending-button`, `input`, `label`, `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `responsive-table`, `tabs`, `tooltip`, `loading-state`, `empty-state`, `error-state` |
 | Molecules | `form/` (`use-app-form`: `useAppForm` and its field family, ADR 0021) |
 | Templates | `page-layout`, `office-layout` |
+
+**Button.** A filled button, `default` and `destructive`, draws its focus ring with a
+`background` halo (`ring-offset-2 ring-offset-background`): the ring is the colour of the
+primary fill, and `destructive` on a destructive button, so without it the ring would
+merge with the fill. The other variants draw it with no halo. Every variant takes
+`outline-hidden`, which forced colours paint where they drop the ring. A label longer than
+its room is truncated (`max-w-full`, its text in a `truncate` span; with `asChild` the
+child truncates its own text): an atom imports no other atom, so the screen wraps such a
+button in a `Tooltip` that gives the whole label.
 
 **Toasts.** The `Toaster` turns on Sonner's rich colours and binds them to the tokens:
 a success, an error, a warning and an information are filled with `success`, `danger`,

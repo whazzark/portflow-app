@@ -26,3 +26,159 @@ test('a disabled button cannot be pressed', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Save' }))
   expect(onClick).not.toHaveBeenCalled()
 })
+
+// The label takes the type of a control, not the raw scale; the corners and the shadow
+// are those of a control.
+test.each(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const)(
+  'a %s button takes the type and the corners of a control',
+  (variant) => {
+    render(<Button variant={variant}>Save</Button>)
+
+    const button = screen.getByRole('button', { name: 'Save' })
+    expect(button).toHaveClass('text-label', 'rounded-control')
+    expect(button).not.toHaveClass('text-sm', 'font-medium', 'rounded-md')
+  },
+)
+
+test('an outlined button takes the shadow of a control', () => {
+  render(<Button variant="outline">Cancel</Button>)
+
+  const button = screen.getByRole('button', { name: 'Cancel' })
+  expect(button).toHaveClass('shadow-control')
+  expect(button).not.toHaveClass('shadow-xs')
+})
+
+test('a button with an icon keeps the padding of the density', () => {
+  render(
+    <Button>
+      <svg aria-hidden />
+      Save
+    </Button>,
+  )
+
+  expect(screen.getByRole('button', { name: 'Save' }).className).not.toMatch(/has-\[>svg\]:px-/)
+})
+
+// Forced colours drop the ring, a shadow: a transparent outline is what they paint.
+test.each(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const)(
+  'the focus ring of a %s button shows in forced colours',
+  (variant) => {
+    render(<Button variant={variant}>Save</Button>)
+
+    const button = screen.getByRole('button', { name: 'Save' })
+    expect(button).toHaveClass('focus-visible:ring-3', 'outline-hidden')
+    expect(button).not.toHaveClass('outline-none')
+  },
+)
+
+// The ring is drawn in `ring`, the colour of the primary fill, and in `destructive` on a
+// destructive button: on those fills a halo of the page colour sets it apart.
+test.each(['default', 'destructive'] as const)(
+  'the focus ring of a %s button stands apart from its fill',
+  (variant) => {
+    render(<Button variant={variant}>Save</Button>)
+
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveClass(
+      'focus-visible:ring-offset-2',
+      'focus-visible:ring-offset-background',
+    )
+  },
+)
+
+// The other variants have no fill of the ring's colour: their ring sits on the page.
+test.each(['secondary', 'outline', 'ghost', 'link'] as const)(
+  'the focus ring of a %s button has no halo',
+  (variant) => {
+    render(<Button variant={variant}>Save</Button>)
+
+    expect(screen.getByRole('button', { name: 'Save' }).className).not.toMatch(/ring-offset/)
+  },
+)
+
+// The border of a control reaches 3:1 against the page in every theme: `border-input`
+// (border-strong), not the hairline `border` it took outside the dark theme.
+test('an outlined button draws its border in the colour of a control in every theme', () => {
+  render(<Button variant="outline">Cancel</Button>)
+
+  const button = screen.getByRole('button', { name: 'Cancel' })
+  expect(button).toHaveClass('border', 'border-input')
+  expect(button).not.toHaveClass('dark:border-input')
+})
+
+// The fill of a secondary button barely stands apart from the page (1.17:1 in light,
+// 1.76:1 in dark): the border of a control draws its edge.
+test('a secondary button draws its border in the colour of a control', () => {
+  render(<Button variant="secondary">Export</Button>)
+
+  expect(screen.getByRole('button', { name: 'Export' })).toHaveClass('border', 'border-input')
+})
+
+// At half its alpha the dark hover of a ghost button barely shows (1.05 to 1.09:1): it
+// takes the full `accent`, as in the light theme.
+test('a ghost button hovers in the full accent in every theme', () => {
+  render(<Button variant="ghost">Filter</Button>)
+
+  const button = screen.getByRole('button', { name: 'Filter' })
+  expect(button).toHaveClass('hover:bg-accent')
+  expect(button.className).not.toMatch(/bg-accent\/\d+/)
+})
+
+// At 80% of its fill over the page, a hovered secondary button barely changed (1.03:1 in
+// light): it darkens to the `border` fill instead.
+test('a hovered secondary button darkens to the border fill', () => {
+  render(<Button variant="secondary">Export</Button>)
+
+  const button = screen.getByRole('button', { name: 'Export' })
+  expect(button).toHaveClass('hover:bg-border')
+  expect(button.className).not.toMatch(/bg-secondary\/\d+/)
+})
+
+// A label longer than the room it has ends with an ellipsis: the text sits in a span that
+// truncates, the button never grows past its container, and its name stays whole.
+test('a button truncates a long label and keeps its whole name', () => {
+  const label = 'Export the weighings of the discharge as a spreadsheet'
+  render(
+    <Button>
+      <svg aria-hidden />
+      {label}
+    </Button>,
+  )
+
+  const button = screen.getByRole('button', { name: label })
+  expect(button).toHaveClass('max-w-full')
+  const text = screen.getByText(label)
+  expect(text.tagName).toBe('SPAN')
+  expect(text).toHaveClass('truncate')
+  expect(button.querySelector('svg')?.parentElement).toBe(button)
+})
+
+test('an icon button is named by its aria-label and is as high as it is wide', () => {
+  render(
+    <Button size="icon" aria-label="Close">
+      <svg aria-hidden />
+    </Button>,
+  )
+
+  expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('size-control')
+})
+
+test('a button rendered as its child keeps the role of the child and the look of a button', () => {
+  render(
+    <Button asChild variant="outline">
+      <a href="/">Back to the home page</a>
+    </Button>,
+  )
+
+  const link = screen.getByRole('link', { name: 'Back to the home page' })
+  expect(link).toHaveClass('h-control', 'border-input')
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+})
+
+// A hover fades its colours; the focus ring shows at once, and nothing else is animated.
+test('a button fades only its colours, never its focus ring', () => {
+  render(<Button>Save</Button>)
+
+  const button = screen.getByRole('button', { name: 'Save' })
+  expect(button).toHaveClass('transition-colors')
+  expect(button).not.toHaveClass('transition-all')
+})
