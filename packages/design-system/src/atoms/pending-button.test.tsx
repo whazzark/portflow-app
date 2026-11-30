@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { FormEvent } from 'react'
 import { expect, test, vi } from 'vitest'
 
 import { PendingButton } from '@portflow/design-system/atoms/pending-button'
@@ -28,7 +29,7 @@ test('a button keeps the focus when it becomes pending', async () => {
 
 test('pressing a pending button does nothing, with the mouse or the keyboard', async () => {
   const user = userEvent.setup()
-  const onClick = vi.fn()
+  const onClick = vi.fn<() => void>()
   render(
     <PendingButton pending onClick={onClick}>
       Save
@@ -43,9 +44,11 @@ test('pressing a pending button does nothing, with the mouse or the keyboard', a
 
 test('a pending submit button does not send its form again, nor does Enter in a field', async () => {
   const user = userEvent.setup()
-  const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault())
+  const onSubmit = vi.fn<(event: FormEvent<HTMLFormElement>) => void>((event) =>
+    event.preventDefault(),
+  )
   render(
-    <form aria-label="Hold" onSubmit={(event) => onSubmit(event.nativeEvent as SubmitEvent)}>
+    <form aria-label="Hold" onSubmit={onSubmit}>
       <input aria-label="Name" />
       <PendingButton type="submit" pending>
         Save
@@ -61,7 +64,7 @@ test('a pending submit button does not send its form again, nor does Enter in a 
 
 test('a button that is not pending calls its action when pressed', async () => {
   const user = userEvent.setup()
-  const onClick = vi.fn()
+  const onClick = vi.fn<() => void>()
   render(
     <PendingButton pending={false} onClick={onClick}>
       Save
