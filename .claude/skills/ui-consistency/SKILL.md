@@ -18,7 +18,7 @@ and a document differ, the document is right.
 
 | Source | What it holds |
 |---|---|
-| `.claude/rules/design-system.md` | The tokens and their use, the components of each level, the densities |
+| `.claude/rules/design-system.md` | The tokens and their use, the themes and the density, the components of each level |
 | The guidelines of the components | The use of each component, template and toast: `packages/design-system/scripts/claude-design/content.ts`, which is the brand book (`project/README.md`) and the guideline of each component in the Portflow design system of Claude Design |
 | `.claude/rules/frontend.md` | Sections Design system, Components, Forms, Mock-up, Responsive, UX rules |
 | `CONTEXT.md` | The terms of each bounded context |
@@ -51,8 +51,8 @@ the target shows or does; a point that does not apply (a screen with no form) is
 | # | Check | Rule in |
 |---|---|---|
 | 1 | **Components and tokens.** Only the components of `@portflow/design-system`, and only its semantic tokens: no raw colour, spacing or font size where a token or a step of the scale exists, no atom drawn by hand or edited for one screen. On a mock-up: every element is a component of the Portflow design system | `.claude/rules/design-system.md` (Tokens, Components); `.claude/rules/frontend.md` (Design system); the brand book (Principles) |
-| 2 | **Layout.** The template matches where the screen is used: `OfficeLayout` for the office, `FieldLayout` for the quay, `PageLayout` for technical pages and the states of a route. The screen does not rebuild what its template carries | The guidelines of `PageLayout`, `OfficeLayout`, `FieldLayout` and the brand book (Layouts); `.claude/rules/frontend.md` (Responsive); for a mock-up, the actor and context of the brief |
-| 3 | **Actions.** One main action per area (`Button` `default`), an action that deletes as `destructive`, the actions of a field task at the bottom of the screen; a disabled action says why and how to unblock it | The guidelines of `Button` and `FieldLayout`; `.claude/rules/frontend.md` (UX rules) |
+| 2 | **Layout.** The template matches where the screen is used: `OfficeLayout` for the screens of the application, `PageLayout` for technical pages and the states of a route. The screen does not rebuild what its template carries | The guidelines of `PageLayout`, `OfficeLayout` and the brand book (Layouts); `.claude/rules/frontend.md` (Responsive); for a mock-up, the actor and context of the brief |
+| 3 | **Actions.** One main action per area (`Button` `default`), an action that deletes as `destructive`; a disabled action says why and how to unblock it | The guideline of `Button`; `.claude/rules/frontend.md` (UX rules) |
 | 4 | **States.** Every list or page that reads data shows its loading, empty and error states (`LoadingState`, `EmptyState`, `ErrorState`), each with a way out: the action that fills an empty list, a way to try again | The guidelines of `LoadingState`, `EmptyState`, `ErrorState` and the brand book (Principles); `.claude/rules/frontend.md` (UX rules) |
 | 5 | **Forms.** Built with `useAppForm` and its field family; a `PendingButton` (or the submit button of the form) while it is sent; a success toast after; an error under its field, a toast only for an error no field can show | `.claude/rules/frontend.md` (Forms); the guidelines of `Form`, `PendingButton` and `Toaster` |
 | 6 | **Corrections.** An undo toast (`showUndoToast`) rather than a confirmation dialog | The guidelines of `Toaster` and `Dialog`; `.claude/rules/frontend.md` (UX rules) |

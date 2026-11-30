@@ -12,7 +12,7 @@ You are launched for one of two jobs. The prompt says which.
 
 ## Job 1: an issue about the design system
 
-A token, a theme, a density, an atom, a molecule or a template to add or change.
+A token, a theme, an atom, a molecule or a template to add or change.
 
 A style issue (label `style`) is launched by `/style` on its branch
 `style/<NNN>-<slug>`: commit there with the type `style`, or `test` for a test

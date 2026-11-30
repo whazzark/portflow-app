@@ -13,8 +13,8 @@ export type ComponentCard = {
 export const README = `# Portflow
 
 The design system of Portflow, the bulk discharge management of a port site: one set of
-tokens and components for the office screens (dense tables, keyboard) and the field
-screens (tablets and phones, gloves, sunlight).
+tokens and components for screens used at a computer, indoors, with a mouse and a
+keyboard (dense tables).
 
 This system is generated from the code, \`packages/design-system\` of the repository
 (ADR 0019). It is read-only here: a change is made in the code, then the system is synced
@@ -26,12 +26,11 @@ again. When the two differ, the code is right.
   \`text-muted\`, \`primary\`, \`danger\`), and the role of a type, radius or shadow
   (\`text-section-title\`, \`rounded-card\`, \`shadow-overlay\`), never a raw colour or a
   step of a scale. The raw scales stay only until every component has moved.
-- **Three themes, one set of names.** \`light\` is the default, \`dark\` for dim rooms,
-  \`contrast\` for field screens in sunlight: black on white, strong borders. A theme
-  changes values, never components.
-- **Two densities.** \`office\` (controls 36px high, dense tables) and \`field\` (every
-  control at least 44px high: touch targets with gloves). The field layout always uses
-  the field density; a coarse pointer gets it by default.
+- **Two themes, one set of names.** \`light\` is the default, \`dark\` for dim rooms.
+  A theme changes values, never components. A user who needs more contrast uses the
+  high contrast of the operating system: forced colours, which the components honour.
+- **One density.** Every user works at a computer, with a mouse and a keyboard: controls
+  36px high, dense tables.
 - **Every width.** From a phone (below 640px) to a wide screen, with no horizontal scroll
   of the page. Mobile first: the narrow form is the base, wider screens add to it. A
   dense table becomes one card per row on narrow screens.
@@ -48,27 +47,23 @@ again. When the two differ, the code is right.
   and ochre only for danger, success and warning; a teal cyan for neutral information,
   never read as an action. The light theme keeps the state fills clear with white text;
   the dark theme stays calm, with muted fills and dark text, never neon. Every text pair
-  reaches 4.5:1 and every control border and focus ring 3:1, in the three themes.
+  reaches 4.5:1 and every control border and focus ring 3:1, in both themes.
 - **Type.** The system typeface of the device, no web font to load on a weak network.
-  Eight roles, each with its size, line height and weight: \`page-title\`,
-  \`task-title\` and \`section-title\` (semibold); \`body\` and \`control\` (regular)
-  and \`label\` (medium), 14px in the office density and 16px in the field density;
-  \`badge\` (medium), 12px in the office density and 14px in the field density;
-  \`caption\` (regular), 12px.
+  Seven roles, each with its size, line height and weight: \`page-title\` and
+  \`section-title\` (semibold); \`body\` and \`control\` (regular)
+  and \`label\` (medium), 14px; \`caption\` (regular) and \`badge\` (medium), 12px.
 - **Shape.** Small radii by role (\`item\` 4px, \`control\` and \`overlay\` 6px, \`card\`
   8px, \`pill\` for badges), hairline borders between rows, soft shadows only on what
   stands above the page (\`control\`, \`raised\`, \`overlay\`, \`dialog\`), in the
   shadow colour of the theme: darker in \`dark\`, so that they show on a dark page.
-- **Spacing.** The 4px scale of Tailwind. Control heights and table row padding come
-  from the density.
+- **Spacing.** The 4px scale of Tailwind. Control heights and table row padding are
+  tokens.
 
 ## Layouts
 
 - **Page layout**: one centred column, for technical pages and the states of a route.
 - **Office layout**: a navigation and the content; the navigation is a bar above the
   content below 1024px, a column on the left from 1024px.
-- **Field layout**: one task per screen, its title on top, its actions pinned at the
-  bottom.
 
 ## Iconography
 
@@ -102,8 +97,8 @@ The action of a screen: it does something, where a link goes somewhere.
 
 - \`variant\`: \`default\` (the main action, one per area), \`secondary\`, \`outline\`, \`ghost\`
   (toolbars, navigation), \`destructive\` (an action that deletes), \`link\`.
-- \`size\`: \`default\` follows the density (36px office, 44px field); \`sm\`, \`lg\` and the
-  \`icon\` sizes are for office screens only.
+- \`size\`: \`default\` is the height of a control (36px); \`sm\`, \`lg\` and the
+  \`icon\` sizes beside it.
 - \`asChild\` renders the child element (a router link) with the look of a button.
 - A disabled button says why next to it, and how to unblock it.
 `,
@@ -146,8 +141,7 @@ A short status next to a datum: open, planned, refused.
   \`outline\` (a closed or archived item).
 - \`success\`, \`warning\` and \`info\` are filled with their state token, the text in its
   \`-text\` token, as the toasts of the same state.
-- \`text-badge\` and \`rounded-pill\`: 12px in the office density, 14px in the field
-  density.
+- \`text-badge\` and \`rounded-pill\`: 12px, medium.
 - Words, never colour alone: the label says the status.
 - Never a link, never focusable: nothing changes on hover or focus.
 `,
@@ -168,7 +162,7 @@ A short status next to a datum: open, planned, refused.
 
 A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
 
-- Its height follows the density. \`aria-invalid\` shows an error; the message is a text
+- Its height is that of a control. \`aria-invalid\` shows an error; the message is a text
   next to it, never the colour alone.
 - \`inputMode="decimal"\` for weights, so that a phone opens its number keyboard.
 `,
@@ -335,7 +329,7 @@ result of an action, or a piece of information, without stopping the user.
   on the surface, their action in \`primary\`. The colour never says the message alone:
   the icon and the text do too.
 - **Shape**: a toast floats (\`rounded-overlay\`, \`shadow-overlay\`); its text is
-  \`text-body\` and its action \`text-label\`, so both follow the density.
+  \`text-body\` and its action \`text-label\`.
 `,
     `(function () {
       setTimeout(function () {
@@ -377,7 +371,7 @@ Views of the same subject, one shown at a time.
     200,
     `# Table
 
-A table of data, named by its caption. Its rows follow the density.
+A table of data, named by its caption. Its rows take the padding of a cell.
 
 - Parts: \`Table\`, \`TableCaption\`, \`TableHeader\`, \`TableBody\`, \`TableFooter\`,
   \`TableRow\`, \`TableHead\`, \`TableCell\`. A header of a row is a \`TableHead\` with
@@ -532,32 +526,6 @@ The layout of the office screens: a navigation and the content.
         h(P.EmptyState, null,
           h(P.EmptyStateTitle, null, 'No vessel yet'),
           h(P.EmptyStateActions, null, h(P.Button, null, 'Announce a vessel')))))`,
-  ),
-  card(
-    'FieldLayout',
-    'Templates',
-    400,
-    `# FieldLayout
-
-The layout of the field screens: one task per screen, its actions pinned at the bottom.
-
-- Parts: \`FieldLayout\` (sets the field density: every control at least 44px),
-  \`FieldLayoutHeader\`, \`FieldLayoutTitle\` (the task, an \`h1\`), \`FieldLayoutContent\`
-  (the \`main\`), \`FieldLayoutActions\`.
-- One task: no navigation inside the screen, no second form.
-`,
-    `h(P.FieldLayout, { className: 'min-h-0' },
-      h(P.FieldLayoutHeader, null, h(P.FieldLayoutTitle, null, 'Record a weighing')),
-      h(P.FieldLayoutContent, null,
-        h('div', { className: 'flex flex-col gap-2' },
-          h(P.Label, { htmlFor: 'truck' }, 'Truck'),
-          h(P.Input, { id: 'truck', placeholder: 'Registration' })),
-        h('div', { className: 'flex flex-col gap-2' },
-          h(P.Label, { htmlFor: 'gross' }, 'Gross weight (t)'),
-          h(P.Input, { id: 'gross', inputMode: 'decimal' }))),
-      h(P.FieldLayoutActions, null,
-        h(P.Button, { variant: 'outline' }, 'Cancel'),
-        h(P.Button, null, 'Record')))`,
   ),
 ]
 

@@ -76,8 +76,7 @@ commits on the branch:
   - a table: acceptance scenario visible on screen, screen, state;
   - each screen at a phone width and at a desktop width, and the narrow form of each
     dense table;
-  - the actor and the context of use (office desktop, or field tablet or phone with
-    gloves and sunlight), which decides the template and the density;
+  - the actor and the context of use, which decides the template;
   - the labels, in English, in the terms of `CONTEXT.md`: those of the mock-ups already
     approved in `specs/` are reused, a new term gets a proposed label listed for the
     human to confirm (once merged, the mock-up is the reference for labels);
