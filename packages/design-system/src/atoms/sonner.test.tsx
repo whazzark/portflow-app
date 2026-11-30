@@ -170,3 +170,29 @@ test('a toast, its buttons and its list keep a focus outline in forced colours',
   )
   expect(item?.closest('[data-sonner-toaster]')).toHaveClass('focus:outline-hidden!')
 })
+
+test('the title and the description of a toast take the type roles', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    toast('Hold closed', { description: 'No more weighings can be recorded on it.' })
+  })
+
+  // Sonner gives the title a line height of 1.5 and the description one of 1.4: the roles
+  // carry 20px. The title keeps the weight sonner gives it, that of a label.
+  expect(await screen.findByText('Hold closed')).toHaveClass('text-label!')
+  expect(screen.getByText('No more weighings can be recorded on it.')).toHaveClass('text-body!')
+})
+
+test('the list of toasts takes the typeface of the design system', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    toast('Hold opened')
+  })
+
+  // Sonner sets its own stack of system fonts on its list, in place of `--font-sans`.
+  expect((await screen.findByText('Hold opened')).closest('[data-sonner-toaster]')).toHaveClass(
+    'font-sans!',
+  )
+})
