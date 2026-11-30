@@ -74,6 +74,18 @@ const DARK_INPUT_PAIRS: [string, string, number][] = [
   ['text-muted', 'surface', TEXT],
 ]
 
+/*
+ * A hovered destructive button is filled with `bg-destructive/90`: 90% of danger over
+ * the ground it sits on. Its label stays danger-text.
+ */
+const HOVER_FILL_ALPHA = 0.9
+
+/** [foreground, fill, ground under the fill, minimum ratio], in every theme. */
+const HOVER_PAIRS: [string, string, string, number][] = [
+  ['danger-text', 'danger', 'background', TEXT],
+  ['danger-text', 'danger', 'surface', TEXT],
+]
+
 /** The colours a theme declares, the light ones under the dark and contrast ones. */
 function colours(theme: Theme): Map<string, string> {
   const blocks = [...TOKENS.matchAll(/([^{}]+)\{([^}]*)\}/g)]
@@ -161,6 +173,25 @@ test.each(DARK_INPUT_PAIRS)(
     expect(ratio).toBeGreaterThanOrEqual(minimum)
   },
 )
+
+describe.each(THEMES)('the %s theme, hovered', (theme) => {
+  const values = colours(theme)
+
+  test.each(HOVER_PAIRS)(
+    '%s on %s at 90%% over %s reaches %s:1',
+    (foreground, fill, ground, minimum) => {
+      const fg = values.get(foreground)
+      const top = values.get(fill)
+      const under = values.get(ground)
+      expect(fg, `--${foreground} in ${theme}`).toBeDefined()
+      expect(top, `--${fill} in ${theme}`).toBeDefined()
+      expect(under, `--${ground} in ${theme}`).toBeDefined()
+      const ratio = contrast(fg ?? '', blend(top ?? '', HOVER_FILL_ALPHA, under ?? ''))
+      console.info(`${theme}\t${foreground} on ${fill} 90% over ${ground}\t${ratio.toFixed(2)}:1`)
+      expect(ratio).toBeGreaterThanOrEqual(minimum)
+    },
+  )
+})
 
 /*
  * The ratios above hold only for the tokens they name, drawn opaque. Every focus
