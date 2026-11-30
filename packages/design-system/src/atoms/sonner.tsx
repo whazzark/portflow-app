@@ -65,6 +65,10 @@ const COLOURED_ACTION = [
 ].join(' ')
 const CLASS_NAMES = {
   toast: `text-body! shadow-overlay! ${FOCUS_RING}`,
+  // Sonner sets line heights of its own (1.5 and 1.4): the roles carry 20px. The title
+  // keeps the weight sonner gives it, that of a label.
+  title: 'text-label!',
+  description: 'text-body!',
   actionButton: `h-control! rounded-control! bg-primary! px-control-x! text-label! text-primary-foreground! ${COLOURED_ACTION} ${INNER_FOCUS_RING}`,
   // Sonner turns the close button light grey on hover, whatever the colour of its text:
   // it keeps the colours of its toast instead.
@@ -91,6 +95,8 @@ export function Toaster({ className, style, toastOptions, ...props }: ToasterPro
           classNames: {
             ...toastOptions?.classNames,
             toast: cn(CLASS_NAMES.toast, toastOptions?.classNames?.toast),
+            title: cn(CLASS_NAMES.title, toastOptions?.classNames?.title),
+            description: cn(CLASS_NAMES.description, toastOptions?.classNames?.description),
             actionButton: cn(CLASS_NAMES.actionButton, toastOptions?.classNames?.actionButton),
             closeButton: cn(CLASS_NAMES.closeButton, toastOptions?.classNames?.closeButton),
           },
