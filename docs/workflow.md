@@ -66,7 +66,7 @@ A bug (issue form "Bug", label `fix`) has no spec of its own. Its branch is `fix
 ## Style
 
 A style issue (issue form "Style", label `style`) changes the visual layer of the
-design system: its tokens, themes and densities, and the look of its atoms, molecules
+design system: its tokens and themes, and the look of its atoms, molecules
 and templates. It has no spec and no mock-up: the issue and
 `.claude/rules/design-system.md` are its reference. Its branch is `style/<NNN>-<slug>`.
 

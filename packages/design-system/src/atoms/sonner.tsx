@@ -44,7 +44,7 @@ const STATE_TEXT_STYLE = {
 
 // Sonner's stylesheet is outside any CSS layer, so it wins over the layered utilities of
 // Tailwind: these classes are marked `!`. A toast and its list take the focus ring (sonner
-// draws a 20% black band), and the text of a toast and its action follow the density
+// draws a 20% black band), and the text of a toast and its action take the type roles
 // (sonner sets 13px and 12px). A toast takes the shadow of what floats in place of
 // sonner's: Tailwind's ring adds to that shadow, where sonner's focus band replaced it.
 // The list gets the focus only from sonner's Alt+T shortcut, which browsers do not count

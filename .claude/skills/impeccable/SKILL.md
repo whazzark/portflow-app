@@ -51,7 +51,7 @@ These rules override the references wherever they disagree.
 5. **No questions.** The agent cannot ask the human: end a critique with
    `Questions skipped: delegated run`, and turn the questions it would ask into open
    points of the report.
-6. **Propose, never decide.** A fix that changes a colour, a typeface, a density, the
+6. **Propose, never decide.** A fix that changes a colour, a typeface, a size, the
    look of a theme or a label is a proposal for the human, not an edit. The craft floor
    is a checklist of findings: where it disagrees with the design system or an ADR,
    report the disagreement and follow the design system.
