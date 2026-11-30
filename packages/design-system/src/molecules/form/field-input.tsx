@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 import { Input } from '@portflow/design-system/atoms/input'
 
 import { useFieldContext } from './contexts'
-import { useFieldIds } from './field'
+import { useFieldDisabled, useFieldIds } from './field'
 import { useShownError } from './shown-error'
 
 type FieldInputProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'onBlur'>
@@ -19,10 +19,13 @@ function clearServerError(field: AnyFieldApi) {
   field.setMeta((meta) => ({ ...meta, errorMap: { ...meta.errorMap, onServer: undefined } }))
 }
 
-// The input atom bound to the field: its value, its focus, and the error it shows.
-function FieldInput({ className, ...props }: FieldInputProps) {
+// The input atom bound to the field: its value, its focus, and the error it shows. A
+// disabled field disables it, whatever its own `disabled`; an enabled field leaves it to
+// its own `disabled`.
+function FieldInput({ className, disabled, ...props }: FieldInputProps) {
   const field = useFieldContext<string>()
   const ids = useFieldIds()
+  const fieldDisabled = useFieldDisabled()
   const error = useShownError()
 
   return (
@@ -38,6 +41,7 @@ function FieldInput({ className, ...props }: FieldInputProps) {
       aria-invalid={error !== undefined || undefined}
       aria-describedby={error === undefined ? undefined : ids.error}
       className={className}
+      disabled={fieldDisabled || disabled}
       {...props}
     />
   )
