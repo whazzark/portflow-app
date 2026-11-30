@@ -228,3 +228,23 @@ describe('the colour scheme of the browser', () => {
     expect(scheme(theme)).toBe(expected)
   })
 })
+
+describe('the dark variant', () => {
+  // A theme set on an element wins over the theme of its ancestors: a light panel inside
+  // a dark document takes no `dark:` class, a dark panel inside a light one takes them.
+  const SCOPE = "@scope ([data-theme='dark']) to ([data-theme]:not([data-theme='dark']))"
+
+  test('dark: applies up to the nearest element that sets another theme', () => {
+    const css = build(['dark:bg-input/30'])
+    const scoped = css.slice(css.indexOf(SCOPE))
+
+    expect(css).toContain(SCOPE)
+    expect(scoped).toMatch(/\.dark\\:bg-input\\\/30:where\(:scope, :scope \*\)\s*\{/)
+  })
+
+  test('dark: adds no specificity to the class it prefixes', () => {
+    expect(build(['dark:hover:bg-input/35'])).toMatch(
+      /\.dark\\:hover\\:bg-input\\\/35:where\(:scope, :scope \*\):hover\s*\{/,
+    )
+  })
+})
