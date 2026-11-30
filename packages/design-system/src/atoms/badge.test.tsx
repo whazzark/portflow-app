@@ -58,3 +58,11 @@ test('a badge takes the type and the corners of its role, not a step of a scale'
     expect(badge).not.toHaveClass(raw)
   }
 })
+
+test('a badge with no variant is a neutral status', () => {
+  render(<Badge>Planned</Badge>)
+
+  const badge = screen.getByText('Planned')
+  expect(badge).toHaveAttribute('data-variant', 'secondary')
+  expect(badge).toHaveClass('bg-secondary', 'text-secondary-foreground')
+})
