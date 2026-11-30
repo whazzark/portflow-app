@@ -205,3 +205,13 @@ test('a dialog fades without zooming when the user asks for reduced motion', asy
     'motion-reduce:data-[state=closed]:zoom-out-100',
   )
 })
+
+test('the close button is centred on the first line of the title', async () => {
+  render(<CloseHoldDialog />)
+
+  await openDialog()
+  // 20px + half of 36px = 38px from the top, as 24px of padding + half of the 28px line.
+  const close = screen.getByRole('button', { name: 'Close' })
+  expect(close).toHaveClass('top-5', 'right-5')
+  expect(close).not.toHaveClass('top-2', 'right-2')
+})
