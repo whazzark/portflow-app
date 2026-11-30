@@ -254,3 +254,33 @@ test('a disabled trigger keeps its dark fill when hovered', () => {
   expect(trigger).toHaveClass('dark:hover:enabled:bg-input/35')
   expect(trigger).not.toHaveClass('dark:hover:bg-input/35')
 })
+
+// The list opens below the trigger, never over it, and flips above when there is no room.
+test('the list of a select opens below its trigger by default', async () => {
+  render(<BerthSelect />)
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
+  const list = document.querySelector('[data-slot=select-content]')
+  expect(list).toHaveAttribute('data-side', 'bottom')
+  expect(list).toHaveClass('data-[side=bottom]:translate-y-1')
+  // At least as wide as its trigger.
+  expect(list?.querySelector('[data-radix-select-viewport]')).toHaveClass(
+    'min-w-(--radix-select-trigger-width)',
+  )
+})
+
+test('a caller can still align the list over its trigger', async () => {
+  render(
+    <Select>
+      <SelectTrigger aria-label="Berth">
+        <SelectValue placeholder="Choose a berth" />
+      </SelectTrigger>
+      <SelectContent position="item-aligned">
+        <SelectItem value="north">North quay</SelectItem>
+      </SelectContent>
+    </Select>,
+  )
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
+  expect(document.querySelector('[data-slot=select-content]')).not.toHaveAttribute('data-side')
+})
