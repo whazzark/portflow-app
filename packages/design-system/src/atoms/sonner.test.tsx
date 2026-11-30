@@ -122,3 +122,19 @@ test('a toast and its action take the radius of their role', async () => {
     'rounded-control!',
   )
 })
+
+test('the text of a toast and of its action follow the density', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    showUndoToast({ message: 'Hold resized', undoLabel: 'Undo', onUndo: () => {} })
+  })
+
+  const item = (await screen.findByText('Hold resized')).closest<HTMLElement>(
+    '[data-sonner-toast]',
+  )
+  expect(item).toHaveClass('text-body!')
+  expect(within(item ?? document.body).getByRole('button', { name: 'Undo' })).toHaveClass(
+    'text-label!',
+  )
+})
