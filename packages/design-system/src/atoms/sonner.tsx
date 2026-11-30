@@ -45,7 +45,8 @@ const STATE_TEXT_STYLE = {
 // Sonner's stylesheet is outside any CSS layer, so it wins over the layered utilities of
 // Tailwind: these classes are marked `!`. A toast and its list take the focus ring (sonner
 // draws a 20% black band), and the text of a toast and its action follow the density
-// (sonner sets 13px and 12px). The list gets the focus
+// (sonner sets 13px and 12px). A toast takes the shadow of what floats in place of
+// sonner's: Tailwind's ring adds to that shadow, where sonner's focus band replaced it. The list gets the focus
 // only from sonner's Alt+T shortcut, which browsers do not count as keyboard focus for
 // `:focus-visible`: it draws the ring on any focus.
 const FOCUS_RING = 'focus-visible:ring-3! focus-visible:ring-ring!'
@@ -62,7 +63,7 @@ const COLOURED_ACTION = [
   'in-data-[type=info]:bg-info-foreground! in-data-[type=info]:text-info!',
 ].join(' ')
 const CLASS_NAMES = {
-  toast: `text-body! ${FOCUS_RING}`,
+  toast: `text-body! shadow-overlay! ${FOCUS_RING}`,
   actionButton: `h-control! rounded-control! bg-primary! px-control-x! text-label! text-primary-foreground! ${COLOURED_ACTION} ${INNER_FOCUS_RING}`,
   // Sonner turns the close button light grey on hover, whatever the colour of its text:
   // it keeps the colours of its toast instead.
