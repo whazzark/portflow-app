@@ -10,6 +10,7 @@ import {
   RADIUS_ROLES,
   SHADOW_ROLES,
   SPACING_ROLES,
+  THEMES,
   TYPE_ROLES,
 } from '@portflow/design-system/styles/constants'
 
@@ -144,5 +145,64 @@ describe('the roles that cn knows', () => {
     ['spacing', SPACING_ROLES],
   ])('every semantic %s of theme.css is listed in constants.ts', (namespace, roles) => {
     expect(names(namespace)).toEqual([...roles].toSorted())
+  })
+})
+
+describe('the colour of the shadows', () => {
+  const SHADOWS = ['xs', 'sm', 'md', 'lg', ...SHADOW_ROLES]
+  // The shadows as they were before the colour followed the theme: light and contrast
+  // must render them unchanged.
+  const BEFORE: Record<string, string> = {
+    xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+    sm: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+    md: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+    lg: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+    control: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+    raised: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+    overlay: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+    dialog: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+  }
+  const THEME = readFileSync(join(STYLES, 'theme.css'), 'utf8')
+
+  /** The value `theme.css` gives a shadow. */
+  function shadow(name: string): string {
+    return (
+      new RegExp(String.raw`--shadow-${name}:\s*([^;]+);`)
+        .exec(THEME)?.[1]
+        ?.replaceAll(/\s+/g, ' ') ?? ''
+    )
+  }
+
+  /** A shadow with the colour of a theme put in, and a half of that colour worked out. */
+  function resolve(value: string, colour: string): string {
+    const alpha = Number(/\/\s*([\d.]+)\)$/.exec(colour)?.[1])
+
+    return value
+      .replaceAll(
+        'color-mix(in srgb, var(--shadow-color) 50%, transparent)',
+        `rgb(0 0 0 / ${alpha / 2})`,
+      )
+      .replaceAll('var(--shadow-color)', colour)
+  }
+
+  test.each(THEMES)('the %s theme declares the colour of its shadows', (theme) => {
+    expect(block(`[data-theme='${theme}']`).get('shadow-color')).toBeDefined()
+  })
+
+  test('the dark theme draws its shadows darker, so that they show on a dark page', () => {
+    expect(block(`[data-theme='dark']`).get('shadow-color')).toBe('rgb(0 0 0 / 0.5)')
+  })
+
+  test.each(SHADOWS)('shadow-%s takes the colour of the theme', (name) => {
+    expect(shadow(name)).toMatch(/var\(--shadow-color\)/)
+    expect(shadow(name)).not.toMatch(/rgb\(/)
+    expect(rule(`shadow-${name}`)).toMatch(/--shadow-color/)
+  })
+
+  test.each(['light', 'contrast'] as const)('the %s theme draws the shadows as before', (theme) => {
+    const colour = block(`[data-theme='${theme}']`).get('shadow-color') ?? ''
+    for (const name of SHADOWS) {
+      expect(resolve(shadow(name), colour)).toBe(BEFORE[name])
+    }
   })
 })
