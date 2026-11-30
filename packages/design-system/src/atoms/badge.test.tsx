@@ -50,9 +50,9 @@ test.each(['success', 'warning', 'info'] as const)(
 )
 
 test('a badge takes the type and the corners of its role, not a step of a scale', () => {
-  render(<Badge>Open</Badge>)
+  render(<Badge>Active</Badge>)
 
-  const badge = screen.getByText('Open')
+  const badge = screen.getByText('Active')
   expect(badge).toHaveClass('text-badge', 'rounded-pill')
   for (const raw of ['text-xs', 'font-medium', 'rounded-full']) {
     expect(badge).not.toHaveClass(raw)
