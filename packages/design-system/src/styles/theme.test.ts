@@ -82,10 +82,16 @@ describe('the semantic utilities', () => {
   })
 })
 
-/** The `--name: value` declarations of the first block whose selector holds `selector`. */
-function block(selector: string): Map<string, string> {
+/**
+ * The `--name: value` declarations of the first block whose selector holds `selector`,
+ * or, with `exact`, whose selector is `selector` alone.
+ */
+function block(selector: string, exact = false): Map<string, string> {
   const blocks = [...TOKENS.replaceAll(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-  const body = blocks.find(([, head = '']) => head.includes(selector))?.[2] ?? ''
+  const body =
+    blocks.find(([, head = '']) =>
+      exact ? head.trim() === selector : head.includes(selector),
+    )?.[2] ?? ''
 
   return new Map(
     [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name = '', value = '']) => [
@@ -95,23 +101,19 @@ function block(selector: string): Map<string, string> {
   )
 }
 
-describe('the type sizes that follow the density', () => {
-  const office = block(`[data-density='office']`)
-  const field = block(`[data-density='field']`)
-  const coarse = block(`:root:not([data-density])`)
+describe('the type sizes of the tokens', () => {
+  const sizes = block(':root', true)
 
-  test.each(['body', 'control', 'label'])('text-%s reads its size from the density', (role) => {
+  test.each(['body', 'control', 'label'])('text-%s reads its size from the tokens', (role) => {
     expect(rule(`text-${role}`)).toMatch(
       new RegExp(String.raw`font-size: var\(--type-${role}-size\)`),
     )
-    for (const density of [office, field, coarse]) {
-      expect(density.get(`type-${role}-size`)).toBeDefined()
-      expect(density.get(`type-${role}-line-height`)).toBeDefined()
-    }
+    expect(sizes.get(`type-${role}-size`)).toBeDefined()
+    expect(sizes.get(`type-${role}-line-height`)).toBeDefined()
   })
 
-  test('a touch screen with no density chosen gets the sizes of the field density', () => {
-    expect(coarse).toEqual(field)
+  test('no density is chosen on the document: the sizes are the same everywhere', () => {
+    expect(TOKENS).not.toMatch(/data-density|pointer:\s*coarse/)
   })
 })
 
@@ -165,8 +167,8 @@ function resolve(value: string, colour: string): string {
 
 describe('the colour of the shadows', () => {
   const SHADOWS = ['xs', 'sm', 'md', 'lg', ...SHADOW_ROLES]
-  // The shadows as they were before the colour followed the theme: light and contrast
-  // must render them unchanged.
+  // The shadows as they were before the colour followed the theme: light must render
+  // them unchanged.
   const BEFORE: Record<string, string> = {
     xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
     sm: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
@@ -202,8 +204,8 @@ describe('the colour of the shadows', () => {
     expect(rule(`shadow-${name}`)).toMatch(/--shadow-color/)
   })
 
-  test.each(['light', 'contrast'] as const)('the %s theme draws the shadows as before', (theme) => {
-    const colour = block(`[data-theme='${theme}']`).get('shadow-color') ?? ''
+  test('the light theme draws the shadows as before', () => {
+    const colour = block(`[data-theme='light']`).get('shadow-color') ?? ''
     for (const name of SHADOWS) {
       expect(resolve(shadow(name), colour)).toBe(BEFORE[name])
     }
@@ -222,8 +224,27 @@ describe('the colour scheme of the browser', () => {
   test.each([
     ['light', 'light'],
     ['dark', 'dark'],
-    ['contrast', 'light'],
   ])('the %s theme draws the controls and scrollbars of the browser %s', (theme, expected) => {
     expect(scheme(theme)).toBe(expected)
+  })
+})
+
+describe('the dark variant', () => {
+  // A theme set on an element wins over the theme of its ancestors: a light panel inside
+  // a dark document takes no `dark:` class, a dark panel inside a light one takes them.
+  const SCOPE = "@scope ([data-theme='dark']) to ([data-theme]:not([data-theme='dark']))"
+
+  test('dark: applies up to the nearest element that sets another theme', () => {
+    const css = build(['dark:bg-input/30'])
+    const scoped = css.slice(css.indexOf(SCOPE))
+
+    expect(css).toContain(SCOPE)
+    expect(scoped).toMatch(/\.dark\\:bg-input\\\/30:where\(:scope, :scope \*\)\s*\{/)
+  })
+
+  test('dark: adds no specificity to the class it prefixes', () => {
+    expect(build(['dark:hover:bg-input/35'])).toMatch(
+      /\.dark\\:hover\\:bg-input\\\/35:where\(:scope, :scope \*\):hover\s*\{/,
+    )
   })
 })

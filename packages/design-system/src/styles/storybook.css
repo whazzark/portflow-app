@@ -2,5 +2,6 @@
 @import 'tailwindcss';
 @import './theme.css';
 
-/* Storybook also draws the classes its stories use. */
+/* Storybook also draws the classes its stories and their helpers use. */
 @source '../**/*.stories.tsx';
+@source '../storybook';

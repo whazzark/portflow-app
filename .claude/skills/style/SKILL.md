@@ -1,6 +1,6 @@
 ---
 name: style
-description: Work a style issue (the visual layer of the design system: tokens, themes, densities, the look of its atoms, molecules and templates) on its style branch with the designer agent, check it, open the pull request and hand over. Also used to apply the changes the human asked for on that pull request. Use when the user runs /style with an issue number.
+description: Work a style issue (the visual layer of the design system: tokens, themes, the look of its atoms, molecules and templates) on its style branch with the designer agent, check it, open the pull request and hand over. Also used to apply the changes the human asked for on that pull request. Use when the user runs /style with an issue number.
 argument-hint: <issue-number>
 disable-model-invocation: true
 ---
@@ -79,7 +79,7 @@ python3 scripts/conventions.py commits origin/main..HEAD
   (`packages/e2e/tests/design-system.spec.ts`) must pass.
 - `pnpm build --filter @portflow/web` and `pnpm lint --filter @portflow/web` must pass:
   the app still builds against the package.
-- For each theme, density and width the issue asks to look at, the story that shows it.
+- For each theme and width the issue asks to look at, the story that shows it.
 
 If a check fails, send the agent back with the output.
 
@@ -87,7 +87,7 @@ If a check fails, send the agent back with the output.
 
 - Push. Title `style(design-system): <result>`, without any number, body from
   `.github/pull_request_template.md` with `Closes #$ARGUMENTS`. The summary says what
-  changed, the themes, densities and widths looked at, the stories that show them, and
+  changed, the themes and widths looked at, the stories that show them, and
   the values left for the human to settle. Sections that do not apply contain `N/A`.
 - Validate title and body with `python3 scripts/conventions.py pr`, then create the
   pull request, or update it if one exists for the branch. Never merge it.
@@ -99,8 +99,8 @@ If a check fails, send the agent back with the output.
 ## 5. Hand over
 
 Post one comment on the issue with `gh issue comment`. Its first line is
-`## Handover: style`. Then: the link of the pull request, what changed, the themes,
-densities and widths looked at, the values left for the human to settle, any public
+`## Handover: style`. Then: the link of the pull request, what changed, the themes
+and widths looked at, the values left for the human to settle, any public
 name renamed (its consumers in `apps/web/` move in a chore), what was not verified, and the commands run with their real result.
 
 Then stop and report the same to the human, who reviews the result in Storybook and
