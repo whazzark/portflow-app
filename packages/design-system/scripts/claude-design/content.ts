@@ -179,14 +179,25 @@ A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
   card(
     'Label',
     'Forms',
-    56,
+    104,
     `# Label
 
 The name of a control, read by assistive technologies and clickable to focus it.
 
 - Pair it with an \`Input\` or a \`Select\` through \`htmlFor\`; wrap a \`Checkbox\` in it.
+- \`text-label\`, 14/20px medium: a long label wraps, and the checkbox it holds stays on
+  its first line.
+- A label that wraps an enabled \`Checkbox\` shows the pointer: clicking its text toggles
+  the box. Over a disabled one, it shows \`not-allowed\`.
+- Its text takes \`text-muted\` when its control is disabled: by itself when it wraps
+  the control or follows it; a label before its control takes \`data-disabled\`.
+- Stacked labels that wrap a \`Checkbox\` stand at least 12px apart (\`gap-3\`): the 24px
+  circle of WCAG 2.5.8 centred on each 20px row then stays 8px clear of the next one.
 `,
-    `h(P.Label, null, 'Berth')`,
+    `h('div', { className: 'flex max-w-xs flex-col gap-3' },
+      h(P.Label, null, 'Berth'),
+      h(P.Label, null, h(P.Checkbox, null), 'Hatches inspected and signed off by the foreman before the first grab'),
+      h(P.Label, null, h(P.Checkbox, { disabled: true }), 'Closed hold'))`,
   ),
   card(
     'Checkbox',
@@ -242,6 +253,9 @@ parts, never configured through props.
   whose children assemble \`field.Field\`, \`field.Label\`, \`field.TextInput\` or
   \`field.NumberInput\` (the decimal keyboard) and \`field.Error\`; then
   \`form.SubmitButton\`, a \`PendingButton\` while the form is sent.
+- \`disabled\` on \`field.Field\` disables its input and dims its label (the label sits
+  before the input, so only the field can tell it). An input can also be disabled by
+  itself; a disabled field wins over it.
 - The schema of the form (Zod) goes in \`validators.onDynamic\`. A field is checked when
   it loses the focus and when the form is submitted, then at each change once it shows
   an error.

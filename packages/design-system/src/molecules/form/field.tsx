@@ -17,15 +17,27 @@ export function useFieldIds(): FieldIds {
   return ids
 }
 
-type FieldProps = ComponentProps<'div'>
+const FieldDisabledContext = createContext(false)
+
+/** Whether the field around the part that calls it is disabled. */
+export function useFieldDisabled(): boolean {
+  return use(FieldDisabledContext)
+}
+
+type FieldProps = ComponentProps<'div'> & {
+  /** Disables the input of the field and dims its label. */
+  disabled?: boolean
+}
 
 /** One field of a form: its label, its input and its error, one under the other. */
-export function Field({ className, ...props }: FieldProps) {
+export function Field({ className, disabled = false, ...props }: FieldProps) {
   const id = useId()
 
   return (
     <FieldIdsContext value={{ input: `${id}-input`, error: `${id}-error` }}>
-      <div className={cn('flex flex-col gap-2', className)} {...props} />
+      <FieldDisabledContext value={disabled}>
+        <div className={cn('flex flex-col gap-2', className)} {...props} />
+      </FieldDisabledContext>
     </FieldIdsContext>
   )
 }
