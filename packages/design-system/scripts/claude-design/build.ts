@@ -93,6 +93,8 @@ const COLOUR_USAGE: Record<string, string> = {
   'info-text':
     'Text and icons on info; the fill of the action of an info toast, its label in info.',
   overlay: 'The veil behind a dialog.',
+  'shadow-color':
+    'The colour of every shadow: darker in the dark theme, so that a shadow shows on a dark page. shadow-control takes half of it.',
 }
 
 function colourTokens() {

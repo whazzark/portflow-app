@@ -54,7 +54,8 @@ again. When the two differ, the code is right.
   \`caption\` (regular) and \`badge\` (medium), 12px.
 - **Shape.** Small radii by role (\`item\` 4px, \`control\` and \`overlay\` 6px, \`card\`
   8px, \`pill\` for badges), hairline borders between rows, soft shadows only on what
-  stands above the page (\`control\`, \`raised\`, \`overlay\`, \`dialog\`).
+  stands above the page (\`control\`, \`raised\`, \`overlay\`, \`dialog\`), in the
+  shadow colour of the theme: darker in \`dark\`, so that they show on a dark page.
 - **Spacing.** The 4px scale of Tailwind. Control heights and table row padding come
   from the density.
 
@@ -320,6 +321,8 @@ result of an action, or a piece of information, without stopping the user.
   \`-text\` token; their action swaps the two. A neutral toast and the undo toast stay
   on the surface, their action in \`primary\`. The colour never says the message alone:
   the icon and the text do too.
+- **Shape**: a toast floats (\`rounded-overlay\`, \`shadow-overlay\`); its text is
+  \`text-body\` and its action \`text-label\`, so both follow the density.
 `,
     `(function () {
       setTimeout(function () {
