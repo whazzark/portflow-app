@@ -185,6 +185,8 @@ The name of a control, read by assistive technologies and clickable to focus it.
 - Pair it with an \`Input\` or a \`Select\` through \`htmlFor\`; wrap a \`Checkbox\` in it.
 - \`text-label\`, 14/20px medium: a long label wraps, and the checkbox it holds stays on
   its first line.
+- A label that wraps an enabled \`Checkbox\` shows the pointer: clicking its text toggles
+  the box. Over a disabled one, it shows \`not-allowed\`.
 - Its text takes \`text-muted\` when its control is disabled: by itself when it wraps
   the control or follows it; a label before its control takes \`data-disabled\`.
 `,
