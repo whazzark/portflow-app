@@ -71,6 +71,29 @@ test('an input takes the type, the radius and the shadow of its role', () => {
   expect(input).not.toHaveClass('rounded-md', 'shadow-xs', 'file:text-sm', 'file:font-medium')
 })
 
+// The button of a file input is outlined, so that it reads as a button and not as a
+// value: a hairline on its transparent fill, the corners of an item, a gap before the
+// file name, the full height of the content box so that it sits centred. Its border is
+// that of the input, and text-muted in dark, where border-strong on the 30% fill would
+// fall under 3:1.
+test('the button of a file input is outlined', () => {
+  render(<Input aria-label="Weighing ticket" type="file" />)
+
+  const input = screen.getByLabelText('Weighing ticket')
+  expect(input).toHaveClass(
+    'file:border',
+    'file:border-input',
+    'dark:file:border-text-muted',
+    'file:bg-transparent',
+    'file:rounded-item',
+    'file:px-2',
+    'file:me-2',
+    'file:h-full',
+    'file:items-center',
+  )
+  expect(input).not.toHaveClass('file:border-0', 'file:h-7')
+})
+
 test('an input keeps a focus outline in forced colours', () => {
   render(<Input aria-label="Vessel" />)
 
