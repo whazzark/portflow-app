@@ -77,3 +77,13 @@ test.each(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as
     expect(button).not.toHaveClass('outline-none')
   },
 )
+
+// The border of a control reaches 3:1 against the page in every theme: `border-input`
+// (border-strong), not the hairline `border` it took outside the dark theme.
+test('an outlined button draws its border in the colour of a control in every theme', () => {
+  render(<Button variant="outline">Cancel</Button>)
+
+  const button = screen.getByRole('button', { name: 'Cancel' })
+  expect(button).toHaveClass('border', 'border-input')
+  expect(button).not.toHaveClass('dark:border-input')
+})
