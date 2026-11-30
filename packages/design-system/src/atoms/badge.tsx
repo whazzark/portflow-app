@@ -5,7 +5,7 @@ import { cn } from '@portflow/design-system/lib/utils'
 
 // A badge is a status, never a link: it takes no focus and nothing changes on hover.
 const badgeVariants = cva(
-  'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-pill border border-transparent px-2 py-0.5 text-badge whitespace-nowrap aria-invalid:border-destructive aria-invalid:ring-destructive [&>svg]:pointer-events-none [&>svg]:size-3',
+  'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-pill border border-transparent px-2 py-0.5 text-badge whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3',
   {
     variants: {
       variant: {
@@ -18,8 +18,6 @@ const badgeVariants = cva(
         warning: 'bg-warning text-warning-foreground',
         info: 'bg-info text-info-foreground',
         outline: 'border-border text-foreground',
-        ghost: '',
-        link: 'text-primary underline-offset-4',
       },
     },
     defaultVariants: {
