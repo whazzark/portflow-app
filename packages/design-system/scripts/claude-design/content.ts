@@ -189,6 +189,8 @@ The name of a control, read by assistive technologies and clickable to focus it.
   the box. Over a disabled one, it shows \`not-allowed\`.
 - Its text takes \`text-muted\` when its control is disabled: by itself when it wraps
   the control or follows it; a label before its control takes \`data-disabled\`.
+- Stacked labels that wrap a \`Checkbox\` stand at least 12px apart (\`gap-3\`): the 24px
+  circle of WCAG 2.5.8 centred on each 20px row then stays 8px clear of the next one.
 `,
     `h('div', { className: 'flex max-w-xs flex-col gap-3' },
       h(P.Label, null, 'Berth'),
