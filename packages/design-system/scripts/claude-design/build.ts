@@ -79,7 +79,7 @@ const COLOUR_USAGE: Record<string, string> = {
   primary: 'The main action of an area and links; text in primary reaches 4.5:1 on the page.',
   'primary-text': 'Text and icons on primary.',
   secondary:
-    'A secondary action, the current item of a navigation; in the contrast theme its fill reaches 3:1 on the page, since the button has no border.',
+    'A secondary action, the current item of a navigation.',
   'secondary-text': 'Text on secondary.',
   danger:
     'Deleting actions, refusals, the border of an error state or of an invalid control, the error under a field; text in danger reaches 4.5:1 on the page.',
@@ -101,7 +101,7 @@ const COLOUR_USAGE: Record<string, string> = {
 
 function colourTokens() {
   const blocks = declarations(read('src/styles/tokens.css'))
-  const themes = ['light', 'dark', 'contrast'] as const
+  const themes = ['light', 'dark'] as const
   const byTheme = Object.fromEntries(
     themes.map((theme) => [
       theme,
@@ -113,7 +113,6 @@ function colourTokens() {
     themes: [
       { id: 'light', name: 'Light' },
       { id: 'dark', name: 'Dark' },
-      { id: 'contrast', name: 'Contrast (sunlight)' },
     ],
     tokens: Object.keys(COLOUR_USAGE).map((name) => ({
       name,
@@ -123,21 +122,28 @@ function colourTokens() {
   }
 }
 
-function densityTokens() {
+/** The sizes of the controls: the block of `tokens.css` whose selector is `:root` alone. */
+function sizes(): Map<string, string> {
   const blocks = declarations(read('src/styles/tokens.css'))
-  const office = blocks.find((block) => block.selector.includes(`[data-density='office']`))
-  const field = blocks.find((block) => block.selector.includes(`[data-density='field']`))
+
+  return blocks.find((block) => block.selector === ':root')?.values ?? new Map<string, string>()
+}
+
+function densityTokens() {
+  const values = sizes()
   const usage: Record<string, string> = {
     'control-height': 'The height of buttons, inputs, selects, tabs and table header rows.',
     'control-padding-x': 'The inner horizontal padding of buttons and inputs.',
     'cell-padding-y': 'The vertical padding of a table cell.',
   }
+
   return {
-    note: 'Two densities, set by data-density: office (the default with a mouse) and field (the default with a touch screen, and always in the field layout).',
-    tokens: Object.keys(usage).flatMap((name) => [
-      { name: `${name}-office`, value: office?.values.get(name), usage: `Office: ${usage[name]}` },
-      { name: `${name}-field`, value: field?.values.get(name), usage: `Field: ${usage[name]}` },
-    ]),
+    note: 'One density, for a computer with a mouse and a keyboard (ADR 0022).',
+    tokens: Object.keys(usage).map((name) => ({
+      name,
+      value: values.get(name),
+      usage: usage[name],
+    })),
   }
 }
 
@@ -148,9 +154,7 @@ function themeValues(): Map<string, string> {
 }
 
 function typeTokens(values: Map<string, string>) {
-  const densities = declarations(read('src/styles/tokens.css'))
-  const office = densities.find((block) => block.selector.includes(`[data-density='office']`))
-  const field = densities.find((block) => block.selector.includes(`[data-density='field']`))
+  const sized = sizes()
   // A semantic style: its size, line height and weight are theme variables of `theme.css`.
   const role = (name: string, usage: string) => ({
     name,
@@ -159,18 +163,14 @@ function typeTokens(values: Map<string, string>) {
     fontWeight: Number(values.get(`text-${name}--font-weight`)),
     usage,
   })
-  // A semantic style whose size follows the density: one style per density.
-  const dense = (name: string, fontWeight: number, usage: string) =>
-    [
-      { density: 'office', label: 'Office', block: office },
-      { density: 'field', label: 'Field', block: field },
-    ].map(({ density, label, block }) => ({
-      name: `${name}-${density}`,
-      fontSize: block?.values.get(`type-${name}-size`),
-      lineHeight: block?.values.get(`type-${name}-line-height`),
-      fontWeight,
-      usage: `${label}: ${usage}`,
-    }))
+  // A semantic style whose size is a variable of `tokens.css`.
+  const tokenised = (name: string, fontWeight: number, usage: string) => ({
+    name,
+    fontSize: sized.get(`type-${name}-size`),
+    lineHeight: sized.get(`type-${name}-line-height`),
+    fontWeight,
+    usage,
+  })
   const raw = (name: string, fontWeight: number, usage: string) => ({
     name,
     fontSize: values.get(`text-${name}`),
@@ -189,7 +189,7 @@ function typeTokens(values: Map<string, string>) {
           role('page-title', 'text-page-title: the title of a page (h1).'),
           role(
             'task-title',
-            'text-task-title: the task of a field screen (h1 of the field layout).',
+            'text-task-title: the title of a task (h1).',
           ),
           role(
             'section-title',
@@ -201,9 +201,9 @@ function typeTokens(values: Map<string, string>) {
         name: 'Text',
         family: 'sans',
         styles: [
-          ...dense('body', 400, 'text-body: descriptions, table cells, messages of a state.'),
-          ...dense('control', 400, 'text-control: the value of an input or a select.'),
-          ...dense('label', 500, 'text-label: labels, buttons, tabs, table headers.'),
+          tokenised('body', 400, 'text-body: descriptions, table cells, messages of a state.'),
+          tokenised('control', 400, 'text-control: the value of an input or a select.'),
+          tokenised('label', 500, 'text-label: labels, buttons, tabs, table headers.'),
           role('caption', 'text-caption: tooltips, the group label of a select.'),
           role('badge', 'text-badge: badges.'),
         ],
