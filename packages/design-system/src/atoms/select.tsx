@@ -28,7 +28,7 @@ function SelectTrigger({
         "flex h-control w-fit max-w-full items-center justify-between gap-2 rounded-control border border-input bg-transparent px-control-x py-2 text-control whitespace-nowrap shadow-control transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate dark:bg-input/30 dark:hover:enabled:bg-input/35 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
         // On focus, `outline-hidden`: a transparent outline, which forced colours paint where
         // they drop the ring.
-        'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden',
+        'focus-visible:border-ring focus-visible:ring-focus focus-visible:ring-ring focus-visible:outline-hidden',
         // Hovered, the trigger darkens its border; while its list is open, the border keeps the
         // colour of the focus, so that the list reads as the one of this field.
         'hover:enabled:not-aria-invalid:border-text data-[state=open]:not-aria-invalid:border-ring',
