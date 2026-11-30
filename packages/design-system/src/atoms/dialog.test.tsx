@@ -141,3 +141,19 @@ test('a dialog taller than the window scrolls inside it', async () => {
   // Within 1rem of each edge of the window, as for its width, then it scrolls.
   expect(dialog).toHaveClass('max-h-[calc(100%-2rem)]', 'overflow-y-auto')
 })
+
+test('a dialog opens in the container it is given', () => {
+  const container = document.createElement('section')
+  document.body.append(container)
+  render(
+    <Dialog open modal={false}>
+      <DialogContent container={container}>
+        <DialogTitle>Close hold 3</DialogTitle>
+        <DialogDescription>No more weighings can be recorded on it.</DialogDescription>
+      </DialogContent>
+    </Dialog>,
+  )
+
+  expect(container).toContainElement(screen.getByRole('dialog', { name: 'Close hold 3' }))
+  container.remove()
+})
