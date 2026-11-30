@@ -9,7 +9,7 @@ import { cn } from '@portflow/design-system/lib/utils'
 // (`destructive` on a destructive button): on those two fills, a halo of the page colour
 // sets it apart.
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-control text-label whitespace-nowrap transition-colors outline-hidden focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-control text-label whitespace-nowrap transition-colors outline-hidden focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -19,8 +19,7 @@ const buttonVariants = cva(
           'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         outline:
           'border border-input bg-background shadow-control hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:hover:bg-input/35',
-        secondary:
-          'border border-input bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        secondary: 'border border-input bg-secondary text-secondary-foreground hover:bg-border',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
       },
@@ -41,6 +40,7 @@ function Button({
   variant = 'default',
   size = 'default',
   asChild = false,
+  children,
   ...props
 }: React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
@@ -55,7 +55,24 @@ function Button({
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {asChild ? children : truncateText(children)}
+    </Comp>
+  )
+}
+
+/**
+ * Wraps the text of a label in a span that truncates it: an inline-flex button cannot end
+ * its own text with an ellipsis. Its icons stay where they are. With `asChild`, the child
+ * truncates its own text.
+ */
+function truncateText(children: React.ReactNode): React.ReactNode {
+  return React.Children.map(children, (child) =>
+    typeof child === 'string' || typeof child === 'number' ? (
+      <span className="min-w-0 truncate">{child}</span>
+    ) : (
+      child
+    ),
   )
 }
 
