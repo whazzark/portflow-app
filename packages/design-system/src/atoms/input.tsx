@@ -18,8 +18,8 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
         // The button of a file input is outlined, so that it reads as a button and not as
         // a value: a hairline of the input's border on its transparent fill, the corners of
         // an item, a gap before the file name, the height of the content box so that it sits
-        // centred. On the 30% dark fill, border-strong falls
-        // under 3:1: there the hairline takes text-muted.
+        // centred. On the 30% dark fill, border-strong falls under 3:1: there the hairline
+        // takes text-muted.
         'file:me-2 file:inline-flex file:h-full file:items-center file:rounded-item file:border file:border-input file:bg-transparent file:px-2 file:text-label file:text-foreground dark:file:border-text-muted',
         // Read-only, it takes the muted fill: its value is shown, not edited. The variant
         // reads the `readonly` attribute: `:read-only` matches a disabled or a file input
