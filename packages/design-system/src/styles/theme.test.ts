@@ -151,6 +151,18 @@ describe('the roles that cn knows', () => {
   })
 })
 
+/** A shadow with the colour of a theme put in, and a half of that colour worked out. */
+function resolve(value: string, colour: string): string {
+  const alpha = Number(/\/\s*([\d.]+)\)$/.exec(colour)?.[1])
+
+  return value
+    .replaceAll(
+      'color-mix(in srgb, var(--shadow-color) 50%, transparent)',
+      `rgb(0 0 0 / ${alpha / 2})`,
+    )
+    .replaceAll('var(--shadow-color)', colour)
+}
+
 describe('the colour of the shadows', () => {
   const SHADOWS = ['xs', 'sm', 'md', 'lg', ...SHADOW_ROLES]
   // The shadows as they were before the colour followed the theme: light and contrast
@@ -176,18 +188,6 @@ describe('the colour of the shadows', () => {
     )
   }
 
-  /** A shadow with the colour of a theme put in, and a half of that colour worked out. */
-  function resolve(value: string, colour: string): string {
-    const alpha = Number(/\/\s*([\d.]+)\)$/.exec(colour)?.[1])
-
-    return value
-      .replaceAll(
-        'color-mix(in srgb, var(--shadow-color) 50%, transparent)',
-        `rgb(0 0 0 / ${alpha / 2})`,
-      )
-      .replaceAll('var(--shadow-color)', colour)
-  }
-
   test.each(THEMES)('the %s theme declares the colour of its shadows', (theme) => {
     expect(block(`[data-theme='${theme}']`).get('shadow-color')).toBeDefined()
   })
@@ -210,15 +210,15 @@ describe('the colour of the shadows', () => {
   })
 })
 
+/** The `color-scheme` the block of a theme declares. */
+function scheme(theme: string): string | undefined {
+  const blocks = [...TOKENS.replaceAll(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  const body = blocks.find(([, head = '']) => head.includes(`[data-theme='${theme}']`))?.[2]
+
+  return /(?:^|;|\s)color-scheme:\s*([^;]+);/.exec(body ?? '')?.[1]?.trim()
+}
+
 describe('the colour scheme of the browser', () => {
-  /** The `color-scheme` the block of a theme declares. */
-  function scheme(theme: string): string | undefined {
-    const blocks = [...TOKENS.replaceAll(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    const body = blocks.find(([, head = '']) => head.includes(`[data-theme='${theme}']`))?.[2]
-
-    return /(?:^|;|\s)color-scheme:\s*([^;]+);/.exec(body ?? '')?.[1]?.trim()
-  }
-
   test.each([
     ['light', 'light'],
     ['dark', 'dark'],
