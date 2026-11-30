@@ -21,8 +21,13 @@ test('a label dims its text when the control inside it is disabled', () => {
   )
 
   const label = screen.getByText('Closed hold')
-  // The text dims, not the whole label: the control dims itself, an opacity would dim it twice.
-  expect(label).toHaveClass('has-disabled:text-current/50', 'has-disabled:cursor-not-allowed')
+  // The text takes the muted colour, not an opacity: the control dims itself, and an opacity
+  // would dim it twice. `cn` keeps the type role beside the colour.
+  expect(label).toHaveClass(
+    'text-label',
+    'has-disabled:text-text-muted',
+    'has-disabled:cursor-not-allowed',
+  )
   expect(label).not.toHaveClass('has-disabled:opacity-50')
 })
 
@@ -35,9 +40,9 @@ test('a label dims its text when it is marked disabled or follows a disabled con
 
   // A label before its control cannot see it: `data-disabled` says so; one after it, `peer`.
   expect(screen.getByText('Berth')).toHaveClass(
-    'data-[disabled=true]:text-current/50',
-    'peer-disabled:text-current/50',
-    'group-data-[disabled=true]:text-current/50',
+    'data-[disabled=true]:text-text-muted',
+    'peer-disabled:text-text-muted',
+    'group-data-[disabled=true]:text-text-muted',
   )
 })
 
