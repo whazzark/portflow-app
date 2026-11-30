@@ -94,6 +94,7 @@ element that sets another theme (`@scope` in `theme.css`).
 | `--control-height` | `h-control`, `size-control` | 36px |
 | `--control-padding-x` | `px-control-x` | Inner padding of a control |
 | `--cell-padding-y` | `py-cell` | Padding of a table cell |
+| `--focus-ring-width` | `ring-focus` | The width of every focus ring, whatever the control: an atom names it beside `ring-ring`, never a raw `ring-2` or `ring-3` |
 | (computed) | `-inset-hit` | Hit area of a control smaller than the control height (the checkbox) |
 
 The names shadcn/ui uses (`foreground`, `muted`, `accent`, `destructive`, `input`,
@@ -128,9 +129,10 @@ and weight: no `font-medium` or `font-semibold` beside it. The sizes of `text-bo
 | `shadow-dialog` | the old `shadow-lg` | Dialogs |
 
 The roles are listed in `src/styles/constants.ts` (`TYPE_ROLES`, `RADIUS_ROLES`,
-`SHADOW_ROLES`, and `SPACING_ROLES` for the sizes of the controls), which `cn` reads so
-that `text-label` is not merged away as a colour and a consumer's `h-8` replaces the
-`h-control` of an atom; `src/styles/theme.test.ts` keeps that list in step with
+`SHADOW_ROLES`, `SPACING_ROLES` for the sizes of the controls, and `RING_WIDTH_ROLES` for
+the width of the focus ring), which `cn` reads so that `text-label` is not merged away
+as a colour, a consumer's `h-8` replaces the `h-control` of an atom, and `ring-focus`
+stays beside `ring-ring`; `src/styles/theme.test.ts` keeps that list in step with
 `theme.css`. A new role goes in both.
 
 The raw type scale (`text-xs` to `text-2xl`), radii (`rounded-sm` to `rounded-xl`) and

@@ -58,6 +58,9 @@ again. When the two differ, the code is right.
   shadow colour of the theme: darker in \`dark\`, so that they show on a dark page.
 - **Spacing.** The 4px scale of Tailwind. Control heights and table row padding are
   tokens.
+- **Focus.** Every control shows the keyboard focus with the same ring: in \`ring\`, at
+  one width for every control, the token \`focus-ring-width\` (the utility
+  \`ring-focus\`), never a width of its own.
 
 ## Layouts
 
