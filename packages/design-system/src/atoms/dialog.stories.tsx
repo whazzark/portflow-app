@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { Button } from '@portflow/design-system/atoms/button'
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -108,18 +109,20 @@ function AllStates() {
           <Button variant="destructive">Remove</Button>
         </DialogFooter>
       </OpenDialog>
-      <OpenDialog label="Taller than the window: it scrolls">
+      <OpenDialog label="Taller than the window: its body scrolls, the title and actions stay">
         <DialogHeader>
           <DialogTitle>Suspend 8 trucks</DialogTitle>
           <DialogDescription>
             They can no longer be weighed until they are returned to service.
           </DialogDescription>
         </DialogHeader>
-        <ul className="flex flex-col gap-1 text-body">
-          {TRUCKS.map((registration) => (
-            <li key={registration}>Truck {registration}</li>
-          ))}
-        </ul>
+        <DialogBody>
+          <ul className="flex flex-col gap-1 text-body">
+            {TRUCKS.map((registration) => (
+              <li key={registration}>Truck {registration}</li>
+            ))}
+          </ul>
+        </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline">Cancel</Button>
