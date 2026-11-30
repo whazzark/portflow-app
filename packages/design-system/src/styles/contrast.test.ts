@@ -55,6 +55,25 @@ const PAIRS: [string, string, number][] = [
   ['warning', 'surface', NON_TEXT],
 ]
 
+/** [theme, foreground, background, minimum ratio]: the pairs drawn in one theme only. */
+const THEME_PAIRS: [Theme, string, string, number][] = [
+  // In sunlight, a secondary button has no border: its fill alone sets it off the page.
+  ['contrast', 'secondary', 'background', NON_TEXT],
+]
+
+/*
+ * In the dark theme an input, a select, an outlined button and the active tab are filled
+ * with `bg-input/30`: 30% of border-strong over the ground they sit on. The placeholder
+ * of an input is text-muted on that fill.
+ */
+const INPUT_FILL_ALPHA = 0.3
+
+/** [foreground, ground under the fill, minimum ratio], in the dark theme. */
+const DARK_INPUT_PAIRS: [string, string, number][] = [
+  ['text-muted', 'background', TEXT],
+  ['text-muted', 'surface', TEXT],
+]
+
 /** The colours a theme declares, the light ones under the dark and contrast ones. */
 function colours(theme: Theme): Map<string, string> {
   const blocks = [...TOKENS.matchAll(/([^{}]+)\{([^}]*)\}/g)]
@@ -82,6 +101,18 @@ function luminance(hex: string): number {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 }
 
+/** `top` at `alpha` over the opaque `under`, blended per channel as the browser does. */
+function blend(top: string, alpha: number, under: string): string {
+  const channels = [1, 3, 5].map((start) => {
+    const above = Number.parseInt(top.slice(start, start + 2), 16)
+    const below = Number.parseInt(under.slice(start, start + 2), 16)
+
+    return Math.round(alpha * above + (1 - alpha) * below)
+  })
+
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`
+}
+
 function contrast(foreground: string, background: string): number {
   const [light, dark] = [luminance(foreground), luminance(background)].toSorted((a, b) => b - a)
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05)
@@ -100,6 +131,36 @@ describe.each(THEMES)('the %s theme', (theme) => {
     expect(ratio).toBeGreaterThanOrEqual(minimum)
   })
 })
+
+test.each(THEME_PAIRS)(
+  'the %s theme: %s on %s reaches %s:1',
+  (theme, foreground, background, minimum) => {
+    const values = colours(theme)
+    const fg = values.get(foreground)
+    const bg = values.get(background)
+    expect(fg, `--${foreground} in ${theme}`).toBeDefined()
+    expect(bg, `--${background} in ${theme}`).toBeDefined()
+    const ratio = contrast(fg ?? '', bg ?? '')
+    console.info(`${theme}\t${foreground} on ${background}\t${ratio.toFixed(2)}:1`)
+    expect(ratio).toBeGreaterThanOrEqual(minimum)
+  },
+)
+
+test.each(DARK_INPUT_PAIRS)(
+  'the dark theme: %s on the input fill over %s reaches %s:1',
+  (foreground, ground, minimum) => {
+    const values = colours('dark')
+    const fg = values.get(foreground)
+    const fill = values.get('border-strong')
+    const under = values.get(ground)
+    expect(fg, `--${foreground} in dark`).toBeDefined()
+    expect(fill, '--border-strong in dark').toBeDefined()
+    expect(under, `--${ground} in dark`).toBeDefined()
+    const ratio = contrast(fg ?? '', blend(fill ?? '', INPUT_FILL_ALPHA, under ?? ''))
+    console.info(`dark\t${foreground} on input fill over ${ground}\t${ratio.toFixed(2)}:1`)
+    expect(ratio).toBeGreaterThanOrEqual(minimum)
+  },
+)
 
 /*
  * The ratios above hold only for the tokens they name, drawn opaque. Every focus
