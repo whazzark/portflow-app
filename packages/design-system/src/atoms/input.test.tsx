@@ -17,3 +17,98 @@ test('an input is named by its label and typed into', async () => {
   await userEvent.keyboard('Atlantic Star')
   expect(screen.getByRole('textbox', { name: 'Vessel' })).toHaveValue('Atlantic Star')
 })
+
+test('a disabled input is skipped by the keyboard and keeps its value', async () => {
+  render(
+    <>
+      <Label htmlFor="berth">Berth</Label>
+      <Input id="berth" disabled defaultValue="North 2" />
+    </>,
+  )
+
+  const input = screen.getByRole('textbox', { name: 'Berth' })
+  expect(input).toBeDisabled()
+  await userEvent.tab()
+  expect(input).not.toHaveFocus()
+  await userEvent.type(input, 'X')
+  expect(input).toHaveValue('North 2')
+})
+
+test('a read-only input is reached with Tab and keeps its value', async () => {
+  render(
+    <>
+      <Label htmlFor="reference">Reference</Label>
+      <Input id="reference" readOnly defaultValue="DSC-0412" />
+    </>,
+  )
+
+  const input = screen.getByRole('textbox', { name: 'Reference' })
+  await userEvent.tab()
+  expect(input).toHaveFocus()
+  await userEvent.keyboard('X')
+  expect(input).toHaveValue('DSC-0412')
+})
+
+test('an invalid input says so to assistive technologies', () => {
+  render(
+    <>
+      <Label htmlFor="weight">Gross weight</Label>
+      <Input id="weight" aria-invalid defaultValue="-3" />
+    </>,
+  )
+
+  expect(screen.getByRole('textbox', { name: 'Gross weight' })).toBeInvalid()
+})
+
+// The value takes the type of a control, at every width: one density (ADR 0022). The
+// corners and the shadow are those of a control; the button of a file input, a label.
+test('an input takes the type, the radius and the shadow of its role', () => {
+  render(<Input aria-label="Vessel" />)
+
+  const input = screen.getByRole('textbox', { name: 'Vessel' })
+  expect(input).toHaveClass('text-control', 'rounded-control', 'shadow-control', 'file:text-label')
+  expect(input.className).not.toMatch(/(^|\s)(md:)?text-(base|sm)(\s|$)/)
+  expect(input).not.toHaveClass('rounded-md', 'shadow-xs', 'file:text-sm', 'file:font-medium')
+})
+
+test('an input keeps a focus outline in forced colours', () => {
+  render(<Input aria-label="Vessel" />)
+
+  const input = screen.getByRole('textbox', { name: 'Vessel' })
+  // `outline-hidden` draws a transparent outline, which forced colours paint; `outline-none`
+  // draws none, and forced colours drop the ring. Only on focus: at rest, no outline.
+  expect(input).toHaveClass('outline-none', 'focus-visible:outline-hidden')
+  expect(input).not.toHaveClass('outline-hidden')
+})
+
+// The ring shows at once on focus; only the colours of the border and the fill fade.
+test('an input fades only its colours, never its focus ring', () => {
+  render(<Input aria-label="Vessel" />)
+
+  const input = screen.getByRole('textbox', { name: 'Vessel' })
+  expect(input).toHaveClass('transition-colors')
+  expect(input.className).not.toMatch(/transition-\[[^\]]*box-shadow/)
+})
+
+// Hovered, the border darkens to the colour of the text. Focus and an error keep their
+// own border: their variants come later in the stylesheet, with the same specificity.
+test('a hovered input darkens its border', () => {
+  render(<Input aria-label="Vessel" />)
+
+  const input = screen.getByRole('textbox', { name: 'Vessel' })
+  expect(input).toHaveClass('hover:border-text')
+  expect(input.className).not.toMatch(/hover:[^\s]+:border-text/)
+})
+
+// An invalid input draws no ring at rest: only a ring width set on focus draws one.
+test('an invalid input draws its ring in danger, on focus only', () => {
+  render(<Input aria-label="Gross weight" aria-invalid />)
+
+  const input = screen.getByRole('textbox', { name: 'Gross weight' })
+  expect(input).toHaveClass(
+    'aria-invalid:border-destructive',
+    'aria-invalid:ring-destructive',
+    'focus-visible:ring-3',
+  )
+  expect(input.className).not.toMatch(/(^|\s)(aria-invalid:)?ring-\d/)
+})
