@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { type ComponentProps, useState } from 'react'
 
 import { PendingButton } from '@portflow/design-system/atoms/pending-button'
+import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'
 
 const meta = {
   title: 'Atoms/Pending button',
@@ -12,25 +13,43 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Idle: Story = {}
-
-export const Pending: Story = { args: { pending: true } }
-
 const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive'] as const
 
-/** Each variant of the button at rest and while its action runs, side by side. */
-export const Variants: Story = {
-  render: (args) => (
+/** Each variant at rest, while its action runs, and disabled for another reason. */
+function AllVariants() {
+  return (
     <div className="flex flex-col gap-2">
       {VARIANTS.map((variant) => (
         <div key={variant} className="flex flex-wrap gap-2">
-          <PendingButton {...args} variant={variant} pending={false} />
-          <PendingButton {...args} variant={variant} pending />
+          <PendingButton variant={variant} pending={false}>
+            Close the hold
+          </PendingButton>
+          <PendingButton variant={variant} pending>
+            Close the hold
+          </PendingButton>
+          <PendingButton variant={variant} pending={false} disabled>
+            Close the hold
+          </PendingButton>
         </div>
       ))}
     </div>
+  )
+}
+
+export const Variants: Story = {
+  render: () => (
+    <ThemeMatrix>
+      <AllVariants />
+      <ThemeMatrixSurface>
+        <AllVariants />
+      </ThemeMatrixSurface>
+    </ThemeMatrix>
   ),
 }
+
+export const Idle: Story = {}
+
+export const Pending: Story = { args: { pending: true } }
 
 /** Runs for two seconds when pressed: shows the passage from rest to pending and back. */
 function RunningPendingButton(props: ComponentProps<typeof PendingButton>) {
