@@ -58,3 +58,22 @@ test('a button with an icon keeps the padding of the density', () => {
 
   expect(screen.getByRole('button', { name: 'Save' }).className).not.toMatch(/has-\[>svg\]:px-/)
 })
+
+// The ring is drawn in `ring`, the colour of the primary fill, and in `destructive` on a
+// destructive button: without a halo of the page colour it would merge with the fill.
+// Forced colours drop the ring, a shadow: a transparent outline is what they paint.
+test.each(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const)(
+  'the focus ring of a %s button stands apart from its fill and shows in forced colours',
+  (variant) => {
+    render(<Button variant={variant}>Save</Button>)
+
+    const button = screen.getByRole('button', { name: 'Save' })
+    expect(button).toHaveClass(
+      'focus-visible:ring-3',
+      'focus-visible:ring-offset-2',
+      'focus-visible:ring-offset-background',
+      'outline-hidden',
+    )
+    expect(button).not.toHaveClass('outline-none')
+  },
+)
