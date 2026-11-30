@@ -55,12 +55,6 @@ const PAIRS: [string, string, number][] = [
   ['warning', 'surface', NON_TEXT],
 ]
 
-/** [theme, foreground, background, minimum ratio]: the pairs drawn in one theme only. */
-const THEME_PAIRS: [Theme, string, string, number][] = [
-  // In sunlight, a secondary button has no border: its fill alone sets it off the page.
-  ['contrast', 'secondary', 'background', NON_TEXT],
-]
-
 /*
  * In the dark theme an input, a select, an outlined button and the active tab are filled
  * with `bg-input/NN`: NN% of border-strong over the ground they sit on, more when
@@ -100,7 +94,7 @@ const HOVER_PAIRS: [string, string, string, number][] = [
   ['danger-text', 'danger', 'surface', TEXT],
 ]
 
-/** The colours a theme declares, the light ones under the dark and contrast ones. */
+/** The colours a theme declares, the light ones under the dark ones. */
 function colours(theme: Theme): Map<string, string> {
   const blocks = [...TOKENS.matchAll(/([^{}]+)\{([^}]*)\}/g)]
   const values = new Map<string, string>()
@@ -157,20 +151,6 @@ describe.each(THEMES)('the %s theme', (theme) => {
     expect(ratio).toBeGreaterThanOrEqual(minimum)
   })
 })
-
-test.each(THEME_PAIRS)(
-  'the %s theme: %s on %s reaches %s:1',
-  (theme, foreground, background, minimum) => {
-    const values = colours(theme)
-    const fg = values.get(foreground)
-    const bg = values.get(background)
-    expect(fg, `--${foreground} in ${theme}`).toBeDefined()
-    expect(bg, `--${background} in ${theme}`).toBeDefined()
-    const ratio = contrast(fg ?? '', bg ?? '')
-    console.info(`${theme}\t${foreground} on ${background}\t${ratio.toFixed(2)}:1`)
-    expect(ratio).toBeGreaterThanOrEqual(minimum)
-  },
-)
 
 test('the atoms fill a dark control with bg-input', () => {
   expect(INPUT_FILL_ALPHAS.length).toBeGreaterThan(0)
