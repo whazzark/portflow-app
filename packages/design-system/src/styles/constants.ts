@@ -6,7 +6,6 @@ export type Theme = (typeof THEMES)[number]
 /** The roles of the semantic type utilities of `theme.css`: `text-page-title`... */
 export const TYPE_ROLES = [
   'page-title',
-  'task-title',
   'section-title',
   'body',
   'control',

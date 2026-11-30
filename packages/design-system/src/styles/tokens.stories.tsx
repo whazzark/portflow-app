@@ -19,7 +19,6 @@ type Story = StoryObj<typeof meta>
 // The classes are written whole, so that Tailwind finds them in this file.
 const TYPE_CLASS: Record<(typeof TYPE_ROLES)[number], string> = {
   'page-title': 'text-page-title',
-  'task-title': 'text-task-title',
   'section-title': 'text-section-title',
   body: 'text-body',
   control: 'text-control',
