@@ -18,3 +18,92 @@ test('a checkbox is named by its label and toggled with Space', async () => {
   await userEvent.keyboard(' ')
   expect(checkbox).toBeChecked()
 })
+
+test('a checkbox is toggled by a click on the text of its label', async () => {
+  render(
+    <Label>
+      <Checkbox /> Rain stop
+    </Label>,
+  )
+
+  await userEvent.click(screen.getByText('Rain stop'))
+  expect(screen.getByRole('checkbox', { name: 'Rain stop' })).toBeChecked()
+})
+
+test('a disabled checkbox is skipped by the keyboard and keeps its state', async () => {
+  render(
+    <Label>
+      <Checkbox disabled /> Closed hold
+    </Label>,
+  )
+
+  const checkbox = screen.getByRole('checkbox', { name: 'Closed hold' })
+  expect(checkbox).toBeDisabled()
+  await userEvent.tab()
+  expect(checkbox).not.toHaveFocus()
+  await userEvent.click(screen.getByText('Closed hold'))
+  expect(checkbox).not.toBeChecked()
+})
+
+test('an invalid checkbox says so to assistive technologies', () => {
+  render(
+    <Label>
+      <Checkbox aria-invalid /> Hatches inspected
+    </Label>,
+  )
+
+  expect(screen.getByRole('checkbox', { name: 'Hatches inspected' })).toBeInvalid()
+})
+
+test('a checkbox takes the radius and the shadow of its role', () => {
+  render(
+    <Label>
+      <Checkbox /> Night shift
+    </Label>,
+  )
+
+  const checkbox = screen.getByRole('checkbox', { name: 'Night shift' })
+  expect(checkbox).toHaveClass('rounded-item', 'shadow-control')
+  expect(checkbox).not.toHaveClass('rounded-sm', 'shadow-xs')
+})
+
+test('a checkbox keeps a focus outline in forced colours', () => {
+  render(
+    <Label>
+      <Checkbox /> Night shift
+    </Label>,
+  )
+
+  const checkbox = screen.getByRole('checkbox', { name: 'Night shift' })
+  // `outline-hidden` draws a transparent outline, which forced colours paint; `outline-none`
+  // draws none, and forced colours drop the ring. Only on focus: at rest, no outline.
+  expect(checkbox).toHaveClass('outline-none', 'focus-visible:outline-hidden')
+  expect(checkbox).not.toHaveClass('outline-hidden')
+})
+
+test('a checkbox draws its focus ring apart from the box', () => {
+  render(
+    <Label>
+      <Checkbox defaultChecked /> Night shift
+    </Label>,
+  )
+
+  // Checked, the box has the colour of the ring: the offset keeps the ring visible.
+  expect(screen.getByRole('checkbox', { name: 'Night shift' })).toHaveClass(
+    'focus-visible:ring-offset-2',
+    'ring-offset-background',
+  )
+})
+
+test('an unchecked checkbox darkens its border when the box or its label is hovered', () => {
+  render(
+    <Label>
+      <Checkbox /> Night shift
+    </Label>,
+  )
+
+  expect(screen.getByRole('checkbox', { name: 'Night shift' })).toHaveClass(
+    'hover:enabled:data-[state=unchecked]:not-aria-invalid:border-text',
+    'in-[label:hover]:enabled:data-[state=unchecked]:not-aria-invalid:border-text',
+  )
+})
