@@ -20,6 +20,10 @@ function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimiti
         'peer-disabled:cursor-not-allowed peer-disabled:text-current/50',
         'data-[disabled=true]:cursor-not-allowed data-[disabled=true]:text-current/50',
         'group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:text-current/50',
+        // Forced colours paint every text in the text colour: the disabled one of the system
+        // keeps it dim.
+        'forced-colors:has-disabled:text-[GrayText] forced-colors:peer-disabled:text-[GrayText]',
+        'forced-colors:data-[disabled=true]:text-[GrayText] forced-colors:group-data-[disabled=true]:text-[GrayText]',
         className,
       )}
       {...props}
