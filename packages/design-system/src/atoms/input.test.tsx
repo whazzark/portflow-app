@@ -121,3 +121,14 @@ test('a disabled input ignores the pointer and sets no cursor it cannot show', (
   expect(input).toHaveClass('disabled:pointer-events-none')
   expect(input.className).not.toMatch(/cursor-/)
 })
+
+// A read-only input does not look editable: it takes the muted fill, in every theme. The
+// variant reads the `readonly` attribute, not `:read-only`, which a disabled input and a
+// file input match too. Its specificity outweighs the dark fill.
+test('a read-only input takes the muted fill, and only a read-only one', () => {
+  render(<Input aria-label="Reference" readOnly defaultValue="DSC-0412" />)
+
+  const input = screen.getByRole('textbox', { name: 'Reference' })
+  expect(input).toHaveClass('[&[readonly]]:bg-surface-muted')
+  expect(input.className).not.toMatch(/(^|\s)read-only:/)
+})
