@@ -52,13 +52,6 @@ const meta = {
   title: 'Atoms/Button',
   component: Button,
   args: { children: 'Save' },
-  render: (args) => (
-    <ThemesAndDensitiesGrid>
-      <div>
-        <Button {...args} />
-      </div>
-    </ThemesAndDensitiesGrid>
-  ),
 } satisfies Meta<typeof Button>
 
 export default meta
@@ -87,6 +80,10 @@ function VariantRow({ disabled }: VariantRowProps) {
   )
 }
 
+/**
+ * One button that follows the theme and the density of the toolbar, driven by the
+ * controls. The end-to-end test switches the toolbar on it: it stays out of the grid.
+ */
 export const Default: Story = {}
 
 export const Variants: Story = {
