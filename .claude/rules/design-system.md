@@ -57,7 +57,8 @@ Semantic names only. Three themes, chosen by `data-theme`: `light` (the default)
 `dark`, and `contrast` for sunlight. Two densities, chosen by `data-density`: `office`
 (the default with a fine pointer) and `field` (the default with a coarse pointer when the
 document chose none, and always while a `FieldLayout` is shown: it sets it on the
-document, for the overlays too).
+document, for the overlays too). Each theme sets the `color-scheme` of the browser
+(`light`, `dark`, `light` for contrast), so that its scrollbars and native controls match.
 
 | Token (CSS variable) | Tailwind utility | Use |
 |---|---|---|
@@ -71,6 +72,7 @@ document, for the overlays too).
 | `--danger`, `--success`, `--warning` (+ `-text`) | `bg-danger`, `text-danger-foreground`... | States |
 | `--info`, `--info-text` | `bg-info`, `text-info-foreground`, `text-info` | Neutral information: an informative toast or status. A cyan, never read as an action |
 | `--overlay` | `bg-overlay` | Behind a dialog |
+| `--shadow-color` | (in every `shadow-*`) | The colour of the shadows: a 10% black in light and contrast, 50% in dark, so that a shadow shows on a dark page. `shadow-control` takes half of it |
 | `--control-height` | `h-control`, `size-control` | 36px office, 44px field |
 | `--control-padding-x` | `px-control-x` | Inner padding of a control |
 | `--cell-padding-y` | `py-cell` | Padding of a table cell |
@@ -139,7 +141,11 @@ two; a neutral toast and the undo toast stay on `surface`, their action in `prim
 Sonner names its own `--success-text`, `--warning-text` and `--info-text` on its list:
 the `Toaster` reads our tokens on a wrapper under `--toaster-<state>-text` and gives them
 back to the list. A button inside a toast draws its ring with a `background` halo
-(`ring-offset-background`), so that the ring stands apart from a coloured fill.
+(`ring-offset-background`), so that the ring stands apart from a coloured fill. A toast
+takes `text-body`, `shadow-overlay` and `rounded-overlay`, its action `text-label` and
+`rounded-control`, in place of Sonner's fixed sizes and shadow; its focus ring adds to the
+shadow. A toast, its buttons and its list also take `outline-hidden` on focus: a
+transparent outline that forced colours paint, where they drop the ring.
 
 ## Adding or changing an atom
 
