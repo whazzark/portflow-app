@@ -5,6 +5,7 @@ import { expect, test } from 'vitest'
 import { Button } from '@portflow/design-system/atoms/button'
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -154,12 +155,40 @@ test('a header with no close button beside it keeps its whole width', () => {
   )
 })
 
-test('a dialog taller than the window scrolls inside it', async () => {
-  render(<CloseHoldDialog />)
+test('a dialog taller than the window scrolls its body, its header and actions stay', () => {
+  render(
+    <Dialog open>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Suspend 8 trucks</DialogTitle>
+          <DialogDescription>They can no longer be weighed.</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <ul aria-label="Trucks">
+            <li>Truck EF-456-GH</li>
+          </ul>
+        </DialogBody>
+        <DialogFooter>
+          <Button>Suspend the trucks</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>,
+  )
 
-  const dialog = await openDialog()
-  // Within 1rem of each edge of the window, as for its width, then it scrolls.
-  expect(dialog).toHaveClass('max-h-[calc(100%-2rem)]', 'overflow-y-auto')
+  const dialog = screen.getByRole('dialog', { name: 'Suspend 8 trucks' })
+  // Within 1rem of each edge of the window, as for its width; the dialog itself does not
+  // scroll: its body takes the room left and scrolls.
+  expect(dialog).toHaveClass('max-h-[calc(100%-2rem)]', 'flex', 'flex-col', 'overflow-hidden')
+  expect(dialog).not.toHaveClass('overflow-y-auto', 'grid')
+  const body = screen.getByRole('list', { name: 'Trucks' }).parentElement
+  expect(body).toHaveAttribute('data-slot', 'dialog-body')
+  expect(body).toHaveClass('min-h-0', 'flex-1', 'overflow-y-auto')
+  expect(screen.getByRole('heading', { name: 'Suspend 8 trucks' }).parentElement).toHaveClass(
+    'shrink-0',
+  )
+  expect(screen.getByRole('button', { name: 'Suspend the trucks' }).parentElement).toHaveClass(
+    'shrink-0',
+  )
 })
 
 test('a dialog opens in the container it is given', () => {
