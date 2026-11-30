@@ -26,9 +26,13 @@ type SubmittedForm = {
 
 type SubmitHandler = (form: SubmittedForm) => unknown
 
-type TestFormProps = { onSubmit: SubmitHandler }
+type TestFormProps = {
+  onSubmit: SubmitHandler
+  nameDisabled?: boolean
+  tonnageInputDisabled?: boolean
+}
 
-function TestForm({ onSubmit }: TestFormProps) {
+function TestForm({ onSubmit, nameDisabled, tonnageInputDisabled }: TestFormProps) {
   const form = useAppForm({
     defaultValues: { name: '', tonnage: '' } satisfies Values,
     validators: { onDynamic: schema },
@@ -40,7 +44,7 @@ function TestForm({ onSubmit }: TestFormProps) {
       <form.Form aria-label="Weighing">
         <form.AppField name="name">
           {(field) => (
-            <field.Field>
+            <field.Field disabled={nameDisabled}>
               <field.Label>Name</field.Label>
               <field.TextInput />
               <field.Error />
@@ -51,7 +55,7 @@ function TestForm({ onSubmit }: TestFormProps) {
           {(field) => (
             <field.Field>
               <field.Label>Tonnage</field.Label>
-              <field.NumberInput />
+              <field.NumberInput disabled={tonnageInputDisabled} />
               <field.Error />
             </field.Field>
           )}
@@ -160,4 +164,33 @@ test('an error set by the server shows under its field, keeps the values, and go
   await user.type(tonnage, '{Backspace}')
   expect(tonnage).not.toHaveAccessibleDescription()
   expect(tonnage).toBeValid()
+})
+
+test('a disabled field disables its input and dims its label', () => {
+  render(<TestForm onSubmit={() => {}} nameDisabled />)
+
+  const name = screen.getByRole('textbox', { name: 'Name' })
+  const tonnage = screen.getByRole('textbox', { name: 'Tonnage' })
+  expect(name).toBeDisabled()
+  expect(screen.getByText('Name')).toHaveAttribute('data-disabled', '')
+  expect(screen.getByText('Name')).toHaveClass(
+    'data-disabled:not-data-[disabled=false]:text-text-muted',
+  )
+  // The other field of the form stays enabled, its label without the attribute.
+  expect(tonnage).toBeEnabled()
+  expect(screen.getByText('Tonnage')).not.toHaveAttribute('data-disabled')
+})
+
+test('an enabled field neither disables its input nor marks its label', () => {
+  const { name } = renderForm()
+
+  expect(name).toBeEnabled()
+  expect(screen.getByText('Name')).not.toHaveAttribute('data-disabled')
+})
+
+test('an input disabled by itself is disabled, and its field does not dim its label', () => {
+  render(<TestForm onSubmit={() => {}} tonnageInputDisabled />)
+
+  expect(screen.getByRole('textbox', { name: 'Tonnage' })).toBeDisabled()
+  expect(screen.getByText('Tonnage')).not.toHaveAttribute('data-disabled')
 })
