@@ -105,6 +105,14 @@ test('an outlined button draws its border in the colour of a control in every th
   expect(button).not.toHaveClass('dark:border-input')
 })
 
+// The fill of a secondary button barely stands apart from the page (1.17:1 in light,
+// 1.76:1 in dark): the border of a control draws its edge.
+test('a secondary button draws its border in the colour of a control', () => {
+  render(<Button variant="secondary">Export</Button>)
+
+  expect(screen.getByRole('button', { name: 'Export' })).toHaveClass('border', 'border-input')
+})
+
 test('an icon button is named by its aria-label and is as high as it is wide', () => {
   render(
     <Button size="icon" aria-label="Close">
