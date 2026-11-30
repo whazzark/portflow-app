@@ -94,7 +94,6 @@ and weight: no `font-medium` or `font-semibold` beside it. The sizes of `text-bo
 | Utility | Size | Weight | Use |
 |---|---|---|---|
 | `text-page-title` | 24/32px | 600 | The title of a page (`PageLayoutTitle`) |
-| `text-task-title` | 20/28px | 600 | The title of a task (no consumer since the field layout was removed) |
 | `text-section-title` | 18/28px | 600 | The title of a section, a dialog, an empty state |
 | `text-body` | 14/20px | 400 | Descriptions, table cells, the message of a state, a field error |
 | `text-control` | 14/20px | 400 | The value of an input or a select |
