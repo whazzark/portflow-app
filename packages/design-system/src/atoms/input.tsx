@@ -12,6 +12,10 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
         // Hovered, the border darkens to the colour of the text. Focus and an error come
         // later in the stylesheet, with the same specificity: they keep their own border.
         'hover:border-text',
+        // Read-only, it takes the muted fill: its value is shown, not edited. The variant
+        // reads the `readonly` attribute: `:read-only` matches a disabled or a file input
+        // too. Its specificity outweighs the dark fill.
+        '[&[readonly]]:bg-surface-muted',
         // On focus, `outline-hidden`: a transparent outline, which forced colours paint where
         // they drop the ring. The ring shows at once: only the colours fade.
         'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden',
