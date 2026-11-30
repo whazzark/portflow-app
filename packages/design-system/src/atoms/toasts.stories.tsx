@@ -23,7 +23,7 @@ function showUndo() {
   showUndoToast({ message: 'Weighing deleted', undoLabel: 'Undo', onUndo: () => {} })
 }
 
-/** The six helpers side by side: switch the theme and the density in the toolbar. */
+/** The six helpers side by side: switch the theme in the toolbar. */
 export const EveryHelper: Story = {
   args: { expand: true, visibleToasts: 6, toastOptions: { duration: Infinity } },
   render: (args) => (

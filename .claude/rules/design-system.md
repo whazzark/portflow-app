@@ -9,8 +9,8 @@ The design system is the workspace `@portflow/design-system`, in
 `packages/design-system/` (ADR 0012, ADR 0019). The `designer` agent changes it, for
 an issue about the design system; a feature uses it and never edits it.
 
-An issue about the visual layer (tokens, themes, densities, the look of an atom, a
-molecule or a template) is a style issue: label `style`, branch `style/<NNN>-<slug>`,
+An issue about the visual layer (tokens, themes, the look of an atom, a molecule or a
+template) is a style issue: label `style`, branch `style/<NNN>-<slug>`,
 worked by `/style <issue>` (`docs/workflow.md`, "Style"). Storybook shows
 it, and the Portflow design system in Claude Design is generated from it.
 
@@ -19,7 +19,7 @@ it, and the Portflow design system in Claude Design is generated from it.
 ```
 src/
   styles/     tokens.css (values), theme.css (Tailwind theme), constants.ts, storybook.css,
-              tokens.stories.tsx (every semantic token in each theme and density)
+              tokens.stories.tsx (every semantic token in each theme)
   atoms/      the shadcn/ui primitives, and every component built on one primitive or none
   molecules/  generic composites of several atoms, with no domain vocabulary
   templates/  page layouts with slots, no data
@@ -55,12 +55,14 @@ scripts/claude-design/   what the sync with Claude Design builds and publishes
 
 Semantic names only. The colours are the Steel palette (issue #82): cool blue-grey
 neutrals, a deep marine blue for `primary` and `ring`, state fills with white text in
-`light` and muted fills with dark text in `dark`. Three themes, chosen by `data-theme`:
-`light` (the default), `dark`, and `contrast` for sunlight. Two densities, chosen by
-`data-density`: `office` (the default with a fine pointer) and `field` (the default with
-a coarse pointer when the document chose none, and always while a `FieldLayout` is shown: it sets it on the
-document, for the overlays too). Each theme sets the `color-scheme` of the browser
-(`light`, `dark`, `light` for contrast), so that its scrollbars and native controls match.
+`light` and muted fills with dark text in `dark`. Two themes, chosen by `data-theme`:
+`light` (the default) and `dark`. One density, for a computer with a mouse and a
+keyboard, whatever the pointer: no `data-density` (ADR 0022). Each theme sets the
+`color-scheme` of the browser (`light`, `dark`), so that its scrollbars and native
+controls match. A user who needs more contrast uses the high contrast of the operating
+system: forced colours, which the components honour (a focus indicator stays visible
+there, as `outline-hidden` gives). No token reacts to `prefers-contrast`: the contrast
+the user chose in the system is the one shown (ADR 0022).
 
 | Token (CSS variable) | Tailwind utility | Use |
 |---|---|---|
@@ -74,8 +76,8 @@ document, for the overlays too). Each theme sets the `color-scheme` of the brows
 | `--danger`, `--success`, `--warning` (+ `-text`) | `bg-danger`, `text-danger-foreground`... | States |
 | `--info`, `--info-text` | `bg-info`, `text-info-foreground`, `text-info` | Neutral information: an informative toast or status. A teal cyan, apart from the marine primary, never read as an action |
 | `--overlay` | `bg-overlay` | Behind a dialog |
-| `--shadow-color` | (in every `shadow-*`) | The colour of the shadows: a 10% black in light and contrast, 50% in dark, so that a shadow shows on a dark page. `shadow-control` takes half of it |
-| `--control-height` | `h-control`, `size-control` | 36px office, 44px field |
+| `--shadow-color` | (in every `shadow-*`) | The colour of the shadows: a 10% black in light, 50% in dark, so that a shadow shows on a dark page. `shadow-control` takes half of it |
+| `--control-height` | `h-control`, `size-control` | 36px |
 | `--control-padding-x` | `px-control-x` | Inner padding of a control |
 | `--cell-padding-y` | `py-cell` | Padding of a table cell |
 | (computed) | `-inset-hit` | Hit area of a control smaller than the control height (the checkbox) |
@@ -86,19 +88,18 @@ The names shadcn/ui uses (`foreground`, `muted`, `accent`, `destructive`, `input
 **Type, radius and shadow by role.** A component names the role of its text, its corners
 and its shadow, never a step of a scale. Each type utility carries its size, line height
 and weight: no `font-medium` or `font-semibold` beside it. The sizes of `text-body`,
-`text-control` and `text-label` follow `data-density` (`--type-<role>-size` and
-`--type-<role>-line-height` in `tokens.css`); the others are the same in both densities.
+`text-control` and `text-label` are variables of `tokens.css` (`--type-<role>-size` and
+`--type-<role>-line-height`).
 
-| Utility | Office | Field | Weight | Use |
-|---|---|---|---|---|
-| `text-page-title` | 24/32px | same | 600 | The title of a page (`PageLayoutTitle`) |
-| `text-task-title` | 20/28px | same | 600 | The task of a field screen (`FieldLayoutTitle`) |
-| `text-section-title` | 18/28px | same | 600 | The title of a section, a dialog, an empty state |
-| `text-body` | 14/20px | 16/24px | 400 | Descriptions, table cells, the message of a state, a field error |
-| `text-control` | 14/20px | 16/24px | 400 | The value of an input or a select (16px in the field density: no zoom on iOS) |
-| `text-label` | 14/20px | 16/24px | 500 | Labels, buttons, tabs, table headers |
-| `text-caption` | 12/16px | same | 400 | Tooltips, the group label of a select |
-| `text-badge` | 12/16px | same | 500 | Badges |
+| Utility | Size | Weight | Use |
+|---|---|---|---|
+| `text-page-title` | 24/32px | 600 | The title of a page (`PageLayoutTitle`) |
+| `text-section-title` | 18/28px | 600 | The title of a section, a dialog, an empty state |
+| `text-body` | 14/20px | 400 | Descriptions, table cells, the message of a state, a field error |
+| `text-control` | 14/20px | 400 | The value of an input or a select |
+| `text-label` | 14/20px | 500 | Labels, buttons, tabs, table headers |
+| `text-caption` | 12/16px | 400 | Tooltips, the group label of a select |
+| `text-badge` | 12/16px | 500 | Badges |
 
 | Utility | Value | Use |
 |---|---|---|
@@ -113,7 +114,7 @@ and weight: no `font-medium` or `font-semibold` beside it. The sizes of `text-bo
 | `shadow-dialog` | the old `shadow-lg` | Dialogs |
 
 The roles are listed in `src/styles/constants.ts` (`TYPE_ROLES`, `RADIUS_ROLES`,
-`SHADOW_ROLES`, and `SPACING_ROLES` for the sizes of the density), which `cn` reads so
+`SHADOW_ROLES`, and `SPACING_ROLES` for the sizes of the controls), which `cn` reads so
 that `text-label` is not merged away as a colour and a consumer's `h-8` replaces the
 `h-control` of an atom; `src/styles/theme.test.ts` keeps that list in step with
 `theme.css`. A new role goes in both.
@@ -125,8 +126,7 @@ those of Tailwind, unchanged.
 
 **Contrast.** In each theme, every text pair reaches 4.5:1, and every control border,
 focus ring and error border 3:1. `src/styles/contrast.test.ts` measures each pair the
-components draw (a new colour adds its pairs there), the pairs of one theme only (the
-borderless `secondary` fill on the page in `contrast`), the placeholder and the value on
+components draw (a new colour adds its pairs there), the placeholder and the value on
 every `bg-input/NN` fill the atoms give a dark control (read from the atoms: 30% at rest,
 35% hovered), and the label of a hovered primary or destructive button on its
 `bg-primary/90` or `bg-destructive/90` fill; it refuses a ring drawn with an alpha, which
@@ -138,7 +138,7 @@ would blend below 3:1.
 |---|---|
 | Atoms | `button`, `pending-button`, `input`, `label`, `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `responsive-table`, `tabs`, `tooltip`, `loading-state`, `empty-state`, `error-state` |
 | Molecules | `form/` (`use-app-form`: `useAppForm` and its field family, ADR 0021) |
-| Templates | `page-layout`, `office-layout`, `field-layout` |
+| Templates | `page-layout`, `office-layout` |
 
 **Button.** Every variant draws its focus ring with a `background` halo
 (`ring-offset-2 ring-offset-background`): the ring is the colour of the primary fill, and
@@ -166,7 +166,7 @@ transparent outline that forced colours paint, where they drop the ring.
 3. Check what the CLI changed: pin each dependency it added to an exact version, remove
    any it added by mistake (it has added a package named `cn` and `next-themes`), and
    leave `src/styles/` as it was.
-4. Adapt it once: heights on the density tokens (`h-control`), semantic colours, the
+4. Adapt it once: heights on the control tokens (`h-control`), semantic colours, the
    semantic type, radius and shadow utilities (`text-label`, `rounded-control`,
    `shadow-control`) in place of the raw scale, no arbitrary value where a token
    exists, `type` and function declarations (Oxlint), no `"use client"`.
@@ -221,6 +221,6 @@ pnpm --filter @portflow/design-system run build:claude-design [--index <path>]
 ```
 
 Storybook is the showcase: its sidebar lists every component, its toolbar switches
-the theme and the density without reloading. The end-to-end test of that toolbar and of
+the theme without reloading. The end-to-end test of that toolbar and of
 the templates is `packages/e2e/tests/design-system.spec.ts`: Playwright serves the
 built Storybook.

@@ -56,7 +56,7 @@ issue 12 gives `spec/012-record-weighing`. Issues above 999 keep their digits.
 | `fix` | Bug fix |
 | `chore` | Tooling, CI, refactoring, dependencies |
 | `docs` | Documentation and product discovery |
-| `style` | The visual layer of the design system: its tokens, themes and densities, and the look of its atoms, molecules and templates |
+| `style` | The visual layer of the design system: its tokens and themes, and the look of its atoms, molecules and templates |
 
 Slug: lowercase kebab-case. `main` is protected: no direct commit, no direct push.
 
@@ -97,7 +97,7 @@ and a pull request cannot weaken the checks that judge it.
 ```
 
 - Types: `feat`, `fix`, `spec`, `design`, `docs`, `test`, `refactor`, `perf`, `chore`, `ci`, `build`, `style`.
-- `style` is the visual layer of the design system: its tokens, themes and densities,
+- `style` is the visual layer of the design system: its tokens and themes,
   and the styles of its atoms, molecules and templates. It is not code formatting, as
   it is in plain Conventional Commits: a change of formatting is a `chore`.
 - Scope: optional, lowercase kebab-case, usually the context (`discharges`, `auth`, `web`, `api`).

@@ -2,8 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { cn } from '@portflow/design-system/lib/utils'
 import {
-  DENSITIES,
-  type Density,
   RADIUS_ROLES,
   SHADOW_ROLES,
   type Theme,
@@ -21,7 +19,6 @@ type Story = StoryObj<typeof meta>
 // The classes are written whole, so that Tailwind finds them in this file.
 const TYPE_CLASS: Record<(typeof TYPE_ROLES)[number], string> = {
   'page-title': 'text-page-title',
-  'task-title': 'text-task-title',
   'section-title': 'text-section-title',
   body: 'text-body',
   control: 'text-control',
@@ -45,19 +42,16 @@ const SHADOW_CLASS: Record<(typeof SHADOW_ROLES)[number], string> = {
   dialog: 'shadow-dialog',
 }
 
-type PanelProps = Readonly<{ theme: Theme; density: Density }>
+type PanelProps = Readonly<{ theme: Theme }>
 
-function Panel({ theme, density }: PanelProps) {
+function Panel({ theme }: PanelProps) {
   return (
     <section
       data-theme={theme}
-      data-density={density}
-      aria-label={`${theme} theme, ${density} density`}
+      aria-label={`${theme} theme`}
       className="flex min-w-0 flex-col gap-4 rounded-card border bg-background p-4 text-text"
     >
-      <h2 className="text-caption text-text-muted">
-        {theme} theme, {density} density
-      </h2>
+      <h2 className="text-caption text-text-muted">{theme} theme</h2>
       <div className="flex flex-col gap-1">
         {TYPE_ROLES.map((role) => (
           <p key={role} className={TYPE_CLASS[role]}>
@@ -101,15 +95,13 @@ function Panel({ theme, density }: PanelProps) {
   )
 }
 
-/** Every semantic type, radius and shadow token and the info colour, in each theme and density. */
+/** Every semantic type, radius and shadow token and the info colour, in each theme. */
 export const Semantic: Story = {
   render: () => (
     <div className="grid gap-4 lg:grid-cols-2">
-      {THEMES.flatMap((theme) =>
-        DENSITIES.map((density) => (
-          <Panel key={`${theme}-${density}`} theme={theme} density={density} />
-        )),
-      )}
+      {THEMES.map((theme) => (
+        <Panel key={theme} theme={theme} />
+      ))}
     </div>
   ),
 }

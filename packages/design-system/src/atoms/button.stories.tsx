@@ -3,47 +3,37 @@ import { PlusIcon, XIcon } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 
 import { Button } from '@portflow/design-system/atoms/button'
-import {
-  DENSITIES,
-  type Density,
-  type Theme,
-  THEMES,
-} from '@portflow/design-system/styles/constants'
+import { type Theme, THEMES } from '@portflow/design-system/styles/constants'
 
-type PanelProps = Readonly<{ theme: Theme; density: Density; children: ReactNode }>
+type PanelProps = Readonly<{ theme: Theme; children: ReactNode }>
 
-function Panel({ theme, density, children }: PanelProps) {
+function Panel({ theme, children }: PanelProps) {
   return (
     <section
       data-theme={theme}
-      data-density={density}
-      aria-label={`${theme} theme, ${density} density`}
+      aria-label={`${theme} theme`}
       className="flex min-w-0 flex-col gap-3 rounded-card border bg-background p-4 text-text"
     >
-      <h2 className="text-caption text-text-muted">
-        {theme} theme, {density} density
-      </h2>
+      <h2 className="text-caption text-text-muted">{theme} theme</h2>
       {children}
     </section>
   )
 }
 
-type ThemesAndDensitiesGridProps = Readonly<{ children: ReactNode }>
+type ThemesGridProps = Readonly<{ children: ReactNode }>
 
 /**
- * The same content in each theme and density, side by side. The `dark:` classes also follow
+ * The same content in each theme, side by side. The `dark:` classes also follow
  * the theme of the document: keep the light theme in the toolbar to see every panel right.
  */
-function ThemesAndDensitiesGrid({ children }: ThemesAndDensitiesGridProps) {
+function ThemesGrid({ children }: ThemesGridProps) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      {THEMES.flatMap((theme) =>
-        DENSITIES.map((density) => (
-          <Panel key={`${theme}-${density}`} theme={theme} density={density}>
-            {children}
-          </Panel>
-        )),
-      )}
+      {THEMES.map((theme) => (
+        <Panel key={theme} theme={theme}>
+          {children}
+        </Panel>
+      ))}
     </div>
   )
 }
@@ -81,14 +71,14 @@ function VariantRow({ disabled }: VariantRowProps) {
 }
 
 /**
- * One button that follows the theme and the density of the toolbar, driven by the
+ * One button that follows the theme of the toolbar, driven by the
  * controls. The end-to-end test switches the toolbar on it: it stays out of the grid.
  */
 export const Default: Story = {}
 
 export const Variants: Story = {
   render: (args) => (
-    <ThemesAndDensitiesGrid>
+    <ThemesGrid>
       <div className="flex flex-wrap gap-2">
         <Button {...args}>Primary</Button>
         <Button {...args} variant="secondary">
@@ -110,23 +100,23 @@ export const Variants: Story = {
           Disabled
         </Button>
       </div>
-    </ThemesAndDensitiesGrid>
+    </ThemesGrid>
   ),
 }
 
 /** Each variant disabled: a disabled button says why next to it. */
 export const Disabled: Story = {
   render: () => (
-    <ThemesAndDensitiesGrid>
+    <ThemesGrid>
       <VariantRow disabled />
-    </ThemesAndDensitiesGrid>
+    </ThemesGrid>
   ),
 }
 
 /** An icon beside the label, and an icon button named by its `aria-label`. */
 export const WithIcon: Story = {
   render: () => (
-    <ThemesAndDensitiesGrid>
+    <ThemesGrid>
       <div className="flex flex-wrap items-center gap-2">
         <Button>
           <PlusIcon aria-hidden />
@@ -139,54 +129,54 @@ export const WithIcon: Story = {
           <XIcon aria-hidden />
         </Button>
       </div>
-    </ThemesAndDensitiesGrid>
+    </ThemesGrid>
   ),
 }
 
 /** `asChild`: a link that goes somewhere, with the look of a button. */
 export const AsLink: Story = {
   render: () => (
-    <ThemesAndDensitiesGrid>
+    <ThemesGrid>
       <div>
         <Button asChild variant="outline">
           <a href="#home">Back to the home page</a>
         </Button>
       </div>
-    </ThemesAndDensitiesGrid>
+    </ThemesGrid>
   ),
 }
 
 /** On a surface (a card, a dialog): the halo of the focus ring is the page colour. */
 export const OnSurface: Story = {
   render: () => (
-    <ThemesAndDensitiesGrid>
+    <ThemesGrid>
       <div className="rounded-card border bg-surface p-4">
         <VariantRow />
       </div>
-    </ThemesAndDensitiesGrid>
+    </ThemesGrid>
   ),
 }
 
-/** Every variant, enabled and disabled, in each theme and density. */
-export const ThemesAndDensities: Story = {
+/** Every variant, enabled and disabled, in each theme. */
+export const Themes: Story = {
   render: () => (
-    <ThemesAndDensitiesGrid>
+    <ThemesGrid>
       <VariantRow />
       <VariantRow disabled />
-    </ThemesAndDensitiesGrid>
+    </ThemesGrid>
   ),
 }
 
-/** At a phone width: the buttons of a field screen, stacked. */
+/** At a phone width: the buttons of a screen, stacked. */
 export const Phone: Story = {
   globals: { viewport: { value: 'phone', isRotated: false } },
   render: () => (
-    <ThemesAndDensitiesGrid>
+    <ThemesGrid>
       <div className="flex flex-col gap-2">
         <Button>Close the hold</Button>
         <Button variant="outline">Cancel</Button>
         <Button variant="destructive">Delete the weighing</Button>
       </div>
-    </ThemesAndDensitiesGrid>
+    </ThemesGrid>
   ),
 }

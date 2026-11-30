@@ -27,8 +27,8 @@ test('a disabled button cannot be pressed', async () => {
   expect(onClick).not.toHaveBeenCalled()
 })
 
-// The label follows the density (16px in the field density), where `text-sm` stayed at
-// 14px; the corners and the shadow are those of a control.
+// The label takes the type of a control, not the raw scale; the corners and the shadow
+// are those of a control.
 test.each(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const)(
   'a %s button takes the type and the corners of a control',
   (variant) => {

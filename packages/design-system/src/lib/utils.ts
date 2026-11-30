@@ -9,7 +9,7 @@ import {
 } from '@portflow/design-system/styles/constants'
 
 // The semantic sizes, radii and shadows of `theme.css`: without them, `text-label` would
-// be taken for a colour and dropped beside `text-text-muted`. The sizes of the density
+// be taken for a colour and dropped beside `text-text-muted`. The sizes of the controls
 // too: without them, `h-8` given by a consumer would not replace the `h-control` of an atom.
 const twMerge = extendTailwindMerge({
   extend: {
