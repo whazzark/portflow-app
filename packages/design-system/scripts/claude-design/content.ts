@@ -43,10 +43,12 @@ again. When the two differ, the code is right.
 
 ## Visual foundations
 
-- **Colour.** Neutral slate surfaces and ink; one blue for primary actions and links;
-  red, green and amber only for danger, success and warning; a cyan for neutral
-  information, never read as an action. Every text pair reaches 4.5:1 and every control
-  border and focus ring 3:1, in the three themes.
+- **Colour.** The Steel palette: cool blue-grey surfaces and ink with a tint of their
+  own; one deep marine blue for primary actions, links and the focus ring; red, green
+  and ochre only for danger, success and warning; a teal cyan for neutral information,
+  never read as an action. The light theme keeps the state fills clear with white text;
+  the dark theme stays calm, with muted fills and dark text, never neon. Every text pair
+  reaches 4.5:1 and every control border and focus ring 3:1, in the three themes.
 - **Type.** The system typeface of the device, no web font to load on a weak network.
   Eight roles, each with its size, line height and weight: \`page-title\`,
   \`task-title\` and \`section-title\` (semibold); \`body\` and \`control\` (regular)
@@ -75,8 +77,8 @@ accessible name.
 
 ## Not synced
 
-- The palette, the typeface and the look of the three themes are a proposal awaiting
-  the decision of the maintainer.
+- The typeface is a proposal awaiting the decision of the maintainer. The palette, Steel,
+  was chosen in issue #82.
 - There is no logo yet: the name is set in plain type.
 `
 
