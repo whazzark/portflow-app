@@ -133,9 +133,9 @@ pending state of its request.
     56,
     `# Badge
 
-A short status next to a datum: planned, available, refused.
+A short status next to a datum: active, planned, refused.
 
-- \`variant\`: \`secondary\` (a neutral status, the default), \`success\` (a state that
+- \`variant\`: \`default\`, \`secondary\` (a neutral status), \`success\` (a state that
   is fine: available, done), \`warning\` (a state that needs attention: suspended,
   late), \`info\` (a neutral state under way), \`destructive\` (a refusal or an error),
   \`outline\` (a closed or archived item).
@@ -146,7 +146,8 @@ A short status next to a datum: planned, available, refused.
 - Never a link, never focusable: nothing changes on hover or focus.
 `,
     `h('div', { className: 'flex flex-wrap gap-2' },
-      h(P.Badge, null, 'Planned'),
+      h(P.Badge, null, 'Active'),
+      h(P.Badge, { variant: 'secondary' }, 'Planned'),
       h(P.Badge, { variant: 'success' }, 'Available'),
       h(P.Badge, { variant: 'warning' }, 'Suspended'),
       h(P.Badge, { variant: 'info' }, 'In progress'),

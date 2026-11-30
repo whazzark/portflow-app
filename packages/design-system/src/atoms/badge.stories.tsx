@@ -16,6 +16,7 @@ type Story = StoryObj<typeof meta>
 function AllVariants() {
   return (
     <div className="flex flex-wrap gap-2">
+      <Badge>Active</Badge>
       <Badge variant="secondary">Planned</Badge>
       <Badge variant="success">Available</Badge>
       <Badge variant="warning">Suspended</Badge>
