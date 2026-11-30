@@ -113,6 +113,16 @@ test('a secondary button draws its border in the colour of a control', () => {
   expect(screen.getByRole('button', { name: 'Export' })).toHaveClass('border', 'border-input')
 })
 
+// At half its alpha the dark hover of a ghost button barely shows (1.05 to 1.09:1): it
+// takes the full `accent`, as in the light theme.
+test('a ghost button hovers in the full accent in every theme', () => {
+  render(<Button variant="ghost">Filter</Button>)
+
+  const button = screen.getByRole('button', { name: 'Filter' })
+  expect(button).toHaveClass('hover:bg-accent')
+  expect(button.className).not.toMatch(/bg-accent\/\d+/)
+})
+
 test('an icon button is named by its aria-label and is as high as it is wide', () => {
   render(
     <Button size="icon" aria-label="Close">
