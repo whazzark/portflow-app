@@ -182,6 +182,8 @@ The name of a control, read by assistive technologies and clickable to focus it.
 An option that is on or off, inside its \`Label\` so that the whole label is the target.
 
 - Toggled with Space. For one choice among several, use a \`Select\`.
+- Hovering the box or the text of its label darkens the border of an unchecked box; the
+  focus ring stands 2px off the box, so that it shows on a checked one.
 - \`disabled\` dims it and takes it out of the tab order; \`aria-invalid\` draws its border
   in \`danger\`.
 `,
