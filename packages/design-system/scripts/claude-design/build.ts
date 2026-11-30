@@ -73,11 +73,13 @@ const COLOUR_USAGE: Record<string, string> = {
   'text-muted': 'Secondary text: captions, descriptions, placeholders, column names of a card.',
   border:
     'Hairlines between rows and around cards: decoration, never the only boundary of a control.',
-  'border-strong': 'The border of a control (input, select, checkbox): 3:1 on its ground.',
+  'border-strong':
+    'The border of a control (input, select, checkbox): 3:1 on its ground. In the dark theme, 30% of it fills a control, and its placeholder in text-muted keeps 4.5:1 on that fill.',
   ring: 'The focus ring of every control: 3:1 on the page.',
   primary: 'The main action of an area and links; text in primary reaches 4.5:1 on the page.',
   'primary-text': 'Text and icons on primary.',
-  secondary: 'A secondary action, the current item of a navigation.',
+  secondary:
+    'A secondary action, the current item of a navigation; in the contrast theme its fill reaches 3:1 on the page, since the button has no border.',
   'secondary-text': 'Text on secondary.',
   danger:
     'Deleting actions, refusals, the border of an error state or of an invalid control, the error under a field; text in danger reaches 4.5:1 on the page.',
@@ -89,7 +91,7 @@ const COLOUR_USAGE: Record<string, string> = {
   warning: 'A warning toast or status.',
   'warning-text':
     'Text and icons on warning; the fill of the action of a warning toast, its label in warning.',
-  info: 'Neutral information: an informative toast or status. A cyan, never read as an action.',
+  info: 'Neutral information: an informative toast or status; text in info reaches 4.5:1 on the page. A teal cyan, apart from the marine primary, never read as an action.',
   'info-text':
     'Text and icons on info; the fill of the action of an info toast, its label in info.',
   overlay: 'The veil behind a dialog.',
