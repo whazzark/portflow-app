@@ -9,7 +9,10 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        'peer relative size-4 shrink-0 after:absolute after:-inset-hit rounded-sm border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:bg-input/30 dark:data-[state=checked]:bg-primary',
+        // `outline-hidden`: a transparent outline, which forced colours paint where they drop the ring.
+        'peer relative size-4 shrink-0 after:absolute after:-inset-hit rounded-item border border-input shadow-control transition-shadow outline-hidden disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:bg-input/30 dark:data-[state=checked]:bg-primary',
+        'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring',
+        'aria-invalid:border-destructive aria-invalid:ring-destructive',
         className,
       )}
       {...props}
