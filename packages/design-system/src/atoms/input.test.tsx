@@ -112,3 +112,12 @@ test('an invalid input draws its ring in danger, on focus only', () => {
   )
   expect(input.className).not.toMatch(/(^|\s)(aria-invalid:)?ring-\d/)
 })
+
+// A disabled input takes no pointer events: a cursor set on it would never show.
+test('a disabled input ignores the pointer and sets no cursor it cannot show', () => {
+  render(<Input aria-label="Berth" disabled />)
+
+  const input = screen.getByRole('textbox', { name: 'Berth' })
+  expect(input).toHaveClass('disabled:pointer-events-none')
+  expect(input.className).not.toMatch(/cursor-/)
+})
