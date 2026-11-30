@@ -6,13 +6,22 @@
 @import './tokens.css';
 
 /* The classes of the components are scanned wherever they are used; not those of the
-   stories and tests, which only Storybook and Vitest need. */
+   stories, their helpers and the tests, which only Storybook and Vitest need. */
 @source '../';
 @source not '../**/*.stories.tsx';
+@source not '../storybook';
 @source not '../**/*.test.tsx';
 
-/* `dark:` follows the dark theme, not the system preference: the theme is a choice. */
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* `dark:` follows the dark theme, not the system preference: the theme is a choice. It
+   follows the nearest element that sets a theme, as the tokens do: a light panel inside a
+   dark document takes no `dark:` class (the panels of `ThemeMatrix` in Storybook). */
+@custom-variant dark {
+  @scope ([data-theme='dark']) to ([data-theme]:not([data-theme='dark'])) {
+    &:where(:scope, :scope *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   /* Semantic colours. */
