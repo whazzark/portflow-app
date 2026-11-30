@@ -312,3 +312,13 @@ test('the list of a select is as wide as its trigger', async () => {
   expect(list).toHaveClass('w-(--radix-select-trigger-width)')
   expect(list?.className).not.toMatch(/(min|max)-w-\(--radix-select-(content|trigger)/)
 })
+
+// The edge of the list reaches 3:1 against the page and a surface (border-strong), where
+// the hairline border did not (1.32:1 in light, 1.43:1 in dark).
+test('the list of a select draws its edge in the colour of a control border', async () => {
+  render(<BerthSelect />)
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
+  const list = document.querySelector('[data-slot=select-content]')
+  expect(list).toHaveClass('border', 'border-border-strong')
+})
