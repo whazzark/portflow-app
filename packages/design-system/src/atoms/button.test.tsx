@@ -105,12 +105,14 @@ test('an outlined button draws its border in the colour of a control in every th
   expect(button).not.toHaveClass('dark:border-input')
 })
 
-// The fill of a secondary button barely stands apart from the page (1.17:1 in light,
-// 1.76:1 in dark): the border of a control draws its edge.
-test('a secondary button draws its border in the colour of a control', () => {
+// With a border, a secondary button looked like an outlined one: only its fill sets it
+// apart (1.17:1 against the page in light, 1.76:1 in dark), its label names it.
+test('a secondary button draws no border, unlike an outlined one', () => {
   render(<Button variant="secondary">Export</Button>)
 
-  expect(screen.getByRole('button', { name: 'Export' })).toHaveClass('border', 'border-input')
+  const button = screen.getByRole('button', { name: 'Export' })
+  expect(button).not.toHaveClass('border')
+  expect(button).not.toHaveClass('border-input')
 })
 
 // At half its alpha the dark hover of a ghost button barely shows (1.05 to 1.09:1): it
