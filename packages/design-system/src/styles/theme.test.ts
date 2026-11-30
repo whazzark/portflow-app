@@ -47,10 +47,13 @@ beforeAll(async () => {
   build = (candidates) => compiler.build(candidates)
 })
 
-/** The declarations of the rule of one utility, as `property: value` lines. */
+/**
+ * The declarations of the rule of one utility, as `property: value` lines, with those of
+ * the blocks nested in it (the `@supports` Tailwind adds for a `color-mix()`).
+ */
 function rule(utility: string): string {
   const css = build([utility])
-  const body = new RegExp(String.raw`\.${utility}\s*\{([^}]*)\}`).exec(css)?.[1] ?? ''
+  const body = new RegExp(String.raw`\.${utility}\s*\{([\s\S]*?)\n\}`).exec(css)?.[1] ?? ''
 
   return body.trim()
 }
