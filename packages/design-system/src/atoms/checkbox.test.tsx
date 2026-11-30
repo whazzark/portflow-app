@@ -76,7 +76,7 @@ test('a checkbox keeps a focus outline in forced colours', () => {
 
   const checkbox = screen.getByRole('checkbox', { name: 'Night shift' })
   // `outline-hidden` draws a transparent outline, which forced colours paint; `outline-none`
-  // draws none, and forced colours drop the ring.
-  expect(checkbox).toHaveClass('outline-hidden')
-  expect(checkbox).not.toHaveClass('outline-none')
+  // draws none, and forced colours drop the ring. Only on focus: at rest, no outline.
+  expect(checkbox).toHaveClass('outline-none', 'focus-visible:outline-hidden')
+  expect(checkbox).not.toHaveClass('outline-hidden')
 })
