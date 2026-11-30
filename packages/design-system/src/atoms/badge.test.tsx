@@ -12,15 +12,24 @@ test('a badge says its status in words and takes no keyboard focus', async () =>
   expect(document.body).toHaveFocus()
 })
 
-test('a linked badge is reached with Tab and named by its status', async () => {
-  render(
-    <Badge asChild variant="info">
-      <a href="#hold-2">Waiting</a>
-    </Badge>,
-  )
+const VARIANTS = [
+  'default',
+  'secondary',
+  'destructive',
+  'success',
+  'warning',
+  'info',
+  'outline',
+] as const
 
-  await userEvent.tab()
-  expect(screen.getByRole('link', { name: 'Waiting' })).toHaveFocus()
+test.each(VARIANTS)('a %s badge is never a link: nothing changes on hover or focus', (variant) => {
+  render(<Badge variant={variant}>Status</Badge>)
+
+  const badge = screen.getByText('Status')
+  expect(badge.tagName).toBe('SPAN')
+  for (const effect of ['hover:', 'focus-visible:', '[a&]', 'transition', 'underline']) {
+    expect(badge.className).not.toContain(effect)
+  }
 })
 
 test.each(['success', 'warning', 'info'] as const)(
