@@ -106,6 +106,15 @@ test('the trigger of a select keeps a focus outline in forced colours', () => {
   expect(trigger).not.toHaveClass('outline-hidden')
 })
 
+// One width for every focus ring, the token's: no raw `ring-2` or `ring-3`.
+test('the trigger of a select draws its focus ring at the width of the tokens', () => {
+  render(<BerthSelect />)
+
+  const trigger = screen.getByRole('combobox', { name: 'Berth' })
+  expect(trigger).toHaveClass('focus-visible:ring-focus', 'focus-visible:ring-ring')
+  expect(trigger.className).not.toMatch(/(^|[\s:])ring-\d/)
+})
+
 // A hover fades its colours; the focus ring shows at once.
 test('the trigger of a select fades only its colours, never its focus ring', () => {
   render(<BerthSelect />)
