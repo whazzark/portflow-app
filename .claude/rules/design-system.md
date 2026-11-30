@@ -61,8 +61,8 @@ keyboard, whatever the pointer: no `data-density` (ADR 0022). Each theme sets th
 `color-scheme` of the browser (`light`, `dark`), so that its scrollbars and native
 controls match. A user who needs more contrast uses the high contrast of the operating
 system: forced colours, which the components honour (a focus indicator stays visible
-there, as `outline-hidden` gives). No token reacts to `prefers-contrast` yet: a change
-that does is a style issue.
+there, as `outline-hidden` gives). No token reacts to `prefers-contrast`: the contrast
+the user chose in the system is the one shown (ADR 0022).
 
 | Token (CSS variable) | Tailwind utility | Use |
 |---|---|---|

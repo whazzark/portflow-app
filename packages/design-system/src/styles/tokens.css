@@ -8,7 +8,7 @@
  * `<html>`): light (the default) and dark. There is one density, for a computer with a
  * mouse and a keyboard (ADR 0022). A user who needs more contrast uses the high contrast
  * of the operating system: forced colours, which the components honour. No token reacts
- * to `prefers-contrast` yet.
+ * to `prefers-contrast`: the contrast the user chose in the system is the one shown.
  */
 
 :root,

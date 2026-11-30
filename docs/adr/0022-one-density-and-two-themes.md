@@ -30,8 +30,8 @@ every review.
   `contrast` theme.
 - **The high contrast of the operating system.** A user who needs more contrast uses
   the one of the operating system. The components honour forced colours: a focus
-  indicator stays visible there (`outline-hidden`). Making the tokens react to
-  `prefers-contrast` is left to a style issue.
+  indicator stays visible there (`outline-hidden`). The tokens do not react to
+  `prefers-contrast`: the contrast the user chose in the system is the one shown.
 - **No field template.** `FieldLayout` is removed. A screen uses `OfficeLayout`, or
   `PageLayout` for technical pages and the states of a route.
 
