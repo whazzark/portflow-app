@@ -13,8 +13,9 @@ function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimiti
         // lines: the 16px checkbox, 2px down, is centred on the 20px line.
         '*:data-[slot=checkbox]:mt-0.5',
         // Clicking the text toggles the checkbox inside: the pointer says so. Only over an
-        // enabled one, so that it never competes with the `not-allowed` of a disabled one.
-        'has-[[data-slot=checkbox]:enabled]:cursor-pointer',
+        // enabled one, so that it never competes with the `not-allowed` of a disabled one. The
+        // box is a button, which does not inherit the cursor: it takes the pointer too.
+        'has-[[data-slot=checkbox]:enabled]:cursor-pointer *:data-[slot=checkbox]:enabled:cursor-pointer',
         // Disabled, the text takes the muted colour: when the control is inside the label,
         // after it (`peer`), in a disabled group, or when the label says so (`data-disabled`),
         // as a label before its control cannot see it. A colour, not an opacity: a control
