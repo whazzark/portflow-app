@@ -224,3 +224,16 @@ test('the list of a select takes the corners and the shadow of an overlay', asyn
   expect(list).toHaveClass('rounded-overlay', 'shadow-overlay')
   expect(list).not.toHaveClass('rounded-md', 'shadow-md')
 })
+
+// A value longer than the trigger ends with an ellipsis: a line clamp on one unwrapped
+// line cut it with none, and an ellipsis needs a block, not a flex box.
+test('the trigger of a select truncates a long value with an ellipsis', () => {
+  render(<BerthSelect />)
+
+  const trigger = screen.getByRole('combobox', { name: 'Berth' })
+  expect(trigger).toHaveClass(
+    '*:data-[slot=select-value]:min-w-0',
+    '*:data-[slot=select-value]:truncate',
+  )
+  expect(trigger.className).not.toMatch(/select-value\]:(line-clamp|flex)/)
+})
