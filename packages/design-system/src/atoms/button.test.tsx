@@ -87,3 +87,25 @@ test('an outlined button draws its border in the colour of a control in every th
   expect(button).toHaveClass('border', 'border-input')
   expect(button).not.toHaveClass('dark:border-input')
 })
+
+test('an icon button is named by its aria-label and is as high as it is wide', () => {
+  render(
+    <Button size="icon" aria-label="Close">
+      <svg aria-hidden />
+    </Button>,
+  )
+
+  expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('size-control')
+})
+
+test('a button rendered as its child keeps the role of the child and the look of a button', () => {
+  render(
+    <Button asChild variant="outline">
+      <a href="/">Back to the home page</a>
+    </Button>,
+  )
+
+  const link = screen.getByRole('link', { name: 'Back to the home page' })
+  expect(link).toHaveClass('h-control', 'border-input')
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+})
