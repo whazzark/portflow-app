@@ -4,17 +4,19 @@ import * as React from 'react'
 
 import { cn } from '@portflow/design-system/lib/utils'
 
-// The focus ring is drawn in `ring`, the colour of the primary fill (`destructive` on a
-// destructive button): a halo of the page colour sets it apart from the fill. Forced
-// colours drop the ring, a shadow: `outline-hidden` keeps a transparent outline they paint.
+// Forced colours drop the focus ring, a shadow: `outline-hidden` keeps a transparent
+// outline they paint. The ring is drawn in `ring`, the colour of the primary fill
+// (`destructive` on a destructive button): on those two fills, a halo of the page colour
+// sets it apart.
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-control text-label whitespace-nowrap transition-colors outline-hidden focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-control text-label whitespace-nowrap transition-colors outline-hidden focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        default:
+          'bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive',
+          'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         outline:
           'border border-input bg-background shadow-control hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:hover:bg-input/35',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
