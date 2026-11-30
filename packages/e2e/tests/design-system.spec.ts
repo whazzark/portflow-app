@@ -296,9 +296,10 @@ test('the toolbar switches the theme without reloading the story', async ({ page
   // Storybook folds it away. The stories themselves are checked at both widths below.
   test.skip(testInfo.project.name === 'phone', 'the toolbar of Storybook is a desktop tool')
 
-  await page.goto(`${STORYBOOK_URL}/?path=/story/atoms-button--default`)
+  // The panels of `ThemeMatrix` keep their own theme: the toolbar sets the one of the document.
+  await page.goto(`${STORYBOOK_URL}/?path=/story/atoms-button--variants`)
   const story = page.frameLocator('#storybook-preview-iframe')
-  const button = story.getByRole('button', { name: 'Save' })
+  const button = story.getByRole('button', { name: 'Primary' }).first()
   await expect(button).toBeVisible()
 
   // A mark on the window of the story survives only if the story is not loaded again.
