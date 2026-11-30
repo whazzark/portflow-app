@@ -9,6 +9,7 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
+        default: 'bg-primary text-primary-foreground',
         secondary: 'bg-secondary text-secondary-foreground',
         destructive: 'bg-destructive text-destructive-foreground',
         // The states fill with their token, opaque: their text reaches 4.5:1 on the full
@@ -20,14 +21,14 @@ const badgeVariants = cva(
       },
     },
     defaultVariants: {
-      variant: 'secondary',
+      variant: 'default',
     },
   },
 )
 
 function Badge({
   className,
-  variant = 'secondary',
+  variant = 'default',
   ...props
 }: React.ComponentProps<'span'> & VariantProps<typeof badgeVariants>) {
   return (

@@ -13,6 +13,7 @@ test('a badge says its status in words and takes no keyboard focus', async () =>
 })
 
 const VARIANTS = [
+  'default',
   'secondary',
   'destructive',
   'success',
@@ -49,9 +50,9 @@ test.each(['success', 'warning', 'info'] as const)(
 )
 
 test('a badge takes the type and the corners of its role, not a step of a scale', () => {
-  render(<Badge>Planned</Badge>)
+  render(<Badge>Active</Badge>)
 
-  const badge = screen.getByText('Planned')
+  const badge = screen.getByText('Active')
   expect(badge).toHaveClass('text-badge', 'rounded-pill')
   for (const raw of ['text-xs', 'font-medium', 'rounded-full']) {
     expect(badge).not.toHaveClass(raw)
