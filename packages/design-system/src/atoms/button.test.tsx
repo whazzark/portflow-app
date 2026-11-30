@@ -109,3 +109,12 @@ test('a button rendered as its child keeps the role of the child and the look of
   expect(link).toHaveClass('h-control', 'border-input')
   expect(screen.queryByRole('button')).not.toBeInTheDocument()
 })
+
+// A hover fades its colours; the focus ring shows at once, and nothing else is animated.
+test('a button fades only its colours, never its focus ring', () => {
+  render(<Button>Save</Button>)
+
+  const button = screen.getByRole('button', { name: 'Save' })
+  expect(button).toHaveClass('transition-colors')
+  expect(button).not.toHaveClass('transition-all')
+})
