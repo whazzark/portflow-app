@@ -87,8 +87,8 @@ included).
   size in a component; if a token is missing, report it. This is checked in review:
   no tool checks the class names.
 - Never edit an atom to fit one screen. A new variant or size is a design-system issue.
-- Themes (light, dark, high contrast) and densities (office, field) are token values,
-  not per-component variants.
+- The themes (light, dark) are token values, not per-component variants. There is one
+  density (ADR 0022).
 
 ## Components
 
@@ -296,7 +296,6 @@ The test form of `shared/form/test-form.test.tsx` shows the whole path, through 
   states of the route or of a `<Suspense>` boundary, empty in the page.
 - A disabled action explains why and how to unblock it.
 - Prefer a visible correction path over a confirmation dialog.
-- Field screens: touch targets of at least 44px, one task per screen.
 - Real `<button>`, `<a>`, `<label>` elements. UI copy is in English, like the code.
 
 ## Tests
