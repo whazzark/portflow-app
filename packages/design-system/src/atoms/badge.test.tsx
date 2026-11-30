@@ -12,14 +12,7 @@ test('a badge says its status in words and takes no keyboard focus', async () =>
   expect(document.body).toHaveFocus()
 })
 
-const VARIANTS = [
-  'secondary',
-  'destructive',
-  'success',
-  'warning',
-  'info',
-  'outline',
-] as const
+const VARIANTS = ['secondary', 'destructive', 'success', 'warning', 'info', 'outline'] as const
 
 test.each(VARIANTS)('a %s badge is never a link: nothing changes on hover or focus', (variant) => {
   render(<Badge variant={variant}>Status</Badge>)
