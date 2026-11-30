@@ -41,84 +41,86 @@ export type PaletteDirection = Readonly<{
   themes: Readonly<Record<Theme, Readonly<Record<ColourToken, string>>>>
 }>
 
-export const PALETTE_DIRECTIONS: ReadonlyArray<PaletteDirection> = [
-  {
-    id: 'steel',
-    name: 'Steel',
-    rationale:
-      'Cool blue-grey neutrals and a deep marine blue: the closest to today, quieter and with a tint of its own.',
-    themes: {
-      light: {
-        background: '#f4f9fc',
-        surface: '#ffffff',
-        'surface-muted': '#e8eff4',
-        text: '#18242d',
-        'text-muted': '#505d68',
-        border: '#d3dbe2',
-        'border-strong': '#6d7b84',
-        ring: '#295489',
-        primary: '#295489',
-        'primary-text': '#ffffff',
-        secondary: '#dfe8f1',
-        'secondary-text': '#18242d',
-        danger: '#b03530',
-        'danger-text': '#ffffff',
-        success: '#1f6f3d',
-        'success-text': '#ffffff',
-        warning: '#945617',
-        'warning-text': '#ffffff',
-        info: '#1f6a7a',
-        'info-text': '#ffffff',
-        overlay: '#18242d99',
-      },
-      dark: {
-        background: '#10151a',
-        surface: '#181e23',
-        'surface-muted': '#1f262d',
-        text: '#e2e8ee',
-        'text-muted': '#9fabb5',
-        border: '#2b333b',
-        'border-strong': '#67757e',
-        ring: '#7196bf',
-        primary: '#7196bf',
-        'primary-text': '#10151a',
-        secondary: '#374149',
-        'secondary-text': '#e2e8ee',
-        danger: '#c77972',
-        'danger-text': '#10151a',
-        success: '#639a72',
-        'success-text': '#10151a',
-        warning: '#b18f61',
-        'warning-text': '#10151a',
-        info: '#6797a4',
-        'info-text': '#10151a',
-        overlay: '#10151ab3',
-      },
-      contrast: {
-        background: '#ffffff',
-        surface: '#ffffff',
-        'surface-muted': '#e5ebef',
-        text: '#000000',
-        'text-muted': '#1a232b',
-        border: '#000000',
-        'border-strong': '#000000',
-        ring: '#0a3a7a',
-        primary: '#0a3a7a',
-        'primary-text': '#ffffff',
-        secondary: '#86929b',
-        'secondary-text': '#000000',
-        danger: '#9b0000',
-        'danger-text': '#ffffff',
-        success: '#00561b',
-        'success-text': '#ffffff',
-        warning: '#6b3600',
-        'warning-text': '#ffffff',
-        info: '#00505f',
-        'info-text': '#ffffff',
-        overlay: '#000000cc',
-      },
+const STEEL: PaletteDirection = {
+  id: 'steel',
+  name: 'Steel',
+  rationale:
+    'Cool blue-grey neutrals and a deep marine blue: the closest to today, quieter and with a tint of its own.',
+  themes: {
+    light: {
+      background: '#f4f9fc',
+      surface: '#ffffff',
+      'surface-muted': '#e8eff4',
+      text: '#18242d',
+      'text-muted': '#505d68',
+      border: '#d3dbe2',
+      'border-strong': '#6d7b84',
+      ring: '#295489',
+      primary: '#295489',
+      'primary-text': '#ffffff',
+      secondary: '#dfe8f1',
+      'secondary-text': '#18242d',
+      danger: '#b03530',
+      'danger-text': '#ffffff',
+      success: '#1f6f3d',
+      'success-text': '#ffffff',
+      warning: '#945617',
+      'warning-text': '#ffffff',
+      info: '#1f6a7a',
+      'info-text': '#ffffff',
+      overlay: '#18242d99',
+    },
+    dark: {
+      background: '#10151a',
+      surface: '#181e23',
+      'surface-muted': '#1f262d',
+      text: '#e2e8ee',
+      'text-muted': '#9fabb5',
+      border: '#2b333b',
+      'border-strong': '#67757e',
+      ring: '#7196bf',
+      primary: '#7196bf',
+      'primary-text': '#10151a',
+      secondary: '#374149',
+      'secondary-text': '#e2e8ee',
+      danger: '#c77972',
+      'danger-text': '#10151a',
+      success: '#639a72',
+      'success-text': '#10151a',
+      warning: '#b18f61',
+      'warning-text': '#10151a',
+      info: '#6797a4',
+      'info-text': '#10151a',
+      overlay: '#10151ab3',
+    },
+    contrast: {
+      background: '#ffffff',
+      surface: '#ffffff',
+      'surface-muted': '#e5ebef',
+      text: '#000000',
+      'text-muted': '#1a232b',
+      border: '#000000',
+      'border-strong': '#000000',
+      ring: '#0a3a7a',
+      primary: '#0a3a7a',
+      'primary-text': '#ffffff',
+      secondary: '#86929b',
+      'secondary-text': '#000000',
+      danger: '#9b0000',
+      'danger-text': '#ffffff',
+      success: '#00561b',
+      'success-text': '#ffffff',
+      warning: '#6b3600',
+      'warning-text': '#ffffff',
+      info: '#00505f',
+      'info-text': '#ffffff',
+      overlay: '#000000cc',
     },
   },
+}
+
+export const PALETTE_DIRECTIONS: ReadonlyArray<PaletteDirection> = [
+  STEEL,
   {
     id: 'petrol',
     name: 'Petrol',
@@ -273,4 +275,92 @@ export const PALETTE_DIRECTIONS: ReadonlyArray<PaletteDirection> = [
       },
     },
   },
+]
+
+/** The state tokens: what the variants of Steel change. */
+export const STATE_TOKENS = [
+  'danger',
+  'danger-text',
+  'success',
+  'success-text',
+  'warning',
+  'warning-text',
+  'info',
+  'info-text',
+] as const satisfies ReadonlyArray<ColourToken>
+
+export type StateToken = (typeof STATE_TOKENS)[number]
+
+type StateValues = Readonly<Record<StateToken, string>>
+
+type StateVariant = Readonly<{
+  id: string
+  name: string
+  rationale: string
+  light: StateValues
+}>
+
+/** Steel with other light state colours: its dark and contrast themes are kept as they are. */
+function steelWith({ id, name, rationale, light }: StateVariant): PaletteDirection {
+  return {
+    id,
+    name,
+    rationale,
+    themes: { ...STEEL.themes, light: { ...STEEL.themes.light, ...light } },
+  }
+}
+
+/*
+ * Feedback on Steel: its state colours read well in the dark theme, not in the light one.
+ * Each variant keeps every other token of Steel, and its dark and contrast states.
+ */
+export const STEEL_STATE_VARIANTS: ReadonlyArray<PaletteDirection> = [
+  steelWith({
+    id: 'steel-states-a',
+    name: 'Steel, states A: signal',
+    rationale:
+      'Clear, recognisable hues: a true red, a fresh green and an amber filled bright with dark text, a cyan info well apart from the marine primary.',
+    light: {
+      danger: '#d03833',
+      'danger-text': '#ffffff',
+      success: '#3e9e56',
+      'success-text': '#18242d',
+      warning: '#c57c00',
+      'warning-text': '#18242d',
+      info: '#007b90',
+      'info-text': '#ffffff',
+    },
+  }),
+  steelWith({
+    id: 'steel-states-b',
+    name: 'Steel, states B: tonal',
+    rationale:
+      'The hues and low chroma of the dark states carried to the light theme: dusty brick, sage, ochre and slate cyan that sit with the steel neutrals.',
+    light: {
+      danger: '#a75b55',
+      'danger-text': '#ffffff',
+      success: '#507f5d',
+      'success-text': '#ffffff',
+      warning: '#906f42',
+      'warning-text': '#ffffff',
+      info: '#487884',
+      'info-text': '#ffffff',
+    },
+  }),
+  steelWith({
+    id: 'steel-states-c',
+    name: 'Steel, states C: lifted',
+    rationale:
+      "Between the two: today's white text kept, every fill lighter and clearer, the warning moved from brown to ochre.",
+    light: {
+      danger: '#be4b43',
+      'danger-text': '#ffffff',
+      success: '#32844a',
+      'success-text': '#ffffff',
+      warning: '#a3680b',
+      'warning-text': '#ffffff',
+      info: '#1b7b92',
+      'info-text': '#ffffff',
+    },
+  }),
 ]
