@@ -26,3 +26,35 @@ test('a disabled button cannot be pressed', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Save' }))
   expect(onClick).not.toHaveBeenCalled()
 })
+
+// The label follows the density (16px in the field density), where `text-sm` stayed at
+// 14px; the corners and the shadow are those of a control.
+test.each(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const)(
+  'a %s button takes the type and the corners of a control',
+  (variant) => {
+    render(<Button variant={variant}>Save</Button>)
+
+    const button = screen.getByRole('button', { name: 'Save' })
+    expect(button).toHaveClass('text-label', 'rounded-control')
+    expect(button).not.toHaveClass('text-sm', 'font-medium', 'rounded-md')
+  },
+)
+
+test('an outlined button takes the shadow of a control', () => {
+  render(<Button variant="outline">Cancel</Button>)
+
+  const button = screen.getByRole('button', { name: 'Cancel' })
+  expect(button).toHaveClass('shadow-control')
+  expect(button).not.toHaveClass('shadow-xs')
+})
+
+test('a button with an icon keeps the padding of the density', () => {
+  render(
+    <Button>
+      <svg aria-hidden />
+      Save
+    </Button>,
+  )
+
+  expect(screen.getByRole('button', { name: 'Save' }).className).not.toMatch(/has-\[>svg\]:px-/)
+})
