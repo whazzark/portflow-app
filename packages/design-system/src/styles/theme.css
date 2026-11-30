@@ -59,7 +59,7 @@
   /* Around a control smaller than the control height (a checkbox): its hit area. */
   --spacing-hit: calc((var(--control-height) - 1rem) / 2);
 
-  /* Type that follows the density: body text, the value of a control, a label. */
+  /* Type that follows the density: body text, the value of a control, a label, a badge. */
   --text-body: var(--type-body-size);
   --text-body--line-height: var(--type-body-line-height);
   --text-body--font-weight: 400;
@@ -69,6 +69,9 @@
   --text-label: var(--type-label-size);
   --text-label--line-height: var(--type-label-line-height);
   --text-label--font-weight: 500;
+  --text-badge: var(--type-badge-size);
+  --text-badge--line-height: var(--type-badge-line-height);
+  --text-badge--font-weight: 500;
 }
 
 @theme {
@@ -103,9 +106,6 @@
   --text-caption: 0.75rem;
   --text-caption--line-height: 1rem;
   --text-caption--font-weight: 400;
-  --text-badge: 0.75rem;
-  --text-badge--line-height: 1rem;
-  --text-badge--font-weight: 500;
 
   /* Spacing: the scale of Tailwind, one step is 0.25rem. */
   --spacing: 0.25rem;

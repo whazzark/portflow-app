@@ -205,7 +205,7 @@ function typeTokens(values: Map<string, string>) {
           ...dense('control', 400, 'text-control: the value of an input or a select.'),
           ...dense('label', 500, 'text-label: labels, buttons, tabs, table headers.'),
           role('caption', 'text-caption: tooltips, the group label of a select.'),
-          role('badge', 'text-badge: badges.'),
+          ...dense('badge', 500, 'text-badge: badges.'),
         ],
       },
       {

@@ -53,7 +53,8 @@ again. When the two differ, the code is right.
   Eight roles, each with its size, line height and weight: \`page-title\`,
   \`task-title\` and \`section-title\` (semibold); \`body\` and \`control\` (regular)
   and \`label\` (medium), 14px in the office density and 16px in the field density;
-  \`caption\` (regular) and \`badge\` (medium), 12px.
+  \`badge\` (medium), 12px in the office density and 14px in the field density;
+  \`caption\` (regular), 12px.
 - **Shape.** Small radii by role (\`item\` 4px, \`control\` and \`overlay\` 6px, \`card\`
   8px, \`pill\` for badges), hairline borders between rows, soft shadows only on what
   stands above the page (\`control\`, \`raised\`, \`overlay\`, \`dialog\`), in the
@@ -145,7 +146,8 @@ A short status next to a datum: open, planned, refused.
   \`outline\` (a closed or archived item).
 - \`success\`, \`warning\` and \`info\` are filled with their state token, the text in its
   \`-text\` token, as the toasts of the same state.
-- \`text-badge\` and \`rounded-pill\`: the same size in both densities.
+- \`text-badge\` and \`rounded-pill\`: 12px in the office density, 14px in the field
+  density.
 - Words, never colour alone: the label says the status.
 - Never a link, never focusable: nothing changes on hover or focus.
 `,

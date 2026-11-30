@@ -106,6 +106,8 @@
   --type-control-line-height: 1.25rem;
   --type-label-size: 0.875rem;
   --type-label-line-height: 1.25rem;
+  --type-badge-size: 0.75rem;
+  --type-badge-line-height: 1rem;
 }
 
 /* A touch screen defaults to the field density; a density chosen on the document wins. */
@@ -120,6 +122,8 @@
     --type-control-line-height: 1.5rem;
     --type-label-size: 1rem;
     --type-label-line-height: 1.5rem;
+    --type-badge-size: 0.875rem;
+    --type-badge-line-height: 1.25rem;
   }
 }
 
@@ -133,4 +137,6 @@
   --type-control-line-height: 1.5rem;
   --type-label-size: 1rem;
   --type-label-line-height: 1.5rem;
+  --type-badge-size: 0.875rem;
+  --type-badge-line-height: 1.25rem;
 }

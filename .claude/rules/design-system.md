@@ -86,7 +86,7 @@ The names shadcn/ui uses (`foreground`, `muted`, `accent`, `destructive`, `input
 **Type, radius and shadow by role.** A component names the role of its text, its corners
 and its shadow, never a step of a scale. Each type utility carries its size, line height
 and weight: no `font-medium` or `font-semibold` beside it. The sizes of `text-body`,
-`text-control` and `text-label` follow `data-density` (`--type-<role>-size` and
+`text-control`, `text-label` and `text-badge` follow `data-density` (`--type-<role>-size` and
 `--type-<role>-line-height` in `tokens.css`); the others are the same in both densities.
 
 | Utility | Office | Field | Weight | Use |
@@ -98,7 +98,7 @@ and weight: no `font-medium` or `font-semibold` beside it. The sizes of `text-bo
 | `text-control` | 14/20px | 16/24px | 400 | The value of an input or a select (16px in the field density: no zoom on iOS) |
 | `text-label` | 14/20px | 16/24px | 500 | Labels, buttons, tabs, table headers |
 | `text-caption` | 12/16px | same | 400 | Tooltips, the group label of a select |
-| `text-badge` | 12/16px | same | 500 | Badges |
+| `text-badge` | 12/16px | 14/20px | 500 | Badges |
 
 | Utility | Value | Use |
 |---|---|---|
