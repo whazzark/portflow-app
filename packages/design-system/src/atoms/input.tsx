@@ -15,12 +15,13 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
         // pseudo-class: focus and an error come later in the stylesheet, with the same
         // specificity, and keep their own border.
         'hover:not-[:where([readonly])]:border-text',
-        // The button of a file input is outlined, so that it reads as a button and not as
-        // a value: a hairline of the input's border on its transparent fill, the corners of
-        // an item, a gap before the file name, the height of the content box so that it sits
-        // centred. On the 30% dark fill, border-strong falls under 3:1: there the hairline
-        // takes text-muted.
-        'file:me-2 file:inline-flex file:h-full file:items-center file:rounded-item file:border file:border-input file:bg-transparent file:px-2 file:text-label file:text-foreground dark:file:border-text-muted',
+        // The button of a file input takes the look of the outline variant of the button
+        // (`atoms/button.tsx`): change the two together. A pseudo-element cannot render the
+        // Button, so its classes are repeated with `file:`. It differs in three points: the
+        // height of the content box, not of a control, so that it fits and sits centred;
+        // no focus ring, as the input takes focus; and in dark, a border of text-muted, as
+        // border-strong on the 30% fill of the input falls under 3:1.
+        'file:me-2 file:inline-flex file:h-full file:items-center file:rounded-control file:border file:border-input file:bg-background file:px-control-x file:text-label file:text-foreground file:shadow-control file:transition-colors file:hover:bg-accent file:hover:text-accent-foreground dark:file:border-text-muted dark:file:bg-input/30 dark:file:hover:bg-input/35',
         // Read-only, it takes the muted fill: its value is shown, not edited. The variant
         // reads the `readonly` attribute: `:read-only` matches a disabled or a file input
         // too. Its specificity outweighs the dark fill.
