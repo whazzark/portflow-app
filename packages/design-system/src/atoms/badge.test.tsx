@@ -32,6 +32,12 @@ test.each(VARIANTS)('a %s badge is never a link: nothing changes on hover or foc
   }
 })
 
+test('a badge is a status, not a field: it draws no invalid state', () => {
+  render(<Badge aria-invalid>Status</Badge>)
+
+  expect(screen.getByText('Status').className).not.toContain('aria-invalid:')
+})
+
 test.each(['success', 'warning', 'info'] as const)(
   'a %s badge is filled with its state colour and writes in its text colour',
   (state) => {
