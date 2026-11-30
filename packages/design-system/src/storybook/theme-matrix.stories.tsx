@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Button } from '@portflow/design-system/atoms/button'
-import { Input } from '@portflow/design-system/atoms/input'
+import { Badge } from '@portflow/design-system/atoms/badge'
 import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'
 
 const meta = {
@@ -11,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The helper of the `Variants` story of every component. Each panel renders right whatever the theme and density of the toolbar.',
+          'The helper of the `Variants` story of every component. Each panel renders right whatever the theme of the toolbar.',
       },
     },
   },
@@ -20,24 +19,23 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/**
- * What a `Variants` story looks like: the variants on the page, then on a surface. The
- * outlined button and the input take `dark:` classes, which follow the panel.
- */
+/** What a `Variants` story looks like: the variants on the page, then on a surface. */
 export const Example: Story = {
   args: { children: null },
   render: () => (
     <ThemeMatrix>
       <div className="flex flex-wrap gap-2">
-        <Button>Primary</Button>
-        <Button variant="outline">Outline</Button>
-        <Input aria-label="Reference" placeholder="Reference" className="w-40" />
+        <Badge>Open</Badge>
+        <Badge variant="secondary">Planned</Badge>
+        <Badge variant="outline">Closed</Badge>
       </div>
       <ThemeMatrixSurface>
+        <p className="text-body">Text on a surface</p>
+        <p className="text-body text-text-muted">Secondary text on a surface</p>
         <div className="flex flex-wrap gap-2">
-          <Button>Primary</Button>
-          <Button variant="outline">Outline</Button>
-          <Input aria-label="Reference on a surface" placeholder="Reference" className="w-40" />
+          <Badge>Open</Badge>
+          <Badge variant="secondary">Planned</Badge>
+          <Badge variant="outline">Closed</Badge>
         </div>
       </ThemeMatrixSurface>
     </ThemeMatrix>
