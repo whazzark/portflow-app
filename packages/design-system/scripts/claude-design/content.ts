@@ -223,6 +223,8 @@ One choice in a short list, named by a \`Label\`.
   the trigger ends with an ellipsis.
 - \`disabled\` on \`Select\` dims it and takes it out of the tab order; \`aria-invalid\`
   on \`SelectTrigger\` draws its border in \`danger\`.
+- The list opens 4px below the trigger, above it when there is no room below, as wide as
+  the trigger and edged in \`border-strong\`; a long option wraps.
 - In the list, the highlighted option is filled with \`primary\`, the chosen one carries a
   check, and a \`disabled\` option is dimmed and skipped by the keyboard.
 `,

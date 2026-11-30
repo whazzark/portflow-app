@@ -69,9 +69,10 @@ function AllStates() {
 
 /**
  * Every state of the trigger in each theme, on the page and on a surface. Hover a trigger
- * to darken its border, Tab to it to see its focus ring. Its list opens in a portal and
- * takes the theme of the toolbar: open "With a value" to see the selected option (a
- * check), the highlighted one (primary fill), a disabled one and a long one.
+ * to darken its border, Tab to it to see its focus ring. Its list opens below it, as wide
+ * as it, in a portal that takes the theme of the toolbar: open "With a value" to see the
+ * selected option (a check), the highlighted one (primary fill), a disabled one and a
+ * long one that wraps.
  */
 export const Variants: Story = {
   render: () => (
