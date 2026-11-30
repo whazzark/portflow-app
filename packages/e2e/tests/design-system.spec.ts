@@ -256,12 +256,14 @@ test('every story fits the width of the window', async ({ page }) => {
 })
 
 test('the option that has the focus in a select can be seen', async ({ page }) => {
-  await gotoStory(page, 'atoms-select--with-label')
-  await page.getByRole('combobox', { name: 'Berth' }).focus()
+  await gotoStory(page, 'atoms-select--variants')
+  await page.getByRole('combobox', { name: 'Placeholder' }).first().focus()
   await page.keyboard.press('Enter')
+  // The list opens below the trigger once it is placed: the first option takes the focus then.
+  const focused = page.locator('[role=option][data-highlighted]')
+  await expect(focused).toHaveText('North quay')
   await page.keyboard.press('ArrowDown')
 
-  const focused = page.locator('[role=option][data-highlighted]')
   await expect(focused).toHaveText('South quay')
   const [option, list] = await focused.evaluate((element) => [
     getComputedStyle(element).backgroundColor,
