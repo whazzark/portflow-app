@@ -284,9 +284,9 @@ A task that must be finished or cancelled before going on, over the page.
 - It sits on the \`surface\`, with \`rounded-card\` and \`shadow-dialog\`; the title is a
   \`text-section-title\`, the description \`text-body\` in \`text-muted\`. In \`dark\` its
   border is \`border-strong\`: the overlay barely dims a dark page.
-- Its close button, named "Close", sits in the top right corner; a long title wraps
-  before it. A dialog with one way out puts it in the footer instead
-  (\`showCloseButton\` false on the content, true on the footer).
+- Its close button, named "Close", sits in the top right corner, centred on the first
+  line of the title; a long title wraps before it. A dialog with one way out puts it in
+  the footer instead (\`showCloseButton\` false on the content, true on the footer).
 - The header is left aligned at every width. On a phone the actions stack, the main one
   on top; from \`sm\` they sit on the right, the main one last.
 - Taller than the window, it scrolls inside, 1rem from each edge.
