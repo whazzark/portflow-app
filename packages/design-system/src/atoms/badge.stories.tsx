@@ -6,7 +6,8 @@ import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybo
 const meta = {
   title: 'Atoms/Badge',
   component: Badge,
-  args: { children: 'Open' },
+  // The story shows every variant itself: no control would change it.
+  parameters: { controls: { disable: true } },
 } satisfies Meta<typeof Badge>
 
 export default meta
