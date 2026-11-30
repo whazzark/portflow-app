@@ -31,33 +31,6 @@ function AllVariants() {
   )
 }
 
-/** Every variant, in the theme and the density of the toolbar. */
-export const Variants: Story = {
-  render: (args) => (
-    <div className="flex flex-wrap gap-2">
-      <Badge {...args}>Open</Badge>
-      <Badge {...args} variant="secondary">
-        Planned
-      </Badge>
-      <Badge {...args} variant="success">
-        Available
-      </Badge>
-      <Badge {...args} variant="warning">
-        Suspended
-      </Badge>
-      <Badge {...args} variant="info">
-        In progress
-      </Badge>
-      <Badge {...args} variant="destructive">
-        Refused
-      </Badge>
-      <Badge {...args} variant="outline">
-        Closed
-      </Badge>
-    </div>
-  ),
-}
-
 type PanelProps = Readonly<{ theme: Theme; density: Density }>
 
 function Panel({ theme, density }: PanelProps) {
@@ -85,7 +58,7 @@ function Panel({ theme, density }: PanelProps) {
 }
 
 /** Every variant in each theme and density, on the page and next to a datum on a surface. */
-export const InEachTheme: Story = {
+export const Variants: Story = {
   render: () => (
     <div className="grid gap-4 lg:grid-cols-2">
       {THEMES.flatMap((theme) =>
@@ -95,10 +68,4 @@ export const InEachTheme: Story = {
       )}
     </div>
   ),
-}
-
-/** The same, at the width of a phone (390px). */
-export const InEachThemeOnAPhone: Story = {
-  ...InEachTheme,
-  globals: { viewport: { value: 'phone', isRotated: false } },
 }
