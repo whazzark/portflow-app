@@ -35,7 +35,7 @@ export function OfficeLayoutNavList({ className, ...props }: ComponentProps<'ul'
   return (
     <ul
       className={cn(
-        'flex scroll-px-1.5 gap-1 overflow-x-auto p-1.5 lg:flex-col lg:overflow-visible lg:p-0',
+        'flex scroll-px-1 gap-1 overflow-x-auto p-1 lg:flex-col lg:overflow-visible lg:p-0',
         className,
       )}
       {...props}
