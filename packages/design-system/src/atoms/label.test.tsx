@@ -40,10 +40,36 @@ test('a label dims its text when it is marked disabled or follows a disabled con
 
   // A label before its control cannot see it: `data-disabled` says so; one after it, `peer`.
   expect(screen.getByText('Berth')).toHaveClass(
-    'data-[disabled=true]:text-text-muted',
+    'data-disabled:not-data-[disabled=false]:text-text-muted',
     'peer-disabled:text-text-muted',
     'group-data-[disabled=true]:text-text-muted',
   )
+})
+
+// What `data-disabled:not-data-[disabled=false]:` compiles to: the attribute is there, and not
+// `false`, which JSX writes for `data-disabled={false}`.
+const markedDisabled = '[data-disabled]:not([data-disabled="false"])'
+
+test.each([
+  ['empty, as Radix writes it', '', true],
+  ['true, as JSX writes it', 'true', true],
+  ['false', 'false', false],
+])('a label whose data-disabled is %s (%j) is dimmed: %s', (_, value, dimmed) => {
+  render(
+    <Label htmlFor="berth" data-disabled={value}>
+      Berth
+    </Label>,
+  )
+
+  const label = screen.getByText('Berth')
+  // `cn` keeps the disabled path beside the pointer and the type role.
+  expect(label).toHaveClass(
+    'data-disabled:not-data-[disabled=false]:cursor-not-allowed',
+    'data-disabled:not-data-[disabled=false]:text-text-muted',
+    'forced-colors:data-disabled:not-data-[disabled=false]:text-[GrayText]',
+  )
+  expect(label).not.toHaveClass('data-[disabled=true]:text-text-muted')
+  expect(label.matches(markedDisabled)).toBe(dimmed)
 })
 
 test('a disabled label takes the disabled colour of the system in forced colours', () => {
@@ -57,7 +83,7 @@ test('a disabled label takes the disabled colour of the system in forced colours
   expect(screen.getByText('Closed hold')).toHaveClass(
     'forced-colors:has-disabled:text-[GrayText]',
     'forced-colors:peer-disabled:text-[GrayText]',
-    'forced-colors:data-[disabled=true]:text-[GrayText]',
+    'forced-colors:data-disabled:not-data-[disabled=false]:text-[GrayText]',
     'forced-colors:group-data-[disabled=true]:text-[GrayText]',
   )
 })
