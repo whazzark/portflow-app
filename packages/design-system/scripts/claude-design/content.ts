@@ -186,11 +186,14 @@ The name of a control, read by assistive technologies and clickable to focus it.
 An option that is on or off, inside its \`Label\` so that the whole label is the target.
 
 - Toggled with Space. For one choice among several, use a \`Select\`.
+- \`disabled\` dims it and takes it out of the tab order; \`aria-invalid\` draws its border
+  in \`danger\`.
 `,
     `h('div', { className: 'flex flex-col gap-3' },
       h(P.Label, null, h(P.Checkbox, null), 'Night shift'),
       h(P.Label, null, h(P.Checkbox, { defaultChecked: true }), 'Rain stop'),
-      h(P.Label, null, h(P.Checkbox, { disabled: true }), 'Closed hold'))`,
+      h(P.Label, null, h(P.Checkbox, { disabled: true }), 'Closed hold'),
+      h(P.Label, null, h(P.Checkbox, { 'aria-invalid': true }), 'Hatches inspected'))`,
   ),
   card(
     'Select',
