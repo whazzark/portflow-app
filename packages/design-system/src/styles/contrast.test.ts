@@ -28,6 +28,8 @@ const PAIRS: [string, string, number][] = [
   ['primary', 'surface', TEXT],
   ['primary-text', 'primary', TEXT],
   ['secondary-text', 'secondary', TEXT],
+  // A hovered secondary button is filled with `border`.
+  ['secondary-text', 'border', TEXT],
   ['danger-text', 'danger', TEXT],
   ['success-text', 'success', TEXT],
   ['warning-text', 'warning', TEXT],
