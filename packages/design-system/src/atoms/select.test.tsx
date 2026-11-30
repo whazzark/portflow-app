@@ -237,3 +237,11 @@ test('the trigger of a select truncates a long value with an ellipsis', () => {
   )
   expect(trigger.className).not.toMatch(/select-value\]:(line-clamp|flex)/)
 })
+
+// Sized to its value (`w-fit`), the trigger never grows past its container: a long value
+// would push the page sideways at a phone width.
+test('the trigger of a select never grows past its container', () => {
+  render(<BerthSelect />)
+
+  expect(screen.getByRole('combobox', { name: 'Berth' })).toHaveClass('w-fit', 'max-w-full')
+})
