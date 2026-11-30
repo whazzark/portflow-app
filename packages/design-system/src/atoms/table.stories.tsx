@@ -1,14 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
 
+import { Button } from '@portflow/design-system/atoms/button'
+import { Checkbox } from '@portflow/design-system/atoms/checkbox'
 import {
   Table,
   TableBody,
   TableCaption,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
 } from '@portflow/design-system/atoms/table'
+import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'
 
 const meta = {
   title: 'Atoms/Table',
@@ -18,32 +23,113 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const HOLDS = [
-  { name: 'Hold 1', product: 'Wheat', tonnage: '4,210 t' },
-  { name: 'Hold 2', product: 'Barley', tonnage: '3,980 t' },
-  { name: 'Hold 3', product: 'Wheat', tonnage: '4,005 t' },
+type Hold = Readonly<{
+  name: string
+  product: string
+  destination: string
+  tonnage: string
+  selected?: boolean
+  expanded?: boolean
+}>
+
+const HOLDS: ReadonlyArray<Hold> = [
+  { name: 'Hold 1', product: 'Wheat', destination: 'Silo A', tonnage: '4,210 t' },
+  { name: 'Hold 2', product: 'Barley', destination: 'Silo B', tonnage: '3,980 t', selected: true },
+  { name: 'Hold 3', product: 'Wheat', destination: 'Warehouse 2', tonnage: '4,005 t' },
+  {
+    name: 'Hold 4',
+    product: 'Rapeseed',
+    destination: 'Silo A',
+    tonnage: '1,118 t',
+    expanded: true,
+  },
 ]
 
-export const Default: Story = {
-  render: (args) => (
-    <Table {...args}>
+type HoldRowProps = Readonly<{ hold: Hold }>
+
+/** One hold: a box that selects it, its name as the header of the row, and a disclosure. */
+function HoldRow({ hold }: HoldRowProps) {
+  const Chevron = hold.expanded ? ChevronDownIcon : ChevronRightIcon
+
+  return (
+    <TableRow data-state={hold.selected ? 'selected' : undefined}>
+      <TableCell>
+        <Checkbox defaultChecked={hold.selected} aria-label={`Select ${hold.name}`} />
+      </TableCell>
+      <TableHead scope="row">{hold.name}</TableHead>
+      <TableCell>{hold.product}</TableCell>
+      <TableCell>{hold.destination}</TableCell>
+      <TableCell className="text-right">{hold.tonnage}</TableCell>
+      <TableCell className="w-0">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-6 align-middle"
+          aria-expanded={hold.expanded ?? false}
+          aria-label={`Weighings of ${hold.name}`}
+        >
+          <Chevron aria-hidden />
+        </Button>
+      </TableCell>
+    </TableRow>
+  )
+}
+
+/**
+ * Every part and state: a caption, a header row with a box that selects every row, rows
+ * with a header of their own, a column of quantities aligned right, a selected row, a row
+ * whose disclosure is open, and a total.
+ */
+function AllStates() {
+  return (
+    <Table>
       <TableCaption>Holds of the vessel</TableCaption>
       <TableHeader>
         <TableRow>
+          <TableHead>
+            <Checkbox aria-label="Select every hold" />
+          </TableHead>
           <TableHead>Hold</TableHead>
           <TableHead>Product</TableHead>
+          <TableHead>Destination</TableHead>
           <TableHead className="text-right">Tonnage</TableHead>
+          <TableHead>
+            <span className="sr-only">Weighings</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {HOLDS.map((hold) => (
-          <TableRow key={hold.name}>
-            <TableHead scope="row">{hold.name}</TableHead>
-            <TableCell>{hold.product}</TableCell>
-            <TableCell className="text-right">{hold.tonnage}</TableCell>
-          </TableRow>
+          <HoldRow key={hold.name} hold={hold} />
         ))}
       </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell />
+          <TableHead scope="row">Total</TableHead>
+          <TableCell />
+          <TableCell />
+          <TableCell className="text-right">13,313 t</TableCell>
+          <TableCell />
+        </TableRow>
+      </TableFooter>
     </Table>
+  )
+}
+
+/**
+ * Every part and state of the table in each theme, on the page and on a surface. Hover a
+ * row of the body to tint it, as the row whose disclosure is open is; the selected row
+ * takes the muted fill. The header and the total do not tint. Narrower than its columns
+ * (a phone), the table scrolls inside itself, never the page.
+ */
+export const Variants: Story = {
+  render: () => (
+    <ThemeMatrix>
+      <AllStates />
+      <ThemeMatrixSurface>
+        <AllStates />
+      </ThemeMatrixSurface>
+    </ThemeMatrix>
   ),
 }
