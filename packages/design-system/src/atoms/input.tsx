@@ -8,8 +8,14 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
       type={type}
       data-slot="input"
       className={cn(
-        'h-control w-full min-w-0 rounded-md border border-input bg-transparent px-control-x py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30',
-        'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring',
+        'h-control w-full min-w-0 rounded-control border border-input bg-transparent px-control-x py-1 text-control shadow-control transition-colors outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-label file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30',
+        // Hovered, the border darkens to the colour of the text. Focus and an error come
+        // later in the stylesheet, with the same specificity: they keep their own border.
+        'hover:border-text',
+        // On focus, `outline-hidden`: a transparent outline, which forced colours paint where
+        // they drop the ring. The ring shows at once: only the colours fade.
+        'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden',
+        // The ring takes the colour of an error, and is drawn on focus only (`ring-3` above).
         'aria-invalid:border-destructive aria-invalid:ring-destructive',
         className,
       )}
