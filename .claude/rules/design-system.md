@@ -154,10 +154,11 @@ would blend below 3:1.
 | Molecules | `form/` (`use-app-form`: `useAppForm` and its field family, ADR 0021) |
 | Templates | `page-layout`, `office-layout` |
 
-**Button.** Every variant draws its focus ring with a `background` halo
-(`ring-offset-2 ring-offset-background`): the ring is the colour of the primary fill, and
-`destructive` on a destructive button, so without it the ring would merge with the fill.
-It takes `outline-hidden`, which forced colours paint where they drop the ring.
+**Button.** A filled button, `default` and `destructive`, draws its focus ring with a
+`background` halo (`ring-offset-2 ring-offset-background`): the ring is the colour of the
+primary fill, and `destructive` on a destructive button, so without it the ring would
+merge with the fill. The other variants draw it with no halo. Every variant takes
+`outline-hidden`, which forced colours paint where they drop the ring.
 
 **Toasts.** The `Toaster` turns on Sonner's rich colours and binds them to the tokens:
 a success, an error, a warning and an information are filled with `success`, `danger`,
