@@ -90,14 +90,19 @@ test('an input fades only its colours, never its focus ring', () => {
   expect(input.className).not.toMatch(/transition-\[[^\]]*box-shadow/)
 })
 
-// Hovered, the border darkens to the colour of the text. Focus and an error keep their
-// own border: their variants come later in the stylesheet, with the same specificity.
-test('a hovered input darkens its border', () => {
+// Hovered, an editable input darkens its border to the colour of the text; a read-only
+// one keeps its resting border: it cannot be edited. The condition sits in `:where()`, so
+// the hover keeps the specificity of one pseudo-class: focus and an error come later in
+// the stylesheet, with the same specificity, and keep their own border. The variant reads
+// the `readonly` attribute, not `:read-only`, which a disabled input and a file input
+// match too.
+test('a hovered input darkens its border, unless it is read-only', () => {
   render(<Input aria-label="Vessel" />)
 
   const input = screen.getByRole('textbox', { name: 'Vessel' })
-  expect(input).toHaveClass('hover:border-text')
-  expect(input.className).not.toMatch(/hover:[^\s]+:border-text/)
+  expect(input).toHaveClass('hover:not-[:where([readonly])]:border-text')
+  expect(input).not.toHaveClass('hover:border-text')
+  expect(input.className).not.toMatch(/(^|\s)[^\s]*read-only:[^\s]*border/)
 })
 
 // An invalid input keeps its danger border and draws no ring at rest. On focus it draws
