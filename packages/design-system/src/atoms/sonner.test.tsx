@@ -152,3 +152,25 @@ test('a toast takes the shadow of what floats, which its focus ring composes wit
   expect(item).toHaveClass('shadow-overlay!')
   expect(item).toHaveClass('focus-visible:ring-3!')
 })
+
+test('a toast, its buttons and its list keep a focus outline in forced colours', async () => {
+  render(<Toaster closeButton />)
+
+  act(() => {
+    showUndoToast({ message: 'Berth assigned', undoLabel: 'Undo', onUndo: () => {} })
+  })
+
+  const item = (await screen.findByText('Berth assigned')).closest<HTMLElement>(
+    '[data-sonner-toast]',
+  )
+  const toastItem = within(item ?? document.body)
+  // `outline-hidden` draws a transparent outline, which forced colours paint.
+  expect(item).toHaveClass('focus-visible:outline-hidden!')
+  expect(toastItem.getByRole('button', { name: 'Undo' })).toHaveClass(
+    'focus-visible:outline-hidden!',
+  )
+  expect(toastItem.getByRole('button', { name: 'Close toast' })).toHaveClass(
+    'focus-visible:outline-hidden!',
+  )
+  expect(item?.closest('[data-sonner-toaster]')).toHaveClass('focus:outline-hidden!')
+})
