@@ -123,8 +123,9 @@ The action of a screen: it does something, where a link goes somewhere.
 A button whose action takes time: a submit button, or an action button bound to the
 pending state of its request.
 
-- \`pending\`: while the action runs, the button is disabled, shows a spinner and says it
-  is busy (\`aria-busy\`), so that the action is never sent twice. It keeps its label.
+- \`pending\`: while the action runs, the button looks disabled, shows a spinner, says it
+  is busy (\`aria-busy\`) and cannot be pressed, so that the action is never sent twice.
+  It keeps its label and the focus: it is \`aria-disabled\`, not \`disabled\`.
 - Takes the \`variant\` and the \`size\` of \`Button\`, which it is built on.
 `,
     `h('div', { className: 'flex flex-wrap gap-2' },
