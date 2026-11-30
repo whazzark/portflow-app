@@ -6,10 +6,39 @@ import { Label } from '@portflow/design-system/atoms/label'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@portflow/design-system/atoms/select'
+
+type BerthSelectProps = Readonly<{
+  defaultValue?: string
+  disabled?: boolean
+  invalid?: boolean
+}>
+
+/** A select named by its label, with a closed berth that cannot be chosen. */
+function BerthSelect({ defaultValue, disabled, invalid }: BerthSelectProps) {
+  return (
+    <>
+      <Label htmlFor="berth">Berth</Label>
+      <Select defaultValue={defaultValue} disabled={disabled}>
+        <SelectTrigger id="berth" aria-invalid={invalid}>
+          <SelectValue placeholder="Choose a berth" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="north">North quay</SelectItem>
+          <SelectItem value="west" disabled>
+            West quay
+          </SelectItem>
+          <SelectItem value="south">South quay</SelectItem>
+        </SelectContent>
+      </Select>
+    </>
+  )
+}
 
 test('a select is opened and an option chosen with the keyboard', async () => {
   render(
@@ -50,4 +79,148 @@ test('the chevron of a select is drawn opaque', () => {
   const chevron = screen.getByRole('combobox', { name: 'Berth' }).querySelector('svg')
   expect(chevron).not.toBeNull()
   expect(chevron?.getAttribute('class') ?? '').not.toMatch(/(^|\s)opacity-/)
+})
+
+test('the trigger of a select takes the type, the corners and the shadow of a control', () => {
+  render(<BerthSelect />)
+
+  const trigger = screen.getByRole('combobox', { name: 'Berth' })
+  expect(trigger).toHaveClass('h-control', 'text-control', 'rounded-control', 'shadow-control')
+  expect(trigger).not.toHaveClass('text-sm', 'rounded-md', 'shadow-xs')
+})
+
+// The border of a control reaches 3:1 against the page in every theme (border-strong).
+test('the trigger of a select draws its border in the colour of a control', () => {
+  render(<BerthSelect />)
+
+  expect(screen.getByRole('combobox', { name: 'Berth' })).toHaveClass('border', 'border-input')
+})
+
+// Forced colours drop the ring, a shadow: a transparent outline is what they paint. Only on
+// focus: at rest, no outline.
+test('the trigger of a select keeps a focus outline in forced colours', () => {
+  render(<BerthSelect />)
+
+  const trigger = screen.getByRole('combobox', { name: 'Berth' })
+  expect(trigger).toHaveClass('outline-none', 'focus-visible:outline-hidden')
+  expect(trigger).not.toHaveClass('outline-hidden')
+})
+
+// A hover fades its colours; the focus ring shows at once.
+test('the trigger of a select fades only its colours, never its focus ring', () => {
+  render(<BerthSelect />)
+
+  const trigger = screen.getByRole('combobox', { name: 'Berth' })
+  expect(trigger).toHaveClass('transition-colors')
+  expect(trigger.className).not.toMatch(/transition-\[[^\]]*box-shadow/)
+})
+
+test('a hovered trigger darkens its border, unless it is disabled or invalid', () => {
+  render(<BerthSelect />)
+
+  expect(screen.getByRole('combobox', { name: 'Berth' })).toHaveClass(
+    'hover:enabled:not-aria-invalid:border-text',
+  )
+})
+
+// Its list is open: the trigger keeps the colour of the focus on its border, so that the
+// list reads as the one of this field.
+test('the trigger of an open select keeps its border in the colour of the focus', async () => {
+  render(<BerthSelect />)
+
+  const trigger = screen.getByRole('combobox', { name: 'Berth' })
+  expect(trigger).toHaveClass('data-[state=open]:not-aria-invalid:border-ring')
+  await userEvent.click(trigger)
+  expect(trigger).toHaveAttribute('data-state', 'open')
+})
+
+test('a disabled select is skipped by the keyboard and cannot be opened', async () => {
+  render(<BerthSelect disabled />)
+
+  const trigger = screen.getByRole('combobox', { name: 'Berth' })
+  expect(trigger).toBeDisabled()
+  await userEvent.tab()
+  expect(trigger).not.toHaveFocus()
+  await userEvent.click(trigger)
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+})
+
+test('an invalid select says so and draws its border and ring in danger', () => {
+  render(<BerthSelect invalid />)
+
+  const trigger = screen.getByRole('combobox', { name: 'Berth' })
+  expect(trigger).toBeInvalid()
+  expect(trigger).toHaveClass('aria-invalid:border-destructive', 'aria-invalid:ring-destructive')
+})
+
+test('the keyboard skips a disabled option', async () => {
+  render(<BerthSelect />)
+
+  const trigger = screen.getByRole('combobox', { name: 'Berth' })
+  await userEvent.tab()
+  await userEvent.keyboard('{Enter}')
+  expect(screen.getByRole('option', { name: 'West quay' })).toHaveAttribute('aria-disabled', 'true')
+  await userEvent.keyboard('{ArrowDown}{Enter}')
+  expect(trigger).toHaveTextContent('South quay')
+})
+
+test('the chosen option is selected and marked with a check', async () => {
+  render(<BerthSelect defaultValue="south" />)
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
+  const option = screen.getByRole('option', { name: 'South quay' })
+  expect(option).toHaveAttribute('aria-selected', 'true')
+  const indicator = option.querySelector('[data-slot=select-item-indicator]')
+  expect(indicator?.querySelector('svg')).not.toBeNull()
+  // The box of the check is the size of its icon.
+  expect(indicator).toHaveClass('size-4')
+  expect(indicator).not.toHaveClass('size-3.5')
+})
+
+test('an option takes the type and the corners of an item', async () => {
+  render(<BerthSelect />)
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
+  const option = screen.getByRole('option', { name: 'North quay' })
+  expect(option).toHaveClass('text-control', 'rounded-item')
+  expect(option).not.toHaveClass('text-sm', 'rounded-sm')
+})
+
+// Unscoped, `outline-hidden` outlines every option in forced colours, highlighted or not.
+test('only the highlighted option is outlined in forced colours', async () => {
+  render(<BerthSelect />)
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
+  const option = screen.getByRole('option', { name: 'North quay' })
+  expect(option).toHaveClass('outline-none', 'focus:outline-hidden')
+  expect(option).not.toHaveClass('outline-hidden')
+})
+
+test('the label of a group of options takes the type of a caption', async () => {
+  render(
+    <Select defaultOpen>
+      <SelectTrigger aria-label="Berth">
+        <SelectValue placeholder="Choose a berth" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          <SelectLabel>North basin</SelectLabel>
+          <SelectItem value="north">North quay</SelectItem>
+        </SelectGroup>
+      </SelectContent>
+    </Select>,
+  )
+
+  const label = await screen.findByText('North basin')
+  expect(label).toHaveClass('text-caption', 'text-text-muted')
+  expect(label).not.toHaveClass('text-xs')
+})
+
+test('the list of a select takes the corners and the shadow of an overlay', async () => {
+  render(<BerthSelect />)
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
+  const list = document.querySelector('[data-slot=select-content]')
+  expect(list).toHaveClass('rounded-overlay', 'shadow-overlay')
+  expect(list).not.toHaveClass('rounded-md', 'shadow-md')
 })
