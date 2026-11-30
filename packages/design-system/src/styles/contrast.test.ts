@@ -82,6 +82,9 @@ const DARK_INPUT_PAIRS: [string, string, number][] = [
   ['text-muted', 'surface', TEXT],
   ['text', 'background', TEXT],
   ['text', 'surface', TEXT],
+  // The border of the button of a file input (`dark:file:border-text-muted`, input.tsx).
+  ['text-muted', 'background', NON_TEXT],
+  ['text-muted', 'surface', NON_TEXT],
 ]
 
 /*
