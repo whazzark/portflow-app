@@ -12,6 +12,8 @@
 
 :root,
 [data-theme='light'] {
+  /* The controls and scrollbars the browser draws follow the theme. */
+  color-scheme: light;
   --background: #ffffff;
   --surface: #ffffff;
   --surface-muted: #f1f5f9;
@@ -38,6 +40,7 @@
 }
 
 [data-theme='dark'] {
+  color-scheme: dark;
   --background: #020617;
   --surface: #0f172a;
   --surface-muted: #1e293b;
@@ -64,6 +67,7 @@
 
 /* Sunlight: black on white, strong borders, dark saturated colours. */
 [data-theme='contrast'] {
+  color-scheme: light;
   --background: #ffffff;
   --surface: #ffffff;
   --surface-muted: #ebebeb;
