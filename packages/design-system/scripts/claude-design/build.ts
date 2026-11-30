@@ -265,7 +265,7 @@ function tokens(ref: string, packageRef: string, repo: string) {
     shadow: listOf(values, 'shadow', {
       control: 'shadow-control: outlined buttons, inputs, checkboxes, the trigger of a select.',
       raised: 'shadow-raised: the active tab.',
-      overlay: 'shadow-overlay: the content of a select, menus.',
+      overlay: 'shadow-overlay: the content of a select, menus, toasts.',
       dialog: 'shadow-dialog: dialogs.',
       xs: 'Raw step, kept until the atoms have moved: use shadow-control.',
       sm: 'Raw step, kept until the atoms have moved: use shadow-raised.',

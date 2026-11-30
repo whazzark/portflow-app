@@ -105,7 +105,7 @@ and weight: no `font-medium` or `font-semibold` beside it. The sizes of `text-bo
 | `rounded-pill` | full | Badges |
 | `shadow-control` | the old `shadow-xs` | Outlined buttons, inputs, checkboxes, the trigger of a select |
 | `shadow-raised` | the old `shadow-sm` | The active tab |
-| `shadow-overlay` | the old `shadow-md` | The content of a select, menus |
+| `shadow-overlay` | the old `shadow-md` | The content of a select, menus, toasts |
 | `shadow-dialog` | the old `shadow-lg` | Dialogs |
 
 The roles are listed in `src/styles/constants.ts` (`TYPE_ROLES`, `RADIUS_ROLES`,
