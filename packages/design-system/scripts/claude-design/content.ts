@@ -139,13 +139,21 @@ pending state of its request.
 
 A short status next to a datum: open, planned, refused.
 
-- \`variant\`: \`default\`, \`secondary\` (a neutral status), \`destructive\` (a refusal or
-  an error), \`outline\` (a closed or archived item).
+- \`variant\`: \`default\`, \`secondary\` (a neutral status), \`success\` (a state that
+  is fine: available, done), \`warning\` (a state that needs attention: suspended,
+  late), \`info\` (a neutral state under way), \`destructive\` (a refusal or an error),
+  \`outline\` (a closed or archived item).
+- \`success\`, \`warning\` and \`info\` are filled with their state token, the text in its
+  \`-text\` token, as the toasts of the same state.
+- \`text-badge\` and \`rounded-pill\`: the same size in both densities.
 - Words, never colour alone: the label says the status.
 `,
     `h('div', { className: 'flex flex-wrap gap-2' },
       h(P.Badge, null, 'Open'),
       h(P.Badge, { variant: 'secondary' }, 'Planned'),
+      h(P.Badge, { variant: 'success' }, 'Available'),
+      h(P.Badge, { variant: 'warning' }, 'Suspended'),
+      h(P.Badge, { variant: 'info' }, 'In progress'),
       h(P.Badge, { variant: 'destructive' }, 'Refused'),
       h(P.Badge, { variant: 'outline' }, 'Closed'))`,
   ),
