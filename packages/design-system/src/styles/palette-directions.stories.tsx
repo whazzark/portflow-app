@@ -33,6 +33,8 @@ import { THEMES, type Theme } from '@portflow/design-system/styles/constants'
 import {
   COLOUR_TOKENS,
   PALETTE_DIRECTIONS,
+  STATE_TOKENS,
+  STEEL_STATE_VARIANTS,
   type ColourToken,
   type PaletteDirection,
 } from '@portflow/design-system/styles/palette-directions'
@@ -158,6 +160,59 @@ function ToastFill({ className, actionClassName, icon, message }: ToastFillProps
   )
 }
 
+/*
+ * The Badge has no success, warning or info variant: these badges set the state fill on
+ * a secondary badge, to show the state colours as a badge would draw them.
+ */
+function StateBadges() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Badge variant="destructive">Blocked</Badge>
+      <Badge variant="secondary" className="bg-success text-success-foreground">
+        Weighed
+      </Badge>
+      <Badge variant="secondary" className="bg-warning text-warning-foreground">
+        Delayed
+      </Badge>
+      <Badge variant="secondary" className="bg-info text-info-foreground">
+        Announced
+      </Badge>
+    </div>
+  )
+}
+
+/** The four coloured toasts, drawn in place. */
+function StateToasts() {
+  return (
+    <>
+      <ToastFill
+        className="bg-success text-success-foreground"
+        actionClassName="bg-success-foreground text-success"
+        icon={<CircleCheckIcon className="size-4" />}
+        message="Vessel announced"
+      />
+      <ToastFill
+        className="bg-info text-info-foreground"
+        actionClassName="bg-info-foreground text-info"
+        icon={<InfoIcon className="size-4" />}
+        message="The weighbridge restarts at 14:00."
+      />
+      <ToastFill
+        className="bg-warning text-warning-foreground"
+        actionClassName="bg-warning-foreground text-warning"
+        icon={<TriangleAlertIcon className="size-4" />}
+        message="Hold 2 is almost full."
+      />
+      <ToastFill
+        className="bg-danger text-danger-foreground"
+        actionClassName="bg-danger-foreground text-danger"
+        icon={<OctagonXIcon className="size-4" />}
+        message="The service cannot be reached."
+      />
+    </>
+  )
+}
+
 function Atoms() {
   return (
     <div className="grid grid-cols-2 gap-6">
@@ -174,9 +229,9 @@ function Atoms() {
           <Badge>Primary</Badge>
           <Badge variant="secondary">Announced</Badge>
           <Badge variant="outline">Draft</Badge>
-          <Badge variant="destructive">Blocked</Badge>
           <span className="text-body text-info">Information as text</span>
         </div>
+        <StateBadges />
         <div className="flex flex-col gap-2">
           <Label htmlFor="palette-vessel">Vessel</Label>
           <Input id="palette-vessel" placeholder="Name of the vessel" />
@@ -216,30 +271,7 @@ function Atoms() {
           icon={null}
           message="Weighing deleted"
         />
-        <ToastFill
-          className="bg-success text-success-foreground"
-          actionClassName="bg-success-foreground text-success"
-          icon={<CircleCheckIcon className="size-4" />}
-          message="Vessel announced"
-        />
-        <ToastFill
-          className="bg-info text-info-foreground"
-          actionClassName="bg-info-foreground text-info"
-          icon={<InfoIcon className="size-4" />}
-          message="The weighbridge restarts at 14:00."
-        />
-        <ToastFill
-          className="bg-warning text-warning-foreground"
-          actionClassName="bg-warning-foreground text-warning"
-          icon={<TriangleAlertIcon className="size-4" />}
-          message="Hold 2 is almost full."
-        />
-        <ToastFill
-          className="bg-danger text-danger-foreground"
-          actionClassName="bg-danger-foreground text-danger"
-          icon={<OctagonXIcon className="size-4" />}
-          message="The service cannot be reached."
-        />
+        <StateToasts />
       </div>
     </div>
   )
@@ -419,8 +451,15 @@ function Direction({ direction }: DirectionProps) {
   )
 }
 
+const STEEL_AND_VARIANTS = [
+  ...PALETTE_DIRECTIONS.filter((direction) => direction.id === 'steel'),
+  ...STEEL_STATE_VARIANTS,
+]
+
 function story(id: string): Story {
-  const direction = PALETTE_DIRECTIONS.find((candidate) => candidate.id === id)
+  const direction = [...PALETTE_DIRECTIONS, ...STEEL_STATE_VARIANTS].find(
+    (candidate) => candidate.id === id,
+  )
 
   return { render: () => <Direction direction={direction} /> }
 }
@@ -436,3 +475,108 @@ export const Petrol: Story = story('petrol')
 
 /** C. Sand and cobalt: warm stone neutrals, a cobalt ink, earthy states. */
 export const SandAndCobalt: Story = story('sand')
+
+/** Steel with its light states A: clear, recognisable hues; amber and green with dark text. */
+export const SteelStatesA: Story = story('steel-states-a')
+
+/** Steel with its light states B: the tonal hues of the dark states, carried to light. */
+export const SteelStatesB: Story = story('steel-states-b')
+
+/** Steel with its light states C: today's white text, lighter and clearer fills. */
+export const SteelStatesC: Story = story('steel-states-c')
+
+const STATE_PAIRS = PAIRS.filter(([foreground]) =>
+  STATE_TOKENS.some((token) => token === foreground),
+)
+
+/** The lowest ratio of the state pairs, and whether one falls below its minimum. */
+function StateRatios({ values }: Readonly<{ values: Values }>) {
+  const below = STATE_PAIRS.filter(
+    ([foreground, background, minimum]) =>
+      contrast(values[foreground], values[background]) < minimum,
+  )
+  const lowest = Math.min(
+    ...STATE_PAIRS.map(([foreground, background]) =>
+      contrast(values[foreground], values[background]),
+    ),
+  )
+
+  return (
+    <p className="text-caption text-text-muted">
+      Lowest state pair {lowest.toFixed(2)}:1
+      {below.length > 0
+        ? `, below: ${below.map(([foreground, background]) => `${foreground} on ${background}`).join(', ')}`
+        : ', every pair passes'}
+    </p>
+  )
+}
+
+type StateRowProps = Readonly<{ direction: PaletteDirection; theme: Theme }>
+
+/** The state colours of one palette in one theme: swatches, badges, toasts. */
+function StateRow({ direction, theme }: StateRowProps) {
+  const values = direction.themes[theme]
+
+  return (
+    <div
+      style={variables(values)}
+      className="grid grid-cols-[12rem_1fr_1fr] items-start gap-4 bg-background p-4 text-text"
+    >
+      <div className="flex flex-col gap-1">
+        <h3 className="text-label">{direction.name}</h3>
+        <StateRatios values={values} />
+      </div>
+      <div className="flex flex-col gap-3">
+        <ul className="grid grid-cols-4 gap-2" aria-label={`State colours of ${direction.name}`}>
+          {STATE_TOKENS.map((token) => (
+            <li key={token} className="flex items-center gap-2 text-caption">
+              <span
+                aria-hidden
+                className="size-6 shrink-0 rounded-item border border-border-strong"
+                style={{ background: values[token] }}
+              />
+              <span className="flex flex-col">
+                <span>{token}</span>
+                <span className="font-mono text-text-muted">{values[token]}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <StateBadges />
+        <p className="text-body text-danger">The tonnage must be positive.</p>
+        <p className="text-body text-info">Information as text</p>
+      </div>
+      <div className="flex flex-col gap-2">
+        <StateToasts />
+      </div>
+    </div>
+  )
+}
+
+/** Today's Steel states and each variant, side by side in each theme. */
+export const SteelStatesSideBySide: Story = {
+  render: () => (
+    <div className="flex flex-col">
+      <header className="flex flex-col gap-1 p-6">
+        <h1 className="text-page-title">Steel: state colours compared</h1>
+        <p className="text-body text-text-muted">
+          Today&apos;s Steel states, then the variants A, B and C. Only the light theme changes; the
+          dark and contrast themes are Steel&apos;s, repeated for reference.
+        </p>
+      </header>
+      {THEMES.map((theme) => (
+        <section
+          key={theme}
+          data-theme={theme}
+          aria-label={`${theme} theme`}
+          className="flex flex-col gap-px bg-border p-0 text-text"
+        >
+          <h2 className="bg-background p-4 text-section-title">{theme} theme</h2>
+          {STEEL_AND_VARIANTS.map((direction) => (
+            <StateRow key={direction.id} direction={direction} theme={theme} />
+          ))}
+        </section>
+      ))}
+    </div>
+  ),
+}
