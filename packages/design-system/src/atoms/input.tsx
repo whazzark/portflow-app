@@ -19,8 +19,9 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
         // On focus, `outline-hidden`: a transparent outline, which forced colours paint where
         // they drop the ring. The ring shows at once: only the colours fade.
         'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden',
-        // The ring takes the colour of an error, and is drawn on focus only (`ring-3` above).
-        'aria-invalid:border-destructive aria-invalid:ring-destructive',
+        // An error draws its border in danger, after focus so that it keeps it. Focused, it
+        // draws the ordinary ring over that border; at rest, no ring (`ring-3` is on focus).
+        'aria-invalid:border-destructive',
         className,
       )}
       {...props}
