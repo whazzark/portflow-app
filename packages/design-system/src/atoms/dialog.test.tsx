@@ -177,3 +177,31 @@ test('a dialog opens in the container it is given', () => {
   expect(container).toContainElement(screen.getByRole('dialog', { name: 'Close hold 3' }))
   container.remove()
 })
+
+test('a dialog draws the border of a control in dark, where the overlay barely dims the page', async () => {
+  render(<CloseHoldDialog />)
+
+  const dialog = await openDialog()
+  // In dark the overlay is the page colour: the surface alone stands out at 1.09:1, the
+  // strong border at 3.87:1.
+  expect(dialog).toHaveClass('border', 'dark:border-border-strong')
+})
+
+test('the header is left aligned at every width', async () => {
+  render(<CloseHoldDialog />)
+
+  await openDialog()
+  const header = screen.getByRole('heading', { name: 'Close hold 3' }).parentElement
+  expect(header).toHaveAttribute('data-slot', 'dialog-header')
+  expect(header).not.toHaveClass('text-center', 'sm:text-left')
+})
+
+test('a dialog fades without zooming when the user asks for reduced motion', async () => {
+  render(<CloseHoldDialog />)
+
+  const dialog = await openDialog()
+  expect(dialog).toHaveClass(
+    'motion-reduce:data-[state=open]:zoom-in-100',
+    'motion-reduce:data-[state=closed]:zoom-out-100',
+  )
+})
