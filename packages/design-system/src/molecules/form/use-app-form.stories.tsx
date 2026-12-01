@@ -289,6 +289,78 @@ function ChoicesForm({
   )
 }
 
+// A form of a comment, over several lines: the text is sent as typed, its lines included.
+const commentSchema = z.object({
+  comment: z.string().trim().min(1, 'Enter a comment'),
+})
+
+type CommentValues = z.input<typeof commentSchema>
+
+type CommentFormProps = Readonly<{
+  values?: CommentValues
+  /** Disables the field: its textarea, and its label dims. */
+  disabled?: boolean
+  /** Describes the field: what it asks for, under its textarea. */
+  described?: boolean
+  /** Story only: submits the form once shown, to draw its error without a click. */
+  submitted?: boolean
+}>
+
+function CommentForm({
+  values = { comment: '' },
+  disabled = false,
+  described = false,
+  submitted = false,
+}: CommentFormProps) {
+  const form = useAppForm({
+    defaultValues: values,
+    validators: { onDynamic: commentSchema },
+    onSubmit: nothing,
+  })
+
+  // Synchronises the story with a click it does not make: submitting is outside React.
+  useEffect(() => {
+    if (submitted) {
+      void form.handleSubmit()
+    }
+  }, [form, submitted])
+
+  return (
+    <form.AppForm>
+      <form.Form className="max-w-sm">
+        <form.AppField name="comment">
+          {(field) => (
+            <field.Field disabled={disabled}>
+              <field.Label>Comment</field.Label>
+              <field.TextArea />
+              {described ? (
+                <field.Description>What the next shift should know.</field.Description>
+              ) : null}
+              <field.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+        <form.SubmitButton>Record</form.SubmitButton>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+type CommentStateProps = Readonly<{ caption: string } & CommentFormProps>
+
+/** One state of the comment form, under the caption that names it. */
+function CommentState({ caption, ...props }: CommentStateProps) {
+  return (
+    <figure className="flex flex-col gap-2">
+      <figcaption className="text-caption text-text-muted">{caption}</figcaption>
+      <CommentForm {...props} />
+    </figure>
+  )
+}
+
+const LONG_COMMENT =
+  'Discharge stopped twice for rain in the afternoon.\nThe grab of crane 2 was changed before the last hold, and the quay was swept after the final draft survey.'
+
 type ChoicesStateProps = Readonly<{ caption: string } & ChoicesFormProps>
 
 /** One state of the form of choices, under the caption that names it. */
@@ -362,6 +434,21 @@ function AllStates() {
         tonnageDisabled
       />
       <State caption="Two sets of fields, each named by its legend, apart by a separator" inSets />
+      <CommentState caption="A text area: empty" />
+      <CommentState
+        caption="A text area with several lines: it grows with its text"
+        values={{ comment: LONG_COMMENT }}
+      />
+      <CommentState
+        caption="A text area submitted empty, described: its description, then its error"
+        described
+        submitted
+      />
+      <CommentState
+        caption="A text area disabled: it is disabled, its label dims"
+        values={{ comment: 'Hold 2 swept.' }}
+        disabled
+      />
       <ChoicesState caption="Choices: a checkbox, a select, a radio group, a checkbox card, none made" />
       <ChoicesState caption="Choices submitted with none made: each shows its error" submitted />
       <ChoicesState

@@ -38,6 +38,7 @@ import { FieldLabel } from './field-label'
 import { FieldRadio, FieldRadioCard, FieldRadioGroup, FieldRadioItem } from './field-radio'
 import { FieldSelect, FieldSelectTrigger } from './field-select'
 import { FieldSet, FieldSetDescription } from './field-set'
+import { TextArea } from './field-textarea'
 import { Form } from './form'
 import { SubmitButton } from './submit-button'
 import { formValidationLogic } from './validation-logic'
@@ -56,6 +57,7 @@ const { useAppForm: useBaseAppForm } = createFormHook({
     Description: FieldDescription,
     TextInput,
     NumberInput,
+    TextArea,
     InputGroup: FieldInputGroup,
     Unit: FieldUnit,
     Checkbox: FieldCheckbox,
@@ -101,7 +103,8 @@ const { useAppForm: useBaseAppForm } = createFormHook({
 /**
  * The form of a screen: `form.AppForm`, `form.Form`, `form.AppField` with the field
  * family (`Field`, `Label`, `Content`, `Title`, `Description`, `TextInput`,
- * `NumberInput`, `InputGroup` around an input and its `Unit`, `Checkbox` and its `CheckboxCard`, `Select` with its `SelectTrigger`,
+ * `NumberInput`, `InputGroup` around an input and its `Unit`, `TextArea`, `Checkbox` and its `CheckboxCard`,
+ * `Select` with its `SelectTrigger`,
  * `SelectValue`, `SelectContent`, `SelectGroup`, `SelectLabel`, `SelectItem` and
  * `SelectSeparator`, `Combobox` (one value) or `MultiCombobox` (several) with its
  * `ComboboxTrigger`, `ComboboxValue`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`,
