@@ -88,12 +88,18 @@ test('the name of the column on a card takes the type of a label, in the muted c
   render(<WeighingsTable />)
 
   const cell = screen.getByRole('cell', { name: '28.4 t' })
-  expect(cell).toHaveClass(
-    'max-md:before:text-label',
-    'max-md:before:text-text-muted',
-    'max-md:before:content-[attr(data-label)]',
-  )
+  expect(cell).toHaveClass('max-md:before:text-label', 'max-md:before:text-text-muted')
   expect(cell).not.toHaveClass('max-md:before:font-medium')
+})
+
+// A browser reads generated content into the name of the cell: the header of its column
+// already names it, so the name drawn on a card has an empty alternative, read once.
+test('the name of the column on a card is shown, not read a second time', () => {
+  render(<WeighingsTable />)
+
+  const cell = screen.getByRole('cell', { name: '28.4 t' })
+  expect(cell).toHaveClass("max-md:before:content-[attr(data-label)_/_'']")
+  expect(cell).not.toHaveClass('max-md:before:content-[attr(data-label)]')
 })
 
 // A long value wraps under itself, at the end of the card, and never widens the card: the
