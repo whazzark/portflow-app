@@ -30,8 +30,8 @@ export function AccessLayoutProduct({
   return (
     // An `img` takes one file in `src`, not one per theme: the picture is a token, so the
     // name is written once here and the theme stays in the stylesheet.
-    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
     <span
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="img"
       aria-label="Portflow"
       className={cn(
