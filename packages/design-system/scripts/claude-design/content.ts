@@ -217,6 +217,38 @@ The name of a control, read by assistive technologies and clickable to focus it.
       h(P.Label, null, h(P.Checkbox, { disabled: true }), 'Closed hold'))`,
   ),
   card(
+    'Field',
+    'Forms',
+    250,
+    `# Field
+
+The layout of a field, from shadcn/ui: \`FieldGroup\`, \`Field\`, \`FieldLabel\`,
+\`FieldError\`. A screen does not assemble it by hand: the \`Form\` binds it to the state
+of each field (\`field.Field\`, \`field.Label\`, \`field.Error\`).
+
+- \`FieldGroup\` stacks fields 16px apart; a \`Field\` stacks its label, its control and
+  its error 8px apart.
+- \`data-disabled="true"\` on a \`Field\` dims its \`FieldLabel\` to \`text-muted\`, a colour
+  and not an opacity: the control dims itself.
+- \`FieldError\` is the error, in words, in \`text-body\` and \`danger\`. It is always
+  there, a polite live region: empty, it takes no room but stays in the accessibility
+  tree, so that a screen reader reads it out when it appears.
+`,
+    `h(P.FieldGroup, { className: 'max-w-sm' },
+      h(P.Field, null,
+        h(P.FieldLabel, { htmlFor: 'field-truck' }, 'Truck'),
+        h(P.Input, { id: 'field-truck', defaultValue: 'XY-000-ZZ' }),
+        h(P.FieldError)),
+      h(P.Field, null,
+        h(P.FieldLabel, { htmlFor: 'field-weight' }, 'Gross weight (t)'),
+        h(P.Input, { id: 'field-weight', defaultValue: 'abc', 'aria-invalid': true, 'aria-describedby': 'field-weight-error' }),
+        h(P.FieldError, { id: 'field-weight-error' }, 'Enter a number')),
+      h(P.Field, { 'data-disabled': 'true' },
+        h(P.FieldLabel, { htmlFor: 'field-hold' }, 'Hold'),
+        h(P.Input, { id: 'field-hold', defaultValue: 'Hold 3', disabled: true }),
+        h(P.FieldError)))`,
+  ),
+  card(
     'Checkbox',
     'Forms',
     132,
@@ -288,7 +320,8 @@ parts, never configured through props.
 - \`form.AppForm\` around \`form.Form\`; in it, one \`form.AppField name="..."\` per field,
   whose children assemble \`field.Field\`, \`field.Label\`, \`field.TextInput\` or
   \`field.NumberInput\` (the decimal keyboard) and \`field.Error\`; then
-  \`form.SubmitButton\`, a \`PendingButton\` while the form is sent.
+  \`form.SubmitButton\`, a \`PendingButton\` while the form is sent. The parts sit on
+  the \`Field\` atom: \`form.Form\` stacks its children in a \`FieldGroup\`.
 - The fields stack 16px apart, the label, the input and the error of a field 8px apart.
   The form takes the width the screen gives it; the submit button keeps the width of its
   label at the start of the form (\`self-stretch\` spreads it across).
