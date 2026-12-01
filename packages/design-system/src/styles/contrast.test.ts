@@ -58,7 +58,7 @@ const PAIRS: [string, string, number][] = [
 ]
 
 /*
- * In the dark theme an input, a select, an outlined button and the active tab are filled
+ * In the dark theme an input, a select and an outlined button are filled
  * with `bg-input/NN`: NN% of border-strong over the ground they sit on, more when
  * hovered. The placeholder (text-muted) and the value or label (text) are drawn on that
  * fill. Every alpha an atom gives it, at rest or in a state, is read from the atoms.
