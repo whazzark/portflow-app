@@ -7,10 +7,16 @@ import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
+  SidebarGroupAction,
+  SidebarGroupLabel,
   SidebarInset,
   SidebarMenu,
+  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarTrigger,
 } from '@portflow/design-system/atoms/sidebar'
@@ -144,5 +150,66 @@ test('the current link of the sidebar is marked by a primary bar, Highlight in f
   expect(screen.getByRole('link', { name: 'Vessels' })).toHaveClass(
     'data-[active=true]:before:bg-primary',
     'forced-colors:data-[active=true]:before:bg-[Highlight]',
+  )
+})
+
+/** Every part of the sidebar that may take the focus. */
+function FocusableParts() {
+  return (
+    <SidebarProvider>
+      <Sidebar collapsible="icon" mobileTitle="Sections">
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel asChild>
+              <button type="button">Operations</button>
+            </SidebarGroupLabel>
+            <SidebarGroupAction aria-label="Add a section" />
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton>Reports</SidebarMenuButton>
+                <SidebarMenuAction aria-label="More on Reports" />
+                <SidebarMenuSub>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton href="#daily">Daily</SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                </SidebarMenuSub>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  )
+}
+
+// Unscoped, `outline-hidden` outlines every link and title in forced colours, focused or
+// not, so that the focused one cannot be told apart.
+test('only the focused part of the sidebar is outlined in forced colours', () => {
+  stubWindowWidth(1280)
+  render(<FocusableParts />)
+
+  for (const part of [
+    screen.getByRole('button', { name: 'Operations' }),
+    screen.getByRole('button', { name: 'Add a section' }),
+    screen.getByRole('button', { name: 'Reports' }),
+    screen.getByRole('button', { name: 'More on Reports' }),
+    screen.getByRole('link', { name: 'Daily' }),
+  ]) {
+    expect(part).toHaveClass('outline-none', 'focus-visible:outline-hidden')
+    expect(part).not.toHaveClass('outline-hidden')
+  }
+})
+
+// Reduced motion: the column collapses and opens at once, its links and titles too.
+test('the sidebar collapses without moving when the user asks for reduced motion', () => {
+  stubWindowWidth(1280)
+  render(<FocusableParts />)
+
+  for (const slot of ['sidebar-gap', 'sidebar-container']) {
+    expect(document.querySelector(`[data-slot=${slot}]`)).toHaveClass('motion-reduce:transition-none')
+  }
+  expect(screen.getByRole('button', { name: 'Reports' })).toHaveClass('motion-reduce:transition-none')
+  expect(screen.getByRole('button', { name: 'Operations' })).toHaveClass(
+    'motion-reduce:transition-none',
   )
 })
