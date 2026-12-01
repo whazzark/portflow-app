@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect } from 'react'
 import { z } from 'zod'
 
-import { SelectContent, SelectItem, SelectValue } from '@portflow/design-system/atoms/select'
 import { Toaster } from '@portflow/design-system/atoms/sonner'
 import { showSuccessToast } from '@portflow/design-system/atoms/toasts'
 import { useAppForm } from '@portflow/design-system/molecules/form/use-app-form'
@@ -151,11 +150,12 @@ const choicesSchema = z.object({
   sealed: z.boolean().refine((sealed) => sealed, 'Confirm the hatches are sealed'),
   berth: z.string().min(1, 'Choose a berth'),
   discharge: z.string().min(1, 'Choose a discharge'),
+  swept: z.boolean(),
 })
 
 type ChoicesValues = z.input<typeof choicesSchema>
 
-const NO_CHOICES: ChoicesValues = { sealed: false, berth: '', discharge: '' }
+const NO_CHOICES: ChoicesValues = { sealed: false, berth: '', discharge: '', swept: false }
 
 type ChoicesFormProps = Readonly<{
   values?: ChoicesValues
@@ -204,12 +204,17 @@ function ChoicesForm({
               <field.Label>Berth</field.Label>
               <field.Select>
                 <field.SelectTrigger>
-                  <SelectValue placeholder="Choose a berth" />
+                  <field.SelectValue placeholder="Choose a berth" />
                 </field.SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="north">North quay</SelectItem>
-                  <SelectItem value="south">South quay</SelectItem>
-                </SelectContent>
+                <field.SelectContent>
+                  <field.SelectGroup>
+                    <field.SelectLabel>Quays</field.SelectLabel>
+                    <field.SelectItem value="north">North quay</field.SelectItem>
+                    <field.SelectItem value="south">South quay</field.SelectItem>
+                  </field.SelectGroup>
+                  <field.SelectSeparator />
+                  <field.SelectItem value="anchorage">Anchorage</field.SelectItem>
+                </field.SelectContent>
               </field.Select>
               <field.Error />
             </field.Field>
@@ -239,6 +244,20 @@ function ChoicesForm({
                   <field.Label>Pump, a plain choice</field.Label>
                 </field.Radio>
               </field.RadioGroup>
+              <field.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+        <form.AppField name="swept">
+          {(field) => (
+            <field.Field disabled={disabled}>
+              <field.CheckboxCard>
+                <field.Checkbox />
+                <field.Content>
+                  <field.Title>Hold swept</field.Title>
+                  <field.Description>A checkbox in a card.</field.Description>
+                </field.Content>
+              </field.CheckboxCard>
               <field.Error />
             </field.Field>
           )}
@@ -303,15 +322,15 @@ function AllStates() {
         submitted
       />
       <State caption="Two sets of fields, each named by its legend, apart by a separator" inSets />
-      <ChoicesState caption="Choices: a checkbox, a select, a radio group in cards, none made" />
+      <ChoicesState caption="Choices: a checkbox, a select, a radio group, a checkbox card, none made" />
       <ChoicesState caption="Choices submitted with none made: each shows its error" submitted />
       <ChoicesState
         caption="Choices made"
-        values={{ sealed: true, berth: 'south', discharge: 'conveyor' }}
+        values={{ sealed: true, berth: 'south', discharge: 'conveyor', swept: true }}
       />
       <ChoicesState
         caption="Choices disabled: each choice is disabled, its label dims"
-        values={{ sealed: true, berth: 'north', discharge: 'grab' }}
+        values={{ sealed: true, berth: 'north', discharge: 'grab', swept: true }}
         disabled
       />
       <State
