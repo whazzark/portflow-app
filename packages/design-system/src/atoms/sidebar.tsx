@@ -286,9 +286,7 @@ function SidebarTrigger({
       variant="ghost"
       size="icon"
       aria-expanded={isMobile ? openMobile : open}
-      // A button keeps `outline-hidden` at rest, which forced colours paint as an outline:
-      // the trigger takes it on keyboard focus only, so that its focus shows there.
-      className={cn('outline-none focus-visible:outline-hidden', className)}
+      className={className}
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
