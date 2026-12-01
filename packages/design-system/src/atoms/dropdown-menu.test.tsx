@@ -37,10 +37,7 @@ test('the trigger opens a menu of items, and Escape closes it and gives the focu
 
   await userEvent.click(trigger)
   expect(screen.getByRole('menu')).toBeVisible()
-  expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveAttribute(
-    'aria-disabled',
-    'true',
-  )
+  expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveAttribute('aria-disabled', 'true')
 
   await userEvent.keyboard('{Escape}')
   expect(screen.queryByRole('menu')).toBeNull()
@@ -48,7 +45,7 @@ test('the trigger opens a menu of items, and Escape closes it and gives the focu
 })
 
 test('an item runs its action from the keyboard and closes the menu', async () => {
-  const onLogOut = vi.fn()
+  const onLogOut = vi.fn<() => void>()
   render(<AccountMenu onLogOut={onLogOut} />)
 
   screen.getByRole('button', { name: 'Account' }).focus()

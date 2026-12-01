@@ -120,7 +120,7 @@ test('on a phone the trigger opens the navigation in a sheet, which a link close
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
-type GroupedAppProps = Readonly<{ onLogOut?: Mock }>
+type GroupedAppProps = Readonly<{ onLogOut?: Mock<() => void> }>
 
 function GroupedApp({ onLogOut }: GroupedAppProps) {
   return (
@@ -203,7 +203,7 @@ test('the footer of the app layout shows the user signed in, by name and role', 
 
 test('the user signed in opens a menu, whose Log out runs its action', async () => {
   stubWindowWidth(1280)
-  const onLogOut = vi.fn()
+  const onLogOut = vi.fn<() => void>()
   render(<GroupedApp onLogOut={onLogOut} />)
 
   await userEvent.click(screen.getByRole('button', { name: /Camille Martin/ }))
