@@ -171,8 +171,9 @@ Sonner names its own `--success-text`, `--warning-text` and `--info-text` on its
 the `Toaster` reads our tokens on a wrapper under `--toaster-<state>-text` and gives them
 back to the list. A button inside a toast draws its ring with a `background` halo
 (`ring-offset-background`), so that the ring stands apart from a coloured fill. A toast
-takes `text-body`, `shadow-overlay` and `rounded-overlay`, its action `text-label` and
-`rounded-control`, in place of Sonner's fixed sizes and shadow; its focus ring adds to the
+takes `text-body`, `shadow-overlay` and `rounded-overlay`, its title `text-label`, its
+description `text-body`, its action `text-label` and `rounded-control`, and its list
+`font-sans`, in place of Sonner's fixed sizes, line heights, typeface and shadow; its focus ring adds to the
 shadow. A toast, its buttons and its list also take `outline-hidden` on focus: a
 transparent outline that forced colours paint, where they drop the ring.
 
