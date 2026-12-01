@@ -193,3 +193,30 @@ test('a separator between fields is a decorative hairline, with an optional text
   expect(screen.getByTestId('text')).toHaveAttribute('data-content', 'true')
   expect(screen.getByText('Or')).toHaveClass('text-body', 'text-text-muted')
 })
+
+test('the parts of a set of fields sit on the 8px and 16px steps', () => {
+  render(
+    <FieldSet data-testid="set">
+      <FieldLegend>Truck</FieldLegend>
+      <FieldDescription>What the truck carries.</FieldDescription>
+      <FieldContent data-testid="content">
+        <FieldTitle>Sealed</FieldTitle>
+      </FieldContent>
+      <FieldError data-testid="error" errors={[{ message: 'One' }, { message: 'Two' }]} />
+    </FieldSet>,
+  )
+
+  // 16px between the parts of a set, 8px under its legend and inside a content; the
+  // description follows the legend at those 8px, with no pull-up.
+  expect(screen.getByTestId('set')).toHaveClass('gap-4')
+  expect(screen.getByTestId('set')).not.toHaveClass('gap-6')
+  expect(screen.getByText('Truck')).toHaveClass('mb-2')
+  expect(screen.getByText('Truck')).not.toHaveClass('mb-3')
+  expect(screen.getByText('What the truck carries.')).not.toHaveClass(
+    '[[data-variant=legend]+&]:-mt-1.5',
+  )
+  expect(screen.getByTestId('content')).toHaveClass('gap-2')
+  expect(screen.getByTestId('content')).not.toHaveClass('gap-1.5')
+  // Several errors read as one block of lines, with no gap off the steps.
+  expect(screen.getByRole('list')).not.toHaveClass('gap-1')
+})
