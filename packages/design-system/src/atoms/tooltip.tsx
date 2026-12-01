@@ -44,7 +44,9 @@ function TooltipContent({
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-xs bg-text fill-text" />
+        {/* The triangle Radix draws at the edge of the content (10 by 5px), in its fill;
+            forced colours paint it as the border. */}
+        <TooltipPrimitive.Arrow className="fill-text forced-colors:fill-[CanvasText]" />
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   )
