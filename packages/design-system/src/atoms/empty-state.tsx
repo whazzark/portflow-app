@@ -1,3 +1,4 @@
+import { cva, type VariantProps } from 'class-variance-authority'
 import { Slot } from 'radix-ui'
 import {
   type ComponentProps,
@@ -19,11 +20,27 @@ type EmptyStateTitleIds = {
 
 const EmptyStateTitleContext = createContext<EmptyStateTitleIds | null>(null)
 
+const emptyStateVariants = cva('flex w-full flex-col items-start gap-3 p-6', {
+  variants: {
+    variant: {
+      // On the page: a dashed box marks where the content will be.
+      default: 'rounded-card border border-dashed border-border-strong',
+      // Inside a surface (a card, a table): the surface is the box, so none is drawn.
+      plain: '',
+    },
+  },
+  defaultVariants: {
+    variant: 'default',
+  },
+})
+
+type EmptyStateProps = ComponentProps<'section'> & VariantProps<typeof emptyStateVariants>
+
 /**
  * What a list or a page shows when there is nothing to show yet, and what to do about it.
  * A region named by its title: the `aria-labelledby` of a caller wins.
  */
-export function EmptyState({ className, ...props }: ComponentProps<'section'>) {
+export function EmptyState({ className, variant = 'default', ...props }: EmptyStateProps) {
   const fallbackId = useId()
   const [titleId, setTitleId] = useState<string>()
   const titleIds = useMemo(() => ({ fallbackId, setTitleId }), [fallbackId])
@@ -32,10 +49,8 @@ export function EmptyState({ className, ...props }: ComponentProps<'section'>) {
     <EmptyStateTitleContext value={titleIds}>
       <section
         aria-labelledby={titleId}
-        className={cn(
-          'flex w-full flex-col items-start gap-3 rounded-card border border-dashed border-border-strong p-6',
-          className,
-        )}
+        data-variant={variant}
+        className={cn(emptyStateVariants({ variant }), className)}
         {...props}
       />
     </EmptyStateTitleContext>
