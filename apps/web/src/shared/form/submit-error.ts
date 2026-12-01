@@ -6,15 +6,15 @@ import { ApiError } from '@/shared/api/problem'
 
 import { type FieldOfPointer, toFormErrors } from './field-errors'
 
+/** What `showSubmitError` needs of the form: setting the errors of its fields. */
+type SubmittedForm = Pick<AnyFormApi, 'setErrorMap'>
+
 /**
  * Shows why the API refused a submitted form (ADR 0021): the fields it names under
  * those fields, everything else in a toast with the label of its code. The values the
  * user typed stay. Call it from the `onSubmit` of the form, with the error its request
  * threw; an error that does not come from the API is thrown again.
  */
-/** What `showSubmitError` needs of the form: setting the errors of its fields. */
-type SubmittedForm = Pick<AnyFormApi, 'setErrorMap'>
-
 export function showSubmitError<Name extends string>(
   form: SubmittedForm,
   error: unknown,
