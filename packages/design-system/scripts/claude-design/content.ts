@@ -556,7 +556,8 @@ that fills it.
 - Parts: \`EmptyState\`, \`EmptyStateTitle\`, \`EmptyStateDescription\`,
   \`EmptyStateActions\`.
 - A region named by its title: no \`aria-labelledby\` to write. A title with its own
-  \`id\` names it by that id; an \`aria-labelledby\` given to \`EmptyState\` wins.
+  \`id\`, or an \`asChild\` heading with one, names it by that id; an
+  \`aria-labelledby\` given to \`EmptyState\` wins.
 - The title is an \`h2\`. Inside a section that has its own \`h2\`, give it the heading
   of the right level with \`asChild\`: \`EmptyStateTitle asChild\` around an \`h3\`.
 - \`variant\`: \`default\`, a dashed box, for an empty state on the page;
