@@ -25,8 +25,9 @@ function RadioGroupItem({ className, ...props }: ComponentProps<typeof RadioGrou
         // On focus, `outline-hidden`: a transparent outline, which forced colours paint where they
         // drop the ring. The offset keeps the ring apart from a taken circle, which has its colour.
         'focus-visible:border-ring focus-visible:ring-focus focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background focus-visible:outline-hidden',
-        // Hovered, the circle or the text of its label, a free circle darkens its border.
-        'hover:enabled:data-[state=unchecked]:not-aria-invalid:border-text in-[label:hover]:enabled:data-[state=unchecked]:not-aria-invalid:border-text',
+        // Hovered, the circle or the text of its label, a free circle darkens its border:
+        // not in an invalid group, which keeps the danger border.
+        'hover:enabled:data-[state=unchecked]:not-aria-invalid:not-in-[[aria-invalid=true]]:border-text in-[label:hover]:enabled:data-[state=unchecked]:not-aria-invalid:not-in-[[aria-invalid=true]]:border-text',
         // In an invalid group, its border in danger, as an invalid checkbox.
         'aria-invalid:border-destructive in-[[aria-invalid=true]]:border-destructive',
         className,
