@@ -135,6 +135,8 @@ test('the expand button is a ghost button of 24px with the focus ring of a contr
   // The row it sits in is muted when open or hovered, the fill of a hovered ghost button:
   // a hovered expand button darkens to border, as a hovered secondary button does.
   expect(button).toHaveClass('hover:bg-border')
+  // A selected row is filled with border itself: there, the hovered button takes secondary.
+  expect(button).toHaveClass('in-data-[state=selected]:hover:bg-secondary')
   expect(button).not.toHaveClass('hover:bg-accent')
   expect(button).not.toHaveClass('size-control')
 })

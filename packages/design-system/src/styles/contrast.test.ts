@@ -55,11 +55,13 @@ const PAIRS: [string, string, number][] = [
   ['success', 'surface', NON_TEXT],
   ['warning', 'background', NON_TEXT],
   ['warning', 'surface', NON_TEXT],
-  // A selected row of a table is filled with secondary: its text, and the checked box and
-  // the focus ring of the controls it holds. A hovered row is surface-muted: above.
-  ['text', 'secondary', TEXT],
-  ['primary', 'secondary', NON_TEXT],
-  ['ring', 'secondary', NON_TEXT],
+  // A selected row of a table is filled with border: its text and secondary text, and the
+  // checked box and the focus ring of the controls it holds. A hovered row is
+  // surface-muted: above.
+  ['text', 'border', TEXT],
+  ['text-muted', 'border', TEXT],
+  ['primary', 'border', NON_TEXT],
+  ['ring', 'border', NON_TEXT],
 ]
 
 /*

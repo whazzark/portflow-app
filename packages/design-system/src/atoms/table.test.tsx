@@ -107,13 +107,15 @@ test('only a row of the body tints on hover', () => {
 })
 
 // A row whose control is open tints as a hovered row does; a selected row takes another
-// fill, secondary, so that it stands apart from a hovered one.
-test('an open row tints as a hovered one, a selected row takes the secondary fill', () => {
+// fill, border, so that it stands apart from a hovered one. Secondary text keeps 4.5:1 on
+// border in each theme, which it does not on secondary in the dark theme.
+test('an open row tints as a hovered one, a selected row takes the border fill', () => {
   render(<HoldsTable />)
 
   const row = screen.getByRole('row', { name: 'Hold 1 4,210 t' })
-  expect(row).toHaveClass('has-aria-expanded:bg-muted', 'data-[state=selected]:bg-secondary')
+  expect(row).toHaveClass('has-aria-expanded:bg-muted', 'data-[state=selected]:bg-border')
   expect(row).not.toHaveClass('has-aria-expanded:bg-muted/50', 'data-[state=selected]:bg-muted')
+  expect(row).not.toHaveClass('data-[state=selected]:bg-secondary')
 })
 
 test('the total takes the type of a label', () => {
