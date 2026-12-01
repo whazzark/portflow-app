@@ -20,7 +20,7 @@ type EmptyStateTitleIds = {
 
 const EmptyStateTitleContext = createContext<EmptyStateTitleIds | null>(null)
 
-const emptyStateVariants = cva('flex w-full flex-col items-start gap-3 p-6', {
+const emptyStateVariants = cva('flex w-full flex-col items-start gap-3 p-4 sm:p-6', {
   variants: {
     variant: {
       // On the page: a dashed box marks where the content will be.
