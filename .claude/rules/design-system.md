@@ -154,7 +154,7 @@ would blend below 3:1.
 
 | Level | Files |
 |---|---|
-| Atoms | `button`, `pending-button`, `input`, `label`, `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `responsive-table`, `tabs`, `tooltip`, `loading-state`, `empty-state`, `error-state` |
+| Atoms | `button`, `pending-button`, `input`, `label`, `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `loading-state`, `empty-state`, `error-state` |
 | Molecules | `form/` (`use-app-form`: `useAppForm` and its field family, ADR 0021), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
 | Templates | `page-layout`, `office-layout` |
 
