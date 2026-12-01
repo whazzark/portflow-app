@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitForElementToBeRemoved, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { act } from 'react'
 import { expect, test, vi } from 'vitest'
@@ -160,4 +160,40 @@ test('the undo toast stays 8 seconds', async () => {
   } finally {
     vi.useRealTimers()
   }
+})
+
+// Every toast can be closed before its time, with the pointer or the keyboard.
+test.each([
+  ['showNeutralToast', () => showNeutralToast('Export started'), 'Export started'],
+  [
+    'showUndoToast',
+    () => showUndoToast({ message: 'Weighing deleted', undoLabel: 'Undo', onUndo: () => {} }),
+    'Weighing deleted',
+  ],
+  ['showSuccessToast', () => showSuccessToast('Vessel announced'), 'Vessel announced'],
+  [
+    'showErrorToast',
+    () => showErrorToast('The service cannot be reached.'),
+    'The service cannot be reached.',
+  ],
+  [
+    'showInfoToast',
+    () => showInfoToast('Weighing area 2 is unavailable from 14:00.'),
+    'Weighing area 2 is unavailable from 14:00.',
+  ],
+  ['showWarningToast', () => showWarningToast('Hold 2 is almost full.'), 'Hold 2 is almost full.'],
+])('the toast of %s closes with its close button', async (_helper, show, message) => {
+  const user = userEvent.setup()
+  render(<Toaster />)
+
+  act(() => {
+    show()
+  })
+
+  const item = (await screen.findByText(message)).closest<HTMLElement>('[data-sonner-toast]')
+  const close = within(item ?? document.body).getByRole('button', { name: 'Close toast' })
+  close.focus()
+  await user.keyboard('{Enter}')
+
+  await waitForElementToBeRemoved(() => screen.queryByText(message))
 })
