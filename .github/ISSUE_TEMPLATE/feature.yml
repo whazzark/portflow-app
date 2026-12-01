@@ -44,6 +44,16 @@ body:
     validations:
       required: true
   - type: textarea
+    id: context-entries
+    attributes:
+      label: CONTEXT.md entries
+      description: The entries of CONTEXT.md whose rules the spec will decide, one per line. The spec shortens each of them to its definition.
+      placeholder: |
+        Suspended Truck
+        Returned to Service
+    validations:
+      required: false
+  - type: textarea
     id: out-of-scope
     attributes:
       label: Out of scope
