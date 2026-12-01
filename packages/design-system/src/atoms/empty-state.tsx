@@ -1,3 +1,4 @@
+import { Slot } from 'radix-ui'
 import {
   type ComponentProps,
   createContext,
@@ -41,8 +42,22 @@ export function EmptyState({ className, ...props }: ComponentProps<'section'>) {
   )
 }
 
-/** What is missing. It names the empty state, by its own `id` when it has one. */
-export function EmptyStateTitle({ className, id, children, ...props }: ComponentProps<'h2'>) {
+type EmptyStateTitleProps = ComponentProps<'h2'> & {
+  /** Renders its child, another heading (an `h3` inside a section), with the title's look. */
+  asChild?: boolean
+}
+
+/**
+ * What is missing, an `h2`, or the heading it is given with `asChild`. It names the empty
+ * state, by its own `id` when it has one.
+ */
+export function EmptyStateTitle({
+  className,
+  id,
+  asChild = false,
+  children,
+  ...props
+}: EmptyStateTitleProps) {
   const titleIds = use(EmptyStateTitleContext)
   const titleId = id ?? titleIds?.fallbackId
   const setTitleId = titleIds?.setTitleId
@@ -60,10 +75,12 @@ export function EmptyStateTitle({ className, id, children, ...props }: Component
     }
   }, [titleId, setTitleId])
 
+  const Comp = asChild ? Slot.Root : 'h2'
+
   return (
-    <h2 id={titleId} className={cn('text-section-title wrap-anywhere', className)} {...props}>
+    <Comp id={titleId} className={cn('text-section-title wrap-anywhere', className)} {...props}>
       {children}
-    </h2>
+    </Comp>
   )
 }
 
