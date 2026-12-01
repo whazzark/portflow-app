@@ -40,6 +40,14 @@
   --overlay: #18242d99;
   /* The colour of the shadows. The dark theme darkens it: this one would not show there. */
   --shadow-color: rgb(0 0 0 / 0.1);
+  /* The picture behind the access screens: a pale port map, dimmed toward the page colour
+     so that the product name stays readable on it. Decorative, WebP, 1672x941. */
+  --access-background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--background) 30%, transparent),
+      color-mix(in srgb, var(--background) 30%, transparent)
+    ),
+    url('./access-background-light.webp');
 }
 
 [data-theme='dark'] {
@@ -68,6 +76,12 @@
   --skeleton: #2b333b;
   --overlay: #10151ab3;
   --shadow-color: rgb(0 0 0 / 0.5);
+  --access-background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--background) 30%, transparent),
+      color-mix(in srgb, var(--background) 30%, transparent)
+    ),
+    url('./access-background-dark.webp');
 }
 
 :root {

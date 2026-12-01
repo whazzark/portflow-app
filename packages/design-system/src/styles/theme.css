@@ -72,6 +72,9 @@
   --color-sidebar-border: var(--border);
   --color-sidebar-ring: var(--ring);
 
+  /* The picture behind the access screens: `bg-access`. */
+  --background-image-access: var(--access-background-image);
+
   /* The sizes of the controls. */
   --spacing-control: var(--control-height);
   --spacing-control-x: var(--control-padding-x);
