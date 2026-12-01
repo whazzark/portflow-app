@@ -1,8 +1,8 @@
-import { QueryClient } from '@tanstack/react-query'
 import { createMemoryHistory } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
 
 import { App } from '@/app/app'
+import { createQueryClient } from '@/app/query-client'
 import { createAppRouter } from '@/app/router'
 
 /**
@@ -11,7 +11,9 @@ import { createAppRouter } from '@/app/router'
  * and a route shows its pending state without delay.
  */
 export function renderApp(path: string) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  // The client of the app, without its retry: a failed read shows its error at once.
+  const queryClient = createQueryClient()
+  queryClient.setDefaultOptions({ queries: { retry: false } })
   const router = createAppRouter(queryClient)
   router.update({
     ...router.options,

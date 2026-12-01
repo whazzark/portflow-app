@@ -51,10 +51,33 @@ file that declares what you need.
   `@portflow/design-system/atoms/button`, `.../atoms/error-state`,
   `.../templates/page-layout`. Its own order (atoms, molecules, templates) is checked
   in the package.
+- No import cycle, type-only imports included: two files that need each other's types
+  read them from a third file, or from `@portflow/contracts` when they come from it.
 
 These rules are checked by Oxlint (`no-restricted-imports` per folder, in
-`apps/web/.oxlintrc.json`), with `import/no-cycle`. Oxfmt sorts the imports: external
+`apps/web/.oxlintrc.json`), with `import/no-cycle` and its option `ignoreTypes: false`:
+Oxlint ignores type-only imports by default. Oxfmt sorts the imports: external
 packages, then `@portflow/*`, then `@/`, then relative.
+
+## Files
+
+- A component file (`.tsx`) exports only components, a family of them at most, and
+  their props types. A hook, a context, a constant or a function goes in a file of its
+  own. The one other export allowed is the `Route` of a file of `routes/`.
+- One hook per file, named after it: `hooks/use-weighing-total.ts` exports
+  `useWeighingTotal`. The functions it alone uses stay in its file. The one exception
+  is a context and the one hook that reads it, which go together in
+  `<name>-context.ts`: one is never used without the other.
+
+The first rule is checked by Oxlint (`react/only-export-components`), and keeps the
+Fast Refresh of Vite working: a file that exports something else than components
+reloads the whole page. The second is checked in review.
+
+## Words
+
+- What the API sends back is a _response_: say `response`, `responds`, `returns`, never
+  `answer`, in identifiers, comments, test names and these rules. The labels the user
+  sees come from the mock-ups and are not concerned. Checked in review.
 
 ## Types
 
@@ -229,7 +252,7 @@ A screen never wires an atom to a field by hand.
   hand.
 - **Field error codes grow with the forms.** The codes of `FieldErrorCode` in the
   contract started generic (`REQUIRED`, `INVALID_FORMAT`, `OUT_OF_RANGE`, `TOO_LONG`).
-  When you add a form, list each refusal of a field its endpoint can answer, and check
+  When you add a form, list each refusal of a field its endpoint can return, and check
   that a code says it precisely. If none does, add the code in the same pull request: in
   the API (`.claude/rules/backend.md`), in the contract, and its label in
   `FIELD_ERROR_LABELS` (`shared/api/constants.ts`; the build breaks without it). A
@@ -306,7 +329,7 @@ The test form of `shared/form/test-form.test.tsx` shows the whole path, through 
 - Features: Testing Library through the real router, network mocked with MSW.
   Never mock the API client module. `renderApp(path)` (`src/test/render-app.tsx`)
   renders the whole app with fresh clients, no retry, and the pending state of a route
-  shown at once; each test declares the answers it needs with `server.use(...)`
+  shown at once; each test declares the responses it needs with `server.use(...)`
   (`src/test/server.ts`), and a request without a handler fails.
 - Query by role and accessible name. Reference the requirement in the test name: `[12/FR-001] ...`.
 
