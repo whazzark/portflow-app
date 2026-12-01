@@ -12,10 +12,12 @@ function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimiti
         // A control inside the label sits on its first line, not in the middle of all its
         // lines: the 16px checkbox or radio, 2px down, is centred on the 20px line.
         '*:data-[slot=checkbox]:mt-0.5 *:data-[slot=radio-group-item]:mt-0.5',
-        // Clicking the text toggles the checkbox inside: the pointer says so. Only over an
-        // enabled one, so that it never competes with the `not-allowed` of a disabled one. The
-        // box is a button, which does not inherit the cursor: it takes the pointer too.
+        // Clicking the text toggles the checkbox or takes the radio inside: the pointer says
+        // so. Only over an enabled one, so that it never competes with the `not-allowed` of a
+        // disabled one. The control is a button, which does not inherit the cursor: it takes
+        // the pointer too.
         'has-[[data-slot=checkbox]:enabled]:cursor-pointer *:data-[slot=checkbox]:enabled:cursor-pointer',
+        'has-[[data-slot=radio-group-item]:enabled]:cursor-pointer *:data-[slot=radio-group-item]:enabled:cursor-pointer',
         // Disabled, the text takes the muted colour: when the control is inside the label,
         // after it (`peer`), in a disabled group, or when the label says so (`data-disabled`),
         // as a label before its control cannot see it. A colour, not an opacity: a control
