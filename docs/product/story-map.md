@@ -18,13 +18,16 @@ outside the product.
 3. Log in and out
 4. Keep a password safe
 5. Manage access over time
-6. Maintain site references
-7. Prepare a discharge
-8. Run a shift
-9. Record rotations and weighings
-10. Follow discharges
-11. Validate and close a discharge
-12. Report
+6. Maintain customers and transport companies
+7. Maintain trucks
+8. Maintain docks and weighing areas
+9. Maintain warehouses and their doors
+10. Prepare a discharge
+11. Run a shift
+12. Record rotations and weighings
+13. Follow discharges
+14. Validate and close a discharge
+15. Report
 
 ## 1. Invite people
 
@@ -76,13 +79,7 @@ After the MVP
 - Organization admin updates the identity of a user
 - Organization admin consults the access status changes of a user
 
-## 6. Maintain site references
-
-One activity, grouped by family of reference because each family has its own rules.
-Every role consults the references it needs to prepare and run a discharge. The line
-between the MVP and what follows is drawn in each group.
-
-### Customers and transport companies
+## 6. Maintain customers and transport companies
 
 MVP
 - Operations admin consults the customers and the transport companies
@@ -93,7 +90,7 @@ MVP
 After the MVP
 - Operations admin archives a customer or a transport company, and reactivates it
 
-### Trucks
+## 7. Maintain trucks
 
 MVP
 - Operations admin consults the trucks
@@ -104,7 +101,7 @@ After the MVP
 - Operations admin suspends a truck, and returns it to service
 - Operations admin archives a truck, and reactivates it
 
-### Docks and weighing areas
+## 8. Maintain docks and weighing areas
 
 MVP
 - Operations admin consults the docks and the weighing areas
@@ -115,7 +112,7 @@ MVP
 After the MVP
 - Operations admin archives a dock or a weighing area, and reactivates it
 
-### Warehouses and their doors
+## 9. Maintain warehouses and their doors
 
 MVP
 - Operations admin consults the warehouses and their doors
@@ -127,7 +124,7 @@ After the MVP
 - Operations admin archives a warehouse, and reactivates it
 - Operations admin archives a warehouse door on its own, and reactivates it
 
-## 7. Prepare a discharge
+## 10. Prepare a discharge
 
 MVP
 - Operations lead creates a planned discharge with its vessel, dock and expected start
@@ -149,7 +146,7 @@ After the MVP
 - Operations lead releases a truck from an active discharge
 - Operations lead corrects the vessel description or a product lot description, with a comment, after closure
 
-## 8. Run a shift
+## 11. Run a shift
 
 MVP
 - Operations lead starts the first shift of a discharge, confirming that the planned customers, product lots and door assignments match (discharge start confirmation)
@@ -165,7 +162,7 @@ After the MVP
 - Operations lead corrects a downtime, with a comment
 - Operations lead cancels a downtime, with a comment
 
-## 9. Record rotations and weighings
+## 12. Record rotations and weighings
 
 MVP
 - Operations lead starts a rotation of an eligible truck with its empty weighing and a target warehouse door
@@ -178,7 +175,7 @@ After the MVP
 - Operations lead corrects the weighing area of a rotation, with a comment
 - Operations lead corrects the target warehouse door of a rotation, with a comment
 
-## 10. Follow discharges
+## 13. Follow discharges
 
 MVP
 - User consults a discharge and its shifts
@@ -190,7 +187,7 @@ After the MVP
 - User follows all the active discharges on the operations dashboard
 - User sees the operational alerts of a discharge
 
-## 11. Validate and close a discharge
+## 14. Validate and close a discharge
 
 MVP
 - Operations lead consults the completed rotations still to validate
@@ -200,7 +197,7 @@ MVP
 After the MVP
 - Operations lead adjusts a validated rotation, with a comment
 
-## 12. Report
+## 15. Report
 
 MVP
 - Operations lead generates a report snapshot of a discharge
