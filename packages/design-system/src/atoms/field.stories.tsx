@@ -172,7 +172,7 @@ function AllStates() {
           <Sample
             label="Gross weight (t)"
             value="28.4"
-            description="The weight shown by the weighbridge."
+            description="The weight the weighbridge shows."
           />
           <Sample label="Gross weight (t), invalid" value="abc" error="Enter a number" />
           <Sample
