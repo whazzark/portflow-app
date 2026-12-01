@@ -44,3 +44,17 @@ test('the empty state takes the radius of a card, its title and description thei
   expect(description).toHaveClass('text-body', 'text-text-muted')
   expect(description).not.toHaveClass('text-sm')
 })
+
+// A filter value or an identifier can be one long word: it wraps inside the empty state
+// instead of running out of it at a phone width.
+test('the title and description of an empty state break a word longer than their width', () => {
+  render(
+    <EmptyState>
+      <EmptyStateTitle>No vessel matches</EmptyStateTitle>
+      <EmptyStateDescription>Nothing found for this search.</EmptyStateDescription>
+    </EmptyState>,
+  )
+
+  expect(screen.getByRole('heading', { name: 'No vessel matches' })).toHaveClass('wrap-break-word')
+  expect(screen.getByText('Nothing found for this search.')).toHaveClass('wrap-break-word')
+})
