@@ -155,7 +155,7 @@ would blend below 3:1.
 | Level | Files |
 |---|---|
 | Atoms | `button`, `pending-button`, `input`, `label`, `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `responsive-table`, `tabs`, `tooltip`, `loading-state`, `empty-state`, `error-state` |
-| Molecules | `form/` (`use-app-form`: `useAppForm` and its field family, ADR 0021) |
+| Molecules | `form/` (`use-app-form`: `useAppForm` and its field family, ADR 0021), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
 | Templates | `page-layout`, `office-layout` |
 
 **Button.** A filled button, `default` and `destructive`, draws its focus ring with a
@@ -166,6 +166,23 @@ merge with the fill. The other variants draw it with no halo. Every variant take
 its room is truncated (`max-w-full`, its text in a `truncate` span; with `asChild` the
 child truncates its own text): an atom imports no other atom, so the screen wraps such a
 button in a `Tooltip` that gives the whole label.
+
+**Checkbox.** `checked="indeterminate"` is partly checked: a dash on the fill of a
+checked box, for a box that selects every row of a table when only some are.
+
+**Data table.** TanStack Table (`@tanstack/react-table`, pinned) bound once to the table
+atoms by `createTableHook` in `molecules/data-table/` (ADR 0023): one file per part, read
+through the contexts of `contexts.ts`, assembled by `use-data-table.ts`; the atoms never
+import TanStack Table. The screen gives the columns (`createDataTableColumnHelper`), the
+data, the content of a detail and every label and accessible name; a column renders its
+own header and cells with the atoms. Parts: `table.Header`, `table.Body`, `table.Row`
+(`data-state="selected"` on a selected row), `table.DetailRow`; in a header
+`header.SortHead`, `header.SortButton`, `header.SelectAllCheckbox`; in a cell
+`cell.SelectRowCheckbox`, `cell.ExpandButton`. One column sorts at a time, up first, and a
+click never unsorts it; the sort is local, or controlled by the screen (`state.sorting`,
+`onSortingChange`, kept in the URL), and `manualSorting` when the API sorts. The rows can
+all open on a detail (`getRowCanExpand`, which the screen may narrow); expanded and
+selected rows are local unless the screen controls them.
 
 **Toasts.** The `Toaster` turns on Sonner's rich colours and binds them to the tokens:
 a success, an error, a warning and an information are filled with `success`, `danger`,
