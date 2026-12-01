@@ -1293,7 +1293,8 @@ The frame of the screens a user sees before the app layout, when they log in or 
 access back (login, invitation, password reset and renewal). A frame only: the content of
 each screen, its labels and its messages are the screen's.
 
-- Parts: \`AccessLayout\` (the \`main\` of the page, one column centred on the window),
+- Parts: \`AccessLayout\` (the \`main\` of the page, one column centred on the window, on a
+  decorative port map that follows the theme, light or dark: a background, no image, no name),
   \`AccessLayoutProduct\` (the product name above the column, a paragraph),
   \`AccessLayoutColumn\` (a surface that holds the rest), \`AccessLayoutTitle\` (the
   \`h1\`) and \`AccessLayoutDescription\`, both optional.
