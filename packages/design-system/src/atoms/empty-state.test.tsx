@@ -24,3 +24,23 @@ test('the empty state names what is missing and offers its action', () => {
   expect(screen.getByRole('heading', { name: 'No vessel yet' })).toBeVisible()
   expect(screen.getByRole('button', { name: 'Announce a vessel' })).toBeVisible()
 })
+
+test('the empty state takes the radius of a card, its title and description their type roles', () => {
+  render(
+    <EmptyState aria-labelledby="empty-title">
+      <EmptyStateTitle id="empty-title">No vessel yet</EmptyStateTitle>
+      <EmptyStateDescription>Vessels appear here once announced.</EmptyStateDescription>
+    </EmptyState>,
+  )
+
+  const region = screen.getByRole('region', { name: 'No vessel yet' })
+  const title = screen.getByRole('heading', { level: 2, name: 'No vessel yet' })
+  const description = screen.getByText('Vessels appear here once announced.')
+
+  expect(region).toHaveClass('rounded-card', 'border-dashed', 'border-border-strong')
+  expect(region).not.toHaveClass('rounded-lg')
+  expect(title).toHaveClass('text-section-title')
+  expect(title).not.toHaveClass('text-lg', 'font-semibold')
+  expect(description).toHaveClass('text-body', 'text-text-muted')
+  expect(description).not.toHaveClass('text-sm')
+})
