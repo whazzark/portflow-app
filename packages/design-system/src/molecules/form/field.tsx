@@ -2,6 +2,8 @@ import { type ComponentProps, createContext, use, useId, useState } from 'react'
 
 import { Field as FieldAtom } from '@portflow/design-system/atoms/field'
 
+import { useFieldSetDisabled } from './field-set'
+
 /** The ids that tie the label, the input, the description and the error of one field together. */
 type FieldIds = { input: string; label: string; description: string; error: string }
 
@@ -47,8 +49,11 @@ type FieldProps = ComponentProps<typeof FieldAtom> & {
  * error, one under the other, or beside (`orientation`). A disabled one says so to the
  * atom (`data-disabled`).
  */
-export function Field({ disabled = false, ...props }: FieldProps) {
+export function Field({ disabled: ownDisabled = false, ...props }: FieldProps) {
   const id = useId()
+  const setDisabled = useFieldSetDisabled()
+  // A field in a disabled set of fields is disabled too.
+  const disabled = ownDisabled || setDisabled
   const [descriptionShown, setDescriptionShown] = useState(false)
 
   return (
