@@ -528,8 +528,11 @@ it from assistive technologies and give the section a status.
 What a page or a section shows while its data loads: a live region that reads its label,
 and a placeholder of the content.
 
-- Parts: \`LoadingState\` (an \`<output>\`, role \`status\`), \`LoadingStateLabel\` ("Loading…"),
-  \`LoadingStatePlaceholder\`.
+- Parts: \`LoadingState\` (an \`<output>\`, role \`status\`), \`LoadingStateLabel\` ("Loading…",
+  in \`text-body\`, muted), \`LoadingStatePlaceholder\` (hidden from assistive technologies).
+- Shape the placeholder like the content it stands for: give it \`Skeleton\` children (a
+  title line, the rows of a table), so that the page moves less when the content comes.
+  With no child it shows three lines.
 `,
     `h(P.LoadingState, null,
       h(P.LoadingStateLabel, null, 'Loading…'),
