@@ -1,23 +1,67 @@
-import type { ComponentProps } from 'react'
+import {
+  type ComponentProps,
+  createContext,
+  use,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from 'react'
 
 import { cn } from '@portflow/design-system/lib/utils'
 
-/** What a list or a page shows when there is nothing to show yet, and what to do about it. */
+/** The id a title takes when it has none, and how it tells the empty state its id. */
+type EmptyStateTitleIds = {
+  fallbackId: string
+  setTitleId: (id: string | undefined) => void
+}
+
+const EmptyStateTitleContext = createContext<EmptyStateTitleIds | null>(null)
+
+/**
+ * What a list or a page shows when there is nothing to show yet, and what to do about it.
+ * A region named by its title: the `aria-labelledby` of a caller wins.
+ */
 export function EmptyState({ className, ...props }: ComponentProps<'section'>) {
+  const fallbackId = useId()
+  const [titleId, setTitleId] = useState<string>()
+  const titleIds = useMemo(() => ({ fallbackId, setTitleId }), [fallbackId])
+
   return (
-    <section
-      className={cn(
-        'flex w-full flex-col items-start gap-3 rounded-card border border-dashed border-border-strong p-6',
-        className,
-      )}
-      {...props}
-    />
+    <EmptyStateTitleContext value={titleIds}>
+      <section
+        aria-labelledby={titleId}
+        className={cn(
+          'flex w-full flex-col items-start gap-3 rounded-card border border-dashed border-border-strong p-6',
+          className,
+        )}
+        {...props}
+      />
+    </EmptyStateTitleContext>
   )
 }
 
-export function EmptyStateTitle({ className, children, ...props }: ComponentProps<'h2'>) {
+/** What is missing. It names the empty state, by its own `id` when it has one. */
+export function EmptyStateTitle({ className, id, children, ...props }: ComponentProps<'h2'>) {
+  const titleIds = use(EmptyStateTitleContext)
+  const titleId = id ?? titleIds?.fallbackId
+  const setTitleId = titleIds?.setTitleId
+
+  // Before the first paint, so that the region is never shown without its name.
+  useLayoutEffect(() => {
+    if (setTitleId === undefined) {
+      return
+    }
+
+    setTitleId(titleId)
+
+    return () => {
+      setTitleId(undefined)
+    }
+  }, [titleId, setTitleId])
+
   return (
-    <h2 className={cn('text-section-title wrap-anywhere', className)} {...props}>
+    <h2 id={titleId} className={cn('text-section-title wrap-anywhere', className)} {...props}>
       {children}
     </h2>
   )
