@@ -1,0 +1,101 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, test, vi } from 'vitest'
+
+import { Table, TableHeader, TableRow } from '@portflow/design-system/atoms/table'
+import {
+  type TableSort,
+  TableSortButton,
+  TableSortHead,
+} from '@portflow/design-system/atoms/table-sort'
+
+type TonnageHeaderProps = Readonly<{ sort: TableSort; onSort?: () => void; numeric?: boolean }>
+
+/** A header row whose one column, Tonnage, sorts the table. */
+function TonnageHeader({ sort, onSort, numeric }: TonnageHeaderProps) {
+  return (
+    <Table aria-label="Holds">
+      <TableHeader>
+        <TableRow>
+          <TableSortHead sort={sort} className={numeric ? 'text-right' : undefined}>
+            <TableSortButton onClick={onSort}>Tonnage</TableSortButton>
+          </TableSortHead>
+        </TableRow>
+      </TableHeader>
+    </Table>
+  )
+}
+
+test('a column sorted up or down says so on its header', () => {
+  const { rerender } = render(<TonnageHeader sort="ascending" />)
+  expect(screen.getByRole('columnheader', { name: 'Tonnage' })).toHaveAttribute(
+    'aria-sort',
+    'ascending',
+  )
+
+  rerender(<TonnageHeader sort="descending" />)
+  expect(screen.getByRole('columnheader', { name: 'Tonnage' })).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  )
+})
+
+// aria-sort goes on one column at a time: an unsorted header has none.
+test('a column that is not sorted has no aria-sort', () => {
+  render(<TonnageHeader sort="none" />)
+
+  expect(screen.getByRole('columnheader', { name: 'Tonnage' })).not.toHaveAttribute('aria-sort')
+})
+
+test('the button of a sortable header is named by its label and sorts with the keyboard', async () => {
+  const onSort = vi.fn()
+  render(<TonnageHeader sort="none" onSort={onSort} />)
+
+  const button = screen.getByRole('button', { name: 'Tonnage' })
+  expect(button).toHaveAttribute('type', 'button')
+  await userEvent.tab()
+  expect(button).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  await userEvent.keyboard(' ')
+  expect(onSort).toHaveBeenCalledTimes(2)
+})
+
+// The icon shows the order; it is hidden from assistive technologies, which read aria-sort.
+test('the icon of a sortable header shows its order', () => {
+  const icon = () => screen.getByRole('button', { name: 'Tonnage' }).querySelector('svg')
+  const { rerender } = render(<TonnageHeader sort="none" />)
+  expect(icon()).toHaveClass('lucide-arrow-up-down', 'text-text-muted')
+  expect(icon()).toHaveAttribute('aria-hidden', 'true')
+
+  rerender(<TonnageHeader sort="ascending" />)
+  expect(icon()).toHaveClass('lucide-arrow-up')
+  expect(icon()).not.toHaveClass('text-text-muted')
+
+  rerender(<TonnageHeader sort="descending" />)
+  expect(icon()).toHaveClass('lucide-arrow-down')
+})
+
+// In a column aligned right (quantities), the label ends at the edge of the numbers: the
+// icon goes before it.
+test('in a column aligned right, the icon of a sortable header comes before its label', () => {
+  render(<TonnageHeader sort="ascending" numeric />)
+
+  expect(screen.getByRole('button', { name: 'Tonnage' })).toHaveClass(
+    'in-[.text-right]:flex-row-reverse',
+  )
+})
+
+test('the button of a sortable header takes the type, hover and focus ring of a control', () => {
+  render(<TonnageHeader sort="none" />)
+
+  const button = screen.getByRole('button', { name: 'Tonnage' })
+  expect(button).toHaveClass(
+    'text-label',
+    'rounded-item',
+    'hover:bg-muted',
+    'outline-none',
+    'focus-visible:outline-hidden',
+    'focus-visible:ring-3',
+    'focus-visible:ring-ring',
+  )
+})
