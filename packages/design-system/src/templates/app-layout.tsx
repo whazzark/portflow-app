@@ -295,10 +295,7 @@ export function AppLayoutTrigger(props: ComponentProps<typeof SidebarTrigger>) {
 export function AppLayoutHeader({ className, ...props }: ComponentProps<'header'>) {
   return (
     <header
-      className={cn(
-        '-mt-2 -ml-2 flex min-w-0 items-center gap-1 lg:-mt-4 lg:-ml-4',
-        className,
-      )}
+      className={cn('-mt-2 -ml-2 flex min-w-0 items-center gap-1 lg:-mt-4 lg:-ml-4', className)}
       {...props}
     />
   )
