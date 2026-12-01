@@ -26,7 +26,9 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 
 /**
  * The search, a combobox that points to the highlighted option. It takes the height and
- * the type of a control, above a hairline; the caret shows where the focus is.
+ * the type of a control, above a hairline, and fills its row: it keeps the focus while
+ * the list is open, so its ring is drawn inside it, where the popover does not cut it off.
+ * Forced colours paint its outline, inside too.
  */
 function CommandInput({
   className,
@@ -35,13 +37,17 @@ function CommandInput({
   return (
     <div
       data-slot="command-input-wrapper"
-      className="flex h-control items-center gap-2 border-b border-border px-control-x"
+      className="relative flex items-center border-b border-border"
     >
-      <SearchIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      <SearchIcon
+        aria-hidden
+        className="pointer-events-none absolute left-3 size-4 shrink-0 text-muted-foreground"
+      />
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(
-          'flex h-control w-full min-w-0 bg-transparent py-2 text-control outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
+          'flex h-control w-full min-w-0 rounded-t-overlay bg-transparent py-2 pr-control-x pl-9 text-control outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
+          'focus-visible:ring-focus focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-hidden forced-colors:focus-visible:-outline-offset-2',
           className,
         )}
         {...props}
