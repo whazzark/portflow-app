@@ -72,9 +72,6 @@
   --color-sidebar-border: var(--border);
   --color-sidebar-ring: var(--ring);
 
-  /* The picture behind the access screens: `bg-access`. */
-  --background-image-access: var(--access-background-image);
-
   /* The sizes of the controls. */
   --spacing-control: var(--control-height);
   --spacing-control-x: var(--control-padding-x);
@@ -162,4 +159,15 @@
   body {
     @apply bg-background font-sans text-text;
   }
+}
+
+/* The picture behind the access screens, dimmed by 30% toward the page colour so that text
+   set straight on it (the product name) keeps its contrast. */
+@utility bg-access {
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--background) 30%, transparent),
+      color-mix(in srgb, var(--background) 30%, transparent)
+    ),
+    var(--access-background-image);
 }
