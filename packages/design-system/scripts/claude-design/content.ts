@@ -365,7 +365,8 @@ A short hint on a control, shown on hover and on keyboard focus.
 - Parts: \`TooltipProvider\` (once, near the root), \`Tooltip\`, \`TooltipTrigger\`,
   \`TooltipContent\`.
 - Inverted: the text colour as its fill, the page colour as its text, in caption type,
-  with the corners and the shadow of what floats. An arrow points at the trigger, 4px off it.
+  with the corners of what floats. It casts the shadow of what floats in the light theme,
+  none in the dark theme. An arrow points at the trigger, 4px off it.
 - On hover it waits 300ms, then the next tooltip opens at once; on keyboard focus it shows
   at once. Escape hides it.
 - One line or a few words. A longer hint wraps within 320px; near the edge of the window
