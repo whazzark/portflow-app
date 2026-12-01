@@ -122,3 +122,12 @@ test('the label and the icon of a sort button stand 6px apart', () => {
   expect(button).toHaveClass('gap-1.5')
   expect(button).not.toHaveClass('gap-1')
 })
+
+// One step below the 16px of an icon in a control: the 14px of the check of a checkbox.
+test('the icon of a sort button is 14px', () => {
+  render(<TonnageHeader sort="ascending" />)
+
+  const icon = screen.getByRole('button', { name: 'Tonnage' }).querySelector('svg')
+  expect(icon).toHaveClass('size-3.5')
+  expect(icon).not.toHaveClass('size-4')
+})
