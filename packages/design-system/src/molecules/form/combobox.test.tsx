@@ -39,7 +39,11 @@ function labelOf(id: string): string | undefined {
   return DOORS.find((door) => door.id === id)?.label
 }
 
-function ComboboxForm({ onSubmit = () => {}, values = EMPTY, disabled = false }: ComboboxFormProps) {
+function ComboboxForm({
+  onSubmit = () => {},
+  values = EMPTY,
+  disabled = false,
+}: ComboboxFormProps) {
   const form = useAppForm({
     defaultValues: values,
     validators: { onDynamic: schema },
@@ -211,10 +215,7 @@ test('several values: each option chosen is checked and the list stays open; cho
     'aria-checked',
     'true',
   )
-  expect(within(list).getByRole('option', { name: 'Red' })).toHaveAttribute(
-    'aria-checked',
-    'false',
-  )
+  expect(within(list).getByRole('option', { name: 'Red' })).toHaveAttribute('aria-checked', 'false')
   await user.keyboard('{Escape}')
   expect(crews).toHaveFocus()
   expect(crews).toHaveTextContent('Green, Blue')
