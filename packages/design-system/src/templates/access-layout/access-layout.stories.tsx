@@ -30,7 +30,7 @@ function Sample({ withText = true }: SampleProps) {
   const fieldId = useId()
 
   return (
-    <AccessLayout className="min-h-0 p-0 md:p-0">
+    <AccessLayout className="min-h-0 py-8">
       <AccessLayoutProduct>Portflow</AccessLayoutProduct>
       <AccessLayoutColumn>
         {withText ? (
