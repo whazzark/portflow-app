@@ -196,3 +196,15 @@ test('the list of toasts takes the typeface of the design system', async () => {
     'font-sans!',
   )
 })
+
+test('the spinner of a loading toast stands still under reduced motion', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    toast.loading('Exporting the weighings')
+  })
+
+  // The text says that it is working: under reduced motion the icon stops turning.
+  const item = (await screen.findByText('Exporting the weighings')).closest('[data-sonner-toast]')
+  expect(item?.querySelector('[data-icon] svg')).toHaveClass('motion-reduce:animate-none')
+})
