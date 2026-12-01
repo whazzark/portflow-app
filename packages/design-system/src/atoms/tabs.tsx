@@ -70,8 +70,9 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
         // edge of the list (its 3px padding and the 1px border of the tab), inside it, at the
         // same distance in both orientations.
         // Forced colours paint the fill, the border and the line of every tab alike: there, the
-        // active tab takes the system colours of a selected item.
-        'forced-colors:data-[state=active]:bg-[Highlight] forced-colors:data-[state=active]:text-[HighlightText]',
+        // active tab takes the system colours of a selected item. Important: in a default list,
+        // its surface fill, a group variant, would win.
+        'forced-colors:data-[state=active]:bg-[Highlight]! forced-colors:data-[state=active]:text-[HighlightText]!',
         'after:absolute after:bg-text after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:-bottom-1 group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100',
         className,
       )}
