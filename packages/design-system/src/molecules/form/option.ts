@@ -1,9 +1,12 @@
 import { createContext, use } from 'react'
 
-/** Set inside one choice of a field (`field.RadioCard`): its parts describe that choice. */
-export const OptionContext = createContext(false)
+/** One choice of a field (`field.Radio`, `field.RadioCard`): the id of its control. */
+type Option = { id: string }
 
-/** Whether the part that calls it is inside one choice of a field. */
-export function useInOption(): boolean {
+/** Set inside one choice of a field: its label and its description are that choice's. */
+export const OptionContext = createContext<Option | null>(null)
+
+/** The choice around the part that calls it, if any. */
+export function useOption(): Option | null {
   return use(OptionContext)
 }

@@ -2,7 +2,6 @@ import { type ComponentProps, type FocusEvent, useId } from 'react'
 
 import {
   Field as FieldAtom,
-  FieldContent,
   FieldLabel as FieldLabelAtom,
 } from '@portflow/design-system/atoms/field'
 import { RadioGroup, RadioGroupItem } from '@portflow/design-system/atoms/radio-group'
@@ -10,11 +9,11 @@ import { RadioGroup, RadioGroupItem } from '@portflow/design-system/atoms/radio-
 import { useFieldContext } from './contexts'
 import { clearServerError, useControlState } from './control'
 import { useFieldIds } from './field'
-import { OptionContext } from './option'
+import { OptionContext, useOption } from './option'
 
 type FieldRadioGroupProps = Omit<
   ComponentProps<typeof RadioGroup>,
-  'value' | 'defaultValue' | 'onValueChange' | 'onBlur'
+  'value' | 'defaultValue' | 'onValueChange' | 'onBlur' | 'name'
 >
 
 /**
@@ -50,35 +49,51 @@ export function FieldRadioGroup({ disabled, ...props }: FieldRadioGroupProps) {
   )
 }
 
-type FieldRadioProps = Omit<ComponentProps<typeof RadioGroupItem>, 'id'>
+type FieldRadioProps = Omit<ComponentProps<typeof FieldAtom>, 'orientation'>
 
-/** One choice of a `field.RadioGroup`: its circle, and its label beside it. */
-export function FieldRadio({ children, className, ...props }: FieldRadioProps) {
+/**
+ * One choice of a `field.RadioGroup`, on a horizontal field: the caller puts its
+ * `field.RadioItem` and its `field.Label` inside, which this choice ties together.
+ */
+export function FieldRadio(props: FieldRadioProps) {
   const id = useId()
 
   return (
-    <FieldAtom orientation="horizontal" className={className}>
-      <RadioGroupItem id={id} {...props} />
-      <FieldLabelAtom htmlFor={id}>{children}</FieldLabelAtom>
-    </FieldAtom>
+    <OptionContext value={{ id }}>
+      <FieldAtom orientation="horizontal" {...props} />
+    </OptionContext>
   )
 }
 
+type FieldRadioCardProps = ComponentProps<typeof FieldLabelAtom>
+
 /**
- * One choice of a `field.RadioGroup` in a card: its circle beside its `field.Title` and
- * `field.Description`, which name it. The card takes the primary once chosen.
+ * One choice of a `field.RadioGroup` in a card: a label that wraps a horizontal field. The
+ * caller puts its `field.RadioItem` and a `field.Content` (`field.Title`,
+ * `field.Description`) inside, which name it. The card takes the primary once chosen.
  */
-export function FieldRadioCard({ children, className, ...props }: FieldRadioProps) {
+export function FieldRadioCard({ children, ...props }: FieldRadioCardProps) {
   const id = useId()
 
   return (
-    <OptionContext value>
-      <FieldLabelAtom htmlFor={id} className={className}>
-        <FieldAtom orientation="horizontal">
-          <RadioGroupItem id={id} {...props} />
-          <FieldContent>{children}</FieldContent>
-        </FieldAtom>
+    <OptionContext value={{ id }}>
+      <FieldLabelAtom htmlFor={id} {...props}>
+        <FieldAtom orientation="horizontal">{children}</FieldAtom>
       </FieldLabelAtom>
     </OptionContext>
   )
+}
+
+type FieldRadioItemProps = Omit<ComponentProps<typeof RadioGroupItem>, 'id'>
+
+/** The circle of one choice, the radio group item atom, tied to the label of its choice. */
+export function FieldRadioItem(props: FieldRadioItemProps) {
+  const option = useOption()
+  if (option === null) {
+    throw new Error(
+      'A <field.RadioItem> is rendered outside its <field.Radio> or <field.RadioCard>',
+    )
+  }
+
+  return <RadioGroupItem id={option.id} {...props} />
 }

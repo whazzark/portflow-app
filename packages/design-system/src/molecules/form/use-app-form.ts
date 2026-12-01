@@ -15,8 +15,8 @@ import { FieldDescription } from './field-description'
 import { FieldError } from './field-error'
 import { NumberInput, TextInput } from './field-input'
 import { FieldLabel } from './field-label'
-import { FieldRadio, FieldRadioCard, FieldRadioGroup } from './field-radio'
-import { FieldSelect } from './field-select'
+import { FieldRadio, FieldRadioCard, FieldRadioGroup, FieldRadioItem } from './field-radio'
+import { FieldSelect, FieldSelectTrigger } from './field-select'
 import { FieldSet, FieldSetDescription } from './field-set'
 import { Form } from './form'
 import { SubmitButton } from './submit-button'
@@ -38,9 +38,11 @@ const { useAppForm: useBaseAppForm } = createFormHook({
     NumberInput,
     Checkbox: FieldCheckbox,
     Select: FieldSelect,
+    SelectTrigger: FieldSelectTrigger,
     RadioGroup: FieldRadioGroup,
     Radio: FieldRadio,
     RadioCard: FieldRadioCard,
+    RadioItem: FieldRadioItem,
     Error: FieldError,
   },
   formComponents: {
@@ -57,9 +59,11 @@ const { useAppForm: useBaseAppForm } = createFormHook({
 /**
  * The form of a screen: `form.AppForm`, `form.Form`, `form.AppField` with the field
  * family (`Field`, `Label`, `Content`, `Title`, `Description`, `TextInput`,
- * `NumberInput`, `Checkbox`, `Select`, `RadioGroup` with its `Radio` or `RadioCard`
- * choices, `Error`), the layout of the form (`form.FieldSet`, `form.Legend`,
- * `form.Description`, `form.Group`, `form.Separator`), `form.SubmitButton`.
+ * `NumberInput`, `Checkbox`, `Select` and its `SelectTrigger`, `RadioGroup` with its
+ * `Radio` or `RadioCard` choices and their `RadioItem`, `Error`), the layout of the
+ * form (`form.FieldSet`, `form.Legend`, `form.Description`, `form.Group`,
+ * `form.Separator`), `form.SubmitButton`. Each part composes its atom: a select or a
+ * choice takes the parts of its atom inside, as a screen would write them.
  * Its schema goes in `validators.onDynamic`; when it runs is decided here, never by a
  * screen.
  */

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect } from 'react'
 import { z } from 'zod'
 
-import { SelectItem } from '@portflow/design-system/atoms/select'
+import { SelectContent, SelectItem, SelectValue } from '@portflow/design-system/atoms/select'
 import { Toaster } from '@portflow/design-system/atoms/sonner'
 import { showSuccessToast } from '@portflow/design-system/atoms/toasts'
 import { useAppForm } from '@portflow/design-system/molecules/form/use-app-form'
@@ -202,9 +202,14 @@ function ChoicesForm({
           {(field) => (
             <field.Field disabled={disabled}>
               <field.Label>Berth</field.Label>
-              <field.Select placeholder="Choose a berth">
-                <SelectItem value="north">North quay</SelectItem>
-                <SelectItem value="south">South quay</SelectItem>
+              <field.Select>
+                <field.SelectTrigger>
+                  <SelectValue placeholder="Choose a berth" />
+                </field.SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="north">North quay</SelectItem>
+                  <SelectItem value="south">South quay</SelectItem>
+                </SelectContent>
               </field.Select>
               <field.Error />
             </field.Field>
@@ -215,14 +220,24 @@ function ChoicesForm({
             <field.Field disabled={disabled}>
               <field.Label>Discharge</field.Label>
               <field.RadioGroup>
-                <field.RadioCard value="grab">
-                  <field.Title>Grab</field.Title>
-                  <field.Description>From the hold to the hopper.</field.Description>
+                <field.RadioCard>
+                  <field.RadioItem value="grab" />
+                  <field.Content>
+                    <field.Title>Grab</field.Title>
+                    <field.Description>From the hold to the hopper.</field.Description>
+                  </field.Content>
                 </field.RadioCard>
-                <field.RadioCard value="conveyor">
-                  <field.Title>Conveyor</field.Title>
-                  <field.Description>Along the belt to the shed.</field.Description>
+                <field.RadioCard>
+                  <field.RadioItem value="conveyor" />
+                  <field.Content>
+                    <field.Title>Conveyor</field.Title>
+                    <field.Description>Along the belt to the shed.</field.Description>
+                  </field.Content>
                 </field.RadioCard>
+                <field.Radio>
+                  <field.RadioItem value="pump" />
+                  <field.Label>Pump, a plain choice</field.Label>
+                </field.Radio>
               </field.RadioGroup>
               <field.Error />
             </field.Field>
