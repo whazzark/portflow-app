@@ -429,14 +429,16 @@ test('the other toasts leave once the toast with the focus is gone', async () =>
     act(() => {
       undo.click()
     })
-    // The undo toast leaves on its action, after a short animation.
-    act(() => {
-      vi.advanceTimersByTime(1_000)
+    // The undo toast leaves on its action, after a short animation. Its removal is seen
+    // once the test lets the page run (`await`), as a browser does between two events.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_000)
     })
     expect(screen.queryByText('Weighing deleted')).not.toBeInTheDocument()
 
+    // Their 4 seconds, then the short animation of their leaving.
     act(() => {
-      vi.advanceTimersByTime(4_000)
+      vi.advanceTimersByTime(5_000)
     })
     expect(screen.queryByText('Hold 1 closed')).not.toBeInTheDocument()
     expect(screen.queryByText('Hold 2 closed')).not.toBeInTheDocument()
