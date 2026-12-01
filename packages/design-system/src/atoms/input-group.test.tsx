@@ -101,7 +101,12 @@ test('a group takes the look of an input, and its input draws none of its own', 
     'h-full',
     'focus-visible:ring-0',
   )
-  expect(input).not.toHaveClass('h-control', 'bg-surface', 'shadow-control')
+  expect(input).not.toHaveClass(
+    'h-control',
+    'bg-surface',
+    'shadow-control',
+    'focus-visible:ring-focus',
+  )
 })
 
 // The focus of the input draws the ring of an input around the whole group, at the width
