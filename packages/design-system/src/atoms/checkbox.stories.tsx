@@ -23,6 +23,9 @@ function AllStates() {
         <Checkbox defaultChecked /> On
       </Label>
       <Label>
+        <Checkbox checked="indeterminate" /> Partly on (some of the rows it selects)
+      </Label>
+      <Label>
         <Checkbox disabled /> Off, disabled
       </Label>
       <Label>
