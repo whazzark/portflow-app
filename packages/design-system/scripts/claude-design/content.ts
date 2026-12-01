@@ -1305,7 +1305,8 @@ the \`Sidebar\`.
 
 - Parts: \`AppLayout\` (the sidebar provider), \`AppLayoutNav\` (a \`nav\` in the sidebar;
   name it with \`aria-label\`, which also names the sheet on a phone),
-  \`AppLayoutNavHeader\` (\`AppLayoutNavLogo\`, then \`AppLayoutNavTitle\`),
+  \`AppLayoutNavHeader\` (\`AppLayoutNavLogo\` alone; \`AppLayoutNavTitle\` only for a
+  navigation with no logo),
   \`AppLayoutNavContent\` and its \`AppLayoutNavGroup\`s (a section: its \`label\` names
   its list), or \`AppLayoutNavList\` for a navigation with no sections,
   \`AppLayoutNavItem\`, \`AppLayoutNavLink\`, \`AppLayoutNavFooter\` with
@@ -1319,12 +1320,12 @@ the \`Sidebar\`.
   shows.
 - The title of the page is its breadcrumb, beside the trigger: the pages above as links,
   then the page itself, the \`h1\` of the page, in \`text-label\`.
-- The logo is a square at the height of a control, its child an \`svg\` or an \`img\`,
-  hidden from assistive technologies: the title names the product. Portflow has no logo
-  yet: a square of \`primary\` with its initial stands in.
+- The logo (\`AppLayoutNavLogo\`) is one image named "Portflow", not a heading, alone in the
+  header with no title beside it. Open, and in the sheet of a phone, it is the full logo
+  (mark, name, tagline); collapsed, the square mark at the height of a control.
 - From 768px (\`md\`) the navigation is a column on the left, on \`surface-muted\`, that
   stays in view when the page scrolls. The trigger, or Ctrl+B (Cmd+B), collapses it to
-  its icons, where the title and the section titles hide, a line sets the sections
+  its icons, where the logo becomes its mark, the section titles hide, a line sets the sections
   apart, and each link shows its name in a tooltip.
 - Below 768px it is a sheet from the left, which \`AppLayoutTrigger\` opens, at the top
   of the content; Escape, the overlay or a link closes it, and the focus comes back to
@@ -1340,8 +1341,7 @@ the \`Sidebar\`.
       h(P.AppLayout, { className: 'h-full min-h-0' },
         h(P.AppLayoutNav, { 'aria-label': 'Sections' },
           h(P.AppLayoutNavHeader, null,
-            h(P.AppLayoutNavLogo, null),
-            h(P.AppLayoutNavTitle, null, 'Port office')),
+            h(P.AppLayoutNavLogo, null)),
           h(P.AppLayoutNavContent, null,
             h(P.AppLayoutNavGroup, { label: 'Operations' }, ['Vessels', 'Discharges', 'Trucks'].map(function (s, i) {
               return h(P.AppLayoutNavItem, { key: s },

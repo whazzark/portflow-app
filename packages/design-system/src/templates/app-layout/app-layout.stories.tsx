@@ -37,7 +37,6 @@ import {
   AppLayoutNavItem,
   AppLayoutNavLink,
   AppLayoutNavLogo,
-  AppLayoutNavTitle,
   AppLayoutNavUser,
   AppLayoutNavUserItem,
   AppLayoutTrigger,
@@ -77,14 +76,13 @@ const VESSELS = [
 type NavigationProps = Readonly<{ label: string }>
 
 /**
- * The navigation, its first link current: the Portflow mark, then the name of the area.
+ * The navigation, its first link current: the Portflow logo alone: the full logo, the mark when collapsed.
  */
 function Navigation({ label }: NavigationProps) {
   return (
     <AppLayoutNav aria-label={label}>
       <AppLayoutNavHeader>
         <AppLayoutNavLogo />
-        <AppLayoutNavTitle>Port office</AppLayoutNavTitle>
       </AppLayoutNavHeader>
       <AppLayoutNavContent>
         {SECTIONS.map((section, sectionIndex) => (
