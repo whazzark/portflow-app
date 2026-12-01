@@ -743,6 +743,42 @@ A task that must be finished or cancelled before going on, over the page.
           h(P.Button, null, 'Close the hold'))))`,
   ),
   card(
+    'Alert dialog',
+    'Overlays',
+    280,
+    `# Alert dialog
+
+A confirmation before an action that cannot be undone, over the page.
+
+- Parts: \`AlertDialog\`, \`AlertDialogTrigger\`, \`AlertDialogContent\`,
+  \`AlertDialogHeader\`, \`AlertDialogTitle\` (its accessible name),
+  \`AlertDialogDescription\`, \`AlertDialogFooter\`, \`AlertDialogCancel\`,
+  \`AlertDialogAction\` (\`variant\`: \`default\`, or \`destructive\` when it destroys).
+- It looks like a dialog: the \`surface\`, \`rounded-card\`, \`shadow-dialog\`, the title a
+  \`text-section-title\`, the description \`text-body\` in \`text-muted\`, a
+  \`border-strong\` border in \`dark\`. No close button in its corner: Cancel, an
+  outlined button, is the way out.
+- Its role is \`alertdialog\`. The focus goes to Cancel, the least destructive action,
+  and stays inside. Escape or an action closes it, never a click outside; the focus comes
+  back to the trigger.
+- The header is left aligned at every width. On a phone the actions stack, the confirm
+  one on top; from \`sm\` they sit on the right, the confirm one last.
+- It stays 1rem from each edge of the window and scrolls when taller. It fades and zooms
+  in; under reduced motion it only fades.
+- Only for what cannot be undone: prefer an undo toast when the action can be reversed.
+  Which actions are confirmed, and their labels, belong to the specs.
+`,
+    `h(P.AlertDialog, { defaultOpen: true },
+      h(P.AlertDialogTrigger, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Delete the draft')),
+      h(P.AlertDialogContent, null,
+        h(P.AlertDialogHeader, null,
+          h(P.AlertDialogTitle, null, 'Delete the draft?'),
+          h(P.AlertDialogDescription, null, 'This cannot be undone.')),
+        h(P.AlertDialogFooter, null,
+          h(P.AlertDialogCancel, null, 'Cancel'),
+          h(P.AlertDialogAction, { variant: 'destructive' }, 'Delete'))))`,
+  ),
+  card(
     'Tooltip',
     'Overlays',
     120,
