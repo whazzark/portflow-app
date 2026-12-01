@@ -367,6 +367,15 @@ A short hint on a control, shown on hover and on keyboard focus.
 
 - Parts: \`TooltipProvider\` (once, near the root), \`Tooltip\`, \`TooltipTrigger\`,
   \`TooltipContent\`.
+- Inverted: the text colour as its fill, the page colour as its text, in caption type,
+  with the corners of what floats. It casts the shadow of what floats in the light theme,
+  none in the dark theme. An arrow points at the trigger, 4px off it.
+- On hover it waits 300ms, then the next tooltip opens at once; on keyboard focus it shows
+  at once. Escape hides it.
+- One line or a few words. A longer hint wraps within 320px; near the edge of the window
+  the tooltip keeps 8px from it.
+- It fades and zooms in; under reduced motion it only fades.
+- Gives the whole label of a truncated button, or names an icon button.
 - Never the only place of an information the user needs: touch screens have no hover.
 `,
     `h(P.TooltipProvider, null,
@@ -659,6 +668,15 @@ that fills it.
 
 - Parts: \`EmptyState\`, \`EmptyStateTitle\`, \`EmptyStateDescription\`,
   \`EmptyStateActions\`.
+- A region named by its title: no \`aria-labelledby\` to write. A title with its own
+  \`id\`, or an \`asChild\` heading with one, names it by that id; an
+  \`aria-labelledby\` given to \`EmptyState\` wins.
+- The title is an \`h2\`. Inside a section that has its own \`h2\`, give it the heading
+  of the right level with \`asChild\`: \`EmptyStateTitle asChild\` around an \`h3\`.
+- \`variant\`: \`default\`, a dashed box, for an empty state on the page;
+  \`plain\`, no border and no box, inside a surface that is already the box (a card, a
+  table).
+- Centred: the title, the description and the actions.
 - A filtered list that finds nothing offers to change the filters, not to create.
 `,
     `h(P.EmptyState, null,
