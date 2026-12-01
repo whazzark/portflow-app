@@ -244,8 +244,9 @@ The layout of fields, from shadcn/ui. A screen does not wire it to a value by ha
   \`text-muted\`, a colour and not an opacity: the control dims itself.
 - \`FieldContent\` holds a title (\`FieldTitle\`, or a \`FieldLabel\`) and a description
   beside a checkbox or a radio. A \`FieldLabel\` that wraps a whole \`Field\` draws a
-  choice card whose border takes \`primary\` once checked, at half its strength when
-  disabled.
+  choice card: unchecked, the edge of a control (\`input\`), which darkens to \`text\` on
+  hover while its control is enabled; checked, \`primary\`, at half its strength when
+  disabled. The whole card, its control included, shows the pointer.
 - \`FieldDescription\` says what a field asks for, in \`text-body\` and \`text-muted\`.
 - \`FieldError\` is the error of shadcn/ui, in words, in \`text-body\` and \`danger\`: its
   children, or its \`errors\` (each message once, a list when several). It is an alert,
@@ -385,7 +386,8 @@ parts, never configured through props.
 
 - \`form.AppForm\` around \`form.Form\`; in it, one \`form.AppField name="..."\` per field,
   whose children assemble \`field.Field\`, \`field.Label\`, \`field.TextInput\` or
-  \`field.NumberInput\` (the decimal keyboard) and \`field.Error\`; then
+  \`field.NumberInput\` (the decimal keyboard, its figures in columns, aligned left) and
+  \`field.Error\`; then
   \`form.SubmitButton\`, a \`PendingButton\` while the form is sent. The parts sit on
   the \`Field\` atom: \`form.Form\` stacks its children in a \`FieldGroup\`.
 - A field may take a \`field.Description\` (what it asks for, which its input names as
@@ -408,9 +410,10 @@ parts, never configured through props.
   \`field.*\`: it imports no atom for its form. Each is checked like an input: when
   it loses the focus (not while a select's list is open, nor between the radios of a
   group), and its server error goes as soon as it changes.
-- The fields stack 16px apart, the label, the input and the error of a field 8px apart.
-  The form takes the width the screen gives it; the submit button keeps the width of its
-  label at the start of the form (\`self-stretch\` spreads it across).
+- The fields stack 16px apart, the label, the input and the error of a field 8px apart;
+  the submit button stands 24px under the last field. The form takes the width the
+  screen gives it; the submit button keeps the width of its label at the start of the
+  form (\`self-stretch\` spreads it across).
 - \`disabled\` on \`field.Field\` disables its input and dims its label (the label sits
   before the input, so only the field can tell it). An input can also be disabled by
   itself; a disabled field wins over it.
