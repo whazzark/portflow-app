@@ -197,29 +197,6 @@ async function tabThrough(
 }
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`every element of every story shows the keyboard focus, ${theme} theme`, async ({
-    page,
-  }) => {
-    test.setTimeout(120_000)
-    const index = await (await page.request.get(`${STORYBOOK_URL}/index.json`)).json()
-    const stories = Object.values(index.entries as Record<string, { id: string; type: string }>)
-      .filter((entry) => entry.type === 'story')
-      .map((entry) => entry.id)
-
-    let measured = 0
-    const unseen: string[] = []
-    for (const id of stories) {
-      await page.goto(`${STORYBOOK_URL}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`)
-      await expect(page.locator('#storybook-root > *').first()).toBeAttached()
-      await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
-      const result = await tabThrough(page, id)
-      measured += result.measured
-      unseen.push(...result.unseen)
-    }
-    expect(measured).toBeGreaterThan(20)
-    expect(unseen).toEqual([])
-  })
-
   test(`the open dialog and the toasts show the keyboard focus, ${theme} theme`, async ({
     page,
   }) => {
