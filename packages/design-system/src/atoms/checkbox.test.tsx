@@ -153,3 +153,17 @@ test('a checked checkbox shows a check, not a dash', () => {
   expect(checkbox.querySelector('.lucide-check')).toBeInTheDocument()
   expect(checkbox.querySelector('.lucide-minus')).not.toBeInTheDocument()
 })
+
+// As an invalid input: its border in danger, and on focus the ordinary ring, in `ring`,
+// so that focus reads the same on every control.
+test('an invalid checkbox draws its border in danger and the ordinary focus ring', () => {
+  render(
+    <Label>
+      <Checkbox aria-invalid /> Hatches inspected
+    </Label>,
+  )
+
+  const checkbox = screen.getByRole('checkbox', { name: 'Hatches inspected' })
+  expect(checkbox).toHaveClass('aria-invalid:border-destructive', 'focus-visible:ring-ring')
+  expect(checkbox.className).not.toMatch(/(^|\s)[^\s]*:ring-destructive(\s|$)/)
+})
