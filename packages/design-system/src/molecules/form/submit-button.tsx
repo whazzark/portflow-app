@@ -11,7 +11,8 @@ type SubmitButtonProps = Omit<ComponentProps<typeof PendingButton>, 'pending' | 
 /**
  * The button that submits the form: unavailable, with a spinner, while the form is sent.
  * It keeps the width of its label, at the start of the form that stacks its fields
- * (`self-start`); a screen that wants it across the form gives it `self-stretch`.
+ * (`self-start`); a screen that wants it across the form gives it `self-stretch`. It
+ * stands 24px under the last field: its own 8px (`mt-2`) in the 16px between fields.
  */
 export function SubmitButton({ className, ...props }: SubmitButtonProps) {
   const form = useFormContext()
@@ -21,7 +22,7 @@ export function SubmitButton({ className, ...props }: SubmitButtonProps) {
     <PendingButton
       type="submit"
       pending={isSubmitting}
-      className={cn('self-start', className)}
+      className={cn('mt-2 self-start', className)}
       {...props}
     />
   )
