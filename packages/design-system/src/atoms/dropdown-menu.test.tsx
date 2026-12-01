@@ -67,3 +67,29 @@ test('the menu floats as an overlay and its items take the height of a control',
   expect(item).toHaveClass('min-h-control', 'text-control', 'rounded-item')
   expect(item).toHaveClass('focus:bg-primary', 'focus:text-primary-foreground')
 })
+
+// Unscoped, `outline-hidden` outlines every item in forced colours, focused or not, and
+// forced colours drop the primary fill: the focused item could not be told apart.
+test('only the focused item is outlined in forced colours', async () => {
+  render(<AccountMenu />)
+
+  await userEvent.click(screen.getByRole('button', { name: 'Account' }))
+  const item = screen.getByRole('menuitem', { name: 'Log out' })
+  expect(item).toHaveClass('outline-none', 'focus:outline-hidden')
+  expect(item).not.toHaveClass('outline-hidden')
+})
+
+// Reduced motion: the menu still fades, but neither zooms nor slides from its trigger.
+test('a menu fades without zooming or sliding when the user asks for reduced motion', async () => {
+  render(<AccountMenu />)
+
+  await userEvent.click(screen.getByRole('button', { name: 'Account' }))
+  expect(screen.getByRole('menu')).toHaveClass(
+    'motion-reduce:data-[state=open]:zoom-in-100',
+    'motion-reduce:data-[state=closed]:zoom-out-100',
+    'motion-reduce:data-[side=bottom]:slide-in-from-top-0',
+    'motion-reduce:data-[side=left]:slide-in-from-right-0',
+    'motion-reduce:data-[side=right]:slide-in-from-left-0',
+    'motion-reduce:data-[side=top]:slide-in-from-bottom-0',
+  )
+})
