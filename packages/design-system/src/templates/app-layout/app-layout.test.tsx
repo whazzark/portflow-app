@@ -227,6 +227,9 @@ test('expanded, the logo of the app layout is the full logo, which follows the t
   expect(classes).toContain('aspect-[544/160]')
   expect(classes).toContain('h-12')
   expect(classes).toContain('max-w-full')
+  expect(classes).toContain('mt-2')
+  expect(classes).toContain('ml-2')
+  expect(classes).toContain('group-data-[collapsible=icon]:m-0')
   expect(classes).toContain('group-data-[collapsible=icon]:bg-(image:--app-logo-image)')
 })
 
