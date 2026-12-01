@@ -195,6 +195,40 @@ A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
         h(P.Input, { id: 'weight', 'aria-invalid': true, defaultValue: '-3' })))`,
   ),
   card(
+    'InputGroup',
+    'Forms',
+    176,
+    `# InputGroup
+
+An input with an addon beside its value: a unit the value is counted in, or a short
+text before it. The screen gives the text of the addon; the group carries none.
+
+- Parts: \`InputGroup\`, \`InputGroupInput\`, \`InputGroupAddon\` (\`align\`:
+  \`inline-start\`, before the value, the default; \`inline-end\`, after it) and its
+  \`InputGroupText\`.
+- The group draws the control of an input: its height, border, corners, shadow and fill,
+  its hover, the focus ring of its input around the whole group, the \`danger\` border
+  of an invalid input, the muted fill of a read-only one. A disabled input dims the group
+  once, its addon with it.
+- The text of an addon is set in \`text-control\` and \`text-muted\`. A click on it
+  focuses the input; Tab skips it.
+- An addon is drawn, not read: give the input \`aria-describedby\` the \`id\` of its
+  text, so that a screen reader reads the unit too. In a form, \`field.InputGroup\` and
+  \`field.Unit\` do it.
+`,
+    `h('div', { className: 'flex max-w-sm flex-col gap-4' },
+      h('div', { className: 'flex flex-col gap-2' },
+        h(P.Label, { htmlFor: 'group-weight' }, 'Gross weight'),
+        h(P.InputGroup, null,
+          h(P.InputGroupInput, { id: 'group-weight', inputMode: 'decimal', className: 'tabular-nums', defaultValue: '28.4', 'aria-describedby': 'group-weight-unit' }),
+          h(P.InputGroupAddon, { align: 'inline-end' }, h(P.InputGroupText, { id: 'group-weight-unit' }, 't')))),
+      h('div', { className: 'flex flex-col gap-2' },
+        h(P.Label, { htmlFor: 'group-tare' }, 'Tare'),
+        h(P.InputGroup, null,
+          h(P.InputGroupInput, { id: 'group-tare', inputMode: 'decimal', className: 'tabular-nums', defaultValue: '-3', 'aria-invalid': true, 'aria-describedby': 'group-tare-unit' }),
+          h(P.InputGroupAddon, { align: 'inline-end' }, h(P.InputGroupText, { id: 'group-tare-unit' }, 'kg')))))`,
+  ),
+  card(
     'Textarea',
     'Forms',
     224,
@@ -516,6 +550,10 @@ parts, never configured through props.
   \`field.Error\`; then
   \`form.SubmitButton\`, a \`PendingButton\` while the form is sent. The parts sit on
   the \`Field\` atom: \`form.Form\` stacks its children in a \`FieldGroup\`.
+- A value counted in a unit puts its input in \`field.InputGroup\` with a \`field.Unit\`
+  after it, whose children the screen gives (\`t\`, \`kg\`): the group draws the control,
+  and the input names the unit as described by, first, before the description and the
+  error. The label then names the value only.
 - A field may take a \`field.Description\` (what it asks for, which its input names as
   described by, before its error), \`orientation\` on \`field.Field\`, and
   \`field.Content\` to hold its label and description beside its input. The form is laid
@@ -574,7 +612,11 @@ parts, never configured through props.
         h(form.AppForm, null,
           h(form.Form, { 'aria-label': 'Weighing', className: 'max-w-sm' },
             field('truck', 'Truck', 'TextInput'),
-            field('tonnage', 'Gross weight (t)', 'NumberInput'),
+            h(form.AppField, { name: 'tonnage' }, function (f) {
+              return h(f.Field, null, h(f.Label, null, 'Gross weight'),
+                h(f.InputGroup, null, h(f.NumberInput), h(f.Unit, null, 't')),
+                h(f.Error))
+            }),
             h(form.AppField, { name: 'berth' }, function (f) {
               return h(f.Field, null, h(f.Label, null, 'Berth'),
                 h(f.Select, null,
