@@ -89,3 +89,15 @@ test('a tooltip keeps its edge in forced colours', async () => {
   const content = await findContent()
   expect(content).toHaveClass('border', 'border-transparent')
 })
+
+// The arrow is the triangle Radix draws at the edge of the content, in the fill of the
+// tooltip: no square turned and moved by an arbitrary translate. Forced colours paint it
+// as the border.
+test('the arrow of a tooltip is a plain triangle in its fill, painted when forced', async () => {
+  render(<OpenExportTooltip />)
+
+  const content = await findContent()
+  const arrow = content.querySelector('svg')
+  expect(arrow).toHaveClass('fill-text', 'forced-colors:fill-[CanvasText]')
+  expect(arrow?.getAttribute('class')).not.toMatch(/translate-|rotate-|bg-/)
+})
