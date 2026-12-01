@@ -42,8 +42,8 @@ file that declares what you need.
 ## Dependency rules
 
 - `routes` imports `features`, `features` import `shared`. Never the other way.
-- A route imports the page of a feature (`<context>-page.tsx`) and its queries (`api/`),
-  nothing else of it.
+- A route imports the page of a feature (`<context>-page.tsx`), its queries (`api/`) and
+  its `constants.ts` (for the `staticData.title` of the route), nothing else of it.
 - A feature never imports another feature. Inside a feature, import relatively; across
   folders of `src`, through the alias `@/`, never with `../../`.
 - Feature names match the back-end contexts.
@@ -51,7 +51,7 @@ file that declares what you need.
   screen types and never import `@portflow/contracts` or `shared/api`.
 - Components, pages and routes import the design system file by file:
   `@portflow/design-system/atoms/button`, `.../atoms/error-state`,
-  `.../templates/page-layout`. Its own order (atoms, molecules, templates) is checked
+  `.../templates/app-layout`. Its own order (atoms, molecules, templates) is checked
   in the package.
 - No import cycle, type-only imports included: two files that need each other's types
   read them from a third file, or from `@portflow/contracts` when they come from it.

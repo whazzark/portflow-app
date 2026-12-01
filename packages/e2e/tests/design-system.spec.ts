@@ -463,13 +463,6 @@ test('the app layout keeps its navigation and its content reachable', async ({
   await expectNoHorizontalScroll(page)
 })
 
-test('the page layout shows its title', async ({ page }) => {
-  await openStory(page, 'templates-page-layout--default')
-
-  await expect(page.getByRole('heading', { level: 1, name: 'Service health' })).toBeVisible()
-  await expectNoHorizontalScroll(page)
-})
-
 test('the access layout centres its column, with one main and one title', async ({ page }) => {
   await openStory(page, 'templates-access-layout--on-the-page')
 
