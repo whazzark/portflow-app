@@ -206,9 +206,13 @@ test('the sidebar collapses without moving when the user asks for reduced motion
   render(<FocusableParts />)
 
   for (const slot of ['sidebar-gap', 'sidebar-container']) {
-    expect(document.querySelector(`[data-slot=${slot}]`)).toHaveClass('motion-reduce:transition-none')
+    expect(document.querySelector(`[data-slot=${slot}]`)).toHaveClass(
+      'motion-reduce:transition-none',
+    )
   }
-  expect(screen.getByRole('button', { name: 'Reports' })).toHaveClass('motion-reduce:transition-none')
+  expect(screen.getByRole('button', { name: 'Reports' })).toHaveClass(
+    'motion-reduce:transition-none',
+  )
   expect(screen.getByRole('button', { name: 'Operations' })).toHaveClass(
     'motion-reduce:transition-none',
   )
