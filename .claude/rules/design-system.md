@@ -154,8 +154,8 @@ would blend below 3:1.
 
 | Level | Files |
 |---|---|
-| Atoms | `button`, `pending-button`, `input`, `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
-| Molecules | `form/` (`use-app-form`: `useAppForm`, its field family (text and number inputs, a checkbox, a select, a radio group, with every part a screen composes inside `form.AppForm`, so that it imports no atom for its form) and its layout parts on the `field` atom, ADR 0021, ADR 0024), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
+| Atoms | `button`, `pending-button`, `input`, `input-group` (`InputGroup`, `InputGroupAddon`, `InputGroupText`, `InputGroupInput`: an input with a text beside its value; the button and the textarea of shadcn/ui left out), `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
+| Molecules | `form/` (`use-app-form`: `useAppForm`, its field family (text and number inputs, alone or in `field.InputGroup` with a `field.Unit`, a checkbox, a select, a radio group, with every part a screen composes inside `form.AppForm`, so that it imports no atom for its form) and its layout parts on the `field` atom, ADR 0021, ADR 0024), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
 | Templates | `page-layout`, `app-layout` (the layout of the app once the user is signed in, on the `sidebar`; `office-layout` is its deprecated alias, re-exporting each part under its old name) |
 
 **Button.** A filled button, `default` and `destructive`, draws its focus ring with a
@@ -186,7 +186,19 @@ as the title of the page (`AppLayoutHeader`, `AppLayoutBreadcrumb`, its last ste
 by a bar of `primary` (Highlight in forced colours) when `current` (`aria-current="page"`),
 which shows its name in a tooltip collapsed and closes the sheet on a phone.
 
-**Checkbox.** `checked="indeterminate"` is partly checked: a dash on the fill of a
+**Input group.** The group draws the control of the input atom (its height, border,
+fill, shadow, hover, the read-only fill, the `danger` border of an invalid input, and the
+focus ring of its input around the whole group); its `InputGroupInput` draws none of its
+own and keeps its transparent outline on focus, for forced colours. Change it with
+`atoms/input.tsx`. A disabled input dims the group once. Neither the group nor an addon
+takes `role="group"` (shadcn/ui gives both one): a group with no name says nothing. An
+addon is drawn, not read: its input names its text in `aria-describedby`. The text of
+an addon is `text-control` in `text-muted`; a click on it focuses the input. In a form,
+`field.InputGroup` around a `field.NumberInput` (or `field.TextInput`) and a
+`field.Unit` whose children the screen gives: the input names the unit as described by,
+first, before the description and the error. The atom and the molecule carry no unit.
+
+**Checkbox.** `checked="indeterminate" is partly checked: a dash on the fill of a
 checked box, for a box that selects every row of a table when only some are.
 
 **Data table.** TanStack Table (`@tanstack/react-table`, pinned) bound once to the table
