@@ -47,7 +47,3 @@ function truncateText(children: React.ReactNode): React.ReactNode {
 }
 
 export { Button }
-
-/** @deprecated Import it from `@portflow/design-system/atoms/button-variants`. */
-// oxlint-disable-next-line react/only-export-components -- kept until apps/web imports it from its own file
-export { buttonVariants } from '@portflow/design-system/atoms/button-variants'

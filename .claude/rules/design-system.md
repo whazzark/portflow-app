@@ -51,8 +51,7 @@ scripts/claude-design/   what the sync with Claude Design builds and publishes
   props types. A hook, a context, a constant or a function goes in a file of its own: the
   variants of an atom in `<name>-variants.ts` (`atoms/button-variants`), the `cva` its
   component reads. Checked by Oxlint (`react/only-export-components`), which also keeps the
-  Fast Refresh of Storybook working. `atoms/button` still re-exports `buttonVariants`,
-  deprecated, until `apps/web` imports it from `atoms/button-variants`.
+  Fast Refresh of Storybook working.
 - One hook per file, named after it: `molecules/form/use-control-state.ts` exports
   `useControlState`. The functions it alone uses stay in its file. The one exception is a
   context and the one hook that reads it, which go together in `<name>-context.ts`
