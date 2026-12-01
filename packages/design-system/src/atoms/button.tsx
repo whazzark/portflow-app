@@ -17,6 +17,7 @@ const buttonVariants = cva(
           'bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         destructive:
           'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        // The button of a file input repeats this look (`atoms/input.tsx`): change both.
         outline:
           'border border-input bg-background shadow-control hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:hover:bg-input/35',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-border',
