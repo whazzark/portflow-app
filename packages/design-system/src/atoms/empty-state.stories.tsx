@@ -69,9 +69,9 @@ function AllEmptyStates() {
         </EmptyStateActions>
       </EmptyState>
       <EmptyState>
-        <EmptyStateTitle>No rotation matches ROTATION-2026-0042-0117-0003-LOADED</EmptyStateTitle>
+        <EmptyStateTitle>No rotation matches ROTATION_2026_0042_0117_0003_LOADED</EmptyStateTitle>
         <EmptyStateDescription>
-          Nothing matches DISCHARGE-2026-0042-ROTATION-0117-EFFECTIVE-LOADED-WEIGHING.
+          Nothing matches DISCHARGE_2026_0042_ROTATION_0117_EFFECTIVE_LOADED_WEIGHING.
         </EmptyStateDescription>
       </EmptyState>
     </div>
