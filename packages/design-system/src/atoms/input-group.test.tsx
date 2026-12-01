@@ -85,8 +85,12 @@ test('a group takes the look of an input, and its input draws none of its own', 
     'dark:bg-input/30',
     'shadow-control',
     'transition-colors',
-    'hover:not-has-[[data-slot=input-group-control][readonly]]:border-text',
+    'hover:not-[:where(:has([data-slot=input-group-control][readonly]))]:border-text',
   )
+  // The condition of the hover sits in `:where()`, so that it keeps the specificity of one
+  // pseudo-class: the border of focus and of an error, which read the input with `:has()`,
+  // win over it.
+  expect(group().className).not.toMatch(/hover:not-has-/)
   expect(group()).not.toHaveClass('rounded-md', 'shadow-xs', 'h-9')
   const input = screen.getByRole('textbox', { name: 'Gross weight' })
   expect(input).toHaveClass(
