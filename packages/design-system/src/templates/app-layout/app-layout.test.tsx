@@ -199,7 +199,9 @@ test('the logo of the app layout comes first in the navigation, alone in its hea
   const navigation = screen.getByRole('navigation', { name: 'Sections' })
   expect(navigation).toContainElement(logo)
   expect(logo.parentElement).toHaveTextContent('')
-  expect(logo.compareDocumentPosition(screen.getByText('Operations')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(
+    logo.compareDocumentPosition(screen.getByText('Operations')) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
 })
 
 test('the logo of the app layout is one image named Portflow, read once, with no heading', () => {
