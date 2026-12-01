@@ -28,7 +28,7 @@ export function AccessLayoutColumn({ className, ...props }: ComponentProps<'div'
   return (
     <div
       className={cn(
-        'flex w-full min-w-0 flex-col gap-4 rounded-card border bg-surface p-6 text-text shadow-raised',
+        'flex w-full min-w-0 flex-col gap-4 rounded-card border bg-surface p-6 text-text wrap-anywhere shadow-raised',
         className,
       )}
       {...props}
