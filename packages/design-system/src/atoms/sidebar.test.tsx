@@ -213,3 +213,14 @@ test('the sidebar collapses without moving when the user asks for reduced motion
     'motion-reduce:transition-none',
   )
 })
+
+// A button outlines itself at rest in forced colours: the trigger, outlined on focus only,
+// shows there whether it holds the focus.
+test('the trigger of the sidebar is outlined on focus only in forced colours', () => {
+  stubWindowWidth(1280)
+  render(<Navigation />)
+
+  const trigger = screen.getByRole('button', { name: 'Toggle sidebar' })
+  expect(trigger).toHaveClass('outline-none', 'focus-visible:outline-hidden')
+  expect(trigger).not.toHaveClass('outline-hidden')
+})
