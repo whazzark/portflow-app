@@ -35,7 +35,7 @@ type SampleProps = Readonly<{
   value?: string
   description?: string
   error?: string
-  errors?: Array<{ message: string }>
+  errors?: { message: string }[]
   disabled?: boolean
   orientation?: 'vertical' | 'horizontal' | 'responsive'
 }>
