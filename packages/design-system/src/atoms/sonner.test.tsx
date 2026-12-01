@@ -235,3 +235,17 @@ test('the close button of a toast is a 24px circle, in the radius of its role', 
   expect(close).toHaveClass('size-6!')
   expect(close).toHaveClass('rounded-pill!')
 })
+
+test('the description of a neutral toast is muted, that of a coloured one is not', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    toast('Vessel announced', { description: 'Hold 3 of the vessel' })
+  })
+
+  // A neutral toast has no type: its description takes the secondary text. A coloured
+  // toast keeps the `-text` colour of its state on its whole text.
+  const description = await screen.findByText('Hold 3 of the vessel')
+  expect(description).toHaveClass('not-in-data-[type]:text-text-muted!')
+  expect(description.closest('[data-sonner-toast]')).not.toHaveAttribute('data-type')
+})
