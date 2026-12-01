@@ -64,24 +64,37 @@ export function AppLayoutNav({ className, 'aria-label': label, ...props }: Compo
 }
 
 /**
- * The top of the navigation: the logo, then the name of the product. Collapsed, only the
- * logo shows, above the icons of the links.
+ * The top of the navigation: the logo, alone (`AppLayoutNavLogo`: the full logo open, the
+ * mark collapsed, above the icons of the links). With no logo, `AppLayoutNavTitle` names the
+ * product or the area; it is not drawn unless the screen puts it there.
  */
 export function AppLayoutNavHeader({ className, ...props }: ComponentProps<'div'>) {
   return <SidebarHeader className={cn('flex-row items-center gap-2', className)} {...props} />
 }
 
 /**
- * The logo, a square at the height of a control, in line with the icons of the links when
- * the column is collapsed. Its child is the image (an `svg` or an `img`) that fills it. It
- * is hidden from assistive technologies: the title beside it names the product.
+ * The Portflow logo, one image named "Portflow" (a `span` with the role `img`, its picture
+ * a CSS background that follows the theme, so the name is written once and read once). Not
+ * a heading. Expanded, and in the sheet of a phone, it is the full logo (mark, name and
+ * tagline, the one of the access screens) 48px high, alone in the header;
+ * collapsed to icons, the same element becomes the square mark at the height of a control,
+ * in line with the icons of the links. It takes no content. Put no title beside it: it
+ * would repeat the name the logo gives.
  */
-export function AppLayoutNavLogo({ className, ...props }: ComponentProps<'span'>) {
+export function AppLayoutNavLogo({
+  className,
+  ...props
+}: Omit<ComponentProps<'span'>, 'children' | 'role' | 'aria-label'>) {
   return (
+    // An `img` takes one file in `src`, not one per theme: the picture is a token, so the
+    // name is written once here and the theme stays in the stylesheet.
     <span
-      aria-hidden
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+      role="img"
+      aria-label="Portflow"
       className={cn(
-        'flex size-control shrink-0 items-center justify-center overflow-hidden rounded-control [&>img]:size-full [&>svg]:size-full',
+        'mt-2 ml-2 block aspect-[544/160] h-12 max-w-full min-w-0 bg-(image:--access-logo-image) bg-contain bg-center bg-no-repeat',
+        'group-data-[collapsible=icon]:m-0 group-data-[collapsible=icon]:aspect-autogroup-data-[collapsible=icon]:h-control group-data-[collapsible=icon]:size-control group-data-[collapsible=icon]:shrink-0 group-data-[collapsible=icon]:bg-(image:--app-logo-image)',
         className,
       )}
       {...props}
@@ -90,8 +103,8 @@ export function AppLayoutNavLogo({ className, ...props }: ComponentProps<'span'>
 }
 
 /**
- * The name of the product or of the area, in `AppLayoutNavHeader`, after the logo; with no
- * logo, it lines up with the icons of the links. Collapsed, it is hidden but still read.
+ * The name of the product or of the area, in `AppLayoutNavHeader`, for a navigation with no
+ * logo (it would repeat the name the logo gives); it lines up with the icons of the links. Collapsed, it is hidden but still read.
  */
 export function AppLayoutNavTitle({ className, ...props }: ComponentProps<'p'>) {
   return (

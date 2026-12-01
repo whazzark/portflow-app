@@ -462,3 +462,14 @@ test('the app layout keeps its navigation and its content reachable', async ({
   await expect(page.getByRole('table', { name: 'Vessels of the week' })).toBeVisible()
   await expectNoHorizontalScroll(page)
 })
+
+test('the access layout centres its column, with one main and one title', async ({ page }) => {
+  await openStory(page, 'templates-access-layout--on-the-page')
+
+  await expect(page.getByRole('main')).toHaveCount(1)
+  await expect(page.getByRole('heading', { level: 1, name: 'Title of the screen' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Portflow' })).toBeVisible()
+  await expect(page.getByRole('img')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Action' })).toBeVisible()
+  await expectNoHorizontalScroll(page)
+})

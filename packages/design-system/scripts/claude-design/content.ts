@@ -1269,6 +1269,32 @@ it appears, with what went wrong and a way to try again.
       h(P.ErrorStateActions, null, h(P.Button, { variant: 'outline' }, 'Try again')))`,
   ),
   card(
+    'AccessLayout',
+    'Templates',
+    300,
+    `# AccessLayout
+
+The frame of the screens a user sees before the app layout, when they log in or get their
+access back (login, invitation, password reset and renewal). A frame only: the content of
+each screen, its labels and its messages are the screen's.
+
+- Parts: \`AccessLayout\` (the \`main\` of the page, one column centred on the window, on a
+  decorative port map that follows the theme, light or dark: a background, no image, no name),
+  \`AccessLayoutProduct\` (the Portflow logo above the column, navy or white outlined
+  by theme: one image named "Portflow", no content, no heading),
+  \`AccessLayoutColumn\` (a surface that holds the rest), \`AccessLayoutTitle\` (the
+  \`h1\`) and \`AccessLayoutDescription\`, both optional.
+- Always one \`main\` and, with a title, one \`h1\`: the logo is not a heading.
+- The column is as wide as the room, up to 28rem (\`max-w-md\`), from a phone to a desktop.
+`,
+    `h(P.AccessLayout, { className: 'min-h-0 p-0 md:p-0' },
+      h(P.AccessLayoutProduct),
+      h(P.AccessLayoutColumn, null,
+        h(P.AccessLayoutTitle, null, 'Title of the screen'),
+        h(P.AccessLayoutDescription, null, 'A short description of the screen.'),
+        h(P.Button, null, 'Action')))`,
+  ),
+  card(
     'AppLayout',
     'Templates',
     360,
@@ -1279,7 +1305,8 @@ the \`Sidebar\`.
 
 - Parts: \`AppLayout\` (the sidebar provider), \`AppLayoutNav\` (a \`nav\` in the sidebar;
   name it with \`aria-label\`, which also names the sheet on a phone),
-  \`AppLayoutNavHeader\` (\`AppLayoutNavLogo\`, then \`AppLayoutNavTitle\`),
+  \`AppLayoutNavHeader\` (\`AppLayoutNavLogo\` alone; \`AppLayoutNavTitle\` only for a
+  navigation with no logo),
   \`AppLayoutNavContent\` and its \`AppLayoutNavGroup\`s (a section: its \`label\` names
   its list), or \`AppLayoutNavList\` for a navigation with no sections,
   \`AppLayoutNavItem\`, \`AppLayoutNavLink\`, \`AppLayoutNavFooter\` with
@@ -1293,12 +1320,12 @@ the \`Sidebar\`.
   shows.
 - The title of the page is its breadcrumb, beside the trigger: the pages above as links,
   then the page itself, the \`h1\` of the page, in \`text-label\`.
-- The logo is a square at the height of a control, its child an \`svg\` or an \`img\`,
-  hidden from assistive technologies: the title names the product. Portflow has no logo
-  yet: a square of \`primary\` with its initial stands in.
+- The logo (\`AppLayoutNavLogo\`) is one image named "Portflow", not a heading, alone in the
+  header with no title beside it. Open, and in the sheet of a phone, it is the full logo
+  (mark, name, tagline); collapsed, the square mark at the height of a control.
 - From 768px (\`md\`) the navigation is a column on the left, on \`surface-muted\`, that
   stays in view when the page scrolls. The trigger, or Ctrl+B (Cmd+B), collapses it to
-  its icons, where the title and the section titles hide, a line sets the sections
+  its icons, where the logo becomes its mark, the section titles hide, a line sets the sections
   apart, and each link shows its name in a tooltip.
 - Below 768px it is a sheet from the left, which \`AppLayoutTrigger\` opens, at the top
   of the content; Escape, the overlay or a link closes it, and the focus comes back to
@@ -1314,8 +1341,7 @@ the \`Sidebar\`.
       h(P.AppLayout, { className: 'h-full min-h-0' },
         h(P.AppLayoutNav, { 'aria-label': 'Sections' },
           h(P.AppLayoutNavHeader, null,
-            h(P.AppLayoutNavLogo, { className: 'bg-primary text-label text-primary-foreground' }, 'P'),
-            h(P.AppLayoutNavTitle, null, 'Portflow')),
+            h(P.AppLayoutNavLogo, null)),
           h(P.AppLayoutNavContent, null,
             h(P.AppLayoutNavGroup, { label: 'Operations' }, ['Vessels', 'Discharges', 'Trucks'].map(function (s, i) {
               return h(P.AppLayoutNavItem, { key: s },

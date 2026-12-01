@@ -19,6 +19,9 @@ export default defineConfig({
   resolve: { alias: selfAlias() },
   define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   build: {
+    // Only `bundle.js` and `bundle.css` are published: the pictures of the stylesheet (the
+    // access layout) go inside it, as data URIs, whatever their size.
+    assetsInlineLimit: Number.MAX_SAFE_INTEGER,
     outDir: here('../../claude-design/build'),
     emptyOutDir: true,
     lib: {

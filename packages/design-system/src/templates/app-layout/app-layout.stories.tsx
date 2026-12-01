@@ -37,7 +37,6 @@ import {
   AppLayoutNavItem,
   AppLayoutNavLink,
   AppLayoutNavLogo,
-  AppLayoutNavTitle,
   AppLayoutNavUser,
   AppLayoutNavUserItem,
   AppLayoutTrigger,
@@ -77,17 +76,13 @@ const VESSELS = [
 type NavigationProps = Readonly<{ label: string }>
 
 /**
- * The navigation, its first link current. Portflow has no logo yet: a provisional mark, a
- * square of primary with the initial, stands in its place.
+ * The navigation, its first link current: the Portflow logo alone: the full logo, the mark when collapsed.
  */
 function Navigation({ label }: NavigationProps) {
   return (
     <AppLayoutNav aria-label={label}>
       <AppLayoutNavHeader>
-        <AppLayoutNavLogo className="bg-primary text-label text-primary-foreground">
-          P
-        </AppLayoutNavLogo>
-        <AppLayoutNavTitle>Portflow</AppLayoutNavTitle>
+        <AppLayoutNavLogo />
       </AppLayoutNavHeader>
       <AppLayoutNavContent>
         {SECTIONS.map((section, sectionIndex) => (
@@ -151,7 +146,7 @@ function Sample({ label, defaultOpen }: SampleProps) {
 }
 
 /**
- * The navigation expanded and collapsed to its icons, in each theme: the logo and the name
+ * The navigation expanded and collapsed to its icons, in each theme: the Portflow mark and the name
  * of the product at its top, the user signed in at its foot (a button that opens their
  * menu, Log out, in the theme of the toolbar), the breadcrumb beside the trigger (a page
  * under the current link), the links in titled sections (a line between them when
