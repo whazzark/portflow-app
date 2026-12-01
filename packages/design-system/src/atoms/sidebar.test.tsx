@@ -218,8 +218,8 @@ test('the sidebar collapses without moving when the user asks for reduced motion
   )
 })
 
-// A button outlines itself at rest in forced colours: the trigger, outlined on focus only,
-// shows there whether it holds the focus.
+// Forced colours paint the outline of a button on keyboard focus only (the button atom):
+// the trigger, a button, shows there whether it holds the focus.
 test('the trigger of the sidebar is outlined on focus only in forced colours', () => {
   stubWindowWidth(1280)
   render(<Navigation />)
