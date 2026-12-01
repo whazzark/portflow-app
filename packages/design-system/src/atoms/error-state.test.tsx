@@ -196,3 +196,14 @@ test('an error state keeps its title close to its message and its actions apart'
   expect(alert).not.toHaveClass('gap-3')
   expect(actions).toHaveClass('mt-2')
 })
+
+// On a wide screen, a line of the message stays short enough to read.
+test('the message of an error state keeps a readable line length', () => {
+  render(
+    <ErrorState>
+      <ErrorStateMessage>The service cannot be reached.</ErrorStateMessage>
+    </ErrorState>,
+  )
+
+  expect(screen.getByText('The service cannot be reached.')).toHaveClass('max-w-prose')
+})
