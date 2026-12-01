@@ -154,8 +154,8 @@ would blend below 3:1.
 
 | Level | Files |
 |---|---|
-| Atoms | `button`, `pending-button`, `input`, `textarea` (the look of an `input` over several lines: it opens at two lines, grows with its text, and is resized only in height), `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
-| Molecules | `form/` (`use-app-form`: `useAppForm`, its field family (text and number inputs, a text area, a checkbox, a select, a radio group, with every part a screen composes inside `form.AppForm`, so that it imports no atom for its form) and its layout parts on the `field` atom, ADR 0021, ADR 0024), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
+| Atoms | `button`, `pending-button`, `input`, `textarea` (the look of an `input` over several lines: it opens at two lines, grows with its text, and is resized only in height), `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `popover` (the shadcn/ui popover: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`), `command` (the shadcn/ui command, on `cmdk`, pinned, without its `CommandDialog`: `Command`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandSeparator`, `CommandShortcut`), `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
+| Molecules | `form/` (`use-app-form`: `useAppForm`, its field family (text and number inputs, a text area, a checkbox, a select, a combobox for one value or several, a radio group, with every part a screen composes inside `form.AppForm`, so that it imports no atom for its form) and its layout parts on the `field` atom, ADR 0021, ADR 0024), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
 | Templates | `page-layout`, `app-layout` (the layout of the app once the user is signed in, on the `sidebar`; `office-layout` is its deprecated alias, re-exporting each part under its old name) |
 
 **Button.** A filled button, `default` and `destructive`, draws its focus ring with a
@@ -188,6 +188,23 @@ which shows its name in a tooltip collapsed and closes the sheet on a phone.
 
 **Checkbox.** `checked="indeterminate"` is partly checked: a dash on the fill of a
 checked box, for a box that selects every row of a table when only some are.
+
+**Combobox.** One or several values chosen in a list too long for a select: the
+`command` in a `popover`, bound to a field. `field.Combobox` (one value: the value of the
+option chosen, the empty string while none is) or `field.MultiCombobox` (several: the
+values chosen, in the order they were chosen), around `field.ComboboxTrigger` (a button
+of role `combobox` with the look of the trigger of a select, named by the label of the
+field) and its `field.ComboboxValue` (its `placeholder`, or its children: the text of
+what is chosen, which the screen writes from its data), then `field.ComboboxContent`
+(a dialog named by the label, as wide as the trigger; its `label` names the search)
+with `field.ComboboxInput`, `field.ComboboxList` (a listbox named by the label,
+`aria-multiselectable` for several), `field.ComboboxEmpty`, `field.ComboboxGroup`,
+`field.ComboboxItem` (its `value`; checked, `aria-checked` and a check) and
+`field.ComboboxSeparator`. The search matches the text of an option (and its
+`keywords`), so two options show two different texts. Enter, Space or an arrow key opens
+it with the focus in the search; one value closes on a choice and gives the focus back,
+several stay open until Escape. It is checked once the focus leaves it with the list
+closed. The search keeps the focus while the list is open: its ring is drawn inside it.
 
 **Data table.** TanStack Table (`@tanstack/react-table`, pinned) bound once to the table
 atoms by `createTableHook` in `molecules/data-table/` (ADR 0023): one file per part, read
