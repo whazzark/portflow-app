@@ -13,6 +13,7 @@ Object.assign(globalThis, {
   ReactDOM: { createRoot, createPortal, flushSync },
 })
 
+export * from '@portflow/design-system/atoms/alert-dialog'
 export * from '@portflow/design-system/atoms/badge'
 export * from '@portflow/design-system/atoms/breadcrumb'
 export * from '@portflow/design-system/atoms/button'
