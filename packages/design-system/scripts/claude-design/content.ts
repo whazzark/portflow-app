@@ -58,6 +58,9 @@ again. When the two differ, the code is right.
   shadow colour of the theme: darker in \`dark\`, so that they show on a dark page.
 - **Spacing.** The 4px scale of Tailwind. Control heights and table row padding are
   tokens.
+- **Focus.** Every control shows the keyboard focus with the same ring: in \`ring\`, at
+  one width for every control, the token \`focus-ring-width\` (the utility
+  \`ring-focus\`), never a width of its own.
 
 ## Layouts
 
@@ -173,7 +176,8 @@ A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
 - In light it is filled with \`surface\`, a white well on the page; in dark, with a
   30% fill of \`border-strong\`.
 - Hovering an editable input darkens its border; a read-only one keeps its resting
-  border. On focus, its border and a 2px ring take the \`ring\` colour, at once.
+  border. On focus, its border and the focus ring (\`ring-focus\`) take the \`ring\`
+  colour, at once.
 - \`aria-invalid\` draws its border in \`danger\`; on focus it draws the ordinary
   \`ring\` over that border. The message is a text next to it, never the colour alone.
   \`disabled\` dims it and takes it out of the tab order; \`readOnly\` fills it with
@@ -496,6 +500,9 @@ width, only the CSS changes.
 
 A grey shape standing for content that loads. Used by \`LoadingState\`; on its own, hide
 it from assistive technologies and give the section a status.
+
+- It pulses, and stays still when the user asks for reduced motion.
+- Give it the size of what it stands for: \`h-control\` for a line, a width in fractions.
 `,
     `h('div', { className: 'flex max-w-sm flex-col gap-2' },
       h(P.Skeleton, { className: 'h-control w-full' }),

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, test } from 'vitest'
 
 import {
   RADIUS_ROLES,
+  RING_WIDTH_ROLES,
   SHADOW_ROLES,
   SPACING_ROLES,
   THEMES,
@@ -80,6 +81,19 @@ describe('the semantic utilities', () => {
   ])('%s draws the info colour', (utility, declaration) => {
     expect(rule(utility)).toMatch(declaration)
   })
+
+  test('bg-skeleton fills a skeleton with its own colour', () => {
+    expect(rule('bg-skeleton')).toMatch(/background-color: var\(--skeleton\)/)
+  })
+
+  // The fill of a skeleton, decided in issue #50: the values of the border, in a token
+  // of its own so that it can be tuned apart.
+  test.each([
+    ['light', '#d3dbe2'],
+    ['dark', '#2b333b'],
+  ])('the %s theme declares the fill of a skeleton', (theme, value) => {
+    expect(block(`[data-theme='${theme}']`).get('skeleton')).toBe(value)
+  })
 })
 
 /**
@@ -117,6 +131,32 @@ describe('the type sizes of the tokens', () => {
   })
 })
 
+describe('the width of the focus ring', () => {
+  // One width for every focus ring: an atom names the role, never a raw `ring-2` or `ring-3`.
+  test('ring-focus draws the focus ring at the width of the tokens', () => {
+    const declarations = rule('ring-focus')
+    expect(declarations).toMatch(
+      /--tw-ring-shadow: .*calc\(var\(--focus-ring-width\) \+ var\(--tw-ring-offset-width\)\)/,
+    )
+    expect(declarations).toMatch(/box-shadow:/)
+    expect(block(':root', true).get('focus-ring-width')).toBeDefined()
+  })
+
+  test('no component of the package writes a raw ring width', () => {
+    const SOURCE = new URL('../', import.meta.url)
+    const RAW_WIDTH = /(?:^|[\s'"`:])ring-(?:\d+|\[[^\]]*\])!?(?=[\s'"`]|$)/
+    const refused = readdirSync(SOURCE, { recursive: true, encoding: 'utf8' })
+      .filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))
+      .flatMap((path) =>
+        readFileSync(new URL(path, SOURCE), 'utf8')
+          .split('\n')
+          .flatMap((line, index) => (RAW_WIDTH.test(line) ? [`${path}:${index + 1}`] : [])),
+      )
+
+    expect(refused).toEqual([])
+  })
+})
+
 describe('the raw scale, until the atoms have moved', () => {
   test.each([
     ['text-sm', /font-size:/],
@@ -148,6 +188,7 @@ describe('the roles that cn knows', () => {
     ['radius', RADIUS_ROLES],
     ['shadow', SHADOW_ROLES],
     ['spacing', SPACING_ROLES],
+    ['ring-width', RING_WIDTH_ROLES],
   ])('every semantic %s of theme.css is listed in constants.ts', (namespace, roles) => {
     expect(names(namespace)).toEqual([...roles].toSorted())
   })

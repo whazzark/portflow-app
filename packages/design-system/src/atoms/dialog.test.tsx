@@ -120,10 +120,11 @@ test('the close button draws the focus ring of a ghost button and keeps an outli
   expect(close).toHaveClass(
     'outline-none',
     'focus-visible:outline-hidden',
-    'focus-visible:ring-3',
+    'focus-visible:ring-focus',
     'focus-visible:ring-ring',
   )
   expect(close).not.toHaveClass('focus:ring-2', 'focus:outline-hidden', 'outline-hidden')
+  expect(close.className).not.toMatch(/(^|[\s:])ring-\d/)
 })
 
 test('the header keeps the title clear of the close button', async () => {

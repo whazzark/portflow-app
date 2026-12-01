@@ -147,7 +147,31 @@ test('a toast takes the shadow of what floats, which its focus ring composes wit
 
   const item = (await screen.findByText('Hold lifted')).closest<HTMLElement>('[data-sonner-toast]')
   expect(item).toHaveClass('shadow-overlay!')
-  expect(item).toHaveClass('focus-visible:ring-3!')
+  expect(item).toHaveClass('focus-visible:ring-focus!')
+})
+
+// One width for every focus ring, the token's: no raw `ring-2` or `ring-3`.
+test('a toast, its buttons and its list draw their focus ring at the width of the tokens', async () => {
+  render(<Toaster closeButton />)
+
+  act(() => {
+    showUndoToast({ message: 'Hold weighed', undoLabel: 'Undo', onUndo: () => {} })
+  })
+
+  const item = (await screen.findByText('Hold weighed')).closest<HTMLElement>('[data-sonner-toast]')
+  const list = item?.closest<HTMLElement>('[data-sonner-toaster]')
+  const toastItem = within(item ?? document.body)
+  const focusable = [
+    item,
+    toastItem.getByRole('button', { name: 'Undo' }),
+    toastItem.getByRole('button', { name: 'Close toast' }),
+  ]
+  for (const element of focusable) {
+    expect(element).toHaveClass('focus-visible:ring-focus!')
+    expect(element?.className).not.toMatch(/(^|[\s:])ring-\d/)
+  }
+  expect(list).toHaveClass('focus:ring-focus!')
+  expect(list?.className).not.toMatch(/(^|[\s:])ring-\d/)
 })
 
 test('a toast, its buttons and its list keep a focus outline in forced colours', async () => {
