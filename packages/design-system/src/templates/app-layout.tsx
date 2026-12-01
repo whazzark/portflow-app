@@ -5,6 +5,7 @@ import type { ComponentProps, MouseEvent } from 'react'
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -132,6 +133,52 @@ export function AppLayoutNavGroup({ label, className, ...props }: AppLayoutNavGr
   )
 }
 
+/** The foot of the navigation, under its sections: the user signed in. */
+export function AppLayoutNavFooter(props: ComponentProps<'div'>) {
+  return <SidebarFooter {...props} />
+}
+
+type AppLayoutNavUserProps = ComponentProps<'div'> & {
+  /** The name of the user signed in. */
+  name: string
+  /** A second line: the role of the user, or their email address. */
+  detail?: string
+}
+
+/** The initials of a name: the first letter of its first two words. */
+function initialsOf(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase()
+}
+
+/**
+ * The user signed in, in `AppLayoutNavFooter`: their initials in a circle, then their name
+ * and a second line. Collapsed, only the circle shows; the name is still read.
+ */
+export function AppLayoutNavUser({ name, detail, className, ...props }: AppLayoutNavUserProps) {
+  return (
+    <div className={cn('flex min-w-0 items-center gap-2', className)} {...props}>
+      <span
+        aria-hidden
+        className="flex size-control shrink-0 items-center justify-center rounded-pill bg-secondary text-label text-secondary-foreground"
+      >
+        {initialsOf(name)}
+      </span>
+      <span className="flex min-w-0 flex-col group-data-[collapsible=icon]:sr-only">
+        <span className="truncate text-label">{name}</span>
+        {detail === undefined ? null : (
+          <span className="truncate text-caption text-text-muted">{detail}</span>
+        )}
+      </span>
+    </div>
+  )
+}
+
 export function AppLayoutNavItem({ className, ...props }: ComponentProps<'li'>) {
   return <SidebarMenuItem className={className} {...props} />
 }
@@ -177,10 +224,23 @@ export function AppLayoutNavLink({
 
 /**
  * The button that opens and closes the navigation: the sheet on a phone, the column on a
- * computer. Put it at the top of the content; `label` is its accessible name.
+ * computer. Put it in `AppLayoutHeader`, before the title; `label` is its accessible name.
  */
 export function AppLayoutTrigger(props: ComponentProps<typeof SidebarTrigger>) {
   return <SidebarTrigger {...props} />
+}
+
+/**
+ * The top of the content: `AppLayoutTrigger`, then the title of the page
+ * (`AppLayoutTitle`), on one line.
+ */
+export function AppLayoutHeader({ className, ...props }: ComponentProps<'header'>) {
+  return <header className={cn('flex min-w-0 items-center gap-2', className)} {...props} />
+}
+
+/** The title of the page, its `h1`, beside the trigger. */
+export function AppLayoutTitle({ className, ...props }: ComponentProps<'h1'>) {
+  return <h1 className={cn('min-w-0 truncate text-page-title', className)} {...props} />
 }
 
 /** The content of the page: the `main`. */
