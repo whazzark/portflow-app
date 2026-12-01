@@ -178,8 +178,9 @@ data, the content of a detail and every label and accessible name; a column rend
 own header and cells with the atoms. Parts: `table.Header`, `table.Body`, `table.Row`
 (`data-state="selected"` on a selected row), `table.DetailRow`; in a header
 `header.SortHead`, `header.SortButton`, `header.SelectAllCheckbox`; in a cell
-`cell.SelectRowCheckbox`, `cell.ExpandButton`. One column sorts at a time, up first, and a
-click never unsorts it; the sort is local, or controlled by the screen (`state.sorting`,
+`cell.SelectRowCheckbox`, `cell.ExpandButton`. One column sorts at a time: up, then down,
+then a third click unsorts it. Rows are selected one box at a time, with no range on
+Shift-click. The sort is local, or controlled by the screen (`state.sorting`,
 `onSortingChange`, kept in the URL), and `manualSorting` when the API sorts. The rows can
 all open on a detail (`getRowCanExpand`, which the screen may narrow), which stays open
 when the API returns the rows again; expanded and selected rows are local unless the

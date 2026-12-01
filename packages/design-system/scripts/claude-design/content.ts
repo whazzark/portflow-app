@@ -544,13 +544,14 @@ the rows, the content of a detail and every name.
   and its cells with the \`Table\` atoms: \`TableHead\`, \`TableCell\`, or a \`TableHead\`
   with \`scope="row"\` that heads the row.
 - A column the user sorts: \`header.SortHead\` around \`header.SortButton\`, named by its
-  label. One column sorts at a time, up first, then down; \`aria-sort\` on that column
-  only. The sort is local, or kept in the URL by the screen (\`state.sorting\` and
+  label. One column sorts at a time: up, then down, then a third click unsorts it;
+  \`aria-sort\` on that column only. The sort is local, or kept in the URL by the screen (\`state.sorting\` and
   \`onSortingChange\`). A list the API sorts takes \`manualSorting\`: the rows keep the
   order the API gave.
 - Selecting: \`header.SelectAllCheckbox\` in a \`TableHead\`, partly checked (a dash)
   while only some rows are selected; \`cell.SelectRowCheckbox\` in a \`TableCell\`. Both
-  take an \`aria-label\` from the screen. A selected row says so
+  take an \`aria-label\` from the screen. One box at a time: no range on Shift-click.
+  A selected row says so
   (\`data-state="selected"\`) with the \`border\` fill.
 - A detail: \`cell.ExpandButton\` (an \`aria-label\` from the screen) opens the
   \`table.DetailRow\` the screen renders below the row.
