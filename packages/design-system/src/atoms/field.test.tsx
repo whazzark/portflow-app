@@ -228,3 +228,20 @@ test('the parts of a set of fields sit on the 8px and 16px steps', () => {
   // Several errors read as one block of lines, with no gap off the steps.
   expect(screen.getByRole('list')).not.toHaveClass('gap-1')
 })
+
+test('a horizontal field nudges only its own checkbox or radio onto the first line', () => {
+  render(
+    <>
+      <Field data-testid="horizontal" orientation="horizontal" />
+      <Field data-testid="responsive" orientation="responsive" />
+    </>,
+  )
+
+  // A child only (`&>` on each selector of the list): a radio deeper inside is not moved.
+  expect(screen.getByTestId('horizontal')).toHaveClass(
+    'has-[>[data-slot=field-content]]:[&>[role=checkbox],&>[role=radio]]:mt-0.5',
+  )
+  expect(screen.getByTestId('responsive')).toHaveClass(
+    '@md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],&>[role=radio]]:mt-0.5',
+  )
+})
