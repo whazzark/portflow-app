@@ -110,7 +110,7 @@ function success() {
 }
 
 function info() {
-  return showInfoToast('The weighbridge restarts at 14:00.')
+  return showInfoToast('Weighing area 2 is unavailable from 14:00.')
 }
 
 function warning() {
