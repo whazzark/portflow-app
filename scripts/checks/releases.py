@@ -217,6 +217,15 @@ def changelog_sections(root):
     return split_sections(path.read_text(encoding="utf-8"), level=2)
 
 
+def remove_top_section(root):
+    """Drop the top section, written by an earlier `prepare` of the same unreleased version."""
+    path = Path(root) / CHANGELOG
+    text = path.read_text(encoding="utf-8")
+    start = text.find("\n## ") + 1
+    end = text.find("\n## ", start)
+    path.write_text(text[:start] + (text[end + 1:] if end != -1 else ""), encoding="utf-8")
+
+
 def insert_section(root, section):
     path = Path(root) / CHANGELOG
     text = path.read_text(encoding="utf-8") if path.is_file() else CHANGELOG_HEADER
@@ -239,10 +248,13 @@ def prepare(root, base, version=None, repo=None):
         version = next_version(tag[len(TAG_PREFIX):], entries) if tag else single_version(root)
     parse_version(version)
     problems = release_problems(version, tag)
-    if any(heading == version for heading, _ in changelog_sections(root)):
+    sections = changelog_sections(root)
+    if any(heading == version for heading, _ in sections[1:]):
         problems.append(f"{CHANGELOG} already has a section {version}")
     if problems:
         raise Failure(problems)
+    if sections and sections[0][0] == version:
+        remove_top_section(root)
     insert_section(root, render_section(version, entries, tag, repo_url(repo)))
     set_manifest_versions(root, version)
 
