@@ -27,7 +27,9 @@ export function ResponsiveTable({ className, ...props }: ComponentProps<'table'>
 export function ResponsiveTableCaption({ className, ...props }: ComponentProps<'caption'>) {
   return (
     <TableCaption
-      className={cn('text-left max-md:mt-0 max-md:mb-3 max-md:block', className)}
+      // Above the table, at its start, as the table's caption; a block on a card layout,
+      // so that it spans the width instead of shrinking to its text.
+      className={cn('max-md:block', className)}
       {...props}
     />
   )
@@ -41,6 +43,8 @@ export function ResponsiveTableBody({ className, ...props }: ComponentProps<'tbo
   return (
     <TableBody
       role="rowgroup"
+      // The table's body drops the line under its last row, where the table ends. A card
+      // is whole: the last one keeps its border, with the same selector so that it wins.
       className={cn(
         'max-md:flex max-md:flex-col max-md:gap-3 max-md:[&_tr:last-child]:border',
         className,
@@ -55,7 +59,10 @@ export function ResponsiveTableRow({ className, ...props }: ComponentProps<'tr'>
     <TableRow
       role="row"
       className={cn(
-        'max-md:flex max-md:flex-col max-md:gap-1 max-md:rounded-lg max-md:border max-md:p-3',
+        // A card on the surface, its lines as tall as the rows of the table (the padding of
+        // a cell); a selected or hovered row keeps the table's fill, whose selector is
+        // stronger than the surface.
+        'max-md:flex max-md:flex-col max-md:rounded-card max-md:border max-md:bg-surface max-md:p-3',
         className,
       )}
       {...props}
@@ -63,8 +70,19 @@ export function ResponsiveTableRow({ className, ...props }: ComponentProps<'tr'>
   )
 }
 
-export function ResponsiveTableHead({ className, ...props }: ComponentProps<'th'>) {
-  return <TableHead role="columnheader" className={className} {...props} />
+/**
+ * The header of a column, or of a row with `scope="row"`: the title of its card, with no
+ * column name before it.
+ */
+export function ResponsiveTableHead({ scope, className, ...props }: ComponentProps<'th'>) {
+  return (
+    <TableHead
+      role={scope === 'row' ? 'rowheader' : 'columnheader'}
+      scope={scope}
+      className={cn('max-md:px-0 max-md:whitespace-normal max-md:wrap-anywhere', className)}
+      {...props}
+    />
+  )
 }
 
 type ResponsiveTableCellProps = ComponentProps<'td'> & {
@@ -78,7 +96,9 @@ export function ResponsiveTableCell({ label, className, ...props }: ResponsiveTa
       role="cell"
       data-label={label}
       className={cn(
-        'max-md:flex max-md:justify-between max-md:gap-4 max-md:px-0 max-md:whitespace-normal max-md:before:font-medium max-md:before:text-text-muted max-md:before:content-[attr(data-label)]',
+        // On a card the name of the column keeps its width; a long value wraps under itself,
+        // at the end of the card, and never widens it.
+        'max-md:flex max-md:justify-between max-md:gap-4 max-md:px-0 max-md:text-right max-md:whitespace-normal max-md:wrap-anywhere max-md:before:shrink-0 max-md:before:text-left max-md:before:text-label max-md:before:text-text-muted max-md:before:content-[attr(data-label)]',
         className,
       )}
       {...props}
