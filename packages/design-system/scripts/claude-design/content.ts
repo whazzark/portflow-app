@@ -433,7 +433,7 @@ Views of the same subject, one shown at a time.
   card(
     'Table',
     'Data',
-    240,
+    320,
     `# Table
 
 A table of data, named by its caption, which sits above it, at its start. Its rows take
@@ -441,7 +441,8 @@ the padding of a cell.
 
 - Parts: \`Table\`, \`TableCaption\`, \`TableHeader\`, \`TableBody\`, \`TableFooter\`,
   \`TableRow\`, \`TableHead\`, \`TableCell\`. A header of a row is a \`TableHead\` with
-  \`scope="row"\`.
+  \`scope="row"\`. To sort: \`TableSortHead\` and \`TableSortButton\`. To open the detail
+  of a row: \`TableExpandButton\`, \`TableDetailRow\` and \`TableDetailCell\`.
 - Type: cells in \`body\`, with figures of one width; headers of a column or a row and
   the total in \`label\`; the caption in \`body\`, \`text-muted\`. A column of
   quantities is aligned right, its header too.
@@ -452,6 +453,19 @@ the padding of a cell.
   takes the \`secondary\` fill, hovered or not, and says so by a checked box too. The
   header and the total never tint. In a selected row, keep text in \`text\`:
   \`text-muted\` falls below 4.5:1 on \`secondary\` in the dark theme.
+- Sorting: the screen owns the order and sorts the rows. \`TableSortHead\` takes
+  \`sort\` (\`ascending\`, \`descending\` or \`none\`) and sets \`aria-sort\` on one
+  column at a time; its \`TableSortButton\`, the whole label and icon, sorts with a click,
+  Enter or Space. A 14px arrow, 6px after the label (before it in a column aligned right):
+  up, down, or up and down in \`text-muted\` when unsorted. Only the icon answers the
+  hover, in a muted box; the focus ring is that of a control.
+- Detail of a row: a 24px ghost \`TableExpandButton\` in the row, named by the screen
+  (\`aria-expanded\`, \`aria-controls\`), its chevron pointing right, down when open.
+  Below the row, its \`TableDetailRow\` (\`open\`) holds one \`TableDetailCell\` that
+  spans every column: the fill of the open row, joined to it with no line between them,
+  a line below, wrapping text, no hover tint. It opens and closes like an accordion in
+  200ms as the chevron turns, at once under reduced motion; closed, it stays in the
+  table, inert and hidden from assistive technologies.
 - A table wider than its room scrolls inside itself, never the page. The edge where
   columns are hidden fades, on any ground; the table then becomes a region named by its
   caption, which Tab reaches to scroll it with the arrows. A table that fits is no stop
@@ -460,14 +474,23 @@ the padding of a cell.
     `h(P.Table, null,
       h(P.TableCaption, null, 'Holds of the vessel'),
       h(P.TableHeader, null, h(P.TableRow, null,
-        h(P.TableHead, null, 'Hold'), h(P.TableHead, null, 'Product'), h(P.TableHead, { className: 'text-right' }, 'Tonnage'))),
+        h(P.TableSortHead, { sort: 'none' }, h(P.TableSortButton, null, 'Hold')),
+        h(P.TableSortHead, { sort: 'none' }, h(P.TableSortButton, null, 'Product')),
+        h(P.TableSortHead, { sort: 'descending', className: 'text-right' }, h(P.TableSortButton, null, 'Tonnage')),
+        h(P.TableHead, null, h('span', { className: 'sr-only' }, 'Weighings')))),
       h(P.TableBody, null,
-        [['Hold 1', 'Wheat', '4,210 t'], ['Hold 2', 'Barley', '3,980 t'], ['Hold 3', 'Wheat', '4,005 t']].map(function (row) {
-          return h(P.TableRow, { key: row[0] },
-            h(P.TableHead, { scope: 'row' }, row[0]), h(P.TableCell, null, row[1]), h(P.TableCell, { className: 'text-right' }, row[2]))
+        [['Hold 1', 'Wheat', '4,210 t', false], ['Hold 3', 'Wheat', '4,005 t', true], ['Hold 2', 'Barley', '3,980 t', false]].map(function (row) {
+          var id = 'preview-detail-' + row[0].replace(' ', '-')
+          return [
+            h(P.TableRow, { key: row[0] },
+              h(P.TableHead, { scope: 'row' }, row[0]), h(P.TableCell, null, row[1]), h(P.TableCell, { className: 'text-right' }, row[2]),
+              h(P.TableCell, { className: 'w-0' }, h(P.TableExpandButton, { 'aria-expanded': row[3], 'aria-controls': id, 'aria-label': 'Weighings of ' + row[0] }))),
+            h(P.TableDetailRow, { key: id, id: id, open: row[3] },
+              h(P.TableDetailCell, { colSpan: 4 }, '13 trucks weighed for ' + row[0] + '.'))
+          ]
         })),
       h(P.TableFooter, null, h(P.TableRow, null,
-        h(P.TableHead, { scope: 'row' }, 'Total'), h(P.TableCell, null), h(P.TableCell, { className: 'text-right' }, '12,195 t'))))`,
+        h(P.TableHead, { scope: 'row' }, 'Total'), h(P.TableCell, null), h(P.TableCell, { className: 'text-right' }, '12,195 t'), h(P.TableCell, null))))`,
   ),
   card(
     'ResponsiveTable',
