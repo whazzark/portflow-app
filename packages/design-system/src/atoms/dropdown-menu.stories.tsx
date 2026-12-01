@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { LogOutIcon, Trash2Icon, UserIcon } from 'lucide-react'
+import { LogOutIcon, UserIcon } from 'lucide-react'
 
 import { Button } from '@portflow/design-system/atoms/button'
 import {
@@ -21,7 +21,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A menu with a label, a group, a disabled item, a separator and a destructive item. */
+/** A menu with a label, a group, a disabled item and a separator. */
 function AccountMenu() {
   return (
     <DropdownMenu>
@@ -42,10 +42,6 @@ function AccountMenu() {
           <LogOutIcon aria-hidden />
           Log out
         </DropdownMenuItem>
-        <DropdownMenuItem variant="destructive">
-          <Trash2Icon aria-hidden />
-          Delete the draft
-        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -54,8 +50,7 @@ function AccountMenu() {
 /**
  * The trigger in each theme, on the page and on a surface. The menu opens in a portal that
  * takes the theme of the toolbar: open it to see its label, a hovered or focused item
- * (primary fill), a disabled one, the separator and a destructive item (danger, filled
- * with danger when on it). Arrow keys move between the items, Enter runs one, Escape
+ * (primary fill), a disabled one and the separator. Arrow keys move between the items, Enter runs one, Escape
  * closes the menu and gives the focus back to the trigger.
  */
 export const Variants: Story = {
@@ -88,10 +83,6 @@ export const Open: Story = {
           <DropdownMenuItem>
             <LogOutIcon aria-hidden />
             Log out
-          </DropdownMenuItem>
-          <DropdownMenuItem variant="destructive">
-            <Trash2Icon aria-hidden />
-            Delete the draft
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

@@ -7,7 +7,8 @@ import { cn } from '@portflow/design-system/lib/utils'
  * A menu of actions that a button opens: the shadcn/ui dropdown menu, on the tokens. It
  * floats as the content of a select does, and its items look like the items of a select:
  * the height of a control, filled with primary when the pointer or the keyboard is on one.
- * Only the parts a screen needs now: no checkbox, radio, sub-menu or shortcut.
+ * Only the parts a screen needs now: no destructive item, checkbox, radio, sub-menu or
+ * shortcut.
  */
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
@@ -59,24 +60,16 @@ function DropdownMenuLabel({
   )
 }
 
-/**
- * An action. `variant="destructive"` writes it in danger, filled with danger when the
- * pointer or the keyboard is on it. An icon before its text takes the colour of the text.
- */
+/** An action. An icon before its text takes the colour of the text. */
 function DropdownMenuItem({
   className,
-  variant = 'default',
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
-  variant?: 'default' | 'destructive'
-}) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Item>) {
   return (
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
-      data-variant={variant}
       className={cn(
         "relative flex min-h-control cursor-default items-center gap-2 rounded-item px-2 py-1.5 text-control outline-hidden select-none focus:bg-primary focus:text-primary-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        'data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-danger data-[variant=destructive]:focus:text-danger-foreground',
         className,
       )}
       {...props}
