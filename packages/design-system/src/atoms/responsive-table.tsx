@@ -97,8 +97,9 @@ export function ResponsiveTableCell({ label, className, ...props }: ResponsiveTa
       data-label={label}
       className={cn(
         // On a card the name of the column keeps its width; a long value wraps under itself,
-        // at the end of the card, and never widens it.
-        'max-md:flex max-md:justify-between max-md:gap-4 max-md:px-0 max-md:text-right max-md:whitespace-normal max-md:wrap-anywhere max-md:before:shrink-0 max-md:before:text-left max-md:before:text-label max-md:before:text-text-muted max-md:before:content-[attr(data-label)]',
+        // at the end of the card, and never widens it. The name is drawn with an empty
+        // alternative: the header of its column already names the cell to a screen reader.
+        "max-md:flex max-md:justify-between max-md:gap-4 max-md:px-0 max-md:text-right max-md:whitespace-normal max-md:wrap-anywhere max-md:before:shrink-0 max-md:before:text-left max-md:before:text-label max-md:before:text-text-muted max-md:before:content-[attr(data-label)_/_'']",
         className,
       )}
       {...props}
