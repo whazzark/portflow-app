@@ -14,3 +14,11 @@ test('a separator that is not decorative is announced, with its orientation', ()
 
   expect(screen.getByRole('separator')).toHaveAttribute('aria-orientation', 'vertical')
 })
+
+// Its hairline is a fill, which forced colours paint as the page: it takes the colour of
+// the text there, so that it stays seen.
+test('a separator stays seen in forced colours', () => {
+  render(<Separator decorative={false} />)
+
+  expect(screen.getByRole('separator')).toHaveClass('bg-border', 'forced-colors:bg-[CanvasText]')
+})

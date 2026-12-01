@@ -93,3 +93,10 @@ test('a menu fades without zooming or sliding when the user asks for reduced mot
     'motion-reduce:data-[side=top]:slide-in-from-bottom-0',
   )
 })
+
+test('the separator of a menu stays seen in forced colours', async () => {
+  render(<AccountMenu />)
+
+  await userEvent.click(screen.getByRole('button', { name: 'Account' }))
+  expect(screen.getByRole('separator')).toHaveClass('bg-border', 'forced-colors:bg-[CanvasText]')
+})

@@ -180,6 +180,19 @@ test('the links of the app layout are sorted in sections, each a list named by i
   )
 })
 
+// Collapsed, a line sets the sections apart. It is a fill, which forced colours paint as
+// the page: there it takes the colour of the text.
+test('the line between the sections of the collapsed navigation stays seen in forced colours', () => {
+  stubWindowWidth(1280)
+  render(<GroupedApp />)
+
+  const section = screen.getByRole('list', { name: 'Administration' }).parentElement
+  expect(section).toHaveClass(
+    'group-data-[collapsible=icon]:not-first:before:bg-sidebar-border',
+    'forced-colors:group-data-[collapsible=icon]:not-first:before:bg-[CanvasText]',
+  )
+})
+
 test('the logo of the app layout comes first in the navigation, before its title', () => {
   stubWindowWidth(1280)
   render(<GroupedApp />)
