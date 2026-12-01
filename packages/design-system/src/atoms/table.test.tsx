@@ -100,9 +100,19 @@ test('only a row of the body tints on hover', () => {
   render(<HoldsTable />)
 
   for (const row of screen.getAllByRole('row')) {
-    expect(row).toHaveClass('in-data-[slot=table-body]:hover:bg-muted/50')
-    expect(row).not.toHaveClass('hover:bg-muted/50')
+    expect(row).toHaveClass('in-data-[slot=table-body]:hover:bg-muted')
+    expect(row).not.toHaveClass('hover:bg-muted/50', 'in-data-[slot=table-body]:hover:bg-muted/50')
   }
+})
+
+// A row whose control is open tints as a hovered row does; a selected row takes another
+// fill, secondary, so that it stands apart from a hovered one.
+test('an open row tints as a hovered one, a selected row takes the secondary fill', () => {
+  render(<HoldsTable />)
+
+  const row = screen.getByRole('row', { name: 'Hold 1 4,210 t' })
+  expect(row).toHaveClass('has-aria-expanded:bg-muted', 'data-[state=selected]:bg-secondary')
+  expect(row).not.toHaveClass('has-aria-expanded:bg-muted/50', 'data-[state=selected]:bg-muted')
 })
 
 test('the total takes the type of a label', () => {
