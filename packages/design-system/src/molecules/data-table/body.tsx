@@ -3,7 +3,7 @@ import { type ComponentProps, useId } from 'react'
 import { TableBody } from '@portflow/design-system/atoms/table'
 
 import { useTableContext } from './contexts'
-import { DetailIdPrefixContext } from './detail-id'
+import { DetailIdPrefixContext } from './detail-id-context'
 import { DataTableRow } from './row'
 
 /**

@@ -9,7 +9,7 @@ import {
 import { clearServerError } from './clear-server-error'
 import { useFieldContext } from './contexts'
 import { useFieldIds } from './field-ids-context'
-import { OptionContext } from './option'
+import { OptionContext } from './option-context'
 import { useControlState } from './use-control-state'
 
 type FieldCheckboxProps = Omit<

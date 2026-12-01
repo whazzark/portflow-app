@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupItem } from '@portflow/design-system/atoms/radio-
 import { clearServerError } from './clear-server-error'
 import { useFieldContext } from './contexts'
 import { useFieldIds } from './field-ids-context'
-import { OptionContext, useOption } from './option'
+import { OptionContext, useOption } from './option-context'
 import { useControlState } from './use-control-state'
 
 type FieldRadioGroupProps = Omit<

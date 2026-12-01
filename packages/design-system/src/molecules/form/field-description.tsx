@@ -4,7 +4,7 @@ import { FieldDescription as FieldDescriptionAtom } from '@portflow/design-syste
 
 import { useFieldDescription } from './field-description-context'
 import { useFieldIds } from './field-ids-context'
-import { useOption } from './option'
+import { useOption } from './option-context'
 
 type FieldDescriptionProps = Omit<ComponentProps<typeof FieldDescriptionAtom>, 'id'>
 

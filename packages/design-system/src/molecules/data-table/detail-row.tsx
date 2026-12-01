@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 
 import { TableDetailCell, TableDetailRow } from '@portflow/design-system/atoms/table-expand'
 
-import { useDetailId } from './detail-id'
+import { useDetailId } from './detail-id-context'
 import type { DataTableFeatures } from './features'
 
 type DataTableDetailRowProps<TData extends RowData> = Omit<
