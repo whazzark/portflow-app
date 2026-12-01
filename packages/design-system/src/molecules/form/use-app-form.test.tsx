@@ -257,6 +257,7 @@ function LaidOutForm({ truckDisabled = false }: LaidOutFormProps) {
       <form.Form aria-label="Laid out">
         <form.FieldSet disabled={truckDisabled}>
           <form.Legend>Truck</form.Legend>
+          <form.Description>The truck at the weighbridge.</form.Description>
           <form.Group>
             <form.AppField name="name">
               {(field) => (
@@ -332,4 +333,16 @@ test('a disabled set of fields disables its inputs and dims their labels', () =>
   expect(screen.getByRole('textbox', { name: 'Name' })).toBeDisabled()
   expect(screen.getByText('Name')).toHaveClass('in-[fieldset:disabled]:text-text-muted')
   expect(screen.getByRole('textbox', { name: 'Tonnage' })).toBeEnabled()
+})
+
+test('a description under a legend describes its set of fields', async () => {
+  render(<LaidOutForm />)
+
+  await vi.waitFor(() =>
+    expect(screen.getByRole('group', { name: 'Truck' })).toHaveAccessibleDescription(
+      'The truck at the weighbridge.',
+    ),
+  )
+  // A set with no description is described by nothing.
+  expect(screen.getByRole('group', { name: 'Weighing' })).not.toHaveAccessibleDescription()
 })
