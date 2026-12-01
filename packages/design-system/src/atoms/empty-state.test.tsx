@@ -46,7 +46,8 @@ test('the empty state takes the radius of a card, its title and description thei
 })
 
 // A filter value or an identifier can be one long word: it wraps inside the empty state
-// instead of running out of it at a phone width.
+// instead of running out of it at a phone width. `anywhere`, not `break-word`: the parts
+// are sized to their content (`items-start`), and only `anywhere` lowers that size.
 test('the title and description of an empty state break a word longer than their width', () => {
   render(
     <EmptyState>
@@ -55,6 +56,6 @@ test('the title and description of an empty state break a word longer than their
     </EmptyState>,
   )
 
-  expect(screen.getByRole('heading', { name: 'No vessel matches' })).toHaveClass('wrap-break-word')
-  expect(screen.getByText('Nothing found for this search.')).toHaveClass('wrap-break-word')
+  expect(screen.getByRole('heading', { name: 'No vessel matches' })).toHaveClass('wrap-anywhere')
+  expect(screen.getByText('Nothing found for this search.')).toHaveClass('wrap-anywhere')
 })
