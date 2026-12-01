@@ -61,6 +61,16 @@
   --color-destructive: var(--danger);
   --color-destructive-foreground: var(--danger-text);
   --color-input: var(--border-strong);
+  /* The names the shadcn/ui sidebar uses: the quiet area of the navigation, its current
+     and hovered link filled as a secondary button. */
+  --color-sidebar: var(--surface-muted);
+  --color-sidebar-foreground: var(--text);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--primary-text);
+  --color-sidebar-accent: var(--secondary);
+  --color-sidebar-accent-foreground: var(--secondary-text);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--ring);
 
   /* The sizes of the controls. */
   --spacing-control: var(--control-height);
