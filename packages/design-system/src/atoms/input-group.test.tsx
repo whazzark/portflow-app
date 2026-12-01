@@ -99,13 +99,13 @@ test('a group takes the look of an input, and its input draws none of its own', 
     'dark:bg-transparent',
     'shadow-none',
     'h-full',
-    'focus-visible:ring-transparent',
+    'focus-visible:[--focus-ring-width:0px]',
   )
   expect(input).not.toHaveClass(
     'h-control',
     'bg-surface',
     'shadow-control',
-    'focus-visible:ring-focus',
+    'focus-visible:ring-transparent',
   )
 })
 
