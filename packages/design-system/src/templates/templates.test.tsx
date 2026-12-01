@@ -2,9 +2,13 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SettingsIcon, ShipIcon, TruckIcon } from 'lucide-react'
 import { afterEach, expect, test, vi } from 'vitest'
+import type { Mock } from 'vitest'
 
 import {
   AppLayout,
+  AppLayoutBreadcrumb,
+  AppLayoutBreadcrumbLink,
+  AppLayoutBreadcrumbPage,
   AppLayoutContent,
   AppLayoutNav,
   AppLayoutNavContent,
@@ -18,7 +22,7 @@ import {
   AppLayoutNavLogo,
   AppLayoutNavTitle,
   AppLayoutNavUser,
-  AppLayoutTitle,
+  AppLayoutNavUserItem,
   AppLayoutTrigger,
 } from '@portflow/design-system/templates/app-layout'
 import { OfficeLayout } from '@portflow/design-system/templates/office-layout'
@@ -116,7 +120,9 @@ test('on a phone the trigger opens the navigation in a sheet, which a link close
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
-function GroupedApp() {
+type GroupedAppProps = Readonly<{ onLogOut?: Mock }>
+
+function GroupedApp({ onLogOut }: GroupedAppProps) {
   return (
     <AppLayout>
       <AppLayoutNav aria-label="Sections">
@@ -143,13 +149,18 @@ function GroupedApp() {
           </AppLayoutNavGroup>
         </AppLayoutNavContent>
         <AppLayoutNavFooter>
-          <AppLayoutNavUser name="Camille Martin" detail="Operations lead" />
+          <AppLayoutNavUser name="Camille Martin" detail="Operations lead">
+            <AppLayoutNavUserItem onSelect={onLogOut}>Log out</AppLayoutNavUserItem>
+          </AppLayoutNavUser>
         </AppLayoutNavFooter>
       </AppLayoutNav>
       <AppLayoutContent>
         <AppLayoutHeader>
           <AppLayoutTrigger />
-          <AppLayoutTitle>Vessels</AppLayoutTitle>
+          <AppLayoutBreadcrumb>
+            <AppLayoutBreadcrumbLink href="#vessels">Vessels</AppLayoutBreadcrumbLink>
+            <AppLayoutBreadcrumbPage>Northern Gull</AppLayoutBreadcrumbPage>
+          </AppLayoutBreadcrumb>
         </AppLayoutHeader>
         Content
       </AppLayoutContent>
@@ -190,15 +201,29 @@ test('the footer of the app layout shows the user signed in, by name and role', 
   expect(screen.getByText('CM')).toHaveAttribute('aria-hidden', 'true')
 })
 
-test('the title of the page is the heading of the content, beside the trigger', () => {
+test('the user signed in opens a menu, whose Log out runs its action', async () => {
+  stubWindowWidth(1280)
+  const onLogOut = vi.fn()
+  render(<GroupedApp onLogOut={onLogOut} />)
+
+  await userEvent.click(screen.getByRole('button', { name: /Camille Martin/ }))
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Log out' }))
+  expect(onLogOut).toHaveBeenCalledOnce()
+  expect(screen.queryByRole('menu')).toBeNull()
+})
+
+test('the breadcrumb beside the trigger leads to the page, whose name is the heading', () => {
   stubWindowWidth(1280)
   render(<GroupedApp />)
 
   const trigger = screen.getByRole('button', { name: 'Toggle sidebar' })
-  const title = screen.getByRole('heading', { level: 1, name: 'Vessels' })
-  expect(title.parentElement).toBe(trigger.parentElement)
-  expect(screen.getByRole('main')).toContainElement(title)
-  expect(trigger.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+  expect(breadcrumb.parentElement).toBe(trigger.parentElement)
+  expect(breadcrumb).toContainElement(screen.getByRole('link', { name: 'Vessels' }))
+  const title = screen.getByRole('heading', { level: 1, name: 'Northern Gull' })
+  expect(breadcrumb).toContainElement(title)
+  expect(title).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('main')).toContainElement(breadcrumb)
 })
 
 test('the office layout is the former name of the app layout', () => {
