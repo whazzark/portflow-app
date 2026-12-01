@@ -10,6 +10,29 @@ import {
   TooltipTrigger,
 } from '@portflow/design-system/atoms/tooltip'
 
+/** The hint of an export button, open. */
+function OpenExportTooltip() {
+  return (
+    <TooltipProvider>
+      <Tooltip open>
+        <TooltipTrigger asChild>
+          <Button>Export</Button>
+        </TooltipTrigger>
+        <TooltipContent>Export the weighings as a spreadsheet</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  )
+}
+
+/** The element the tooltip draws: the role `tooltip` is a hidden copy of its text. */
+async function findContent(): Promise<HTMLElement> {
+  await screen.findByRole('tooltip')
+  const content = document.querySelector<HTMLElement>('[data-slot=tooltip-content]')
+  expect(content).not.toBeNull()
+
+  return content as HTMLElement
+}
+
 test('a tooltip shows when its trigger gets the focus, and hides with Escape', async () => {
   render(
     <TooltipProvider>
@@ -28,4 +51,41 @@ test('a tooltip shows when its trigger gets the focus, and hides with Escape', a
   )
   await userEvent.keyboard('{Escape}')
   expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+})
+
+test('the trigger is described by the text of its tooltip', async () => {
+  render(<OpenExportTooltip />)
+
+  await screen.findByRole('tooltip')
+  expect(screen.getByRole('button', { name: 'Export' })).toHaveAccessibleDescription(
+    'Export the weighings as a spreadsheet',
+  )
+})
+
+test('a tooltip takes the type, the corners and the shadow of what floats', async () => {
+  render(<OpenExportTooltip />)
+
+  const content = await findContent()
+  expect(content).toHaveClass('text-caption', 'rounded-overlay', 'shadow-overlay')
+  expect(content).not.toHaveClass('text-xs', 'rounded-md')
+})
+
+// Inverted: the text colour as the fill, the page colour as the text. The pair is the one
+// of text on the page (contrast.test.ts), in both themes.
+test('a tooltip is drawn in the inverted colours of the theme, by their semantic names', async () => {
+  render(<OpenExportTooltip />)
+
+  const content = await findContent()
+  expect(content).toHaveClass('bg-text', 'text-background')
+  expect(content).not.toHaveClass('bg-foreground')
+  expect(content.className).not.toMatch(/(^|\s)dark:/)
+})
+
+// Forced colours drop the fill: a transparent border, which they paint, keeps the edge of
+// the tooltip seen.
+test('a tooltip keeps its edge in forced colours', async () => {
+  render(<OpenExportTooltip />)
+
+  const content = await findContent()
+  expect(content).toHaveClass('border', 'border-transparent')
 })
