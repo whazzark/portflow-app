@@ -16,6 +16,7 @@ import { parseArgs } from 'node:util'
 
 import { COMPONENTS, COVER, README } from './content.ts'
 import { resolveExport } from './package-exports.ts'
+import { resolveShadow } from './shadows.ts'
 
 const PACKAGE = fileURLToPath(new URL('../../', import.meta.url))
 const OUT = join(PACKAGE, 'claude-design')
@@ -100,16 +101,23 @@ const COLOUR_USAGE: Record<string, string> = {
     'The colour of every shadow: darker in the dark theme, so that a shadow shows on a dark page. shadow-control takes half of it.',
 }
 
-function colourTokens() {
+const THEMES = ['light', 'dark'] as const
+
+type Theme = (typeof THEMES)[number]
+
+/** The variables each theme sets in `tokens.css`: its colours. */
+function themeColours(): Readonly<Record<Theme, Map<string, string>>> {
   const blocks = declarations(read('src/styles/tokens.css'))
-  const themes = ['light', 'dark'] as const
-  const byTheme = Object.fromEntries(
-    themes.map((theme) => [
-      theme,
-      blocks.find((block) => block.selector.includes(`[data-theme='${theme}']`))?.values ??
-        new Map<string, string>(),
-    ]),
-  )
+  const values = (theme: Theme) =>
+    blocks.find((block) => block.selector.includes(`[data-theme='${theme}']`))?.values ??
+    new Map<string, string>()
+
+  return { light: values('light'), dark: values('dark') }
+}
+
+function colourTokens() {
+  const byTheme = themeColours()
+
   return {
     themes: [
       { id: 'light', name: 'Light' },
@@ -117,9 +125,32 @@ function colourTokens() {
     ],
     tokens: Object.keys(COLOUR_USAGE).map((name) => ({
       name,
-      value: Object.fromEntries(themes.map((theme) => [theme, byTheme[theme]?.get(name)])),
+      value: Object.fromEntries(THEMES.map((theme) => [theme, byTheme[theme].get(name)])),
       usage: COLOUR_USAGE[name],
     })),
+  }
+}
+
+type ListedToken = { name: string; value: string | undefined; usage: string | undefined }
+
+/** The shadows, one value per theme with its colour written in: Claude Design drops `var()`. */
+function shadowTokens(listed: { tokens: ReadonlyArray<ListedToken> }) {
+  const byTheme = themeColours()
+
+  return {
+    tokens: listed.tokens.map(({ name, value, usage }) => {
+      if (value === undefined) {
+        throw new Error(`theme.css sets no --${name}.`)
+      }
+
+      return {
+        name,
+        value: Object.fromEntries(
+          THEMES.map((theme) => [theme, resolveShadow(value, byTheme[theme])]),
+        ),
+        usage,
+      }
+    }),
   }
 }
 
@@ -265,16 +296,18 @@ function tokens(ref: string, packageRef: string, repo: string) {
       lg: 'Raw step, kept until the atoms have moved: use rounded-card.',
       xl: 'Raw step, kept until the atoms have moved: no semantic radius uses it.',
     }),
-    shadow: listOf(values, 'shadow', {
-      control: 'shadow-control: outlined buttons, inputs, checkboxes, the trigger of a select.',
-      raised: 'shadow-raised: the active tab.',
-      overlay: 'shadow-overlay: the content of a select, menus, toasts.',
-      dialog: 'shadow-dialog: dialogs.',
-      xs: 'Raw step, kept until the atoms have moved: use shadow-control.',
-      sm: 'Raw step, kept until the atoms have moved: use shadow-raised.',
-      md: 'Raw step, kept until the atoms have moved: use shadow-overlay.',
-      lg: 'Raw step, kept until the atoms have moved: use shadow-dialog.',
-    }),
+    shadow: shadowTokens(
+      listOf(values, 'shadow', {
+        control: 'shadow-control: outlined buttons, inputs, checkboxes, the trigger of a select.',
+        raised: 'shadow-raised: the active tab.',
+        overlay: 'shadow-overlay: the content of a select, menus, toasts.',
+        dialog: 'shadow-dialog: dialogs.',
+        xs: 'Raw step, kept until the atoms have moved: use shadow-control.',
+        sm: 'Raw step, kept until the atoms have moved: use shadow-raised.',
+        md: 'Raw step, kept until the atoms have moved: use shadow-overlay.',
+        lg: 'Raw step, kept until the atoms have moved: use shadow-dialog.',
+      }),
+    ),
     density: densityTokens(),
     meta: {
       source: 'github',
