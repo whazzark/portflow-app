@@ -70,6 +70,16 @@ test('a tooltip takes the type, the corners and the shadow of what floats', asyn
   expect(content).not.toHaveClass('text-xs', 'rounded-md')
 })
 
+// In the dark theme the near-white fill stands out from the page by itself: a black
+// shadow under it would only blur its edge. `dark:` follows the nearest theme, in a panel
+// as under the body.
+test('a tooltip casts the shadow of what floats in the light theme, none in the dark theme', async () => {
+  render(<OpenExportTooltip />)
+
+  const content = await findContent()
+  expect(content).toHaveClass('shadow-overlay', 'dark:shadow-none')
+})
+
 // Inverted: the text colour as the fill, the page colour as the text. The pair is the one
 // of text on the page (contrast.test.ts), in both themes.
 test('a tooltip is drawn in the inverted colours of the theme, by their semantic names', async () => {
@@ -78,7 +88,7 @@ test('a tooltip is drawn in the inverted colours of the theme, by their semantic
   const content = await findContent()
   expect(content).toHaveClass('bg-text', 'text-background')
   expect(content).not.toHaveClass('bg-foreground')
-  expect(content.className).not.toMatch(/(^|\s)dark:/)
+  expect(content.className).not.toMatch(/(^|\s)dark:(bg|text|border)-/)
 })
 
 // Forced colours drop the fill: a transparent border, which they paint, keeps the edge of
