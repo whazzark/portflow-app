@@ -72,16 +72,25 @@ export function AppLayoutNavHeader({ className, ...props }: ComponentProps<'div'
 }
 
 /**
- * The logo, a square at the height of a control, in line with the icons of the links when
- * the column is collapsed. Its child is the image (an `svg` or an `img`) that fills it. It
- * is hidden from assistive technologies: the title beside it names the product.
+ * The Portflow mark, a square at the height of a control, in line with the icons of the
+ * links when the column is collapsed: one image named "Portflow" (a `span` with the role
+ * `img`, its picture a CSS background that follows the theme, so the name is written once
+ * and read once). Not a heading. It takes no content; the title beside it should not
+ * repeat the name of the product, which the logo already gives.
  */
-export function AppLayoutNavLogo({ className, ...props }: ComponentProps<'span'>) {
+export function AppLayoutNavLogo({
+  className,
+  ...props
+}: Omit<ComponentProps<'span'>, 'children' | 'role' | 'aria-label'>) {
   return (
+    // An `img` takes one file in `src`, not one per theme: the picture is a token, so the
+    // name is written once here and the theme stays in the stylesheet.
     <span
-      aria-hidden
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+      role="img"
+      aria-label="Portflow"
       className={cn(
-        'flex size-control shrink-0 items-center justify-center overflow-hidden rounded-control [&>img]:size-full [&>svg]:size-full',
+        'block size-control shrink-0 bg-(image:--app-logo-image) bg-contain bg-center bg-no-repeat',
         className,
       )}
       {...props}

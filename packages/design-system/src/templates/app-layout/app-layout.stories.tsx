@@ -77,17 +77,14 @@ const VESSELS = [
 type NavigationProps = Readonly<{ label: string }>
 
 /**
- * The navigation, its first link current. Portflow has no logo yet: a provisional mark, a
- * square of primary with the initial, stands in its place.
+ * The navigation, its first link current: the Portflow mark, then the name of the area.
  */
 function Navigation({ label }: NavigationProps) {
   return (
     <AppLayoutNav aria-label={label}>
       <AppLayoutNavHeader>
-        <AppLayoutNavLogo className="bg-primary text-label text-primary-foreground">
-          P
-        </AppLayoutNavLogo>
-        <AppLayoutNavTitle>Portflow</AppLayoutNavTitle>
+        <AppLayoutNavLogo />
+        <AppLayoutNavTitle>Port office</AppLayoutNavTitle>
       </AppLayoutNavHeader>
       <AppLayoutNavContent>
         {SECTIONS.map((section, sectionIndex) => (

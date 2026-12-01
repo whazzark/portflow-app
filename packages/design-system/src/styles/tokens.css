@@ -46,6 +46,9 @@
   /* The Portflow logo of the access screens, navy for this theme (WebP with alpha, 544x160,
      twice its size on screen). The dark theme sets the white outlined one. */
   --access-logo-image: url('./access-logo-light.webp');
+  /* The square Portflow mark of the app layout, navy for this theme (WebP with alpha,
+     72x74, twice its 36px size on screen). The dark theme sets the white outlined one. */
+  --app-logo-image: url('./app-logo-light.webp');
 }
 
 [data-theme='dark'] {
@@ -76,6 +79,7 @@
   --shadow-color: rgb(0 0 0 / 0.5);
   --access-background-image: url('./access-background-dark.webp');
   --access-logo-image: url('./access-logo-dark.webp');
+  --app-logo-image: url('./app-logo-dark.webp');
 }
 
 :root {

@@ -1355,8 +1355,8 @@ the \`Sidebar\`.
       h(P.AppLayout, { className: 'h-full min-h-0' },
         h(P.AppLayoutNav, { 'aria-label': 'Sections' },
           h(P.AppLayoutNavHeader, null,
-            h(P.AppLayoutNavLogo, { className: 'bg-primary text-label text-primary-foreground' }, 'P'),
-            h(P.AppLayoutNavTitle, null, 'Portflow')),
+            h(P.AppLayoutNavLogo, null),
+            h(P.AppLayoutNavTitle, null, 'Port office')),
           h(P.AppLayoutNavContent, null,
             h(P.AppLayoutNavGroup, { label: 'Operations' }, ['Vessels', 'Discharges', 'Trucks'].map(function (s, i) {
               return h(P.AppLayoutNavItem, { key: s },
