@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useId } from 'react'
 
 import { Button } from '@portflow/design-system/atoms/button'
 import { Input } from '@portflow/design-system/atoms/input'
@@ -25,6 +26,9 @@ type SampleProps = Readonly<{ withText?: boolean }>
 
 // The words are a placeholder: the content of each screen belongs to its spec and mock-up.
 function Sample({ withText = true }: SampleProps) {
+  // One id per panel: `ThemeMatrix` renders the sample once per theme on the same page.
+  const fieldId = useId()
+
   return (
     <AccessLayout className="min-h-0 p-0 md:p-0">
       <AccessLayoutProduct>Portflow</AccessLayoutProduct>
@@ -34,8 +38,8 @@ function Sample({ withText = true }: SampleProps) {
             <AccessLayoutTitle>Title of the screen</AccessLayoutTitle>
             <AccessLayoutDescription>A short description of the screen.</AccessLayoutDescription>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="sample-field">Field</Label>
-              <Input id="sample-field" />
+              <Label htmlFor={fieldId}>Field</Label>
+              <Input id={fieldId} />
             </div>
             <Button>Action</Button>
           </>
