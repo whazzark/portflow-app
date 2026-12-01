@@ -443,12 +443,24 @@ test('the app layout keeps its navigation and its content reachable', async ({
   await openStory(page, 'templates-app-layout--on-the-page')
   const trigger = page.getByRole('button', { name: 'Toggle sidebar' })
   const navigation = page.getByRole('navigation', { name: 'Sections' })
+  const user = page.getByRole('button', { name: /Camille Martin/ })
+  const logOut = page.getByRole('menuitem', { name: 'Log out' })
+
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('heading', { level: 1, name: 'Vessels' }),
+  ).toBeVisible()
 
   if (testInfo.project.name === 'phone') {
     await expect(navigation).toHaveCount(0)
     await trigger.click()
     await expect(page.getByRole('dialog', { name: 'Sections' })).toBeVisible()
     await expect(navigation.getByRole('link', { name: 'Settings' })).toBeInViewport()
+    await user.click()
+    await expect(logOut).toBeInViewport()
+    await page.keyboard.press('Escape')
+    await expect(logOut).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(trigger).toBeFocused()
@@ -463,6 +475,11 @@ test('the app layout keeps its navigation and its content reachable', async ({
     await expect(navigation.getByRole('link', { name: 'Settings' })).toBeInViewport()
     await trigger.click()
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await user.click()
+    await expect(logOut).toBeInViewport()
+    await page.keyboard.press('Escape')
+    await expect(logOut).toHaveCount(0)
+    await expect(user).toBeFocused()
   }
 
   await expect(page.getByRole('table', { name: 'Vessels of the week' })).toBeVisible()
