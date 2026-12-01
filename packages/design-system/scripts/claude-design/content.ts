@@ -176,7 +176,8 @@ A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
 - In light it is filled with \`surface\`, a white well on the page; in dark, with a
   30% fill of \`border-strong\`.
 - Hovering an editable input darkens its border; a read-only one keeps its resting
-  border. On focus, its border and a 2px ring take the \`ring\` colour, at once.
+  border. On focus, its border and the focus ring (\`ring-focus\`) take the \`ring\`
+  colour, at once.
 - \`aria-invalid\` draws its border in \`danger\`; on focus it draws the ordinary
   \`ring\` over that border. The message is a text next to it, never the colour alone.
   \`disabled\` dims it and takes it out of the tab order; \`readOnly\` fills it with
