@@ -1,0 +1,31 @@
+name: Release notes
+
+# The human publishes a release v<version> in GitHub on the merged release commit
+# (docs/workflow.md, "Releases"). This job replaces its notes with the section of the
+# version in CHANGELOG.md. It writes nothing to the repository.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Notes of the release from CHANGELOG.md
+        run: python3 scripts/release.py notes --tag "$TAG" > "$RUNNER_TEMP/notes.md"
+
+      - name: Write the notes on the release
+        run: gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
