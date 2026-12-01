@@ -60,7 +60,7 @@ export function TableSortButton({
         // the icon goes before it.
         '-mx-1 inline-flex h-6 scroll-mx-2 items-center align-middle gap-1.5 rounded-item px-1 text-label whitespace-nowrap text-text in-[.text-right]:flex-row-reverse',
         // Forced colours drop the ring, a shadow: a transparent outline is what they paint.
-        'outline-none focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring',
+        'outline-none focus-visible:outline-hidden focus-visible:ring-focus focus-visible:ring-ring',
         className,
       )}
       {...props}

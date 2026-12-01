@@ -82,11 +82,11 @@ function useTableOverflow(containerRef: React.RefObject<HTMLDivElement | null>):
 
 /*
  * A table wider than its container fades the edge where columns are hidden: a mask, so the
- * fade shows on any ground. The mask reaches 4px past the container, where its focus ring
- * (3px wide) is drawn, and keeps that band opaque: the second layer, added to the first,
- * keeps the top and bottom of the ring whole above and below the fades.
+ * fade shows on any ground. The mask reaches past the container by the width of its focus
+ * ring and a pixel, where the ring is drawn, and keeps that band opaque: the second layer,
+ * added to the first, keeps the top and bottom of the ring whole above and below the fades.
  */
-const RING_ROOM = '4px'
+const RING_ROOM = 'calc(var(--focus-ring-width) + 1px)'
 const FADE = 'calc(var(--spacing) * 6)'
 const FADE_MASK: React.CSSProperties = {
   maskImage: [
@@ -124,7 +124,7 @@ function Table({ className, ...props }: React.ComponentProps<'table'>) {
         data-slot="table-container"
         data-fade-start={hiddenStart ? '' : undefined}
         data-fade-end={hiddenEnd ? '' : undefined}
-        className="relative w-full overflow-x-auto outline-none focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring data-fade-start:[--table-fade-start:transparent] data-fade-end:[--table-fade-end:transparent]"
+        className="relative w-full overflow-x-auto outline-none focus-visible:outline-hidden focus-visible:ring-focus focus-visible:ring-ring data-fade-start:[--table-fade-start:transparent] data-fade-end:[--table-fade-end:transparent]"
         {...region}
       >
         <table
