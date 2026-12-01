@@ -14,9 +14,11 @@ Object.assign(globalThis, {
 })
 
 export * from '@portflow/design-system/atoms/badge'
+export * from '@portflow/design-system/atoms/breadcrumb'
 export * from '@portflow/design-system/atoms/button'
 export * from '@portflow/design-system/atoms/checkbox'
 export * from '@portflow/design-system/atoms/dialog'
+export * from '@portflow/design-system/atoms/dropdown-menu'
 export * from '@portflow/design-system/atoms/empty-state'
 export * from '@portflow/design-system/atoms/error-state'
 export * from '@portflow/design-system/atoms/input'

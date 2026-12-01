@@ -534,6 +534,56 @@ it). Use \`AppLayout\` for a screen; the sidebar is its material.
         h(P.SidebarInset, { className: 'p-3' }, h(P.SidebarTrigger))))`,
   ),
   card(
+    'Breadcrumb',
+    'Navigation',
+    80,
+    `# Breadcrumb
+
+The path to the page shown: links to the pages above in \`text-muted\`, which turn to
+\`text\` on hover, a chevron between them, then the page itself in \`text\`, not a link,
+with \`aria-current="page"\`. A navigation named "Breadcrumb"; its list wraps on a
+narrow screen.
+
+- Parts: \`Breadcrumb\`, \`BreadcrumbList\`, \`BreadcrumbItem\`, \`BreadcrumbLink\`
+  (\`asChild\` for the link of the router), \`BreadcrumbSeparator\`, \`BreadcrumbPage\`
+  (\`asChild\` to make the heading of the page the last step), \`BreadcrumbEllipsis\`.
+- In the app, the breadcrumb is the title of the page, beside the trigger of the
+  navigation (\`AppLayoutBreadcrumb\`).
+`,
+    `h(P.Breadcrumb, null,
+      h(P.BreadcrumbList, null,
+        h(P.BreadcrumbItem, null, h(P.BreadcrumbLink, { href: '#' }, 'Discharges')),
+        h(P.BreadcrumbSeparator),
+        h(P.BreadcrumbItem, null, h(P.BreadcrumbPage, null, 'Northern Gull'))))`,
+  ),
+  card(
+    'DropdownMenu',
+    'Navigation',
+    80,
+    `# DropdownMenu
+
+A menu of actions that a button opens, floating as the content of a select does
+(\`rounded-overlay\`, \`shadow-overlay\`, a \`border-strong\` edge). Its items take the
+height of a control and fill with \`primary\` when the pointer or the keyboard is on
+one.
+
+- Parts: \`DropdownMenu\`, \`DropdownMenuTrigger\` (\`asChild\` on a \`Button\`),
+  \`DropdownMenuContent\`, \`DropdownMenuGroup\`, \`DropdownMenuLabel\` (a title in
+  \`text-caption\`, skipped by the keyboard), \`DropdownMenuItem\` (\`onSelect\`,
+  \`disabled\`), \`DropdownMenuSeparator\`.
+- Arrow keys move between the items, Enter runs one, Escape closes the menu and gives the
+  focus back to the trigger.
+- In the app, the user signed in opens one at the foot of the navigation
+  (\`AppLayoutNavUser\`).
+`,
+    `h(P.DropdownMenu, null,
+      h(P.DropdownMenuTrigger, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Account')),
+      h(P.DropdownMenuContent, { align: 'start' },
+        h(P.DropdownMenuLabel, null, 'Camille Martin'),
+        h(P.DropdownMenuSeparator),
+        h(P.DropdownMenuItem, null, 'Log out')))`,
+  ),
+  card(
     'Separator',
     'Navigation',
     80,
@@ -798,11 +848,16 @@ the \`Sidebar\`.
   \`AppLayoutNavContent\` and its \`AppLayoutNavGroup\`s (a section: its \`label\` names
   its list), or \`AppLayoutNavList\` for a navigation with no sections,
   \`AppLayoutNavItem\`, \`AppLayoutNavLink\`, \`AppLayoutNavFooter\` with
-  \`AppLayoutNavUser\` (\`name\`, \`detail\`), \`AppLayoutContent\` (the \`main\`), and at
-  its top \`AppLayoutHeader\`: \`AppLayoutTrigger\`, then \`AppLayoutTitle\` (the \`h1\`).
-- The user signed in sits at the foot of the navigation: their initials in a
-  \`secondary\` circle, then their name and a second line (their role). Collapsed, only
-  the circle shows.
+  \`AppLayoutNavUser\` (\`name\`, \`detail\`, its menu items \`AppLayoutNavUserItem\`),
+  \`AppLayoutContent\` (the \`main\`), and at its top \`AppLayoutHeader\`:
+  \`AppLayoutTrigger\`, then \`AppLayoutBreadcrumb\` with \`AppLayoutBreadcrumbLink\`s and
+  \`AppLayoutBreadcrumbPage\`.
+- The user signed in sits at the foot of the navigation: a button with their initials in
+  a \`secondary\` circle, their name and a second line (their role), that opens their
+  menu (Log out) beside the column, or above it on a phone. Collapsed, only the circle
+  shows.
+- The title of the page is its breadcrumb, beside the trigger: the pages above as links,
+  then the page itself, the \`h1\` of the page, in \`text-label\`.
 - The logo is a square at the height of a control, its child an \`svg\` or an \`img\`,
   hidden from assistive technologies: the title names the product. Portflow has no logo
   yet: a square of \`primary\` with its initial stands in.
@@ -835,11 +890,13 @@ the \`Sidebar\`.
               h(P.AppLayoutNavItem, null,
                 h(P.AppLayoutNavLink, { href: '#', tooltip: 'Settings' }, h('span', null, 'Settings'))))),
           h(P.AppLayoutNavFooter, null,
-            h(P.AppLayoutNavUser, { name: 'Camille Martin', detail: 'Operations lead' }))),
+            h(P.AppLayoutNavUser, { name: 'Camille Martin', detail: 'Operations lead' },
+              h(P.AppLayoutNavUserItem, null, 'Log out')))),
         h(P.AppLayoutContent, null,
           h(P.AppLayoutHeader, null,
             h(P.AppLayoutTrigger),
-            h(P.AppLayoutTitle, null, 'Vessels')),
+            h(P.AppLayoutBreadcrumb, null,
+              h(P.AppLayoutBreadcrumbPage, null, 'Vessels'))),
           h(P.EmptyState, null,
             h(P.EmptyStateTitle, null, 'No vessel yet'),
             h(P.EmptyStateActions, null, h(P.Button, null, 'Announce a vessel'))))))`,
