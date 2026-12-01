@@ -1,10 +1,12 @@
 import { Slot } from 'radix-ui'
+import { useId } from 'react'
 import type { ComponentProps, MouseEvent } from 'react'
 
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -45,22 +47,53 @@ export function AppLayoutNav({ className, 'aria-label': label, ...props }: Compo
   )
 }
 
-/** The name of the product or of the area, at the top of the navigation; hidden collapsed. */
-export function AppLayoutNavTitle({ className, ...props }: ComponentProps<'p'>) {
+/**
+ * The top of the navigation: the logo, then the name of the product. Collapsed, only the
+ * logo shows, above the icons of the links.
+ */
+export function AppLayoutNavHeader({ className, ...props }: ComponentProps<'div'>) {
+  return <SidebarHeader className={cn('flex-row items-center gap-2', className)} {...props} />
+}
+
+/**
+ * The logo, a square at the height of a control, in line with the icons of the links when
+ * the column is collapsed. Its child is the image (an `svg` or an `img`) that fills it. It
+ * is hidden from assistive technologies: the title beside it names the product.
+ */
+export function AppLayoutNavLogo({ className, ...props }: ComponentProps<'span'>) {
   return (
-    <SidebarHeader>
-      <p
-        className={cn(
-          'truncate px-2 text-section-title group-data-[collapsible=icon]:sr-only',
-          className,
-        )}
-        {...props}
-      />
-    </SidebarHeader>
+    <span
+      aria-hidden
+      className={cn(
+        'flex size-control shrink-0 items-center justify-center overflow-hidden rounded-control [&>img]:size-full [&>svg]:size-full',
+        className,
+      )}
+      {...props}
+    />
   )
 }
 
-/** The list of links; it scrolls when it is taller than the window. */
+/**
+ * The name of the product or of the area, in `AppLayoutNavHeader`, after the logo; with no
+ * logo, it lines up with the icons of the links. Collapsed, it is hidden but still read.
+ */
+export function AppLayoutNavTitle({ className, ...props }: ComponentProps<'p'>) {
+  return (
+    <p
+      className={cn(
+        'min-w-0 flex-1 truncate text-section-title first:px-2 group-data-[collapsible=icon]:sr-only',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+/**
+ * The list of links of a navigation with no sections; it scrolls when it is taller than
+ * the window. A navigation in sections takes `AppLayoutNavContent` and its
+ * `AppLayoutNavGroup`s instead.
+ */
 export function AppLayoutNavList({ className, ...props }: ComponentProps<'ul'>) {
   return (
     <SidebarContent>
@@ -68,6 +101,34 @@ export function AppLayoutNavList({ className, ...props }: ComponentProps<'ul'>) 
         <SidebarMenu className={className} {...props} />
       </SidebarGroup>
     </SidebarContent>
+  )
+}
+
+/**
+ * The sections of the navigation, `AppLayoutNavGroup`s; it scrolls when it is taller than
+ * the window.
+ */
+export function AppLayoutNavContent(props: ComponentProps<'div'>) {
+  return <SidebarContent {...props} />
+}
+
+type AppLayoutNavGroupProps = ComponentProps<'ul'> & {
+  /** The title of the section, which names its list. */
+  label: string
+}
+
+/**
+ * A section of the navigation: its title, then its links (`AppLayoutNavItem`), a list that
+ * the title names. Collapsed, the titles hide and a line sets the sections apart.
+ */
+export function AppLayoutNavGroup({ label, className, ...props }: AppLayoutNavGroupProps) {
+  const labelId = useId()
+
+  return (
+    <SidebarGroup className="relative group-data-[collapsible=icon]:not-first:before:absolute group-data-[collapsible=icon]:not-first:before:inset-x-2 group-data-[collapsible=icon]:not-first:before:top-0 group-data-[collapsible=icon]:not-first:before:h-px group-data-[collapsible=icon]:not-first:before:bg-sidebar-border">
+      <SidebarGroupLabel id={labelId}>{label}</SidebarGroupLabel>
+      <SidebarMenu aria-labelledby={labelId} className={className} {...props} />
+    </SidebarGroup>
   )
 }
 

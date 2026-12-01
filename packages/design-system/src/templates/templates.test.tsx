@@ -30,7 +30,9 @@ function App() {
   return (
     <AppLayout>
       <AppLayoutNav aria-label="Sections">
-        <AppLayoutNavTitle>Portflow</AppLayoutNavTitle>
+        <AppLayoutNavHeader>
+          <AppLayoutNavTitle>Portflow</AppLayoutNavTitle>
+        </AppLayoutNavHeader>
         <AppLayoutNavList>
           <AppLayoutNavItem>
             <AppLayoutNavLink href="#vessels" current tooltip="Vessels">
