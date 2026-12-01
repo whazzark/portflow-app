@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { act } from 'react'
 import { toast } from 'sonner'
@@ -398,6 +398,81 @@ test('a toast stays while the focus is in the list, then leaves after the rest o
       vi.advanceTimersByTime(1_000)
     })
     expect(screen.queryByText('Weighing deleted')).not.toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+// The focus does not leave a toast that is removed under it: it falls to the page, with no
+// event. The other toasts take their time back.
+test('the other toasts leave once the toast with the focus is gone', async () => {
+  vi.useFakeTimers()
+  try {
+    render(<Toaster id="focus-removed" />)
+
+    act(() => {
+      toast('Hold 1 closed', { toasterId: 'focus-removed' })
+      toast('Hold 2 closed', { toasterId: 'focus-removed' })
+      toast('Weighing deleted', {
+        action: { label: 'Undo', onClick: () => {} },
+        toasterId: 'focus-removed',
+      })
+    })
+    act(() => {
+      vi.advanceTimersByTime(0)
+    })
+
+    const undo = screen.getByRole('button', { name: 'Undo' })
+    act(() => {
+      undo.focus()
+    })
+    act(() => {
+      undo.click()
+    })
+    // The undo toast leaves on its action, after a short animation.
+    act(() => {
+      vi.advanceTimersByTime(1_000)
+    })
+    expect(screen.queryByText('Weighing deleted')).not.toBeInTheDocument()
+
+    act(() => {
+      vi.advanceTimersByTime(4_000)
+    })
+    expect(screen.queryByText('Hold 1 closed')).not.toBeInTheDocument()
+    expect(screen.queryByText('Hold 2 closed')).not.toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+// Sonner folds the list when the pointer leaves it: the time stays stopped while the
+// focus is still in it.
+test('a toast stays when the pointer leaves the list the focus is in', async () => {
+  vi.useFakeTimers()
+  try {
+    render(<Toaster id="focus-pointer" />)
+
+    act(() => {
+      toast('Weighing deleted', {
+        action: { label: 'Undo', onClick: () => {} },
+        toasterId: 'focus-pointer',
+      })
+    })
+    act(() => {
+      vi.advanceTimersByTime(0)
+    })
+
+    const undo = screen.getByRole('button', { name: 'Undo' })
+    act(() => {
+      undo.focus()
+    })
+    fireEvent.mouseEnter(undo)
+    fireEvent.mouseLeave(undo)
+    act(() => {
+      vi.advanceTimersByTime(20_000)
+    })
+
+    expect(screen.getByText('Weighing deleted')).toBeInTheDocument()
   } finally {
     vi.useRealTimers()
   }
