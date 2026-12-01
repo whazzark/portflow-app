@@ -51,7 +51,7 @@ file that declares what you need.
   screen types and never import `@portflow/contracts` or `shared/api`.
 - Components, pages and routes import the design system file by file:
   `@portflow/design-system/atoms/button`, `.../atoms/error-state`,
-  `.../templates/page-layout`. Its own order (atoms, molecules, templates) is checked
+  `.../templates/app-layout`. Its own order (atoms, molecules, templates) is checked
   in the package.
 - No import cycle, type-only imports included: two files that need each other's types
   read them from a third file, or from `@portflow/contracts` when they come from it.
