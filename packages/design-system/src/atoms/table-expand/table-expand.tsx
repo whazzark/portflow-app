@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 import { Button } from '@portflow/design-system/atoms/button'
 import { cn } from '@portflow/design-system/lib/utils'
 
-// Kept apart from `atoms/table.tsx`, which the shadcn CLI writes.
+// Kept apart from `atoms/table/table.tsx`, which the shadcn CLI writes.
 
 type TableExpandButtonProps = Omit<ComponentProps<typeof Button>, 'variant' | 'size'> & {
   /** Whether the detail of the row shows. The screen owns it. */

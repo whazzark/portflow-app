@@ -9,7 +9,7 @@ import { cn } from '@portflow/design-system/lib/utils'
 // the semantic colours (a disabled label takes `text-muted`, not an opacity; an invalid
 // field is not red as a whole), the radius, 8px and 16px steps, no `role="group"` on a
 // field (Oxlint: a fieldset is one). What we build on it lives in its own files
-// (`atoms/field-error.tsx`, `molecules/form/`).
+// (`atoms/field-error/field-error.tsx`, `molecules/form/`).
 
 function FieldSet({ className, ...props }: ComponentProps<'fieldset'>) {
   return (
