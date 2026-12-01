@@ -37,4 +37,8 @@ test('a divider grows with a text that wraps, centred between its lines', () => 
   expect(divider).toHaveClass('min-h-5')
   expect(divider).not.toHaveClass('h-5')
   expect(screen.getByText('Then the weighing of the truck')).toHaveClass('text-center')
+  // Its lines keep 16px each, so that it still reads line, text, line.
+  for (const line of divider.querySelectorAll('[data-slot=separator]')) {
+    expect(line).toHaveClass('min-w-4')
+  }
 })
