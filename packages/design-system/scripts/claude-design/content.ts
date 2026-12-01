@@ -255,6 +255,7 @@ One choice in a short list, named by a \`Label\`.
 - The trigger is a control: hovering it darkens its border, its focus ring is drawn in
   \`ring\`, and its border keeps that colour while its list is open. A value longer than
   the trigger ends with an ellipsis.
+- Its list fades and zooms in; under reduced motion it only fades.
 - \`disabled\` on \`Select\` dims it and takes it out of the tab order; \`aria-invalid\`
   on \`SelectTrigger\` draws its border in \`danger\`.
 - The list opens 4px below the trigger, above it when there is no room below, as wide as

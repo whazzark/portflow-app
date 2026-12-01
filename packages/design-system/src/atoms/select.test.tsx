@@ -143,6 +143,21 @@ test('the trigger of an open select keeps its border in the colour of the focus'
   expect(trigger).toHaveAttribute('data-state', 'open')
 })
 
+// Reduced motion: the list still fades, but neither zooms nor slides from its trigger.
+test('the list of a select fades without zooming or sliding when the user asks for reduced motion', async () => {
+  render(<BerthSelect />)
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
+  expect(screen.getByRole('listbox')).toHaveClass(
+    'motion-reduce:data-[state=open]:zoom-in-100',
+    'motion-reduce:data-[state=closed]:zoom-out-100',
+    'motion-reduce:data-[side=bottom]:slide-in-from-top-0',
+    'motion-reduce:data-[side=left]:slide-in-from-right-0',
+    'motion-reduce:data-[side=right]:slide-in-from-left-0',
+    'motion-reduce:data-[side=top]:slide-in-from-bottom-0',
+  )
+})
+
 test('a disabled select is skipped by the keyboard and cannot be opened', async () => {
   render(<BerthSelect disabled />)
 
