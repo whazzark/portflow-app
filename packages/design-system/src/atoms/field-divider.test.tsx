@@ -27,3 +27,14 @@ test('a divider with a text sets it between two lines, read as text, on no fill'
   expect(text.className).not.toMatch(/(^|\s)bg-/)
   expect(screen.queryByRole('separator')).not.toBeInTheDocument()
 })
+
+test('a divider grows with a text that wraps, centred between its lines', () => {
+  render(<FieldDivider data-testid="divider">Then the weighing of the truck</FieldDivider>)
+
+  // A fixed 20px would let a text on two lines, in a narrow column or zoomed in, run over
+  // the fields around it.
+  const divider = screen.getByTestId('divider')
+  expect(divider).toHaveClass('min-h-5')
+  expect(divider).not.toHaveClass('h-5')
+  expect(screen.getByText('Then the weighing of the truck')).toHaveClass('text-center')
+})
