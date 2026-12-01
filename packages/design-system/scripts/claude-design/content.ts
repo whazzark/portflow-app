@@ -519,7 +519,7 @@ it). Use \`AppLayout\` for a screen; the sidebar is its material.
 - From 768px a column of 256px, collapsed to a column of icons; below 768px a sheet of
   288px from the left. The trigger says \`aria-expanded\` and gets the focus back when
   the sheet closes. Ctrl+B (Cmd+B) toggles it; its state is written to the
-  \`sidebar_state\` cookie for a week.
+  \`sidebar_state\` cookie for a week. Under reduced motion it collapses and opens at once.
 `,
     `h('div', { className: 'h-80 transform-gpu overflow-hidden' },
       h(P.SidebarProvider, { className: 'h-full min-h-0' },
@@ -573,6 +573,7 @@ one.
   \`disabled\`), \`DropdownMenuSeparator\`.
 - Arrow keys move between the items, Enter runs one, Escape closes the menu and gives the
   focus back to the trigger.
+- It fades and zooms in; under reduced motion it only fades.
 - In the app, the user signed in opens one at the foot of the navigation
   (\`AppLayoutNavUser\`).
 `,
