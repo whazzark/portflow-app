@@ -56,15 +56,8 @@ function ShownToast({ label, kind, message, options, className, onSurface }: Sho
     SHOW[kind](message, { ...options, id: toasterId, toasterId, duration: Infinity })
   }, [kind, message, options, toasterId])
 
-  // When the focus leaves a list, Sonner gives it back to where it came from: from one
-  // toaster to the next, Tab would come back to the toast before. The page keeps the list
-  // from noting where the focus came from, so that Tab walks through every toast; the
-  // `OnThePage` story keeps Sonner's behaviour.
   const page = (
-    <div
-      className={cn('relative transform-gpu', className)}
-      onFocusCapture={(event) => event.stopPropagation()}
-    >
+    <div className={cn('relative transform-gpu', className)}>
       <Toaster
         id={toasterId}
         position="top-left"
