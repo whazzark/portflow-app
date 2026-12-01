@@ -154,17 +154,17 @@ test('a hovered input darkens its border, unless it is read-only', () => {
 
 // An invalid input keeps its danger border and draws no ring at rest. On focus it draws
 // the ordinary ring, in `ring`, over its danger border: focus reads the same everywhere.
-// The ring is 2px: with the 1px border in `ring`, the focus reads 3px wide.
+// The ring takes the width of the token (`ring-focus`), never a raw width of its own.
 test('an invalid input draws the ordinary focus ring over its danger border', () => {
   render(<Input aria-label="Gross weight" aria-invalid />)
 
   const input = screen.getByRole('textbox', { name: 'Gross weight' })
   expect(input).toHaveClass(
     'aria-invalid:border-destructive',
-    'focus-visible:ring-2',
+    'focus-visible:ring-focus',
     'focus-visible:ring-ring',
   )
-  expect(input).not.toHaveClass('focus-visible:ring-3')
+  expect(input.className).not.toMatch(/(^|[\s:])ring-\d/)
   expect(input.className).not.toMatch(/(^|\s)[^\s]*:ring-destructive(\s|$)/)
   expect(input.className).not.toMatch(/(^|\s)(aria-invalid:)?ring-\d/)
 })
