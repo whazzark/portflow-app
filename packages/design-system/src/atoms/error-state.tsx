@@ -22,7 +22,7 @@ type ErrorStateTitleIds = Readonly<{
 
 const ErrorStateTitleContext = createContext<ErrorStateTitleIds | null>(null)
 
-const errorStateVariants = cva('flex w-full flex-col items-start gap-2 p-4 sm:p-6', {
+const errorStateVariants = cva('flex w-full flex-col items-center gap-2 p-4 text-center sm:p-6', {
   variants: {
     variant: {
       // On the page: a box bordered in danger.
@@ -120,5 +120,5 @@ export function ErrorStateMessage({ className, ...props }: ComponentProps<'p'>) 
 
 /** The way out of the error: usually a button that tries again. */
 export function ErrorStateActions({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('mt-2 flex flex-wrap gap-2', className)} {...props} />
+  return <div className={cn('mt-2 flex flex-wrap justify-center gap-2', className)} {...props} />
 }
