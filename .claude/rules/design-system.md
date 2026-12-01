@@ -49,8 +49,8 @@ scripts/claude-design/   what the sync with Claude Design builds and publishes
   (`"./molecules/form/*": null`).
 - A component file (`.tsx`) exports only components, a family of them at most, and their
   props types. A hook, a context, a constant or a function goes in a file of its own: the
-  variants of an atom in `<name>-variants.ts` (`atoms/button-variants`), the `cva` its
-  component reads. Checked by Oxlint (`react/only-export-components`), which also keeps the
+  variants another file needs in `<name>-variants.ts` (`atoms/button-variants`); variants
+  only their component reads stay in its file, not exported (`atoms/badge`). Checked by Oxlint (`react/only-export-components`), which also keeps the
   Fast Refresh of Storybook working.
 - One hook per file, named after it: `molecules/form/use-control-state.ts` exports
   `useControlState`. The functions it alone uses stay in its file. The one exception is a
@@ -303,8 +303,8 @@ also expands it while the focus is in it, so that no toast leaves under the focu
    semantic type, radius and shadow utilities (`text-label`, `rounded-control`,
    `shadow-control`) in place of the raw scale, no arbitrary value where a token
    exists, `type` and function declarations (Oxlint), no `"use client"`. What the file
-   exports besides its components (its `cva` variants, a context and its hook) moves to a
-   file of its own (Structure). A hook it writes is named after the hook: the
+   exports besides its components stops being exported when no other file needs it (its
+   `cva` variants, most often), or moves to a file of its own (Structure). A hook it writes is named after the hook: the
    `use-mobile.ts` of the CLI is `lib/hooks/use-is-mobile.ts` here.
 5. Its tests, its stories, and its entry for Claude Design (below).
 
