@@ -231,3 +231,21 @@ test('an alert dialog opens in the container it is given', () => {
   expect(container).toContainElement(screen.getByRole('alertdialog', { name: 'Delete the draft?' }))
   container.remove()
 })
+
+test('an alert dialog that scrolls draws the focus ring of every control inside its box', async () => {
+  render(<DeleteDraftDialog />)
+
+  const dialog = await openDialog()
+  // When it scrolls, the browser makes it a tab stop: its ring is the one of every control,
+  // inside its box, on keyboard focus only. `outline-hidden`: a transparent outline, which
+  // forced colours paint where they drop the ring, drawn inside as the ring.
+  expect(dialog).toHaveClass(
+    'outline-none',
+    'focus-visible:ring-focus',
+    'focus-visible:ring-ring',
+    'focus-visible:ring-inset',
+    'focus-visible:outline-hidden',
+    'forced-colors:focus-visible:-outline-offset-2',
+  )
+  expect(dialog.className).not.toMatch(/(^|[\s:])ring-\d/)
+})
