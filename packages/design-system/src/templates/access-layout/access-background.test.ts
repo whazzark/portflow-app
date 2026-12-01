@@ -42,3 +42,21 @@ test('the two themes use two different logo files', () => {
 
   expect(new Set(files).size).toBe(THEMES.length)
 })
+
+test.each(THEMES)(
+  'the %s theme sets the logo of the app layout, a webp beside tokens.css',
+  (theme) => {
+    const url = /--app-logo-image:[^;]*url\('\.\/([\w-]+\.webp)'\)/.exec(block(theme))
+
+    expect(url, 'url() of a webp beside tokens.css').not.toBeNull()
+    expect(existsSync(new URL(`../../styles/${url?.[1]}`, import.meta.url))).toBe(true)
+  },
+)
+
+test('the two themes use two different app logo files', () => {
+  const files = THEMES.map(
+    (theme) => /--app-logo-image:[^;]*url\('\.\/([\w-]+\.webp)'\)/.exec(block(theme))?.[1],
+  )
+
+  expect(new Set(files).size).toBe(THEMES.length)
+})

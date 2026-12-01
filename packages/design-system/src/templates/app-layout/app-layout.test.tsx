@@ -126,8 +126,8 @@ function GroupedApp({ onLogOut }: GroupedAppProps) {
     <AppLayout>
       <AppLayoutNav aria-label="Sections">
         <AppLayoutNavHeader>
-          <AppLayoutNavLogo data-testid="logo">P</AppLayoutNavLogo>
-          <AppLayoutNavTitle>Portflow</AppLayoutNavTitle>
+          <AppLayoutNavLogo data-testid="logo" />
+          <AppLayoutNavTitle>Port office</AppLayoutNavTitle>
         </AppLayoutNavHeader>
         <AppLayoutNavContent>
           <AppLayoutNavGroup label="Operations">
@@ -197,10 +197,46 @@ test('the logo of the app layout comes first in the navigation, before its title
   render(<GroupedApp />)
 
   const logo = screen.getByTestId('logo')
-  const title = screen.getByText('Portflow')
+  const title = screen.getByText('Port office')
   expect(screen.getByRole('navigation', { name: 'Sections' })).toContainElement(logo)
-  expect(logo).toHaveAttribute('aria-hidden', 'true')
   expect(logo.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+test('the logo of the app layout is one image named Portflow, read once, with no heading', () => {
+  stubWindowWidth(1280)
+  render(<GroupedApp />)
+
+  const navigation = screen.getByRole('navigation', { name: 'Sections' })
+  expect(within(navigation).getAllByRole('img', { name: 'Portflow' })).toHaveLength(1)
+  expect(screen.getByRole('img', { name: 'Portflow' })).toBe(screen.getByTestId('logo'))
+  expect(screen.getByTestId('logo')).not.toHaveAttribute('aria-hidden')
+  expect(screen.getByTestId('logo')).toBeEmptyDOMElement()
+  expect(screen.queryByRole('heading', { name: 'Portflow' })).toBeNull()
+  expect(within(navigation).queryAllByRole('heading')).toHaveLength(0)
+})
+
+test('the logo of the app layout follows the theme: its picture is the token', () => {
+  stubWindowWidth(1280)
+  render(<GroupedApp />)
+
+  expect(screen.getByTestId('logo').className).toContain('bg-(image:--app-logo-image)')
+})
+
+test('collapsed, the logo of the app layout stays a square at the height of a control, named once', async () => {
+  stubWindowWidth(1280)
+  render(<GroupedApp />)
+  await userEvent.keyboard('{Control>}b{/Control}')
+  expect(navigationColumn()).toHaveAttribute('data-state', 'collapsed')
+
+  const logo = screen.getByRole('img', { name: 'Portflow' })
+  expect(screen.getAllByRole('img', { name: 'Portflow' })).toHaveLength(1)
+  expect(logo).toBe(screen.getByTestId('logo'))
+  expect(logo.className).toContain('size-control')
+  expect(logo.className).toContain('shrink-0')
+  expect(logo.className).not.toContain('sr-only')
+  expect(screen.getByText('Port office').className).toContain(
+    'group-data-[collapsible=icon]:sr-only',
+  )
 })
 
 test('the footer of the app layout shows the user signed in, by name and role', () => {
