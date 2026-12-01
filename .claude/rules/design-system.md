@@ -181,8 +181,9 @@ own header and cells with the atoms. Parts: `table.Header`, `table.Body`, `table
 `cell.SelectRowCheckbox`, `cell.ExpandButton`. One column sorts at a time, up first, and a
 click never unsorts it; the sort is local, or controlled by the screen (`state.sorting`,
 `onSortingChange`, kept in the URL), and `manualSorting` when the API sorts. The rows can
-all open on a detail (`getRowCanExpand`, which the screen may narrow); expanded and
-selected rows are local unless the screen controls them.
+all open on a detail (`getRowCanExpand`, which the screen may narrow), which stays open
+when the API returns the rows again; expanded and selected rows are local unless the
+screen controls them.
 
 **Toasts.** The `Toaster` turns on Sonner's rich colours and binds them to the tokens:
 a success, an error, a warning and an information are filled with `success`, `danger`,
