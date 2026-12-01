@@ -16,7 +16,7 @@ export function FieldError({ className, ...props }: FieldErrorProps) {
     <p
       id={error}
       aria-live="polite"
-      className={cn('text-sm text-danger empty:hidden', className)}
+      className={cn('text-body text-danger empty:hidden', className)}
       {...props}
     >
       {message}
