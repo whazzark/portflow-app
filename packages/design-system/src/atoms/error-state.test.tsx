@@ -207,3 +207,22 @@ test('the message of an error state keeps a readable line length', () => {
 
   expect(screen.getByText('The service cannot be reached.')).toHaveClass('max-w-prose')
 })
+
+test('an error state centres its title, message and actions, as an empty state does', () => {
+  render(
+    <ErrorState>
+      <ErrorStateTitle>The vessels cannot be read</ErrorStateTitle>
+      <ErrorStateMessage>The service cannot be reached.</ErrorStateMessage>
+      <ErrorStateActions>
+        <Button>Try again</Button>
+      </ErrorStateActions>
+    </ErrorState>,
+  )
+
+  const alert = screen.getByRole('alert', { name: 'The vessels cannot be read' })
+  const actions = screen.getByRole('button', { name: 'Try again' }).parentElement
+
+  expect(alert).toHaveClass('items-center', 'text-center')
+  expect(alert).not.toHaveClass('items-start')
+  expect(actions).toHaveClass('justify-center')
+})
