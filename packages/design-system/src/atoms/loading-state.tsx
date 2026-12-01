@@ -16,13 +16,25 @@ export function LoadingStateLabel({ className, ...props }: ComponentProps<'p'>) 
   return <p className={cn('text-body text-text-muted', className)} {...props} />
 }
 
-/** Grey lines standing for the content that loads; hidden from assistive technologies. */
-export function LoadingStatePlaceholder({ className, ...props }: ComponentProps<'div'>) {
+/**
+ * Grey shapes standing for the content that loads; hidden from assistive technologies.
+ * Give it `Skeleton` shapes like the content it stands for (rows of a table, a form),
+ * so that the page moves less when the content comes; with none, three lines.
+ */
+export function LoadingStatePlaceholder({
+  className,
+  children,
+  ...props
+}: ComponentProps<'div'>) {
   return (
     <div aria-hidden className={cn('flex flex-col gap-2', className)} {...props}>
-      <Skeleton className="h-control w-full" />
-      <Skeleton className="h-control w-full" />
-      <Skeleton className="h-control w-2/3" />
+      {children ?? (
+        <>
+          <Skeleton className="h-control w-full" />
+          <Skeleton className="h-control w-full" />
+          <Skeleton className="h-control w-2/3" />
+        </>
+      )}
     </div>
   )
 }
