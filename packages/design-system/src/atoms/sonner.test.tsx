@@ -208,3 +208,16 @@ test('the spinner of a loading toast stands still under reduced motion', async (
   const item = (await screen.findByText('Exporting the weighings')).closest('[data-sonner-toast]')
   expect(item?.querySelector('[data-icon] svg')).toHaveClass('motion-reduce:animate-none')
 })
+
+test('the list of toasts does not move under reduced motion', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    toast('Hold sealed')
+  })
+
+  // Sonner stops the motion of its toasts under reduced motion, not that of its list.
+  expect((await screen.findByText('Hold sealed')).closest('[data-sonner-toaster]')).toHaveClass(
+    'motion-reduce:transition-none!',
+  )
+})
