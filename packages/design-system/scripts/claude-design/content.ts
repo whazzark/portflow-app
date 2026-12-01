@@ -243,8 +243,9 @@ The layout of fields, from shadcn/ui. A screen does not wire it to a value by ha
   once its \`FieldGroup\` is \`md\` wide. \`data-disabled="true"\` dims its label to
   \`text-muted\`, a colour and not an opacity: the control dims itself.
 - \`FieldContent\` holds a title (\`FieldTitle\`, or a \`FieldLabel\`) and a description
-  beside a checkbox. A \`FieldLabel\` that wraps a whole \`Field\` draws a choice card
-  whose border takes \`primary\` once checked, at half its strength when disabled.
+  beside a checkbox or a radio. A \`FieldLabel\` that wraps a whole \`Field\` draws a
+  choice card whose border takes \`primary\` once checked, at half its strength when
+  disabled.
 - \`FieldDescription\` says what a field asks for, in \`text-body\` and \`text-muted\`.
 - \`FieldError\` is the error of shadcn/ui, in words, in \`text-body\` and \`danger\`: its
   children, or its \`errors\` (each message once, a list when several). It is an alert,
@@ -329,8 +330,7 @@ its \`Label\` (or a \`FieldLabel\` that wraps a \`Field\`, for a choice in a car
 - \`disabled\` on the group or on one item dims it and takes it out of the tab order;
   \`aria-invalid\` on the group draws each circle in \`danger\`.
 - In a form, \`field.RadioGroup\` with \`field.Radio\` or \`field.RadioCard\` (each around
-  a \`field.RadioItem\`) binds it to
-  a field.
+  a \`field.RadioItem\`) binds it to a field.
 `,
     `h(P.RadioGroup, { 'aria-label': 'Discharge', defaultValue: 'conveyor' },
       h(P.Label, null, h(P.RadioGroupItem, { value: 'grab' }), 'Grab'),
