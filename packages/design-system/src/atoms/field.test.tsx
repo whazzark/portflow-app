@@ -4,15 +4,18 @@ import { expect, test } from 'vitest'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@portflow/design-system/atoms/field'
 import { Input } from '@portflow/design-system/atoms/input'
 
-test('a field groups its label, its control and its error, 8px apart', () => {
+test('a field holds its label, its control and its error, 8px apart, with no role of its own', () => {
   render(
-    <Field>
+    <Field data-testid="field">
       <FieldLabel htmlFor="truck">Truck</FieldLabel>
       <Input id="truck" />
     </Field>,
   )
 
-  const field = screen.getByRole('group')
+  // One control needs no group around it: a group with no name is noise to a screen
+  // reader, and a set of controls takes a fieldset.
+  const field = screen.getByTestId('field')
+  expect(field).not.toHaveAttribute('role')
   expect(field).toHaveAttribute('data-slot', 'field')
   expect(field).toHaveClass('flex', 'flex-col', 'gap-2')
   expect(screen.getByRole('textbox', { name: 'Truck' })).toBeInTheDocument()
