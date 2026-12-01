@@ -47,6 +47,9 @@ const PAIRS: [string, string, number][] = [
   ['border-strong', 'surface-muted', NON_TEXT],
   // The bar that marks its current link: primary on the secondary fill of that link.
   ['primary', 'secondary', NON_TEXT],
+  // The focus ring of a link of the navigation on its secondary fill: the current link, a
+  // hovered one, and the button of the user while its menu is open.
+  ['ring', 'secondary', NON_TEXT],
   // The border of an invalid control and of an error state, and the error text under a
   // field of a form.
   ['danger', 'background', TEXT],
