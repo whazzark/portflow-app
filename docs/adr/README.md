@@ -39,6 +39,7 @@ decision, they draft a new ADR and stop for the human.
 | 0020 | Zod at the edge of the web app |
 | 0021 | Forms with TanStack Form and Zod, outcomes in toasts |
 | 0022 | One density and two themes |
+| 0023 | Data tables with TanStack Table |
 
 Domain decisions taken in the previous repository (immutable report snapshots,
 activity log scope, rotation corrections, capacity compliance, and others) are not
