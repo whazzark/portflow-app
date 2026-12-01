@@ -3,7 +3,7 @@ import { type ComponentProps, createContext, use, useId, useState } from 'react'
 import { Field as FieldAtom } from '@portflow/design-system/atoms/field'
 
 /** The ids that tie the label, the input, the description and the error of one field together. */
-type FieldIds = { input: string; description: string; error: string }
+type FieldIds = { input: string; label: string; description: string; error: string }
 
 const FieldIdsContext = createContext<FieldIds | null>(null)
 
@@ -53,7 +53,12 @@ export function Field({ disabled = false, ...props }: FieldProps) {
 
   return (
     <FieldIdsContext
-      value={{ input: `${id}-input`, description: `${id}-description`, error: `${id}-error` }}
+      value={{
+        input: `${id}-input`,
+        label: `${id}-label`,
+        description: `${id}-description`,
+        error: `${id}-error`,
+      }}
     >
       <FieldDisabledContext value={disabled}>
         <FieldDescriptionContext value={{ shown: descriptionShown, setShown: setDescriptionShown }}>
