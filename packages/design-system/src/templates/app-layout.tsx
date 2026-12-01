@@ -1,7 +1,22 @@
+import { ChevronsUpDownIcon } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import { useId } from 'react'
-import type { ComponentProps, MouseEvent } from 'react'
+import type { ComponentProps, MouseEvent, ReactNode } from 'react'
 
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@portflow/design-system/atoms/breadcrumb'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@portflow/design-system/atoms/dropdown-menu'
 import {
   Sidebar,
   SidebarContent,
@@ -138,11 +153,13 @@ export function AppLayoutNavFooter(props: ComponentProps<'div'>) {
   return <SidebarFooter {...props} />
 }
 
-type AppLayoutNavUserProps = ComponentProps<'div'> & {
+type AppLayoutNavUserProps = Omit<ComponentProps<'button'>, 'children'> & {
   /** The name of the user signed in. */
   name: string
   /** A second line: the role of the user, or their email address. */
   detail?: string
+  /** The items of their menu, `AppLayoutNavUserItem`s: Log out, for one. */
+  children: ReactNode
 }
 
 /** The initials of a name: the first letter of its first two words. */
@@ -157,26 +174,61 @@ function initialsOf(name: string): string {
 }
 
 /**
- * The user signed in, in `AppLayoutNavFooter`: their initials in a circle, then their name
- * and a second line. Collapsed, only the circle shows; the name is still read.
+ * The user signed in, in `AppLayoutNavFooter`: a button with their initials in a circle,
+ * then their name and a second line, that opens their menu. The menu opens beside the
+ * column on a computer, above the button on a phone. Collapsed, only the circle shows; the
+ * name still names the button.
  */
-export function AppLayoutNavUser({ name, detail, className, ...props }: AppLayoutNavUserProps) {
+export function AppLayoutNavUser({
+  name,
+  detail,
+  children,
+  className,
+  ...props
+}: AppLayoutNavUserProps) {
+  const { isMobile } = useSidebar()
+
   return (
-    <div className={cn('flex min-w-0 items-center gap-2', className)} {...props}>
-      <span
-        aria-hidden
-        className="flex size-control shrink-0 items-center justify-center rounded-pill bg-secondary text-label text-secondary-foreground"
-      >
-        {initialsOf(name)}
-      </span>
-      <span className="flex min-w-0 flex-col group-data-[collapsible=icon]:sr-only">
-        <span className="truncate text-label">{name}</span>
-        {detail === undefined ? null : (
-          <span className="truncate text-caption text-text-muted">{detail}</span>
-        )}
-      </span>
-    </div>
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuButton
+              size="lg"
+              className={cn('data-[state=open]:bg-sidebar-accent', className)}
+              {...props}
+            >
+              <span
+                aria-hidden
+                className="flex size-control shrink-0 items-center justify-center rounded-pill bg-secondary text-label text-secondary-foreground"
+              >
+                {initialsOf(name)}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-label">{name}</span>
+                {detail === undefined ? null : (
+                  <span className="truncate text-caption text-text-muted">{detail}</span>
+                )}
+              </span>
+              <ChevronsUpDownIcon aria-hidden className="ml-auto" />
+            </SidebarMenuButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side={isMobile ? 'top' : 'right'}
+            align="end"
+            className="min-w-(--radix-dropdown-menu-trigger-width)"
+          >
+            {children}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
   )
+}
+
+/** An item of the menu of the user: an icon, then its name. */
+export function AppLayoutNavUserItem(props: ComponentProps<typeof DropdownMenuItem>) {
+  return <DropdownMenuItem {...props} />
 }
 
 export function AppLayoutNavItem({ className, ...props }: ComponentProps<'li'>) {
@@ -224,26 +276,59 @@ export function AppLayoutNavLink({
 
 /**
  * The button that opens and closes the navigation: the sheet on a phone, the column on a
- * computer. Put it in `AppLayoutHeader`, before the title; `label` is its accessible name.
+ * computer. Put it in `AppLayoutHeader`, before the breadcrumb; `label` is its accessible name.
  */
 export function AppLayoutTrigger(props: ComponentProps<typeof SidebarTrigger>) {
   return <SidebarTrigger {...props} />
 }
 
 /**
- * The top of the content: `AppLayoutTrigger`, then the title of the page
- * (`AppLayoutTitle`), on one line.
+ * The top of the content: `AppLayoutTrigger`, then the breadcrumb (`AppLayoutBreadcrumb`),
+ * on one line.
  */
 export function AppLayoutHeader({ className, ...props }: ComponentProps<'header'>) {
   return <header className={cn('flex min-w-0 items-center gap-2', className)} {...props} />
 }
 
-/** The title of the page, its `h1`, beside the trigger. */
-export function AppLayoutTitle({ className, children, ...props }: ComponentProps<'h1'>) {
+/**
+ * The path to the page shown, its title: `AppLayoutBreadcrumbLink`s to the pages above,
+ * then `AppLayoutBreadcrumbPage`. A navigation named "Breadcrumb".
+ */
+export function AppLayoutBreadcrumb({ children, ...props }: ComponentProps<'nav'>) {
   return (
-    <h1 className={cn('min-w-0 truncate text-page-title', className)} {...props}>
-      {children}
-    </h1>
+    <Breadcrumb className="min-w-0" {...props}>
+      <BreadcrumbList>{children}</BreadcrumbList>
+    </Breadcrumb>
+  )
+}
+
+type AppLayoutBreadcrumbLinkProps = ComponentProps<'a'> & {
+  /** Renders the child, the link of the router, in place of an `a`. */
+  asChild?: boolean
+}
+
+/** A page above the page shown, followed by its separator. */
+export function AppLayoutBreadcrumbLink(props: AppLayoutBreadcrumbLinkProps) {
+  return (
+    <>
+      <BreadcrumbItem>
+        <BreadcrumbLink {...props} />
+      </BreadcrumbItem>
+      <BreadcrumbSeparator />
+    </>
+  )
+}
+
+/** The page shown, the last of the path: the `h1` of the page, `aria-current="page"`. */
+export function AppLayoutBreadcrumbPage({ className, children, ...props }: ComponentProps<'h1'>) {
+  return (
+    <BreadcrumbItem>
+      <BreadcrumbPage asChild>
+        <h1 className={cn('text-label', className)} {...props}>
+          {children}
+        </h1>
+      </BreadcrumbPage>
+    </BreadcrumbItem>
   )
 }
 
