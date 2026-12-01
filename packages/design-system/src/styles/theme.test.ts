@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -127,6 +127,20 @@ describe('the width of the focus ring', () => {
     )
     expect(declarations).toMatch(/box-shadow:/)
     expect(block(':root', true).get('focus-ring-width')).toBeDefined()
+  })
+
+  test('no component of the package writes a raw ring width', () => {
+    const SOURCE = new URL('../', import.meta.url)
+    const RAW_WIDTH = /(?:^|[\s'"`:])ring-(?:\d+|\[[^\]]*\])!?(?=[\s'"`]|$)/
+    const refused = readdirSync(SOURCE, { recursive: true, encoding: 'utf8' })
+      .filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))
+      .flatMap((path) =>
+        readFileSync(new URL(path, SOURCE), 'utf8')
+          .split('\n')
+          .flatMap((line, index) => (RAW_WIDTH.test(line) ? [`${path}:${index + 1}`] : [])),
+      )
+
+    expect(refused).toEqual([])
   })
 })
 
