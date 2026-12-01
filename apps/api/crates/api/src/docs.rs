@@ -21,7 +21,7 @@ pub fn routes() -> Router<AppState> {
     swagger_ui.layer(middleware::map_response(unknown_file_as_problem))
 }
 
-/// Swagger UI answers a file it does not have with an empty 404: make it a problem,
+/// Swagger UI returns an empty 404 for a file it does not have: make it a problem,
 /// like every other error of the API (ADR 0015).
 async fn unknown_file_as_problem(response: Response) -> Response {
     if response.status() == StatusCode::NOT_FOUND {

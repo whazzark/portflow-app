@@ -40,6 +40,13 @@ The crates, their dependency direction and the bounded contexts are in
 - Prefer explicit code over clever code. Name types with the words of `CONTEXT.md`.
 - Errors: `thiserror` enums per context; map them to HTTP in `api/<context>/error_mapping.rs`.
 
+## Words
+
+- What the API sends back is a _response_: say `response`, `responds`, `returns`, never
+  `answer`, in identifiers, comments, test names, messages of assertions and these rules.
+  What PostgreSQL does is not concerned, nor the texts of the contract, which change only
+  through a change of the contract. Checked in review.
+
 ## Contract
 
 - The OpenAPI document is generated from the code into `packages/contracts/openapi.json`
@@ -52,11 +59,11 @@ The crates, their dependency direction and the bounded contexts are in
   and never with another body. A new error gets a new value of `ProblemCode`; a value
   is never renamed or removed in one issue.
 - Each operation declares, in its `#[utoipa::path]`: its success response with its
-  schema (204 is the only success without one), every error it can answer with
+  schema (204 is the only success without one), every error it can return, with
   `body = Problem, content_type = PROBLEM_CONTENT_TYPE`, and always the 500. Each
-  error carries the problem it really answers as its example, built from the code and
+  error carries the problem it really returns as its example, built from the code and
   never typed by hand: `example = json!(Problem::database_unavailable())`.
-- A request body whose fields are refused is answered with
+- A request body whose fields are refused gets the response
   `Problem::validation_failed(errors)` (422, `VALIDATION_FAILED`): one
   `FieldError::new(pointer, code)` per refused field, `pointer` a JSON Pointer into the
   request body (`/tonnage`), `code` a value of `FieldErrorCode` (ADR 0021). The codes
@@ -104,7 +111,7 @@ Who writes at each level:
 | Level | Means | Written by |
 |---|---|---|
 | `error` | Someone must look: an unexpected technical error | The place where the error stops, once (see below) |
-| `warn` | Abnormal, but absorbed: the user got an answer | The edges only: an adapter of `infrastructure` (a retry, a call slower than a threshold, a fallback), an extractor or a middleware of `api` |
+| `warn` | Abnormal, but absorbed: the user got a response | The edges only: an adapter of `infrastructure` (a retry, a call slower than a threshold, a fallback), an extractor or a middleware of `api` |
 | `info` | What happened, one line per unit of work | The frame only: the request line (`api::logging`) and the life of the binary (`main.rs`). Never a feature |
 | `debug` | Diagnosis, off by default | Anyone in `api` and `infrastructure` |
 
@@ -150,7 +157,7 @@ pnpm --filter @portflow/api start          # serve the API on API_ADDRESS
 
 Plain `cargo` commands work too, from `apps/api/`. `DATABASE_URL` and `API_ADDRESS` come
 from the environment or from `.env` (copy `.env.example`). The API does not apply the
-migrations when it starts: run `migrate` first. `GET /api/health` answers whether the
+migrations when it starts: run `migrate` first. `GET /api/health` tells whether the
 API and its database are up: 200, or a 503 problem when the database is down.
 
 To browse and try the API from a browser, start it and open `/api/docs` on
@@ -160,7 +167,7 @@ Swagger UI, served by the API from the same document as
 authentication: the contract is public, the endpoints are protected by their own
 authentication (decided in #22). The routes of the page are not operations of the
 document; their errors are problems all the same, and `support::call` accepts their
-answers.
+responses.
 
 The logs go to the standard output. `LOG_FORMAT` chooses how they are written:
 `pretty`, one readable line per event, which `.env.example` sets for local development;

@@ -26,7 +26,7 @@ const REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 /// 1. the identifier a client may have sent is dropped: it is not trusted, and would
 ///    let the client write what it wants in the logs;
 /// 2. the server gives the request its identifier, a random UUID;
-/// 3. the request is logged when its response is ready, whatever answered it: a
+/// 3. the request is logged when its response is ready, whatever produced it: a
 ///    handler, an unknown route, or a handler that panicked;
 /// 4. the identifier is copied to the response.
 pub fn log_requests(routes: Router) -> Router {
@@ -74,7 +74,7 @@ fn request_span(request: &Request) -> Span {
 }
 
 /// The one line of a request. A server error is logged as an error, anything else as
-/// information: a client error is an expected answer.
+/// information: a client error is an expected response.
 fn log_response(response: &Response, duration: Duration, _span: &Span) {
     let status = response.status().as_u16();
     let duration_ms = u64::try_from(duration.as_millis()).unwrap_or(u64::MAX);
