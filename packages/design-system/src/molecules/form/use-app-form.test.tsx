@@ -649,7 +649,7 @@ test('a select composed only of the parts of the field shows its groups and its 
   await user.keyboard('{Enter}')
   expect(screen.getByRole('group', { name: 'Quays' })).toBeInTheDocument()
   expect(screen.getByRole('option', { name: 'Anchorage' })).toBeInTheDocument()
-  await user.keyboard('{ArrowUp}{Enter}')
+  await user.keyboard('{End}{Enter}')
   expect(berth).toHaveTextContent('Anchorage')
 })
 
