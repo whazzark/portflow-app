@@ -1,101 +1,86 @@
 /*
  * The tokens of the Portflow design system: the only source of visual values (ADR 0012).
- * Every value here is a proposal: the palette, the typeface and the look of the three
- * themes are the human's decision.
+ * The colours are the Steel palette chosen in issue #82: cool blue-grey neutrals, a deep
+ * marine blue for actions, and clear state colours. The other values are a proposal
+ * awaiting the human's decision.
  *
  * Themes are sets of colour values, chosen by `data-theme` on any element (usually
- * `<html>`): light (the default), dark, and contrast, for field screens in sunlight.
- * Densities are sets of size values, chosen by `data-density`: office (dense tables,
- * keyboard; the default with a fine pointer) and field (touch targets of at least 44px;
- * the default with a coarse pointer).
+ * `<html>`): light (the default) and dark. There is one density, for a computer with a
+ * mouse and a keyboard (ADR 0022). A user who needs more contrast uses the high contrast
+ * of the operating system: forced colours, which the components honour. No token reacts
+ * to `prefers-contrast`: the contrast the user chose in the system is the one shown.
  */
 
 :root,
 [data-theme='light'] {
-  --background: #ffffff;
+  /* The controls and scrollbars the browser draws follow the theme. */
+  color-scheme: light;
+  --background: #f4f9fc;
   --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --border: #e2e8f0;
-  --border-strong: #64748b;
-  --ring: #1d4ed8;
-  --primary: #1d4ed8;
+  --surface-muted: #e8eff4;
+  --text: #18242d;
+  --text-muted: #505d68;
+  --border: #d3dbe2;
+  --border-strong: #6d7b84;
+  --ring: #295489;
+  --primary: #295489;
   --primary-text: #ffffff;
-  --secondary: #e2e8f0;
-  --secondary-text: #0f172a;
-  --danger: #b91c1c;
+  --secondary: #dfe8f1;
+  --secondary-text: #18242d;
+  --danger: #b6433c;
   --danger-text: #ffffff;
-  --success: #15803d;
+  --success: #32844a;
   --success-text: #ffffff;
-  --warning: #b45309;
+  --warning: #a3680b;
   --warning-text: #ffffff;
-  --overlay: #0f172a99;
+  --info: #1b7b92;
+  --info-text: #ffffff;
+  /* The fill of a skeleton (issue #50): the value of the border, tuned apart. */
+  --skeleton: #d3dbe2;
+  --overlay: #18242d99;
+  /* The colour of the shadows. The dark theme darkens it: this one would not show there. */
+  --shadow-color: rgb(0 0 0 / 0.1);
 }
 
 [data-theme='dark'] {
-  --background: #020617;
-  --surface: #0f172a;
-  --surface-muted: #1e293b;
-  --text: #f8fafc;
-  --text-muted: #94a3b8;
-  --border: #334155;
-  --border-strong: #94a3b8;
-  --ring: #60a5fa;
-  --primary: #60a5fa;
-  --primary-text: #020617;
-  --secondary: #334155;
-  --secondary-text: #f8fafc;
-  --danger: #f87171;
-  --danger-text: #020617;
-  --success: #4ade80;
-  --success-text: #020617;
-  --warning: #fbbf24;
-  --warning-text: #020617;
-  --overlay: #000000b3;
+  color-scheme: dark;
+  --background: #10151a;
+  --surface: #181e23;
+  --surface-muted: #1f262d;
+  --text: #e2e8ee;
+  --text-muted: #9fabb5;
+  --border: #2b333b;
+  --border-strong: #67757e;
+  --ring: #7196bf;
+  --primary: #7196bf;
+  --primary-text: #10151a;
+  --secondary: #374149;
+  --secondary-text: #e2e8ee;
+  --danger: #c77972;
+  --danger-text: #10151a;
+  --success: #639a72;
+  --success-text: #10151a;
+  --warning: #b18f61;
+  --warning-text: #10151a;
+  --info: #6797a4;
+  --info-text: #10151a;
+  /* The fill of a skeleton (issue #50): the value of the border, tuned apart. */
+  --skeleton: #2b333b;
+  --overlay: #10151ab3;
+  --shadow-color: rgb(0 0 0 / 0.5);
 }
 
-/* Sunlight: black on white, strong borders, dark saturated colours. */
-[data-theme='contrast'] {
-  --background: #ffffff;
-  --surface: #ffffff;
-  --surface-muted: #ebebeb;
-  --text: #000000;
-  --text-muted: #1f1f1f;
-  --border: #000000;
-  --border-strong: #000000;
-  --ring: #0033a0;
-  --primary: #0033a0;
-  --primary-text: #ffffff;
-  --secondary: #ffffff;
-  --secondary-text: #000000;
-  --danger: #9b0000;
-  --danger-text: #ffffff;
-  --success: #00561b;
-  --success-text: #ffffff;
-  --warning: #6b3600;
-  --warning-text: #ffffff;
-  --overlay: #000000cc;
-}
-
-:root,
-[data-density='office'] {
+:root {
   --control-height: 2.25rem;
   --control-padding-x: 0.75rem;
   --cell-padding-y: 0.375rem;
-}
-
-/* A touch screen defaults to the field density; a density chosen on the document wins. */
-@media (pointer: coarse) {
-  :root:not([data-density]) {
-    --control-height: 2.75rem;
-    --control-padding-x: 1rem;
-    --cell-padding-y: 0.75rem;
-  }
-}
-
-[data-density='field'] {
-  --control-height: 2.75rem;
-  --control-padding-x: 1rem;
-  --cell-padding-y: 0.75rem;
+  /* The width of every focus ring, whatever the control: one width side by side. */
+  --focus-ring-width: 2px;
+  /* The type that follows the role of the text: body text, the value of a control, a label. */
+  --type-body-size: 0.875rem;
+  --type-body-line-height: 1.25rem;
+  --type-control-size: 0.875rem;
+  --type-control-line-height: 1.25rem;
+  --type-label-size: 0.875rem;
+  --type-label-line-height: 1.25rem;
 }

@@ -1,33 +1,22 @@
-import type { AnyFieldApi } from '@tanstack/react-form'
 import type { ComponentProps } from 'react'
 
 import { Input } from '@portflow/design-system/atoms/input'
+import { cn } from '@portflow/design-system/lib/utils'
 
 import { useFieldContext } from './contexts'
-import { useFieldIds } from './field'
-import { useShownError } from './shown-error'
+import { clearServerError, useControlState } from './control'
 
 type FieldInputProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'onBlur'>
 
-// An error the server set on a field is about the value it was sent: it goes away as
-// soon as the value changes.
-function clearServerError(field: AnyFieldApi) {
-  if (field.state.meta.errorMap.onServer === undefined) {
-    return
-  }
-
-  field.setMeta((meta) => ({ ...meta, errorMap: { ...meta.errorMap, onServer: undefined } }))
-}
-
-// The input atom bound to the field: its value, its focus, and the error it shows.
-function FieldInput({ className, ...props }: FieldInputProps) {
+// The input atom bound to the field: its value, its focus, and the error it shows. A
+// disabled field disables it, whatever its own `disabled`; an enabled field leaves it to
+// its own `disabled`.
+function FieldInput({ className, disabled, ...props }: FieldInputProps) {
   const field = useFieldContext<string>()
-  const ids = useFieldIds()
-  const error = useShownError()
+  const control = useControlState(disabled)
 
   return (
     <Input
-      id={ids.input}
       name={field.name}
       value={field.state.value}
       onBlur={field.handleBlur}
@@ -35,9 +24,8 @@ function FieldInput({ className, ...props }: FieldInputProps) {
         clearServerError(field)
         field.handleChange(event.target.value)
       }}
-      aria-invalid={error !== undefined || undefined}
-      aria-describedby={error === undefined ? undefined : ids.error}
       className={className}
+      {...control}
       {...props}
     />
   )
@@ -49,9 +37,18 @@ export function TextInput(props: FieldInputProps) {
 }
 
 /**
- * An input of a number, with the decimal keyboard on a touch screen. Its value stays
- * the text the user types: the schema of the form reads the number from it.
+ * An input of a number, with the decimal keyboard on a touch screen, its figures in
+ * columns (`tabular-nums`), aligned left as any input. Its value stays the text the user
+ * types: the schema of the form reads the number from it.
  */
-export function NumberInput(props: FieldInputProps) {
-  return <FieldInput type="text" inputMode="decimal" autoComplete="off" {...props} />
+export function NumberInput({ className, ...props }: FieldInputProps) {
+  return (
+    <FieldInput
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      className={cn('tabular-nums', className)}
+      {...props}
+    />
+  )
 }

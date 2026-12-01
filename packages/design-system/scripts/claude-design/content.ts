@@ -13,8 +13,8 @@ export type ComponentCard = {
 export const README = `# Portflow
 
 The design system of Portflow, the bulk discharge management of a port site: one set of
-tokens and components for the office screens (dense tables, keyboard) and the field
-screens (tablets and phones, gloves, sunlight).
+tokens and components for screens used at a computer, indoors, with a mouse and a
+keyboard (dense tables).
 
 This system is generated from the code, \`packages/design-system\` of the repository
 (ADR 0019). It is read-only here: a change is made in the code, then the system is synced
@@ -23,13 +23,14 @@ again. When the two differ, the code is right.
 ## Principles
 
 - **Semantic tokens only.** A component names what a colour is for (\`surface\`,
-  \`text-muted\`, \`primary\`, \`danger\`), never a raw colour, spacing or font size.
-- **Three themes, one set of names.** \`light\` is the default, \`dark\` for dim rooms,
-  \`contrast\` for field screens in sunlight: black on white, strong borders. A theme
-  changes values, never components.
-- **Two densities.** \`office\` (controls 36px high, dense tables) and \`field\` (every
-  control at least 44px high: touch targets with gloves). The field layout always uses
-  the field density; a coarse pointer gets it by default.
+  \`text-muted\`, \`primary\`, \`danger\`), and the role of a type, radius or shadow
+  (\`text-section-title\`, \`rounded-card\`, \`shadow-overlay\`), never a raw colour or a
+  step of a scale. The raw scales stay only until every component has moved.
+- **Two themes, one set of names.** \`light\` is the default, \`dark\` for dim rooms.
+  A theme changes values, never components. A user who needs more contrast uses the
+  high contrast of the operating system: forced colours, which the components honour.
+- **One density.** Every user works at a computer, with a mouse and a keyboard: controls
+  36px high, dense tables.
 - **Every width.** From a phone (below 640px) to a wide screen, with no horizontal scroll
   of the page. Mobile first: the narrow form is the base, wider screens add to it. A
   dense table becomes one card per row on narrow screens.
@@ -41,23 +42,32 @@ again. When the two differ, the code is right.
 
 ## Visual foundations
 
-- **Colour.** Neutral slate surfaces and ink; one blue for primary actions and links;
-  red, green and amber only for danger, success and warning. Every text pair reaches
-  4.5:1 and every control border and focus ring 3:1, in the three themes.
+- **Colour.** The Steel palette: cool blue-grey surfaces and ink with a tint of their
+  own; one deep marine blue for primary actions, links and the focus ring; red, green
+  and ochre only for danger, success and warning; a teal cyan for neutral information,
+  never read as an action. The light theme keeps the state fills clear with white text;
+  the dark theme stays calm, with muted fills and dark text, never neon. Every text pair
+  reaches 4.5:1 and every control border and focus ring 3:1, in both themes.
 - **Type.** The system typeface of the device, no web font to load on a weak network.
-  Body text 16px (14px in dense tables), headings semibold.
-- **Shape.** Small radii (4 to 8px), hairline borders between rows, soft shadows only on
-  what floats (dialogs, menus, toasts).
-- **Spacing.** The 4px scale of Tailwind. Control heights and table row padding come
-  from the density.
+  Seven roles, each with its size, line height and weight: \`page-title\` and
+  \`section-title\` (semibold); \`body\` and \`control\` (regular)
+  and \`label\` (medium), 14px; \`caption\` (regular) and \`badge\` (medium), 12px.
+- **Shape.** Small radii by role (\`item\` 4px, \`control\` and \`overlay\` 6px, \`card\`
+  8px, \`pill\` for badges), hairline borders between rows, soft shadows only on what
+  stands above the page (\`control\`, \`raised\`, \`overlay\`, \`dialog\`), in the
+  shadow colour of the theme: darker in \`dark\`, so that they show on a dark page.
+- **Spacing.** The 4px scale of Tailwind. Control heights and table row padding are
+  tokens.
+- **Focus.** Every control shows the keyboard focus with the same ring: in \`ring\`, at
+  one width for every control, the token \`focus-ring-width\` (the utility
+  \`ring-focus\`), never a width of its own.
 
 ## Layouts
 
 - **Page layout**: one centred column, for technical pages and the states of a route.
-- **Office layout**: a navigation and the content; the navigation is a bar above the
-  content below 1024px, a column on the left from 1024px.
-- **Field layout**: one task per screen, its title on top, its actions pinned at the
-  bottom.
+- **App layout**: the layout of the app once the user is signed in, a navigation and
+  the content; the navigation is a sheet the trigger opens below 768px, a column on the
+  left from 768px that collapses to its icons.
 
 ## Iconography
 
@@ -67,8 +77,8 @@ accessible name.
 
 ## Not synced
 
-- The palette, the typeface and the look of the three themes are a proposal awaiting
-  the decision of the maintainer.
+- The typeface is a proposal awaiting the decision of the maintainer. The palette, Steel,
+  was chosen in issue #82.
 - There is no logo yet: the name is set in plain type.
 `
 
@@ -91,9 +101,13 @@ The action of a screen: it does something, where a link goes somewhere.
 
 - \`variant\`: \`default\` (the main action, one per area), \`secondary\`, \`outline\`, \`ghost\`
   (toolbars, navigation), \`destructive\` (an action that deletes), \`link\`.
-- \`size\`: \`default\` follows the density (36px office, 44px field); \`sm\`, \`lg\` and the
-  \`icon\` sizes are for office screens only.
+- \`size\`: \`default\` is the height of a control (36px), its label 14px; \`icon\` is a
+  square of the same height, named by its \`aria-label\`.
 - \`asChild\` renders the child element (a router link) with the look of a button.
+- On a filled button (\`default\`, \`destructive\`), the focus ring is set apart from the
+  fill by a halo of the page colour.
+- A label longer than its room ends with an ellipsis: wrap such a button in a \`Tooltip\`
+  that gives the whole label.
 - A disabled button says why next to it, and how to unblock it.
 `,
     `h('div', { className: 'flex flex-wrap gap-2' },
@@ -113,8 +127,10 @@ The action of a screen: it does something, where a link goes somewhere.
 A button whose action takes time: a submit button, or an action button bound to the
 pending state of its request.
 
-- \`pending\`: while the action runs, the button is disabled, shows a spinner and says it
-  is busy (\`aria-busy\`), so that the action is never sent twice. It keeps its label.
+- \`pending\`: while the action runs, the button looks disabled, shows a spinner, says it
+  is busy (\`aria-busy\`) and cannot be pressed, so that the action is never sent twice.
+  It keeps its label and the focus: it is \`aria-disabled\`, not \`disabled\`. While it
+  shows the keyboard focus it is not dimmed, so that its focus ring stays opaque.
 - Takes the \`variant\` and the \`size\` of \`Button\`, which it is built on.
 `,
     `h('div', { className: 'flex flex-wrap gap-2' },
@@ -127,65 +143,191 @@ pending state of its request.
     56,
     `# Badge
 
-A short status next to a datum: open, planned, refused.
+A short status next to a datum: active, planned, refused.
 
-- \`variant\`: \`default\`, \`secondary\` (a neutral status), \`destructive\` (a refusal or
-  an error), \`outline\` (a closed or archived item).
+- \`variant\`: \`default\`, \`secondary\` (a neutral status), \`success\` (a state that
+  is fine: available, done), \`warning\` (a state that needs attention: suspended,
+  late), \`info\` (a neutral state under way), \`destructive\` (a refusal or an error),
+  \`outline\` (a closed or archived item).
+- \`success\`, \`warning\` and \`info\` are filled with their state token, the text in its
+  \`-text\` token, as the toasts of the same state.
+- \`text-badge\` and \`rounded-pill\`: 12px, medium.
 - Words, never colour alone: the label says the status.
+- Never a link, never focusable: nothing changes on hover or focus.
 `,
     `h('div', { className: 'flex flex-wrap gap-2' },
-      h(P.Badge, null, 'Open'),
+      h(P.Badge, null, 'Active'),
       h(P.Badge, { variant: 'secondary' }, 'Planned'),
+      h(P.Badge, { variant: 'success' }, 'Available'),
+      h(P.Badge, { variant: 'warning' }, 'Suspended'),
+      h(P.Badge, { variant: 'info' }, 'In progress'),
       h(P.Badge, { variant: 'destructive' }, 'Refused'),
       h(P.Badge, { variant: 'outline' }, 'Closed'))`,
   ),
   card(
     'Input',
     'Forms',
-    96,
+    176,
     `# Input
 
 A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
 
-- Its height follows the density. \`aria-invalid\` shows an error; the message is a text
-  next to it, never the colour alone.
+- Its height is that of a control, its value in \`text-control\`. The placeholder is an
+  example, never the label.
+- In light it is filled with \`surface\`, a white well on the page; in dark, with a
+  30% fill of \`border-strong\`.
+- Hovering an editable input darkens its border; a read-only one keeps its resting
+  border. On focus, its border and the focus ring (\`ring-focus\`) take the \`ring\`
+  colour, at once.
+- \`aria-invalid\` draws its border in \`danger\`; on focus it draws the ordinary
+  \`ring\` over that border. The message is a text next to it, never the colour alone.
+  \`disabled\` dims it and takes it out of the tab order; \`readOnly\` fills it with
+  \`surface-muted\`, so that it does not look editable, and keeps it in the tab order,
+  its value selectable.
 - \`inputMode="decimal"\` for weights, so that a phone opens its number keyboard.
 `,
-    `h('div', { className: 'flex max-w-sm flex-col gap-2' },
-      h(P.Label, { htmlFor: 'vessel' }, 'Vessel'),
-      h(P.Input, { id: 'vessel', placeholder: 'Name of the vessel' }))`,
+    `h('div', { className: 'flex max-w-sm flex-col gap-4' },
+      h('div', { className: 'flex flex-col gap-2' },
+        h(P.Label, { htmlFor: 'vessel' }, 'Vessel'),
+        h(P.Input, { id: 'vessel', placeholder: 'Name of the vessel' })),
+      h('div', { className: 'flex flex-col gap-2' },
+        h(P.Label, { htmlFor: 'weight' }, 'Gross weight (t)'),
+        h(P.Input, { id: 'weight', 'aria-invalid': true, defaultValue: '-3' })))`,
   ),
   card(
     'Label',
     'Forms',
-    56,
+    104,
     `# Label
 
 The name of a control, read by assistive technologies and clickable to focus it.
 
 - Pair it with an \`Input\` or a \`Select\` through \`htmlFor\`; wrap a \`Checkbox\` in it.
+- \`text-label\`, 14/20px medium: a long label wraps, and the checkbox or radio it holds
+  stays on its first line.
+- A label that wraps an enabled \`Checkbox\` shows the pointer: clicking its text toggles
+  the box. Over a disabled one, it shows \`not-allowed\`.
+- Its text takes \`text-muted\` when its control is disabled: by itself when it wraps
+  the control or follows it; a label before its control takes \`data-disabled\`.
+- Stacked labels that wrap a \`Checkbox\` stand at least 12px apart (\`gap-3\`): the 24px
+  circle of WCAG 2.5.8 centred on each 20px row then stays 8px clear of the next one.
 `,
-    `h(P.Label, null, 'Berth')`,
+    `h('div', { className: 'flex max-w-xs flex-col gap-3' },
+      h(P.Label, null, 'Berth'),
+      h(P.Label, null, h(P.Checkbox, null), 'Hatches inspected and signed off by the foreman before the first grab'),
+      h(P.Label, null, h(P.Checkbox, { disabled: true }), 'Closed hold'))`,
+  ),
+  card(
+    'Field',
+    'Forms',
+    420,
+    `# Field
+
+The layout of fields, from shadcn/ui. A screen does not wire it to a value by hand: the
+\`Form\` binds it to the state of each field and gives the same parts
+(\`field.Field\`, \`field.Label\`, \`field.Content\`, \`field.Description\`,
+\`field.Error\`; \`form.FieldSet\`, \`form.Legend\`, \`form.Description\`, \`form.Group\`,
+\`form.Separator\`).
+
+- \`FieldSet\` is a real \`fieldset\`, named by its \`FieldLegend\`: a section title
+  (\`variant="legend"\`, the default) or the type of a label (\`variant="label"\`). Disabled,
+  it disables every control inside; mark each \`Field\` disabled too, so that its label
+  dims (the form does it). Its legend stands 8px above
+  what follows, its parts 16px apart; in a form, \`form.Description\` under the legend
+  describes the set.
+- \`FieldGroup\` stacks fields 16px apart. Between fields, use \`FieldDivider\`: a
+  decorative hairline, and with a short text, line, text, line, 8px apart, on no fill, so
+  that it is right on the page and on a surface; a text too long for its column wraps,
+  centred, and the divider grows with it. \`FieldSeparator\` (shadcn/ui) sets its
+  text on a patch of the page colour, which shows on a surface: do not use it.
+- \`Field\` stacks its label, its control, its description and its error 8px apart.
+  \`orientation="horizontal"\` puts the control beside its label; \`"responsive"\` does
+  once its \`FieldGroup\` is \`md\` wide. \`data-disabled="true"\` dims its label to
+  \`text-muted\`, a colour and not an opacity: the control dims itself.
+- \`FieldContent\` holds a title (\`FieldTitle\`, or a \`FieldLabel\`) and a description
+  beside a checkbox or a radio. A \`FieldLabel\` that wraps a whole \`Field\` draws a
+  choice card: unchecked, the edge of a control (\`input\`), which darkens to \`text\` on
+  hover while its control is enabled; checked, \`primary\`, at half its strength when
+  disabled. The whole card, its control included, shows the pointer.
+- \`FieldDescription\` says what a field asks for, in \`text-body\` and \`text-muted\`.
+- \`FieldError\` is the error of shadcn/ui, in words, in \`text-body\` and \`danger\`: its
+  children, or its \`errors\` (each message once, a list when several). It is an alert,
+  absent while there is no error. Under a control, use \`FieldLiveError\` (with the \`id\`
+  the control names in \`aria-describedby\`), built on it: always there, a polite live
+  region, empty it takes no room but stays in the accessibility tree, so that a screen
+  reader reads it out when it appears; never one alert per field. An invalid field does
+  not turn red as a whole: only its control's border and its error do.
+`,
+    `h(P.FieldSet, { className: 'max-w-sm' },
+      h(P.FieldLegend, null, 'Truck'),
+      h(P.FieldGroup, null,
+        h(P.Field, null,
+          h(P.FieldLabel, { htmlFor: 'field-weight' }, 'Gross weight (t)'),
+          h(P.Input, { id: 'field-weight', defaultValue: 'abc', 'aria-invalid': true, 'aria-describedby': 'field-weight-description field-weight-error' }),
+          h(P.FieldDescription, { id: 'field-weight-description' }, 'The weight the weighbridge shows.'),
+          h(P.FieldLiveError, { id: 'field-weight-error' }, 'Enter a number')),
+        h(P.FieldDivider),
+        h(P.Field, { orientation: 'horizontal' },
+          h(P.Checkbox, { id: 'field-sealed', 'aria-describedby': 'field-sealed-description' }),
+          h(P.FieldContent, null,
+            h(P.FieldLabel, { htmlFor: 'field-sealed' }, 'Hatches sealed'),
+            h(P.FieldDescription, { id: 'field-sealed-description' }, 'Before the first grab.'))),
+        h(P.Field, { 'data-disabled': 'true' },
+          h(P.FieldLabel, { htmlFor: 'field-hold' }, 'Hold'),
+          h(P.Input, { id: 'field-hold', defaultValue: 'Hold 3', disabled: true }),
+          h(P.FieldLiveError, { id: 'field-hold-error' }))))`,
   ),
   card(
     'Checkbox',
     'Forms',
-    104,
+    132,
     `# Checkbox
 
 An option that is on or off, inside its \`Label\` so that the whole label is the target.
 
-- Toggled with Space. For one choice among several, use a \`Select\`.
+- Toggled with Space. For one choice among several, use a \`RadioGroup\` (few choices,
+  all in view) or a \`Select\`.
+- Hovering the box or the text of its label darkens the border of an unchecked box; the
+  focus ring stands 2px off the box, so that it shows on a checked one.
+- \`disabled\` dims it and takes it out of the tab order; \`aria-invalid\` draws its border
+  in \`danger\`, and on focus the ordinary \`ring\`, as an input.
+- \`checked="indeterminate"\`: partly checked, a dash on the fill of a checked box, for a
+  box that selects every row of a table when only some are (\`DataTable\`).
 `,
     `h('div', { className: 'flex flex-col gap-3' },
       h(P.Label, null, h(P.Checkbox, null), 'Night shift'),
       h(P.Label, null, h(P.Checkbox, { defaultChecked: true }), 'Rain stop'),
-      h(P.Label, null, h(P.Checkbox, { disabled: true }), 'Closed hold'))`,
+      h(P.Label, null, h(P.Checkbox, { checked: 'indeterminate' }), 'Every hold'),
+      h(P.Label, null, h(P.Checkbox, { disabled: true }), 'Closed hold'),
+      h(P.Label, null, h(P.Checkbox, { 'aria-invalid': true }), 'Hatches inspected'))`,
+  ),
+  card(
+    'RadioGroup',
+    'Forms',
+    132,
+    `# RadioGroup
+
+One choice among a few, all in view: \`RadioGroup\` and its \`RadioGroupItem\`, each inside
+its \`Label\` (or a \`FieldLabel\` that wraps a \`Field\`, for a choice in a card).
+
+- Named by \`aria-labelledby\` (the label of its field, or a legend). Tab reaches it; the
+  arrows move the choice.
+- A 16px circle with the hit area of the checkbox; the chosen one takes \`primary\`, and
+  its focus ring stands 2px off it. Choices stand 12px apart.
+- \`disabled\` on the group or on one item dims it and takes it out of the tab order;
+  \`aria-invalid\` on the group draws each circle in \`danger\`.
+- In a form, \`field.RadioGroup\` with \`field.Radio\` or \`field.RadioCard\` (each around
+  a \`field.RadioItem\`) binds it to a field.
+`,
+    `h(P.RadioGroup, { 'aria-label': 'Discharge', defaultValue: 'conveyor' },
+      h(P.Label, null, h(P.RadioGroupItem, { value: 'grab' }), 'Grab'),
+      h(P.Label, null, h(P.RadioGroupItem, { value: 'conveyor' }), 'Conveyor'),
+      h(P.Label, null, h(P.RadioGroupItem, { value: 'pump', disabled: true }), 'Pump (unavailable)'))`,
   ),
   card(
     'Select',
     'Forms',
-    96,
+    156,
     `# Select
 
 One choice in a short list, named by a \`Label\`.
@@ -194,11 +336,29 @@ One choice in a short list, named by a \`Label\`.
   (its \`placeholder\`), \`SelectContent\`, \`SelectItem\`.
 - Opened and chosen with the keyboard. A long list that needs a search is another
   component, not this one.
+- The trigger is a control: hovering it darkens its border, its focus ring is drawn in
+  \`ring\`, and its border keeps that colour while its list is open. A value longer than
+  the trigger ends with an ellipsis.
+- Its list fades and zooms in; under reduced motion it only fades.
+- \`disabled\` on \`Select\` dims it and takes it out of the tab order; \`aria-invalid\`
+  on \`SelectTrigger\` draws its border in \`danger\`, and on focus the ordinary \`ring\`,
+  as an input.
+- The list opens 4px below the trigger, above it when there is no room below, as wide as
+  the trigger and edged in \`border-strong\`; a long option wraps.
+- In the list, the highlighted option is filled with \`primary\`, the chosen one carries a
+  check, and a \`disabled\` option is dimmed and skipped by the keyboard.
 `,
     `h('div', { className: 'flex max-w-sm flex-col gap-2' },
       h(P.Label, { htmlFor: 'berth' }, 'Berth'),
       h(P.Select, null,
         h(P.SelectTrigger, { id: 'berth', className: 'w-full' }, h(P.SelectValue, { placeholder: 'Choose a berth' })),
+        h(P.SelectContent, null,
+          h(P.SelectItem, { value: 'north' }, 'North quay'),
+          h(P.SelectItem, { value: 'south' }, 'South quay'),
+          h(P.SelectItem, { value: 'west', disabled: true }, 'West quay (closed)'))),
+      h(P.Label, { htmlFor: 'berth-invalid' }, 'Next berth'),
+      h(P.Select, { defaultValue: 'south' },
+        h(P.SelectTrigger, { id: 'berth-invalid', className: 'w-full', 'aria-invalid': true }, h(P.SelectValue, { placeholder: 'Choose a berth' })),
         h(P.SelectContent, null,
           h(P.SelectItem, { value: 'north' }, 'North quay'),
           h(P.SelectItem, { value: 'south' }, 'South quay'))))`,
@@ -214,21 +374,53 @@ parts, never configured through props.
 
 - \`form.AppForm\` around \`form.Form\`; in it, one \`form.AppField name="..."\` per field,
   whose children assemble \`field.Field\`, \`field.Label\`, \`field.TextInput\` or
-  \`field.NumberInput\` (the decimal keyboard) and \`field.Error\`; then
-  \`form.SubmitButton\`, a \`PendingButton\` while the form is sent.
+  \`field.NumberInput\` (the decimal keyboard, its figures in columns, aligned left) and
+  \`field.Error\`; then
+  \`form.SubmitButton\`, a \`PendingButton\` while the form is sent. The parts sit on
+  the \`Field\` atom: \`form.Form\` stacks its children in a \`FieldGroup\`.
+- A field may take a \`field.Description\` (what it asks for, which its input names as
+  described by, before its error), \`orientation\` on \`field.Field\`, and
+  \`field.Content\` to hold its label and description beside its input. The form is laid
+  out with \`form.FieldSet\` and \`form.Legend\` (a named set of fields; disabled, it
+  disables them), \`form.Description\` under a legend (the set names it as described
+  by), \`form.Group\` and \`form.Separator\` (a \`FieldDivider\`).
+- Choices: \`field.Checkbox\` (a boolean; in a horizontal \`field.Field\`, its label, its
+  description and its error in \`field.Content\`; or in a \`field.CheckboxCard\` with a
+  \`field.Content\` whose \`field.Title\` and \`field.Description\` name it),
+  \`field.Select\` (the value of the option taken, empty while none is) around
+  \`field.SelectTrigger\` with its \`field.SelectValue placeholder\`, then
+  \`field.SelectContent\` and its \`field.SelectItem\` (in \`field.SelectGroup\` with a
+  \`field.SelectLabel\`, apart by \`field.SelectSeparator\`); \`field.RadioGroup\` (the same value; named by the label of its field)
+  with \`field.Radio\` choices (a \`field.RadioItem\` and its \`field.Label\`) or
+  \`field.RadioCard\` choices in cards (a \`field.RadioItem\` and a \`field.Content\` whose
+  \`field.Title\` and \`field.Description\` name it). Every part composes its atom: no prop
+  stands for a part. Inside \`form.AppForm\`, a screen writes only \`form.*\` and
+  \`field.*\`: it imports no atom for its form. Each is checked like an input: when
+  it loses the focus (not while a select's list is open, nor between the radios of a
+  group), and its server error goes as soon as it changes.
+- The fields stack 16px apart, the label, the input and the error of a field 8px apart;
+  the submit button stands 24px under the last field. The form takes the width the
+  screen gives it; the submit button keeps the width of its label at the start of the
+  form (\`self-stretch\` spreads it across).
+- \`disabled\` on \`field.Field\` disables its input and dims its label (the label sits
+  before the input, so only the field can tell it). An input can also be disabled by
+  itself; a disabled field wins over it.
 - The schema of the form (Zod) goes in \`validators.onDynamic\`. A field is checked when
   it loses the focus and when the form is submitted, then at each change once it shows
   an error.
-- An error shows under its field, in words. An error that no field can show, and a
-  success, show in a toast.
+- An error shows under its field, in words, in \`text-body\` and \`danger\`; its input
+  takes the \`danger\` border and names the error as its description, and a screen reader
+  reads it out when it appears. An error that no field can show, and a success, show in
+  a toast.
 `,
     `h(function WeighingForm() {
       var form = P.useAppForm({
-        defaultValues: { truck: '', tonnage: '' },
+        defaultValues: { truck: '', tonnage: '', berth: '' },
         validators: { onDynamic: function (props) {
           var fields = {}
           if (!props.value.truck.trim()) fields.truck = 'Enter the plate of the truck'
           if (!(Number(props.value.tonnage) > 0)) fields.tonnage = 'Enter a weight above zero'
+          if (!props.value.berth) fields.berth = 'Choose a berth'
           return Object.keys(fields).length > 0 ? { fields: fields } : undefined
         } },
         onSubmit: function () { P.showSuccessToast('Weighing recorded') },
@@ -243,7 +435,16 @@ parts, never configured through props.
           h(form.Form, { 'aria-label': 'Weighing', className: 'max-w-sm' },
             field('truck', 'Truck', 'TextInput'),
             field('tonnage', 'Gross weight (t)', 'NumberInput'),
-            h(form.SubmitButton, { className: 'self-start' }, 'Record'))))
+            h(form.AppField, { name: 'berth' }, function (f) {
+              return h(f.Field, null, h(f.Label, null, 'Berth'),
+                h(f.Select, null,
+                  h(f.SelectTrigger, null, h(f.SelectValue, { placeholder: 'Choose a berth' })),
+                  h(f.SelectContent, null,
+                    h(f.SelectItem, { value: 'north' }, 'North quay'),
+                    h(f.SelectItem, { value: 'south' }, 'South quay'))),
+                h(f.Error))
+            }),
+            h(form.SubmitButton, null, 'Record'))))
     })`,
   ),
   card(
@@ -256,7 +457,18 @@ A task that must be finished or cancelled before going on, over the page.
 
 - Parts: \`Dialog\`, \`DialogTrigger\`, \`DialogContent\` (with its close button),
   \`DialogHeader\`, \`DialogTitle\` (its accessible name), \`DialogDescription\`,
-  \`DialogFooter\`, \`DialogClose\`.
+  \`DialogBody\`, \`DialogFooter\`, \`DialogClose\`.
+- It sits on the \`surface\`, with \`rounded-card\` and \`shadow-dialog\`; the title is a
+  \`text-section-title\`, the description \`text-body\` in \`text-muted\`. In \`dark\` its
+  border is \`border-strong\`: the overlay barely dims a dark page.
+- Its close button, named "Close", sits in the top right corner, centred on the first
+  line of the title; a long title wraps before it. A dialog with one way out puts it in
+  the footer instead (\`showCloseButton\` false on the content, true on the footer).
+- The header is left aligned at every width. On a phone the actions stack, the main one
+  on top; from \`sm\` they sit on the right, the main one last.
+- It stays 1rem from each edge of the window. What may be longer than the window goes
+  in \`DialogBody\`: it scrolls, and the header and the actions stay in view.
+- It fades and zooms in; under reduced motion it only fades.
 - Closed with Escape; the focus comes back to the trigger.
 - Prefer a visible correction path (an undo toast) to a confirmation dialog.
 `,
@@ -280,6 +492,15 @@ A short hint on a control, shown on hover and on keyboard focus.
 
 - Parts: \`TooltipProvider\` (once, near the root), \`Tooltip\`, \`TooltipTrigger\`,
   \`TooltipContent\`.
+- Inverted: the text colour as its fill, the page colour as its text, in caption type,
+  with the corners of what floats. It casts the shadow of what floats in the light theme,
+  none in the dark theme. An arrow points at the trigger, 4px off it.
+- On hover it waits 300ms, then the next tooltip opens at once; on keyboard focus it shows
+  at once. Escape hides it.
+- One line or a few words. A longer hint wraps within 320px; near the edge of the window
+  the tooltip keeps 8px from it.
+- It fades and zooms in; under reduced motion it only fades.
+- Gives the whole label of a truncated button, or names an icon button.
 - Never the only place of an information the user needs: touch screens have no hover.
 `,
     `h(P.TooltipProvider, null,
@@ -289,27 +510,75 @@ A short hint on a control, shown on hover and on keyboard focus.
           h(P.TooltipContent, null, 'Export the weighings as a spreadsheet'))))`,
   ),
   card(
+    'Sheet',
+    'Overlays',
+    320,
+    `# Sheet
+
+A dialog that slides in from an edge of the window: the navigation on a phone.
+
+- Parts: \`Sheet\`, \`SheetTrigger\`, \`SheetContent\` (\`side\`: \`left\`, \`right\` by
+  default, \`top\`, \`bottom\`; with its close button), \`SheetHeader\`, \`SheetTitle\`
+  (its accessible name), \`SheetDescription\`, \`SheetFooter\`, \`SheetClose\`.
+- It sits on the \`surface\` with \`shadow-dialog\`, behind the \`overlay\`, as a dialog;
+  in \`dark\` its edge is \`border-strong\`. A side sheet is 3/4 of the window, at most
+  384px from \`sm\`.
+- Its close button, named "Close", sits in the top right corner.
+- It slides in; under reduced motion it only fades. Closed with Escape; the focus comes
+  back to the trigger.
+`,
+    `h(P.Sheet, { defaultOpen: true },
+      h(P.SheetTrigger, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Filters')),
+      h(P.SheetContent, { side: 'left' },
+        h(P.SheetHeader, null,
+          h(P.SheetTitle, null, 'Filter the vessels'),
+          h(P.SheetDescription, null, 'Only the vessels that match are listed.')),
+        h(P.SheetFooter, null,
+          h(P.SheetClose, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Cancel')))))`,
+  ),
+  card(
     'Toaster',
     'Overlays',
-    200,
+    300,
     `# Toaster
 
 Where the toasts of the app appear: rendered once, near the root. A toast tells the
-result of an action without stopping the user.
+result of an action, or a piece of information, without stopping the user.
 
 - After a form or an action: \`showSuccessToast('Vessel announced')\` when it went well,
   \`showErrorToast(label)\` when it failed for a reason no field can show. Both stay the
-  same time.
-- Other toasts: \`toast('...')\`, \`toast.warning\`.
+  same time, 4 seconds, as the neutral, information and warning toasts.
+- A neutral piece of information, neither the result of an action nor a failure:
+  \`showInfoToast('Weighing area 2 is unavailable from 14:00.')\`.
+- Something that needs attention without having failed:
+  \`showWarningToast('Hold 2 is almost full.')\`.
+- Something with no state and nothing to do: \`showNeutralToast('Export started')\`.
 - **Undo toast**: \`showUndoToast({ message, undoLabel, onUndo })\` says what was just
-  done and offers to undo it for a few seconds: the correction path to prefer over a
+  done and offers to undo it for 8 seconds: the correction path to prefer over a
   confirmation dialog.
+- **Time**: it stops while the pointer is on the toasts or the focus is in them.
+- **Colours**: a success, an error, a warning and an information are filled with the
+  colour of their state (\`success\`, \`danger\`, \`warning\`, \`info\`), their text in its
+  \`-text\` token; their action swaps the two. A neutral toast and the undo toast stay
+  on the surface, their description in \`text-muted\` (as that of a loading toast),
+  their action in \`primary\`,
+  darker on hover. The colour never says the message alone: the icon and the text do too.
+- **Shape**: a toast floats (\`rounded-overlay\`, \`shadow-overlay\`); its title and its
+  action are \`text-label\`, its description \`text-body\`, in the typeface of the
+  system. Every toast has a close button, a 24px circle on its corner, in its colours.
+- **Motion**: under reduced motion the toasts and their list do not move, and the
+  spinner of a loading toast stands still: its text says that it is working.
+- **Keyboard**: Alt+T moves the focus to the toasts; Tab moves through them, then on to
+  the rest of the page.
 `,
     `(function () {
       setTimeout(function () {
+        P.showSuccessToast('Weighing recorded')
+        P.showInfoToast('Weighing area 2 is unavailable from 14:00.')
+        P.showWarningToast('Hold 2 is almost full.')
         P.showUndoToast({ message: 'Weighing deleted', undoLabel: 'Undo', onUndo: function () {} })
       }, 50)
-      return h('div', null, h(P.Toaster, { position: 'top-left' }),
+      return h('div', null, h(P.Toaster, { position: 'top-left', expand: true }),
         h(P.Button, { variant: 'destructive', onClick: function () {
           P.showUndoToast({ message: 'Weighing deleted', undoLabel: 'Undo', onUndo: function () {} })
         } }, 'Delete the weighing'))
@@ -318,76 +587,272 @@ result of an action without stopping the user.
   card(
     'Tabs',
     'Navigation',
-    120,
+    200,
     `# Tabs
 
 Views of the same subject, one shown at a time.
 
 - Parts: \`Tabs\`, \`TabsList\`, \`TabsTrigger\`, \`TabsContent\`. Arrow keys move between
-  tabs.
+  tabs; Tab moves to the panel.
+- \`TabsList\` takes \`variant\`: \`default\`, a quiet track where the active tab is a raised
+  surface edged like a control; \`line\`, no track, a 2px line in the text colour under the
+  active tab. \`orientation="vertical"\` on \`Tabs\` stacks the tabs beside the panel.
+- An inactive tab is muted and takes the text colour on hover; the active tab takes the
+  text colour. \`disabled\` on a \`TabsTrigger\` dims it and the arrow keys skip it. An icon
+  sits before the label, 16px.
+- A list longer than its container scrolls inside itself, never the page.
+- Name the list with \`aria-label\` on \`TabsList\` when the page holds more than one, or
+  when no heading names the subject of its views.
 - When the view must survive a reload or be shared, keep it in the URL.
 `,
-    `h(P.Tabs, { defaultValue: 'holds' },
-      h(P.TabsList, null,
-        h(P.TabsTrigger, { value: 'holds' }, 'Holds'),
-        h(P.TabsTrigger, { value: 'weighings' }, 'Weighings'),
-        h(P.TabsTrigger, { value: 'stops' }, 'Stops')),
-      h(P.TabsContent, { value: 'holds' }, 'Three holds.'),
-      h(P.TabsContent, { value: 'weighings' }, 'Twelve weighings.'),
-      h(P.TabsContent, { value: 'stops' }, 'No stop.'))`,
+    `h('div', { className: 'flex flex-col gap-4' },
+      h(P.Tabs, { defaultValue: 'holds' },
+        h(P.TabsList, null,
+          h(P.TabsTrigger, { value: 'holds' }, 'Holds'),
+          h(P.TabsTrigger, { value: 'weighings' }, 'Weighings'),
+          h(P.TabsTrigger, { value: 'stops', disabled: true }, 'Stops')),
+        h(P.TabsContent, { value: 'holds' }, 'Three holds.'),
+        h(P.TabsContent, { value: 'weighings' }, 'Twelve weighings.'),
+        h(P.TabsContent, { value: 'stops' }, 'No stop.')),
+      h(P.Tabs, { defaultValue: 'weighings' },
+        h(P.TabsList, { variant: 'line' },
+          h(P.TabsTrigger, { value: 'holds' }, 'Holds'),
+          h(P.TabsTrigger, { value: 'weighings' }, 'Weighings')),
+        h(P.TabsContent, { value: 'holds' }, 'Three holds.'),
+        h(P.TabsContent, { value: 'weighings' }, 'Twelve weighings.')))`,
+  ),
+  card(
+    'Sidebar',
+    'Navigation',
+    360,
+    `# Sidebar
+
+The shadcn/ui sidebar, on the tokens: the navigation of the app (\`AppLayout\` is built on
+it). Use \`AppLayout\` for a screen; the sidebar is its material.
+
+- Parts: \`SidebarProvider\`, \`Sidebar\` (\`collapsible\`: \`offcanvas\`, \`icon\`,
+  \`none\`; \`mobileTitle\` names its sheet), \`SidebarTrigger\` (\`label\`, "Toggle
+  sidebar" by default), \`SidebarInset\` (the \`main\`), \`SidebarHeader\`,
+  \`SidebarContent\`, \`SidebarGroup\`, \`SidebarGroupLabel\`, \`SidebarMenu\`,
+  \`SidebarMenuItem\`, \`SidebarMenuButton\` (\`isActive\`, \`tooltip\`, \`asChild\`),
+  \`SidebarMenuBadge\`, \`SidebarMenuSub\`, \`SidebarMenuSkeleton\`, \`SidebarSeparator\`,
+  \`SidebarFooter\`, and \`useSidebar\`.
+- On \`surface-muted\`; a hovered or current link is filled with \`secondary\`. A link is
+  the height of a control, its label \`text-label\`; the group label \`text-caption\` in
+  \`text-muted\`.
+- From 768px a column of 256px, collapsed to a column of icons; below 768px a sheet of
+  288px from the left. The trigger says \`aria-expanded\` and gets the focus back when
+  the sheet closes. Ctrl+B (Cmd+B) toggles it; its state is written to the
+  \`sidebar_state\` cookie for a week. Under reduced motion it collapses and opens at once.
+`,
+    `h('div', { className: 'h-80 transform-gpu overflow-hidden' },
+      h(P.SidebarProvider, { className: 'h-full min-h-0' },
+        h(P.Sidebar, { collapsible: 'icon' },
+          h(P.SidebarContent, null,
+            h(P.SidebarGroup, null,
+              h(P.SidebarGroupLabel, null, 'Sections'),
+              h(P.SidebarMenu, null, ['Vessels', 'Discharges', 'Weighings'].map(function (s, i) {
+                return h(P.SidebarMenuItem, { key: s },
+                  h(P.SidebarMenuButton, { isActive: i === 0, tooltip: s }, h('span', null, s)))
+              }))))),
+        h(P.SidebarInset, { className: 'p-3' }, h(P.SidebarTrigger))))`,
+  ),
+  card(
+    'Breadcrumb',
+    'Navigation',
+    80,
+    `# Breadcrumb
+
+The path to the page shown: links to the pages above in \`text-muted\`, which turn to
+\`text\` on hover, a chevron between them, then the page itself in \`text\`, not a link,
+with \`aria-current="page"\`. A navigation named "Breadcrumb"; its list wraps on a
+narrow screen.
+
+- Parts: \`Breadcrumb\`, \`BreadcrumbList\`, \`BreadcrumbItem\`, \`BreadcrumbLink\`
+  (\`asChild\` for the link of the router), \`BreadcrumbSeparator\`, \`BreadcrumbPage\`
+  (\`asChild\` to make the heading of the page the last step), \`BreadcrumbEllipsis\`.
+- In the app, the breadcrumb is the title of the page, beside the trigger of the
+  navigation (\`AppLayoutBreadcrumb\`).
+`,
+    `h(P.Breadcrumb, null,
+      h(P.BreadcrumbList, null,
+        h(P.BreadcrumbItem, null, h(P.BreadcrumbLink, { href: '#' }, 'Discharges')),
+        h(P.BreadcrumbSeparator),
+        h(P.BreadcrumbItem, null, h(P.BreadcrumbPage, null, 'Northern Gull'))))`,
+  ),
+  card(
+    'DropdownMenu',
+    'Navigation',
+    80,
+    `# DropdownMenu
+
+A menu of actions that a button opens, floating as the content of a select does
+(\`rounded-overlay\`, \`shadow-overlay\`, a \`border-strong\` edge). Its items take the
+height of a control and fill with \`primary\` when the pointer or the keyboard is on
+one.
+
+- Parts: \`DropdownMenu\`, \`DropdownMenuTrigger\` (\`asChild\` on a \`Button\`),
+  \`DropdownMenuContent\`, \`DropdownMenuGroup\`, \`DropdownMenuLabel\` (a title in
+  \`text-caption\`, skipped by the keyboard), \`DropdownMenuItem\` (\`onSelect\`,
+  \`disabled\`), \`DropdownMenuSeparator\`.
+- Arrow keys move between the items, Enter runs one, Escape closes the menu and gives the
+  focus back to the trigger.
+- It fades and zooms in; under reduced motion it only fades.
+- In the app, the user signed in opens one at the foot of the navigation
+  (\`AppLayoutNavUser\`).
+`,
+    `h(P.DropdownMenu, null,
+      h(P.DropdownMenuTrigger, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Account')),
+      h(P.DropdownMenuContent, { align: 'start' },
+        h(P.DropdownMenuLabel, null, 'Camille Martin'),
+        h(P.DropdownMenuSeparator),
+        h(P.DropdownMenuItem, null, 'Log out')))`,
+  ),
+  card(
+    'Separator',
+    'Navigation',
+    80,
+    `# Separator
+
+A hairline in \`border\` between two groups, horizontal or vertical (\`orientation\`).
+
+- Decorative by default: a screen reader skips it. \`decorative={false}\` makes it a
+  \`separator\` that is announced, when it divides content a reader must know about.
+- Between fields, use \`FieldDivider\`.
+`,
+    `h('div', { className: 'flex flex-col gap-3 text-body' },
+      h('p', null, 'Hold 3'),
+      h(P.Separator),
+      h('div', { className: 'flex h-5 items-center gap-3' },
+        h('span', null, 'Vessels'),
+        h(P.Separator, { orientation: 'vertical' }),
+        h('span', null, 'Discharges')))`,
   ),
   card(
     'Table',
     'Data',
-    200,
+    320,
     `# Table
 
-A table of data, named by its caption. Its rows follow the density.
+A table of data, named by its caption, which sits above it, at its start. Its rows take
+the padding of a cell.
 
 - Parts: \`Table\`, \`TableCaption\`, \`TableHeader\`, \`TableBody\`, \`TableFooter\`,
   \`TableRow\`, \`TableHead\`, \`TableCell\`. A header of a row is a \`TableHead\` with
-  \`scope="row"\`.
-- A table wider than the screen scrolls inside itself, never the page. A dense table
-  with many columns uses \`ResponsiveTable\` instead.
+  \`scope="row"\`. To sort: \`TableSortHead\` and \`TableSortButton\`. To open the detail
+  of a row: \`TableExpandButton\`, \`TableDetailRow\` and \`TableDetailCell\`.
+- Type: cells in \`body\`, with figures of one width; headers of a column or a row and
+  the total in \`label\`; the caption in \`body\`, \`text-muted\`. A column of
+  quantities is aligned right, its header too.
+- Heights: the header row is as tall as a control (36px); a row of the body takes the
+  padding of a cell, with a row header or without.
+- States: a row of the body takes the \`surface-muted\` fill on hover, and while a
+  control in it is open (\`aria-expanded\`); a selected row (\`data-state="selected"\`)
+  takes the \`border\` fill, hovered or not, and says so by a checked box too; its text
+  and secondary text keep 4.5:1 in each theme. The header and the total never tint.
+- Sorting: the screen owns the order and sorts the rows. \`TableSortHead\` takes
+  \`sort\` (\`ascending\`, \`descending\` or \`none\`) and sets \`aria-sort\` on one
+  column at a time; its \`TableSortButton\`, the whole label and icon, sorts with a click,
+  Enter or Space. A 14px arrow, 6px after the label (before it in a column aligned right):
+  up, down, or up and down in \`text-muted\` when unsorted. Only the icon answers the
+  hover, in a muted box; the focus ring is that of a control.
+- Detail of a row: a 24px ghost \`TableExpandButton\` in the row, named by the screen
+  (\`aria-expanded\`, \`aria-controls\`), its chevron pointing right, down when open.
+  Below the row, its \`TableDetailRow\` (\`open\`) holds one \`TableDetailCell\` that
+  spans every column: the fill of the open row, joined to it with no line between them,
+  a line below, wrapping text, no hover tint. It opens and closes like an accordion in
+  200ms as the chevron turns, at once under reduced motion; closed, it stays in the
+  table, inert and hidden from assistive technologies.
+- A table wider than its room scrolls inside itself, never the page. The edge where
+  columns are hidden fades, on any ground; the table then becomes a region named by its
+  caption, which Tab reaches to scroll it with the arrows. A table that fits is no stop
+  of the keyboard.
 `,
     `h(P.Table, null,
       h(P.TableCaption, null, 'Holds of the vessel'),
       h(P.TableHeader, null, h(P.TableRow, null,
-        h(P.TableHead, null, 'Hold'), h(P.TableHead, null, 'Product'), h(P.TableHead, { className: 'text-right' }, 'Tonnage'))),
+        h(P.TableSortHead, { sort: 'none' }, h(P.TableSortButton, null, 'Hold')),
+        h(P.TableSortHead, { sort: 'none' }, h(P.TableSortButton, null, 'Product')),
+        h(P.TableSortHead, { sort: 'descending', className: 'text-right' }, h(P.TableSortButton, null, 'Tonnage')),
+        h(P.TableHead, null, h('span', { className: 'sr-only' }, 'Weighings')))),
       h(P.TableBody, null,
-        [['Hold 1', 'Wheat', '4,210 t'], ['Hold 2', 'Barley', '3,980 t'], ['Hold 3', 'Wheat', '4,005 t']].map(function (row) {
-          return h(P.TableRow, { key: row[0] },
-            h(P.TableHead, { scope: 'row' }, row[0]), h(P.TableCell, null, row[1]), h(P.TableCell, { className: 'text-right' }, row[2]))
-        })))`,
+        [['Hold 1', 'Wheat', '4,210 t', false], ['Hold 3', 'Wheat', '4,005 t', true], ['Hold 2', 'Barley', '3,980 t', false]].map(function (row) {
+          var id = 'preview-detail-' + row[0].replace(' ', '-')
+          return [
+            h(P.TableRow, { key: row[0] },
+              h(P.TableHead, { scope: 'row' }, row[0]), h(P.TableCell, null, row[1]), h(P.TableCell, { className: 'text-right' }, row[2]),
+              h(P.TableCell, { className: 'w-0' }, h(P.TableExpandButton, { 'aria-expanded': row[3], 'aria-controls': id, 'aria-label': 'Weighings of ' + row[0] }))),
+            h(P.TableDetailRow, { key: id, id: id, open: row[3] },
+              h(P.TableDetailCell, { colSpan: 4 }, '13 trucks weighed for ' + row[0] + '.'))
+          ]
+        })),
+      h(P.TableFooter, null, h(P.TableRow, null,
+        h(P.TableHead, { scope: 'row' }, 'Total'), h(P.TableCell, null), h(P.TableCell, { className: 'text-right' }, '12,195 t'), h(P.TableCell, null))))`,
   ),
   card(
-    'ResponsiveTable',
+    'DataTable',
     'Data',
-    240,
-    `# ResponsiveTable
+    300,
+    `# DataTable
 
-A dense table that becomes one card per row below 768px: the same elements at every
-width, only the CSS changes.
+A table of data whose rows the user sorts, opens on a detail and selects: the \`Table\`
+atoms bound to TanStack Table by \`useDataTable\`, assembled from small parts, never
+configured through props. It carries no data and no label: the screen gives the columns,
+the rows, the content of a detail and every name.
 
-- Parts: \`ResponsiveTable\`, \`ResponsiveTableCaption\`, \`ResponsiveTableHeader\`,
-  \`ResponsiveTableBody\`, \`ResponsiveTableRow\`, \`ResponsiveTableHead\`,
-  \`ResponsiveTableCell\`.
-- Each \`ResponsiveTableCell\` takes the name of its column as \`label\`: a card shows it
-  before the value. No datum and no action is hidden on a narrow screen.
+- \`createDataTableColumnHelper()\` builds the columns. Each column renders its header
+  and its cells with the \`Table\` atoms: \`TableHead\`, \`TableCell\`, or a \`TableHead\`
+  with \`scope="row"\` that heads the row.
+- A column the user sorts: \`header.SortHead\` around \`header.SortButton\`, named by its
+  label. One column sorts at a time: up, then down, then a third click unsorts it;
+  \`aria-sort\` on that column only. The sort is local, or kept in the URL by the screen (\`state.sorting\` and
+  \`onSortingChange\`). A list the API sorts takes \`manualSorting\`: the rows keep the
+  order the API gave.
+- Selecting: \`header.SelectAllCheckbox\` in a \`TableHead\`, partly checked (a dash)
+  while only some rows are selected; \`cell.SelectRowCheckbox\` in a \`TableCell\`. Both
+  take an \`aria-label\` from the screen. One box at a time: no range on Shift-click.
+  A selected row says so
+  (\`data-state="selected"\`) with the \`border\` fill.
+- A detail: \`cell.ExpandButton\` (an \`aria-label\` from the screen) opens the
+  \`table.DetailRow\` the screen renders below the row.
+- \`table.AppTable\` around a \`Table\`; in it \`table.Header\` and \`table.Body\`, whose
+  rows are \`table.Row\` and \`table.DetailRow\`.
 `,
-    `(function () {
-      var columns = ['Truck', 'Hold', 'Gross', 'Net']
-      var rows = [['AB-123-CD', 'Hold 1', '41.2 t', '28.4 t'], ['EF-456-GH', 'Hold 2', '40.7 t', '27.6 t']]
-      return h(P.ResponsiveTable, null,
-        h(P.ResponsiveTableCaption, null, 'Weighings of the day'),
-        h(P.ResponsiveTableHeader, null, h(P.ResponsiveTableRow, null,
-          columns.map(function (c) { return h(P.ResponsiveTableHead, { key: c }, c) }))),
-        h(P.ResponsiveTableBody, null, rows.map(function (row) {
-          return h(P.ResponsiveTableRow, { key: row[0] }, row.map(function (value, i) {
-            return h(P.ResponsiveTableCell, { key: columns[i], label: columns[i] }, value)
-          }))
-        })))
-    })()`,
+    `h(function SamplesTable() {
+      var c = P.createDataTableColumnHelper()
+      var columns = React.useMemo(function () { return c.columns([
+        c.display({ id: 'select',
+          header: function (p) { return h(P.TableHead, { className: 'w-0' }, h(p.header.SelectAllCheckbox, { 'aria-label': 'Select every row' })) },
+          cell: function (p) { return h(P.TableCell, { className: 'w-0' }, h(p.cell.SelectRowCheckbox, { 'aria-label': 'Select ' + p.row.original.name })) } }),
+        c.accessor('name', {
+          header: function (p) { return h(p.header.SortHead, null, h(p.header.SortButton, null, 'Name')) },
+          cell: function (p) { return h(P.TableHead, { scope: 'row' }, p.getValue()) } }),
+        c.accessor('quantity', {
+          header: function (p) { return h(p.header.SortHead, { className: 'text-right' }, h(p.header.SortButton, null, 'Quantity')) },
+          cell: function (p) { return h(P.TableCell, { className: 'text-right' }, p.getValue().toLocaleString('en-GB')) } }),
+        c.display({ id: 'detail',
+          header: function () { return h(P.TableHead, null, h('span', { className: 'sr-only' }, 'Detail')) },
+          cell: function (p) { return h(P.TableCell, { className: 'w-0' }, h(p.cell.ExpandButton, { 'aria-label': 'Detail of ' + p.row.original.name })) } }),
+      ]) }, [])
+      var data = React.useMemo(function () { return [
+        { id: 's1', name: 'Sample 1', quantity: 4210 },
+        { id: 's2', name: 'Sample 2', quantity: 3980 },
+        { id: 's3', name: 'Sample 3', quantity: 4005 },
+      ] }, [])
+      var table = P.useDataTable({
+        data: data, columns: columns, getRowId: function (r) { return r.id },
+        initialState: { sorting: [{ id: 'quantity', desc: true }], rowSelection: { s2: true }, expanded: { s2: true } },
+      })
+      return h(table.AppTable, null,
+        h(P.Table, null,
+          h(P.TableCaption, null, 'Placeholder caption'),
+          h(table.Header),
+          h(table.Body, null, table.getRowModel().rows.map(function (row) {
+            return h(React.Fragment, { key: row.id },
+              h(table.Row, { row: row }),
+              h(table.DetailRow, { row: row }, 'Placeholder detail of ' + row.original.name + '.'))
+          }))))
+    })`,
   ),
   card(
     'Skeleton',
@@ -397,6 +862,9 @@ width, only the CSS changes.
 
 A grey shape standing for content that loads. Used by \`LoadingState\`; on its own, hide
 it from assistive technologies and give the section a status.
+
+- It pulses, and stays still when the user asks for reduced motion.
+- Give it the size of what it stands for: \`h-control\` for a line, a width in fractions.
 `,
     `h('div', { className: 'flex max-w-sm flex-col gap-2' },
       h(P.Skeleton, { className: 'h-control w-full' }),
@@ -411,8 +879,11 @@ it from assistive technologies and give the section a status.
 What a page or a section shows while its data loads: a live region that reads its label,
 and a placeholder of the content.
 
-- Parts: \`LoadingState\` (an \`<output>\`, role \`status\`), \`LoadingStateLabel\` ("Loading…"),
-  \`LoadingStatePlaceholder\`.
+- Parts: \`LoadingState\` (an \`<output>\`, role \`status\`), \`LoadingStateLabel\` ("Loading…",
+  in \`text-body\`, muted), \`LoadingStatePlaceholder\` (hidden from assistive technologies).
+- Shape the placeholder like the content it stands for: give it \`Skeleton\` children (a
+  title line, the rows of a table), so that the page moves less when the content comes.
+  With no child it shows three lines.
 `,
     `h(P.LoadingState, null,
       h(P.LoadingStateLabel, null, 'Loading…'),
@@ -429,6 +900,15 @@ that fills it.
 
 - Parts: \`EmptyState\`, \`EmptyStateTitle\`, \`EmptyStateDescription\`,
   \`EmptyStateActions\`.
+- A region named by its title: no \`aria-labelledby\` to write. A title with its own
+  \`id\`, or an \`asChild\` heading with one, names it by that id; an
+  \`aria-labelledby\` given to \`EmptyState\` wins.
+- The title is an \`h2\`. Inside a section that has its own \`h2\`, give it the heading
+  of the right level with \`asChild\`: \`EmptyStateTitle asChild\` around an \`h3\`.
+- \`variant\`: \`default\`, a dashed box, for an empty state on the page;
+  \`plain\`, no border and no box, inside a surface that is already the box (a card, a
+  table).
+- Centred: the title, the description and the actions.
 - A filtered list that finds nothing offers to change the filters, not to create.
 `,
     `h(P.EmptyState, null,
@@ -439,16 +919,28 @@ that fills it.
   card(
     'ErrorState',
     'Feedback',
-    136,
+    176,
     `# ErrorState
 
 What a page or a section shows when its data could not be read: an alert, read out when
 it appears, with what went wrong and a way to try again.
 
-- Parts: \`ErrorState\` (role \`alert\`), \`ErrorStateMessage\` (in the words of the user,
-  never a technical code), \`ErrorStateActions\` (usually "Try again").
+- Parts: \`ErrorState\` (role \`alert\`), \`ErrorStateTitle\` (optional),
+  \`ErrorStateMessage\` (in the words of the user, never a technical code),
+  \`ErrorStateActions\` (usually "Try again").
+- With a title, the alert is named by it: no \`aria-labelledby\` to write. A title with
+  its own \`id\`, or an \`asChild\` heading with one, names it by that id; an
+  \`aria-labelledby\` given to \`ErrorState\` wins. Without a title, the alert has no
+  name: its message is read out as it appears.
+- The title is an \`h2\`. Inside a section that has its own \`h2\`, give it the heading
+  of the right level with \`asChild\`: \`ErrorStateTitle asChild\` around an \`h3\`.
+- \`variant\`: \`default\`, a box bordered in danger, for an error state on the page;
+  \`plain\`, no border and no box, inside a surface that is already the box (a card, a
+  table).
+- Centred, as an empty state: the title, the message and the actions.
 `,
     `h(P.ErrorState, null,
+      h(P.ErrorStateTitle, null, 'The vessels cannot be read'),
       h(P.ErrorStateMessage, null, 'The service cannot be reached. Try again in a moment.'),
       h(P.ErrorStateActions, null, h(P.Button, { variant: 'outline' }, 'Try again')))`,
   ),
@@ -468,61 +960,72 @@ A page of one centred column: technical pages and the states of a route.
       h('p', null, 'One column, centred.'))`,
   ),
   card(
-    'OfficeLayout',
+    'AppLayout',
     'Templates',
     360,
-    `# OfficeLayout
+    `# AppLayout
 
-The layout of the office screens: a navigation and the content.
+The layout of the app once the user is signed in: a navigation and the content, built on
+the \`Sidebar\`.
 
-- Parts: \`OfficeLayout\`, \`OfficeLayoutNav\` (name it with \`aria-label\`),
-  \`OfficeLayoutNavTitle\`, \`OfficeLayoutNavList\`, \`OfficeLayoutNavItem\`,
-  \`OfficeLayoutContent\` (the \`main\`).
-- Below 1024px the navigation is a bar above the content whose links scroll inside it;
-  from 1024px it is a column on the left. The page never scrolls sideways.
-- A link of the navigation takes the look of a ghost button; the current one is
-  \`secondary\` with \`aria-current="page"\`.
+- Parts: \`AppLayout\` (the sidebar provider), \`AppLayoutNav\` (a \`nav\` in the sidebar;
+  name it with \`aria-label\`, which also names the sheet on a phone),
+  \`AppLayoutNavHeader\` (\`AppLayoutNavLogo\`, then \`AppLayoutNavTitle\`),
+  \`AppLayoutNavContent\` and its \`AppLayoutNavGroup\`s (a section: its \`label\` names
+  its list), or \`AppLayoutNavList\` for a navigation with no sections,
+  \`AppLayoutNavItem\`, \`AppLayoutNavLink\`, \`AppLayoutNavFooter\` with
+  \`AppLayoutNavUser\` (\`name\`, \`detail\`, its menu items \`AppLayoutNavUserItem\`),
+  \`AppLayoutContent\` (the \`main\`), and at its top \`AppLayoutHeader\`:
+  \`AppLayoutTrigger\`, then \`AppLayoutBreadcrumb\` with \`AppLayoutBreadcrumbLink\`s and
+  \`AppLayoutBreadcrumbPage\`.
+- The user signed in sits at the foot of the navigation: a button with their initials in
+  a \`secondary\` circle, their name and a second line (their role), that opens their
+  menu (Log out) beside the column, or above it on a phone. Collapsed, only the circle
+  shows.
+- The title of the page is its breadcrumb, beside the trigger: the pages above as links,
+  then the page itself, the \`h1\` of the page, in \`text-label\`.
+- The logo is a square at the height of a control, its child an \`svg\` or an \`img\`,
+  hidden from assistive technologies: the title names the product. Portflow has no logo
+  yet: a square of \`primary\` with its initial stands in.
+- From 768px (\`md\`) the navigation is a column on the left, on \`surface-muted\`, that
+  stays in view when the page scrolls. The trigger, or Ctrl+B (Cmd+B), collapses it to
+  its icons, where the title and the section titles hide, a line sets the sections
+  apart, and each link shows its name in a tooltip.
+- Below 768px it is a sheet from the left, which \`AppLayoutTrigger\` opens, at the top
+  of the content; Escape, the overlay or a link closes it, and the focus comes back to
+  the trigger. The page never scrolls sideways.
+- A link (\`AppLayoutNavLink\`) is an icon, then its name in a \`span\`, at the height of
+  a control; \`tooltip\` is its name collapsed. The current one (\`current\`) is filled
+  with \`secondary\`, marked by a bar of \`primary\` on its left edge, and says
+  \`aria-current="page"\`. \`asChild\` renders the link of
+  the router.
+- Its former name, \`OfficeLayout\` (and \`OfficeLayoutNav\`...), is deprecated.
 `,
-    `h(P.OfficeLayout, { className: 'min-h-0' },
-      h(P.OfficeLayoutNav, { 'aria-label': 'Sections' },
-        h(P.OfficeLayoutNavTitle, null, 'Portflow'),
-        h(P.OfficeLayoutNavList, null, ['Vessels', 'Discharges', 'Weighings', 'Trucks'].map(function (s, i) {
-          return h(P.OfficeLayoutNavItem, { key: s }, h('a', {
-            href: '#', 'aria-current': i === 0 ? 'page' : undefined,
-            className: P.buttonVariants({ variant: i === 0 ? 'secondary' : 'ghost', className: 'w-full justify-start' })
-          }, s))
-        }))),
-      h(P.OfficeLayoutContent, null,
-        h('h1', { className: 'text-2xl font-semibold' }, 'Vessels'),
-        h(P.EmptyState, null,
-          h(P.EmptyStateTitle, null, 'No vessel yet'),
-          h(P.EmptyStateActions, null, h(P.Button, null, 'Announce a vessel')))))`,
-  ),
-  card(
-    'FieldLayout',
-    'Templates',
-    400,
-    `# FieldLayout
-
-The layout of the field screens: one task per screen, its actions pinned at the bottom.
-
-- Parts: \`FieldLayout\` (sets the field density: every control at least 44px),
-  \`FieldLayoutHeader\`, \`FieldLayoutTitle\` (the task, an \`h1\`), \`FieldLayoutContent\`
-  (the \`main\`), \`FieldLayoutActions\`.
-- One task: no navigation inside the screen, no second form.
-`,
-    `h(P.FieldLayout, { className: 'min-h-0' },
-      h(P.FieldLayoutHeader, null, h(P.FieldLayoutTitle, null, 'Record a weighing')),
-      h(P.FieldLayoutContent, null,
-        h('div', { className: 'flex flex-col gap-2' },
-          h(P.Label, { htmlFor: 'truck' }, 'Truck'),
-          h(P.Input, { id: 'truck', placeholder: 'Registration' })),
-        h('div', { className: 'flex flex-col gap-2' },
-          h(P.Label, { htmlFor: 'gross' }, 'Gross weight (t)'),
-          h(P.Input, { id: 'gross', inputMode: 'decimal' }))),
-      h(P.FieldLayoutActions, null,
-        h(P.Button, { variant: 'outline' }, 'Cancel'),
-        h(P.Button, null, 'Record')))`,
+    `h('div', { className: 'h-80 transform-gpu overflow-hidden' },
+      h(P.AppLayout, { className: 'h-full min-h-0' },
+        h(P.AppLayoutNav, { 'aria-label': 'Sections' },
+          h(P.AppLayoutNavHeader, null,
+            h(P.AppLayoutNavLogo, { className: 'bg-primary text-label text-primary-foreground' }, 'P'),
+            h(P.AppLayoutNavTitle, null, 'Portflow')),
+          h(P.AppLayoutNavContent, null,
+            h(P.AppLayoutNavGroup, { label: 'Operations' }, ['Vessels', 'Discharges', 'Trucks'].map(function (s, i) {
+              return h(P.AppLayoutNavItem, { key: s },
+                h(P.AppLayoutNavLink, { href: '#', current: i === 0, tooltip: s }, h('span', null, s)))
+            })),
+            h(P.AppLayoutNavGroup, { label: 'Administration' },
+              h(P.AppLayoutNavItem, null,
+                h(P.AppLayoutNavLink, { href: '#', tooltip: 'Settings' }, h('span', null, 'Settings'))))),
+          h(P.AppLayoutNavFooter, null,
+            h(P.AppLayoutNavUser, { name: 'Camille Martin', detail: 'Operations lead' },
+              h(P.AppLayoutNavUserItem, null, 'Log out')))),
+        h(P.AppLayoutContent, null,
+          h(P.AppLayoutHeader, null,
+            h(P.AppLayoutTrigger),
+            h(P.AppLayoutBreadcrumb, null,
+              h(P.AppLayoutBreadcrumbPage, null, 'Vessels'))),
+          h(P.EmptyState, null,
+            h(P.EmptyStateTitle, null, 'No vessel yet'),
+            h(P.EmptyStateActions, null, h(P.Button, null, 'Announce a vessel'))))))`,
   ),
 ]
 

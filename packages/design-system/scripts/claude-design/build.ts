@@ -68,29 +68,40 @@ function declarations(css: string): { selector: string; values: Map<string, stri
 const COLOUR_USAGE: Record<string, string> = {
   background: 'The page behind everything.',
   surface: 'Cards, dialogs, menus, toasts, table rows: what sits on the page.',
-  'surface-muted': 'A quiet area: the navigation of the office layout, hovered rows, skeletons.',
+  'surface-muted': 'A quiet area: the navigation of the app layout, hovered rows.',
   text: 'Body text and headings, on background, surface and surface-muted.',
   'text-muted': 'Secondary text: captions, descriptions, placeholders, column names of a card.',
   border:
     'Hairlines between rows and around cards: decoration, never the only boundary of a control.',
-  'border-strong': 'The border of a control (input, select, checkbox): 3:1 on its ground.',
-  ring: 'The focus ring of every control: 3:1 on the page.',
+  'border-strong':
+    'The border of a control (input, select, checkbox): 3:1 on its ground. In the dark theme, 30% of it fills a control (35% hovered), and its placeholder in text-muted keeps 4.5:1 on that fill.',
+  ring: 'The focus ring of every control, at the width of focus-ring-width: 3:1 on the page.',
   primary: 'The main action of an area and links; text in primary reaches 4.5:1 on the page.',
   'primary-text': 'Text and icons on primary.',
   secondary: 'A secondary action, the current item of a navigation.',
   'secondary-text': 'Text on secondary.',
-  danger: 'Deleting actions, refusals, the border of an error state.',
-  'danger-text': 'Text on danger.',
+  danger:
+    'Deleting actions, refusals, the border of an error state or of an invalid control, the error under a field; text in danger reaches 4.5:1 on the page.',
+  'danger-text':
+    'Text and icons on danger; the fill of the action of an error toast, its label in danger.',
   success: 'A success toast or status.',
-  'success-text': 'Text on success.',
+  'success-text':
+    'Text and icons on success; the fill of the action of a success toast, its label in success.',
   warning: 'A warning toast or status.',
-  'warning-text': 'Text on warning.',
+  'warning-text':
+    'Text and icons on warning; the fill of the action of a warning toast, its label in warning.',
+  info: 'Neutral information: an informative toast or status; text in info reaches 4.5:1 on the page. A teal cyan, apart from the marine primary, never read as an action.',
+  'info-text':
+    'Text and icons on info; the fill of the action of an info toast, its label in info.',
   overlay: 'The veil behind a dialog.',
+  skeleton: 'The fill of a skeleton: decoration, never read, so no contrast is required.',
+  'shadow-color':
+    'The colour of every shadow: darker in the dark theme, so that a shadow shows on a dark page. shadow-control takes half of it.',
 }
 
 function colourTokens() {
   const blocks = declarations(read('src/styles/tokens.css'))
-  const themes = ['light', 'dark', 'contrast'] as const
+  const themes = ['light', 'dark'] as const
   const byTheme = Object.fromEntries(
     themes.map((theme) => [
       theme,
@@ -102,7 +113,6 @@ function colourTokens() {
     themes: [
       { id: 'light', name: 'Light' },
       { id: 'dark', name: 'Dark' },
-      { id: 'contrast', name: 'Contrast (sunlight)' },
     ],
     tokens: Object.keys(COLOUR_USAGE).map((name) => ({
       name,
@@ -112,21 +122,30 @@ function colourTokens() {
   }
 }
 
-function densityTokens() {
+/** The sizes of the controls: the block of `tokens.css` whose selector is `:root` alone. */
+function sizes(): Map<string, string> {
   const blocks = declarations(read('src/styles/tokens.css'))
-  const office = blocks.find((block) => block.selector.includes(`[data-density='office']`))
-  const field = blocks.find((block) => block.selector.includes(`[data-density='field']`))
+
+  return blocks.find((block) => block.selector === ':root')?.values ?? new Map<string, string>()
+}
+
+function densityTokens() {
+  const values = sizes()
   const usage: Record<string, string> = {
     'control-height': 'The height of buttons, inputs, selects, tabs and table header rows.',
     'control-padding-x': 'The inner horizontal padding of buttons and inputs.',
     'cell-padding-y': 'The vertical padding of a table cell.',
+    'focus-ring-width':
+      'The width of every focus ring (ring-focus): buttons, inputs, selects, checkboxes, tabs, the close button of a dialog, toasts.',
   }
+
   return {
-    note: 'Two densities, set by data-density: office (the default with a mouse) and field (the default with a touch screen, and always in the field layout).',
-    tokens: Object.keys(usage).flatMap((name) => [
-      { name: `${name}-office`, value: office?.values.get(name), usage: `Office: ${usage[name]}` },
-      { name: `${name}-field`, value: field?.values.get(name), usage: `Field: ${usage[name]}` },
-    ]),
+    note: 'One density, for a computer with a mouse and a keyboard (ADR 0022).',
+    tokens: Object.keys(usage).map((name) => ({
+      name,
+      value: values.get(name),
+      usage: usage[name],
+    })),
   }
 }
 
@@ -137,12 +156,29 @@ function themeValues(): Map<string, string> {
 }
 
 function typeTokens(values: Map<string, string>) {
-  const style = (name: string, fontWeight: number, usage: string) => ({
+  const sized = sizes()
+  // A semantic style: its size, line height and weight are theme variables of `theme.css`.
+  const role = (name: string, usage: string) => ({
+    name,
+    fontSize: values.get(`text-${name}`),
+    lineHeight: values.get(`text-${name}--line-height`),
+    fontWeight: Number(values.get(`text-${name}--font-weight`)),
+    usage,
+  })
+  // A semantic style whose size is a variable of `tokens.css`.
+  const tokenised = (name: string, fontWeight: number, usage: string) => ({
+    name,
+    fontSize: sized.get(`type-${name}-size`),
+    lineHeight: sized.get(`type-${name}-line-height`),
+    fontWeight,
+    usage,
+  })
+  const raw = (name: string, fontWeight: number, usage: string) => ({
     name,
     fontSize: values.get(`text-${name}`),
     lineHeight: values.get(`text-${name}--line-height`),
     fontWeight,
-    usage,
+    usage: `Raw step, kept until the atoms have moved: ${usage}`,
   })
   return {
     fonts: [],
@@ -152,18 +188,34 @@ function typeTokens(values: Map<string, string>) {
         name: 'Headings',
         family: 'sans',
         styles: [
-          style('2xl', 600, 'The title of a page (h1).'),
-          style('xl', 600, 'The task of a field screen (h1 of the field layout).'),
-          style('lg', 600, 'The title of a section, an empty state or a dialog.'),
+          role('page-title', 'text-page-title: the title of a page (h1).'),
+          role(
+            'section-title',
+            'text-section-title: the title of a section, an empty state or a dialog.',
+          ),
         ],
       },
       {
         name: 'Text',
         family: 'sans',
         styles: [
-          style('base', 400, 'Body text and inputs on a phone.'),
-          style('sm', 400, 'Controls, tables and labels of office screens.'),
-          style('xs', 400, 'Badges.'),
+          tokenised('body', 400, 'text-body: descriptions, table cells, messages of a state.'),
+          tokenised('control', 400, 'text-control: the value of an input or a select.'),
+          tokenised('label', 500, 'text-label: labels, buttons, tabs, table headers.'),
+          role('caption', 'text-caption: tooltips, the group label of a select.'),
+          role('badge', 'text-badge: badges.'),
+        ],
+      },
+      {
+        name: 'Raw scale',
+        family: 'sans',
+        styles: [
+          raw('2xl', 600, 'use text-page-title.'),
+          raw('xl', 600, 'use text-page-title.'),
+          raw('lg', 600, 'use text-section-title.'),
+          raw('base', 400, 'use text-body or text-control.'),
+          raw('sm', 400, 'use text-body, text-control or text-label.'),
+          raw('xs', 400, 'use text-caption or text-badge.'),
         ],
       },
     ],
@@ -201,16 +253,26 @@ function tokens(ref: string, packageRef: string, repo: string) {
       })),
     },
     radius: listOf(values, 'radius', {
-      sm: 'Checkboxes, select items, small tiles.',
-      md: 'Buttons, inputs, selects, toasts.',
-      lg: 'Cards, dialogs, empty and error states.',
-      xl: 'Large panels.',
+      control:
+        'rounded-control: buttons, inputs, the trigger of a select, skeletons, the active tab.',
+      item: 'rounded-item: checkboxes, the items of a select, the close button of a dialog.',
+      overlay: 'rounded-overlay: what floats: the content of a select, tooltips, toasts.',
+      card: 'rounded-card: dialogs, empty and error states, cards, the list of tabs.',
+      pill: 'rounded-pill: badges.',
+      sm: 'Raw step, kept until the atoms have moved: use rounded-item.',
+      md: 'Raw step, kept until the atoms have moved: use rounded-control or rounded-overlay.',
+      lg: 'Raw step, kept until the atoms have moved: use rounded-card.',
+      xl: 'Raw step, kept until the atoms have moved: no semantic radius uses it.',
     }),
     shadow: listOf(values, 'shadow', {
-      xs: 'Buttons and inputs that are outlined.',
-      sm: 'The active tab.',
-      md: 'Menus and selects.',
-      lg: 'Dialogs.',
+      control: 'shadow-control: outlined buttons, inputs, checkboxes, the trigger of a select.',
+      raised: 'shadow-raised: the active tab.',
+      overlay: 'shadow-overlay: the content of a select, menus, toasts.',
+      dialog: 'shadow-dialog: dialogs.',
+      xs: 'Raw step, kept until the atoms have moved: use shadow-control.',
+      sm: 'Raw step, kept until the atoms have moved: use shadow-raised.',
+      md: 'Raw step, kept until the atoms have moved: use shadow-overlay.',
+      lg: 'Raw step, kept until the atoms have moved: use shadow-dialog.',
     }),
     density: densityTokens(),
     meta: {

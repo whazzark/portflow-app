@@ -6,19 +6,29 @@
 @import './tokens.css';
 
 /* The classes of the components are scanned wherever they are used; not those of the
-   stories and tests, which only Storybook and Vitest need. */
+   stories, their helpers and the tests, which only Storybook and Vitest need. */
 @source '../';
 @source not '../**/*.stories.tsx';
+@source not '../storybook';
 @source not '../**/*.test.tsx';
 
-/* `dark:` follows the dark theme, not the system preference: the theme is a choice. */
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* `dark:` follows the dark theme, not the system preference: the theme is a choice. It
+   follows the nearest element that sets a theme, as the tokens do: a light panel inside a
+   dark document takes no `dark:` class (the panels of `ThemeMatrix` in Storybook). */
+@custom-variant dark {
+  @scope ([data-theme='dark']) to ([data-theme]:not([data-theme='dark'])) {
+    &:where(:scope, :scope *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   /* Semantic colours. */
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-skeleton: var(--skeleton);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-border: var(--border);
@@ -34,6 +44,8 @@
   --color-success-foreground: var(--success-text);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-text);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-text);
   --color-overlay: var(--overlay);
 
   /* The names the shadcn/ui atoms use, bound to the semantic ones. */
@@ -49,13 +61,36 @@
   --color-destructive: var(--danger);
   --color-destructive-foreground: var(--danger-text);
   --color-input: var(--border-strong);
+  /* The names the shadcn/ui sidebar uses: the quiet area of the navigation, its current
+     and hovered link filled as a secondary button. */
+  --color-sidebar: var(--surface-muted);
+  --color-sidebar-foreground: var(--text);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--primary-text);
+  --color-sidebar-accent: var(--secondary);
+  --color-sidebar-accent-foreground: var(--secondary-text);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--ring);
 
-  /* Densities. */
+  /* The sizes of the controls. */
   --spacing-control: var(--control-height);
   --spacing-control-x: var(--control-padding-x);
   --spacing-cell: var(--cell-padding-y);
   /* Around a control smaller than the control height (a checkbox): its hit area. */
   --spacing-hit: calc((var(--control-height) - 1rem) / 2);
+  /* The width of the focus ring of every control: `ring-focus`. */
+  --ring-width-focus: var(--focus-ring-width);
+
+  /* The type of body text, the value of a control, a label, set in `tokens.css`. */
+  --text-body: var(--type-body-size);
+  --text-body--line-height: var(--type-body-line-height);
+  --text-body--font-weight: 400;
+  --text-control: var(--type-control-size);
+  --text-control--line-height: var(--type-control-line-height);
+  --text-control--font-weight: 400;
+  --text-label: var(--type-label-size);
+  --text-label--line-height: var(--type-label-line-height);
+  --text-label--font-weight: 500;
 }
 
 @theme {
@@ -76,6 +111,21 @@
   --text-2xl: 1.5rem;
   --text-2xl--line-height: 2rem;
 
+  /* Semantic type: a role, its size, line height and weight. Components use these; the
+     raw scale above stays until the atoms have moved to them. */
+  --text-page-title: 1.5rem;
+  --text-page-title--line-height: 2rem;
+  --text-page-title--font-weight: 600;
+  --text-section-title: 1.125rem;
+  --text-section-title--line-height: 1.75rem;
+  --text-section-title--font-weight: 600;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 400;
+  --text-badge: 0.75rem;
+  --text-badge--line-height: 1rem;
+  --text-badge--font-weight: 500;
+
   /* Spacing: the scale of Tailwind, one step is 0.25rem. */
   --spacing: 0.25rem;
 
@@ -84,10 +134,22 @@
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  /* Semantic radii: what is rounded, not how much. */
+  --radius-control: 0.375rem;
+  --radius-item: 0.25rem;
+  --radius-overlay: 0.375rem;
+  --radius-card: 0.5rem;
+  --radius-pill: 9999px;
+  /* Shadows in the colour of the theme (`--shadow-color`); the smallest at half of it. */
+  --shadow-xs: 0 1px 2px 0 color-mix(in srgb, var(--shadow-color) 50%, transparent);
+  --shadow-sm: 0 1px 3px 0 var(--shadow-color), 0 1px 2px -1px var(--shadow-color);
+  --shadow-md: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
+  --shadow-lg: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -4px var(--shadow-color);
+  /* Semantic shadows: how far an element stands above the page. */
+  --shadow-control: 0 1px 2px 0 color-mix(in srgb, var(--shadow-color) 50%, transparent);
+  --shadow-raised: 0 1px 3px 0 var(--shadow-color), 0 1px 2px -1px var(--shadow-color);
+  --shadow-overlay: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
+  --shadow-dialog: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -4px var(--shadow-color);
 }
 
 @layer base {

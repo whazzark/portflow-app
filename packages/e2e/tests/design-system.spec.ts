@@ -4,9 +4,9 @@ import { STORYBOOK_URL } from '../constants.ts'
 import { expectNoHorizontalScroll } from '../support/layout.ts'
 
 // The design system (#14, ADR 0019), through its built Storybook: every story is usable
-// at a phone width and at a desktop width, the toolbar switches the theme and the
-// density without reloading, and what has the keyboard focus can be seen. Chore, so no
-// requirement to reference.
+// at a phone width and at a desktop width, the toolbar switches the theme without
+// reloading, the controls have one height whatever the pointer (ADR 0022), and what has
+// the keyboard focus can be seen. Chore, so no requirement to reference.
 
 /** Opens one story alone, as the iframe of Storybook shows it. */
 async function openStory(page: Page, id: string): Promise<void> {
@@ -33,20 +33,31 @@ function contrast(first: string, second: string): number {
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05)
 }
 
-type Focus = { name: string; visible: boolean; reason: string }
+type Focus = { name: string; visible: boolean; reason: string; guard?: boolean }
 
 /**
  * Measures the focus indicator of the element that has the focus, in the page: undefined
  * when nothing in the story has the focus or when it comes back to an element already
  * measured. The indicator is an outline or a ring (a box-shadow with a spread and no blur)
  * whose colour, once its transition is over, made opaque by the opacity of the element and
- * its ancestors, reaches 3:1 against the page, and that no scrolling ancestor cuts off.
+ * its ancestors, reaches 3:1 against what is behind it (the first ancestor with an opaque
+ * background: a panel of `ThemeMatrix`, a surface, the page), and that no scrolling
+ * ancestor cuts off. A ring may be inset (the scrollable body of a dialog, which reaches
+ * the edges of the dialog): drawn inside the box, on the element's own background when it
+ * has one, and cut off only when the box itself is.
  */
 async function measureFocus(page: Page): Promise<Focus | undefined> {
   return page.evaluate(async () => {
     const element = document.activeElement as HTMLElement | null
     if (!element || element === document.body || element.dataset.focusMeasured) return undefined
     element.dataset.focusMeasured = 'true'
+    // The empty spans Radix puts at both ends of the body while a dialog is open, so that
+    // the focus can be caught there: a modal dialog keeps the focus inside, but a dialog
+    // shown open and not modal in each theme panel (the Variants story of the dialog) lets
+    // Tab reach them. They are not an element of the story.
+    if (element.hasAttribute('data-radix-focus-guard')) {
+      return { name: 'focus guard', visible: true, reason: '', guard: true }
+    }
     // A browser scrolls the focused element into view in its scrolling ancestors; headless
     // Chromium does not always do it, so the test does it the same way.
     element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -89,20 +100,41 @@ async function measureFocus(page: Page): Promise<Focus | undefined> {
     for (let node: HTMLElement | null = element; node; node = node.parentElement) {
       opacity *= Number(getComputedStyle(node).opacity)
     }
-    const pageColour = rgba(getComputedStyle(document.body).backgroundColor)
+    // What is behind the element: the first ancestor whose background is opaque, up to the
+    // page. A theme set on a panel gives it its own background. An inset ring is drawn on
+    // the element's own background, when it has one.
+    const backgroundBehind = (from: HTMLElement | null) => {
+      for (let node = from; node; node = node.parentElement) {
+        const background = rgba(getComputedStyle(node).backgroundColor)
+        if (background[3] === 255) return background
+      }
+      return rgba(getComputedStyle(document.documentElement).backgroundColor)
+    }
+    const behindOutside = backgroundBehind(element.parentElement)
+    const behindInside = backgroundBehind(element)
     const style = getComputedStyle(element)
 
-    const drawn: { colour: string; width: number }[] = []
+    // `width` is how far the indicator reaches outside the box: none for an inset ring.
+    const drawn: { colour: string; width: number; behind: number[] }[] = []
     if (style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) >= 1) {
       drawn.push({
         colour: style.outlineColor,
         width: Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset),
+        behind: behindOutside,
       })
     }
     for (const shadow of style.boxShadow.split(/,(?![^(]*\))/)) {
       const lengths = (shadow.match(/-?[\d.]+px/g) ?? []).map(Number.parseFloat)
-      if ((lengths[3] ?? 0) >= 1 && (lengths[2] ?? 0) === 0 && !shadow.includes('inset')) {
-        drawn.push({ colour: shadow.replace(/\s+-?[\d.]+px.*$/, '').trim(), width: lengths[3]! })
+      if ((lengths[3] ?? 0) >= 1 && (lengths[2] ?? 0) === 0) {
+        const inset = shadow.includes('inset')
+        drawn.push({
+          colour: shadow
+            .replace(/\s*inset\s*/, ' ')
+            .replace(/\s+-?[\d.]+px.*$/, '')
+            .trim(),
+          width: inset ? 0 : lengths[3]!,
+          behind: inset ? behindInside : behindOutside,
+        })
       }
     }
 
@@ -133,10 +165,10 @@ async function measureFocus(page: Page): Promise<Focus | undefined> {
     }
 
     const name = `${element.tagName.toLowerCase()} "${(element.textContent ?? element.getAttribute('aria-label') ?? '').trim().slice(0, 30)}"`
-    const reasons = drawn.map(({ colour, width }) => {
+    const reasons = drawn.map(({ colour, width, behind }) => {
       const [red = 0, green = 0, blue = 0, alpha = 0] = rgba(colour)
       if ((alpha / 255) * opacity < 1) return `${colour} is not opaque`
-      if (ratio([red, green, blue], pageColour) < 3) return `${colour} is below 3:1`
+      if (ratio([red, green, blue], behind) < 3) return `${colour} is below 3:1`
       const cut = cutOff(width)
       if (cut) return `${colour}: ${cut}`
       return ''
@@ -157,13 +189,14 @@ async function tabThrough(
     await page.keyboard.press('Tab')
     const focus = await measureFocus(page)
     if (!focus) break
+    if (focus.guard) continue
     measured += 1
     if (!focus.visible) unseen.push(`${where}: ${focus.name}: ${focus.reason}`)
   }
   return { measured, unseen }
 }
 
-for (const theme of ['light', 'dark', 'contrast'] as const) {
+for (const theme of ['light', 'dark'] as const) {
   test(`every element of every story shows the keyboard focus, ${theme} theme`, async ({
     page,
   }) => {
@@ -193,7 +226,7 @@ for (const theme of ['light', 'dark', 'contrast'] as const) {
     const unseen: string[] = []
 
     await page.goto(
-      `${STORYBOOK_URL}/iframe.html?id=atoms-dialog--default&viewMode=story&globals=theme:${theme}`,
+      `${STORYBOOK_URL}/iframe.html?id=atoms-dialog--modal&viewMode=story&globals=theme:${theme}`,
     )
     await page.getByRole('button', { name: 'Close the hold' }).focus()
     await page.keyboard.press('Enter')
@@ -203,7 +236,7 @@ for (const theme of ['light', 'dark', 'contrast'] as const) {
     unseen.push(...dialog.unseen)
 
     await page.goto(
-      `${STORYBOOK_URL}/iframe.html?id=atoms-toast--kinds&viewMode=story&globals=theme:${theme}`,
+      `${STORYBOOK_URL}/iframe.html?id=atoms-toast--on-the-page&viewMode=story&globals=theme:${theme}`,
     )
     await page.getByRole('button', { name: 'Success' }).click()
     await expect(page.locator('[data-sonner-toast]')).toBeVisible()
@@ -237,12 +270,14 @@ test('every story fits the width of the window', async ({ page }) => {
 })
 
 test('the option that has the focus in a select can be seen', async ({ page }) => {
-  await gotoStory(page, 'atoms-select--with-label')
-  await page.getByRole('combobox', { name: 'Berth' }).focus()
+  await gotoStory(page, 'atoms-select--variants')
+  await page.getByRole('combobox', { name: 'Placeholder' }).first().focus()
   await page.keyboard.press('Enter')
+  // The list opens below the trigger once it is placed: the first option takes the focus then.
+  const focused = page.locator('[role=option][data-highlighted]')
+  await expect(focused).toHaveText('North quay')
   await page.keyboard.press('ArrowDown')
 
-  const focused = page.locator('[role=option][data-highlighted]')
   await expect(focused).toHaveText('South quay')
   const [option, list] = await focused.evaluate((element) => [
     getComputedStyle(element).backgroundColor,
@@ -252,11 +287,11 @@ test('the option that has the focus in a select can be seen', async ({ page }) =
 })
 
 test('a tab panel that has the focus shows it', async ({ page }) => {
-  await gotoStory(page, 'atoms-tabs--default')
-  await page.getByRole('tab', { name: 'Holds' }).focus()
+  await gotoStory(page, 'atoms-tabs--variants')
+  await page.getByRole('tab', { name: 'Holds' }).first().focus()
   await page.keyboard.press('Tab')
 
-  const panel = page.getByRole('tabpanel', { name: 'Holds' })
+  const panel = page.getByRole('tabpanel', { name: 'Holds' }).first()
   await expect(panel).toBeFocused()
   const style = await panel.evaluate((element) => {
     const computed = getComputedStyle(element)
@@ -265,34 +300,122 @@ test('a tab panel that has the focus shows it', async ({ page }) => {
   expect(style.shadow !== 'none' || style.outline !== 'none').toBe(true)
 })
 
-test('the action of a toast takes the height of a control', async ({ page }) => {
-  await page.goto(
-    `${STORYBOOK_URL}/iframe.html?id=atoms-toasts--undo&viewMode=story&globals=density:field`,
-  )
-  await page.getByRole('button', { name: 'Delete the weighing' }).click()
-  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCSS('height', '44px')
+// The tip of the arrow stays 4px off its trigger, as the list of a select does.
+test('a tooltip keeps a gap between its arrow and its trigger', async ({ page }) => {
+  await gotoStory(page, 'atoms-tooltip--variants')
+  const content = page.locator('[data-slot=tooltip-content][data-side=top]').first()
+  await expect(content).toBeVisible()
+
+  const gap = await content.evaluate(async (element) => {
+    // Once it has zoomed in: the gap is measured at its final size.
+    await Promise.all(element.getAnimations().map((animation) => animation.finished))
+    const trigger = element.closest('figure')?.querySelector('[data-slot=tooltip-trigger]')
+    const arrow = element.querySelector('svg')
+    if (!trigger || !arrow) return undefined
+    return trigger.getBoundingClientRect().top - arrow.getBoundingClientRect().bottom
+  })
+  expect(gap).toBeCloseTo(4, 0)
 })
 
-// A document that chose no density takes the one of its pointer: the web app sets none.
-test('a page with no density takes the one of the pointer', async ({ page }, testInfo) => {
+// A tooltip wider than the room beside its trigger keeps 8px from the edge of the window.
+test('a tooltip keeps clear of the edge of the window', async ({ page }) => {
+  await gotoStory(page, 'atoms-tooltip--on-hover-and-focus')
+  await page.getByRole('button', { name: 'Export' }).focus()
+  const content = page.locator('[data-slot=tooltip-content]')
+  await expect(content).toBeVisible()
+  await content.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)),
+  )
+
+  const box = await content.boundingBox()
+  const width = page.viewportSize()?.width ?? 0
+  expect(box?.x).toBeGreaterThanOrEqual(8)
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width - 8)
+})
+
+// Zoomed in (a phone at 200%), the window is narrower than the 320px of a tooltip: it wraps
+// within the window rather than run off its edge.
+test('a tooltip wraps within a window narrower than its width', async ({ page }) => {
+  await page.setViewportSize({ width: 200, height: 600 })
+  await gotoStory(page, 'atoms-tooltip--on-hover-and-focus')
+  await page.getByRole('button', { name: 'Export' }).focus()
+  const content = page.locator('[data-slot=tooltip-content]')
+  await expect(content).toBeVisible()
+  await content.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)),
+  )
+
+  const box = await content.boundingBox()
+  expect(box?.x).toBeGreaterThanOrEqual(8)
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(200 - 8)
+})
+
+test('a dialog body that scrolls shows the focus ring of every control, uncut', async ({
+  page,
+}) => {
+  await gotoStory(page, 'atoms-dialog--variants')
+  // The third dialog of the first panel: its body scrolls, so the browser makes it a tab
+  // stop, after the close button of the second dialog.
+  await page.getByRole('button', { name: 'Remove' }).first().focus()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+
+  const body = page.locator('[data-slot=dialog-body]').first()
+  await expect(body).toBeFocused()
+  const style = await body.evaluate((element) => {
+    const computed = getComputedStyle(element)
+    return {
+      shadow: computed.boxShadow,
+      outline: computed.outlineStyle,
+      width: computed.getPropertyValue('--focus-ring-width').trim(),
+    }
+  })
+  // The ring of the design system, at the width of the token, inside the box; not the
+  // browser's own outline.
+  expect(style.outline).not.toBe('auto')
+  expect(style.shadow).toContain('inset')
+  expect(style.shadow).toMatch(new RegExp(`0px 0px 0px ${style.width}`))
+  // Seen by the measure every story goes through: opaque, 3:1, not cut by the dialog.
+  expect(await measureFocus(page)).toMatchObject({ visible: true })
+
+  // Forced colours drop the ring and paint the outline: it is drawn inside the box too,
+  // where the dialog cannot cut it.
+  await page.emulateMedia({ forcedColors: 'active' })
+  const outline = await body.evaluate((element) => {
+    const computed = getComputedStyle(element)
+    return {
+      style: computed.outlineStyle,
+      reach: Number.parseFloat(computed.outlineWidth) + Number.parseFloat(computed.outlineOffset),
+    }
+  })
+  expect(outline.style).toBe('solid')
+  expect(outline.reach).toBeLessThanOrEqual(0)
+})
+
+test('the action of a toast takes the height of a control', async ({ page }) => {
+  await gotoStory(page, 'atoms-toasts--on-the-page')
+  await page.getByRole('button', { name: 'Delete the weighing' }).click()
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCSS('height', '36px')
+})
+
+// One density (ADR 0022): a touch screen gets the same controls as a mouse.
+test('a page has controls 36px high, whatever the pointer', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('html')).not.toHaveAttribute('data-density')
   const height = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--control-height').trim(),
   )
-  expect(height).toBe(testInfo.project.name === 'phone' ? '2.75rem' : '2.25rem')
+  expect(height).toBe('2.25rem')
 })
 
-test('the toolbar switches theme and density without reloading the story', async ({
-  page,
-}, testInfo) => {
+test('the toolbar switches the theme without reloading the story', async ({ page }, testInfo) => {
   // The toolbar is the one of Storybook, not a screen of Portflow: at a phone width
   // Storybook folds it away. The stories themselves are checked at both widths below.
   test.skip(testInfo.project.name === 'phone', 'the toolbar of Storybook is a desktop tool')
 
-  await page.goto(`${STORYBOOK_URL}/?path=/story/atoms-button--default`)
+  // The panels of `ThemeMatrix` keep their own theme: the toolbar sets the one of the document.
+  await page.goto(`${STORYBOOK_URL}/?path=/story/atoms-button--variants`)
   const story = page.frameLocator('#storybook-preview-iframe')
-  const button = story.getByRole('button', { name: 'Save' })
+  const button = story.getByRole('button', { name: 'Primary' }).first()
   await expect(button).toBeVisible()
 
   // A mark on the window of the story survives only if the story is not loaded again.
@@ -303,55 +426,63 @@ test('the toolbar switches theme and density without reloading the story', async
   await page.getByRole('button', { name: /^Theme of the tokens/ }).click()
   await page
     .getByRole('listbox', { name: 'Theme of the tokens' })
-    .getByRole('option', { name: 'contrast' })
+    .getByRole('option', { name: 'dark' })
     .click()
-  await expect(html).toHaveAttribute('data-theme', 'contrast')
-
-  await page.getByRole('button', { name: /^Density of the controls/ }).click()
-  await page
-    .getByRole('listbox', { name: 'Density of the controls' })
-    .getByRole('option', { name: 'field' })
-    .click()
-  await expect(html).toHaveAttribute('data-density', 'field')
-  await expect(button).toHaveCSS('height', '44px')
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await expect(button).toHaveCSS('height', '36px')
+  await expect(page.getByRole('button', { name: /^Density of the controls/ })).toHaveCount(0)
 
   expect(await frame?.evaluate(() => 'notReloaded' in window)).toBe(true)
 })
 
-// On a touch screen the field density is the default, but a density chosen by the
-// document wins: the office density stays reachable on a tablet.
-for (const [density, height] of [
-  ['office', '36px'],
-  ['field', '44px'],
-] as const) {
-  test(`the ${density} density gives controls ${height} high`, async ({ page }) => {
-    await page.goto(
-      `${STORYBOOK_URL}/iframe.html?id=atoms-button--default&viewMode=story&globals=density:${density}`,
-    )
-    await expect(page.locator('html')).toHaveAttribute('data-density', density)
-    await expect(page.getByRole('button', { name: 'Save' })).toHaveCSS('height', height)
-  })
-}
-
-test('the office layout keeps its navigation and its content reachable', async ({ page }) => {
-  await openStory(page, 'templates-office-layout--default')
-
+// The navigation is a sheet the trigger opens on a phone, and a column on a computer that
+// the trigger or Ctrl+B (Cmd+B) collapses to its icons.
+test('the app layout keeps its navigation and its content reachable', async ({
+  page,
+}, testInfo) => {
+  await openStory(page, 'templates-app-layout--on-the-page')
+  const trigger = page.getByRole('button', { name: 'Toggle sidebar' })
   const navigation = page.getByRole('navigation', { name: 'Sections' })
-  const lastSection = navigation.getByRole('link', { name: 'Settings' })
-  await lastSection.scrollIntoViewIfNeeded()
-  await expect(lastSection).toBeInViewport()
+  const user = page.getByRole('button', { name: /Camille Martin/ })
+  const logOut = page.getByRole('menuitem', { name: 'Log out' })
+
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('heading', { level: 1, name: 'Vessels' }),
+  ).toBeVisible()
+
+  if (testInfo.project.name === 'phone') {
+    await expect(navigation).toHaveCount(0)
+    await trigger.click()
+    await expect(page.getByRole('dialog', { name: 'Sections' })).toBeVisible()
+    await expect(navigation.getByRole('link', { name: 'Settings' })).toBeInViewport()
+    await user.click()
+    await expect(logOut).toBeInViewport()
+    await page.keyboard.press('Escape')
+    await expect(logOut).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  } else {
+    await expect(navigation.getByRole('link', { name: 'Settings' })).toBeInViewport()
+    await expect(navigation.getByRole('link', { name: 'Vessels' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await page.keyboard.press('ControlOrMeta+KeyB')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await expect(navigation.getByRole('link', { name: 'Settings' })).toBeInViewport()
+    await trigger.click()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await user.click()
+    await expect(logOut).toBeInViewport()
+    await page.keyboard.press('Escape')
+    await expect(logOut).toHaveCount(0)
+    await expect(user).toBeFocused()
+  }
+
   await expect(page.getByRole('table', { name: 'Vessels of the week' })).toBeVisible()
-  await expectNoHorizontalScroll(page)
-})
-
-test('the field layout keeps its actions in reach, as touch targets', async ({ page }) => {
-  await openStory(page, 'templates-field-layout--default')
-
-  await expect(page.getByRole('heading', { level: 1, name: 'Record a weighing' })).toBeVisible()
-  const record = page.getByRole('button', { name: 'Record' })
-  await expect(record).toBeInViewport()
-  const box = await record.boundingBox()
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
   await expectNoHorizontalScroll(page)
 })
 

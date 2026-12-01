@@ -24,24 +24,98 @@ const PAIRS: [string, string, number][] = [
   ['text-muted', 'background', TEXT],
   ['text-muted', 'surface', TEXT],
   ['text-muted', 'surface-muted', TEXT],
+  // A tooltip is inverted: the page colour as its text on a text fill. Its edge against the
+  // page and a surface is the text pair above.
+  ['background', 'text', TEXT],
   ['primary', 'background', TEXT],
   ['primary', 'surface', TEXT],
   ['primary-text', 'primary', TEXT],
   ['secondary-text', 'secondary', TEXT],
+  // A hovered secondary button is filled with `border`.
+  ['secondary-text', 'border', TEXT],
   ['danger-text', 'danger', TEXT],
   ['success-text', 'success', TEXT],
   ['warning-text', 'warning', TEXT],
+  ['info-text', 'info', TEXT],
   ['border-strong', 'background', NON_TEXT],
   ['border-strong', 'surface', NON_TEXT],
   ['ring', 'background', NON_TEXT],
   ['ring', 'surface', NON_TEXT],
   ['ring', 'surface-muted', NON_TEXT],
-  // The border of an invalid control, and the error text under a field of a form.
+  // The navigation of the app layout is surface-muted: the links and controls it holds.
+  ['primary', 'surface-muted', TEXT],
+  ['border-strong', 'surface-muted', NON_TEXT],
+  // The bar that marks its current link: primary on the secondary fill of that link.
+  ['primary', 'secondary', NON_TEXT],
+  // The focus ring of a link of the navigation on its secondary fill: the current link, a
+  // hovered one, and the button of the user while its menu is open.
+  ['ring', 'secondary', NON_TEXT],
+  // The border of an invalid control and of an error state, and the error text under a
+  // field of a form.
   ['danger', 'background', TEXT],
   ['danger', 'surface', TEXT],
+  // Information drawn as text on the page: a status (`text-info`). An info toast is filled
+  // with info, its text, icon and action in info-text: the pair above.
+  ['info', 'background', TEXT],
+  ['info', 'surface', TEXT],
+  // A coloured toast is filled with its state colour: its edge against the page, and the
+  // halo that sets its focus rings apart from the fill. Danger and info are above.
+  ['success', 'background', NON_TEXT],
+  ['success', 'surface', NON_TEXT],
+  ['warning', 'background', NON_TEXT],
+  ['warning', 'surface', NON_TEXT],
+  // A selected row of a table is filled with border: its text and secondary text, and the
+  // checked box and the focus ring of the controls it holds. A hovered row is
+  // surface-muted: above.
+  ['text', 'border', TEXT],
+  ['text-muted', 'border', TEXT],
+  ['primary', 'border', NON_TEXT],
+  ['ring', 'border', NON_TEXT],
 ]
 
-/** The colours a theme declares, the light ones under the dark and contrast ones. */
+/*
+ * In the dark theme an input, a select and an outlined button are filled
+ * with `bg-input/NN`: NN% of border-strong over the ground they sit on, more when
+ * hovered. The placeholder (text-muted) and the value or label (text) are drawn on that
+ * fill. Every alpha an atom gives it, at rest or in a state, is read from the atoms.
+ */
+const ATOMS = new URL('../atoms/', import.meta.url)
+
+const INPUT_FILL = /(?<![\w-])dark:(?:[^\s'"`:]+:)*bg-input\/(\d+)/g
+
+const INPUT_FILL_ALPHAS = [
+  ...new Set(
+    readdirSync(ATOMS, { encoding: 'utf8' })
+      .filter((path) => path.endsWith('.tsx') && !/\.(test|stories)\.tsx$/.test(path))
+      .flatMap((path) => [...readFileSync(new URL(path, ATOMS), 'utf8').matchAll(INPUT_FILL)])
+      .map(([, percent = '']) => Number(percent)),
+  ),
+].toSorted((a, b) => a - b)
+
+/** [foreground, ground under the fill, minimum ratio], in the dark theme. */
+const DARK_INPUT_PAIRS: [string, string, number][] = [
+  ['text-muted', 'background', TEXT],
+  ['text-muted', 'surface', TEXT],
+  ['text', 'background', TEXT],
+  ['text', 'surface', TEXT],
+]
+
+/*
+ * A hovered primary or destructive button is filled with `bg-primary/90` or
+ * `bg-destructive/90`: 90% of its colour over the ground it sits on. Its label stays
+ * primary-text or danger-text.
+ */
+const HOVER_FILL_ALPHA = 0.9
+
+/** [foreground, fill, ground under the fill, minimum ratio], in every theme. */
+const HOVER_PAIRS: [string, string, string, number][] = [
+  ['primary-text', 'primary', 'background', TEXT],
+  ['primary-text', 'primary', 'surface', TEXT],
+  ['danger-text', 'danger', 'background', TEXT],
+  ['danger-text', 'danger', 'surface', TEXT],
+]
+
+/** The colours a theme declares, the light ones under the dark ones. */
 function colours(theme: Theme): Map<string, string> {
   const blocks = [...TOKENS.matchAll(/([^{}]+)\{([^}]*)\}/g)]
   const values = new Map<string, string>()
@@ -68,6 +142,18 @@ function luminance(hex: string): number {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 }
 
+/** `top` at `alpha` over the opaque `under`, blended per channel as the browser does. */
+function blend(top: string, alpha: number, under: string): string {
+  const channels = [1, 3, 5].map((start) => {
+    const above = Number.parseInt(top.slice(start, start + 2), 16)
+    const below = Number.parseInt(under.slice(start, start + 2), 16)
+
+    return Math.round(alpha * above + (1 - alpha) * below)
+  })
+
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`
+}
+
 function contrast(foreground: string, background: string): number {
   const [light, dark] = [luminance(foreground), luminance(background)].toSorted((a, b) => b - a)
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05)
@@ -87,6 +173,102 @@ describe.each(THEMES)('the %s theme', (theme) => {
   })
 })
 
+test('the atoms fill a dark control with bg-input', () => {
+  expect(INPUT_FILL_ALPHAS.length).toBeGreaterThan(0)
+})
+
+describe.each(INPUT_FILL_ALPHAS)('the dark theme, a control filled with bg-input/%s', (percent) => {
+  const values = colours('dark')
+
+  test.each(DARK_INPUT_PAIRS)(
+    '%s on the fill over %s reaches %s:1',
+    (foreground, ground, minimum) => {
+      const fg = values.get(foreground)
+      const fill = values.get('border-strong')
+      const under = values.get(ground)
+      expect(fg, `--${foreground} in dark`).toBeDefined()
+      expect(fill, '--border-strong in dark').toBeDefined()
+      expect(under, `--${ground} in dark`).toBeDefined()
+      const ratio = contrast(fg ?? '', blend(fill ?? '', percent / 100, under ?? ''))
+      console.info(`dark\t${foreground} on input/${percent} over ${ground}\t${ratio.toFixed(2)}:1`)
+      expect(ratio).toBeGreaterThanOrEqual(minimum)
+    },
+  )
+})
+
+describe.each(THEMES)('the %s theme, hovered', (theme) => {
+  const values = colours(theme)
+
+  test.each(HOVER_PAIRS)(
+    '%s on %s at 90%% over %s reaches %s:1',
+    (foreground, fill, ground, minimum) => {
+      const fg = values.get(foreground)
+      const top = values.get(fill)
+      const under = values.get(ground)
+      expect(fg, `--${foreground} in ${theme}`).toBeDefined()
+      expect(top, `--${fill} in ${theme}`).toBeDefined()
+      expect(under, `--${ground} in ${theme}`).toBeDefined()
+      const ratio = contrast(fg ?? '', blend(top ?? '', HOVER_FILL_ALPHA, under ?? ''))
+      console.info(`${theme}\t${foreground} on ${fill} 90% over ${ground}\t${ratio.toFixed(2)}:1`)
+      expect(ratio).toBeGreaterThanOrEqual(minimum)
+    },
+  )
+})
+
+/*
+ * A checked choice card (`FieldLabel` around a `Field`, `atoms/field.tsx`) is filled with
+ * `bg-primary/NN` over the ground it sits on: 5% in light, 10% in dark, half that when it is
+ * disabled. Its title (text), its description (text-muted) and the border of its unchecked
+ * control (border-strong) are drawn on that fill. Every alpha is read from the atom.
+ */
+const FIELD = new URL('../atoms/field.tsx', import.meta.url)
+
+const CARD_FILL = /(?<![\w-])(dark:)?has-[^\s'"`]*:bg-primary\/([\d.]+)/g
+
+const CARD_FILL_ALPHAS = [...readFileSync(FIELD, 'utf8').matchAll(CARD_FILL)].map(
+  ([, dark, percent = '']) => ({ theme: dark ? 'dark' : 'light', percent: Number(percent) }),
+) satisfies { theme: Theme; percent: number }[]
+
+/** [foreground, ground under the fill, minimum ratio], in the theme of the fill. */
+const CARD_PAIRS: [string, string, number][] = [
+  ['text', 'background', TEXT],
+  ['text', 'surface', TEXT],
+  ['text-muted', 'background', TEXT],
+  ['text-muted', 'surface', TEXT],
+  ['border-strong', 'background', NON_TEXT],
+  ['border-strong', 'surface', NON_TEXT],
+]
+
+test('the atoms fill a checked choice card with bg-primary, in each theme', () => {
+  expect(CARD_FILL_ALPHAS.map(({ theme, percent }) => `${theme} ${percent}`).toSorted()).toEqual([
+    'dark 10',
+    'dark 5',
+    'light 2.5',
+    'light 5',
+  ])
+})
+
+describe.each(CARD_FILL_ALPHAS)(
+  'the $theme theme, a choice card filled with bg-primary/$percent',
+  ({ theme, percent }) => {
+    const values = colours(theme)
+
+    test.each(CARD_PAIRS)('%s on the fill over %s reaches %s:1', (foreground, ground, minimum) => {
+      const fg = values.get(foreground)
+      const fill = values.get('primary')
+      const under = values.get(ground)
+      expect(fg, `--${foreground} in ${theme}`).toBeDefined()
+      expect(fill, `--primary in ${theme}`).toBeDefined()
+      expect(under, `--${ground} in ${theme}`).toBeDefined()
+      const ratio = contrast(fg ?? '', blend(fill ?? '', percent / 100, under ?? ''))
+      console.info(
+        `${theme}\t${foreground} on primary/${percent} over ${ground}\t${ratio.toFixed(2)}:1`,
+      )
+      expect(ratio).toBeGreaterThanOrEqual(minimum)
+    })
+  },
+)
+
 /*
  * The ratios above hold only for the tokens they name, drawn opaque. Every focus
  * indicator of the components and of the web app is drawn with those tokens: a ring or
@@ -99,8 +281,10 @@ const SOURCES = [
 ]
 
 const RING = /(?<![\w-])(?:[\w-]+:|\[[^\]]*\]:)*(ring|outline)-([^\s'"`;!]+)/g
+// `ring-focus`: the width of the tokens. `ring-w`: the group of tailwind-merge that `cn`
+// extends with it, not a utility.
 const RING_ALLOWED =
-  /^(\d+(\.\d+)?|inset|offset-\d+|offset-background|ring|destructive|none|hidden)$/
+  /^(\d+(\.\d+)?|focus|w|inset|offset-\d+|offset-background|ring|destructive|none|hidden)$/
 // A chain of variants holding a focus or highlight state, named groups and arbitrary
 // variants included: `focus:`, `dark:focus:`, `group-focus/tabs:`, `focus-within:`,
 // `data-[state=open]:focus:`, `has-[:focus-visible]:`, `data-highlighted:`, `[&:focus]:`.
