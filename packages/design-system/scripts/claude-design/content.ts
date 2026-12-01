@@ -420,7 +420,7 @@ Views of the same subject, one shown at a time.
   card(
     'Table',
     'Data',
-    200,
+    240,
     `# Table
 
 A table of data, named by its caption. Its rows take the padding of a cell.
@@ -428,6 +428,14 @@ A table of data, named by its caption. Its rows take the padding of a cell.
 - Parts: \`Table\`, \`TableCaption\`, \`TableHeader\`, \`TableBody\`, \`TableFooter\`,
   \`TableRow\`, \`TableHead\`, \`TableCell\`. A header of a row is a \`TableHead\` with
   \`scope="row"\`.
+- Type: cells in \`body\`, with figures of one width; headers of a column or a row and
+  the total in \`label\`; the caption in \`body\`, \`text-muted\`. A column of
+  quantities is aligned right, its header too.
+- Heights: the header row is as tall as a control (36px); a row of the body takes the
+  padding of a cell, with a row header or without.
+- States: a row of the body tints on hover, and while a control in it is open
+  (\`aria-expanded\`); a selected row (\`data-state="selected"\`) takes the muted fill
+  and says so by a checked box too. The header and the total never tint.
 - A table wider than the screen scrolls inside itself, never the page. A dense table
   with many columns uses \`ResponsiveTable\` instead.
 `,
@@ -439,7 +447,9 @@ A table of data, named by its caption. Its rows take the padding of a cell.
         [['Hold 1', 'Wheat', '4,210 t'], ['Hold 2', 'Barley', '3,980 t'], ['Hold 3', 'Wheat', '4,005 t']].map(function (row) {
           return h(P.TableRow, { key: row[0] },
             h(P.TableHead, { scope: 'row' }, row[0]), h(P.TableCell, null, row[1]), h(P.TableCell, { className: 'text-right' }, row[2]))
-        })))`,
+        })),
+      h(P.TableFooter, null, h(P.TableRow, null,
+        h(P.TableHead, { scope: 'row' }, 'Total'), h(P.TableCell, null), h(P.TableCell, { className: 'text-right' }, '12,195 t'))))`,
   ),
   card(
     'ResponsiveTable',
