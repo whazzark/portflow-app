@@ -1,3 +1,4 @@
+import { cva, type VariantProps } from 'class-variance-authority'
 import { Slot } from 'radix-ui'
 import {
   type ComponentProps,
@@ -21,12 +22,28 @@ type ErrorStateTitleIds = Readonly<{
 
 const ErrorStateTitleContext = createContext<ErrorStateTitleIds | null>(null)
 
+const errorStateVariants = cva('flex w-full flex-col items-start gap-3 p-4', {
+  variants: {
+    variant: {
+      // On the page: a box bordered in danger.
+      default: 'rounded-card border border-danger bg-surface',
+      // Inside a surface (a card, a table): the surface is the box, so none is drawn.
+      plain: '',
+    },
+  },
+  defaultVariants: {
+    variant: 'default',
+  },
+})
+
+type ErrorStateProps = ComponentProps<'div'> & VariantProps<typeof errorStateVariants>
+
 /**
  * What a section or a page shows when its data could not be read: an alert, read out
  * when it appears, with the message and a way to try again. Named by its title when it
  * has one: the `aria-labelledby` of a caller wins.
  */
-export function ErrorState({ className, ...props }: ComponentProps<'div'>) {
+export function ErrorState({ className, variant = 'default', ...props }: ErrorStateProps) {
   const fallbackId = useId()
   const [titleId, setTitleId] = useState<string>()
   const titleIds = useMemo(() => ({ fallbackId, setTitleId }), [fallbackId])
@@ -36,10 +53,8 @@ export function ErrorState({ className, ...props }: ComponentProps<'div'>) {
       <div
         role="alert"
         aria-labelledby={titleId}
-        className={cn(
-          'flex w-full flex-col items-start gap-3 rounded-card border border-danger bg-surface p-4',
-          className,
-        )}
+        data-variant={variant}
+        className={cn(errorStateVariants({ variant }), className)}
         {...props}
       />
     </ErrorStateTitleContext>
