@@ -125,3 +125,25 @@ test('a tooltip fades without zooming or sliding when the user asks for reduced 
     'motion-reduce:data-[side=top]:slide-in-from-bottom-0',
   )
 })
+
+// A pointer crossing a toolbar does not flash every hint: on hover the tooltip waits a
+// moment; on keyboard focus it shows at once (the first test).
+test('a tooltip waits a moment before it shows on hover', async () => {
+  render(
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button>Export</Button>
+        </TooltipTrigger>
+        <TooltipContent>Export the weighings as a spreadsheet</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>,
+  )
+
+  await userEvent.hover(screen.getByRole('button', { name: 'Export' }))
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  expect(await screen.findByRole('tooltip', {}, { timeout: 2000 })).toHaveTextContent(
+    'Export the weighings as a spreadsheet',
+  )
+})
