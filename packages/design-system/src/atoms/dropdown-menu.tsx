@@ -60,7 +60,11 @@ function DropdownMenuLabel({
   )
 }
 
-/** An action. An icon before its text takes the colour of the text. */
+/**
+ * An action. An icon before its text takes the colour of the text. Focused, it is filled
+ * with primary; forced colours drop that fill, so it also takes `outline-hidden` then: a
+ * transparent outline they paint, on the focused item only.
+ */
 function DropdownMenuItem({
   className,
   ...props
@@ -69,7 +73,7 @@ function DropdownMenuItem({
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        "relative flex min-h-control cursor-default items-center gap-2 rounded-item px-2 py-1.5 text-control outline-hidden select-none focus:bg-primary focus:text-primary-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex min-h-control cursor-default items-center gap-2 rounded-item px-2 py-1.5 text-control outline-none select-none focus:bg-primary focus:outline-hidden focus:text-primary-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
