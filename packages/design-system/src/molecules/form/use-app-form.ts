@@ -5,14 +5,18 @@ import {
   FieldGroup,
   FieldLegend,
   FieldSeparator,
+  FieldTitle,
 } from '@portflow/design-system/atoms/field'
 
 import { fieldContext, formContext } from './contexts'
 import { Field } from './field'
+import { FieldCheckbox } from './field-checkbox'
 import { FieldDescription } from './field-description'
 import { FieldError } from './field-error'
 import { NumberInput, TextInput } from './field-input'
 import { FieldLabel } from './field-label'
+import { FieldRadio, FieldRadioCard, FieldRadioGroup } from './field-radio'
+import { FieldSelect } from './field-select'
 import { FieldSet, FieldSetDescription } from './field-set'
 import { Form } from './form'
 import { SubmitButton } from './submit-button'
@@ -28,9 +32,15 @@ const { useAppForm: useBaseAppForm } = createFormHook({
     Field,
     Label: FieldLabel,
     Content: FieldContent,
+    Title: FieldTitle,
     Description: FieldDescription,
     TextInput,
     NumberInput,
+    Checkbox: FieldCheckbox,
+    Select: FieldSelect,
+    RadioGroup: FieldRadioGroup,
+    Radio: FieldRadio,
+    RadioCard: FieldRadioCard,
     Error: FieldError,
   },
   formComponents: {
@@ -46,8 +56,9 @@ const { useAppForm: useBaseAppForm } = createFormHook({
 
 /**
  * The form of a screen: `form.AppForm`, `form.Form`, `form.AppField` with the field
- * family (`Field`, `Label`, `Content`, `Description`, `TextInput`, `NumberInput`,
- * `Error`), the layout of the form (`form.FieldSet`, `form.Legend`,
+ * family (`Field`, `Label`, `Content`, `Title`, `Description`, `TextInput`,
+ * `NumberInput`, `Checkbox`, `Select`, `RadioGroup` with its `Radio` or `RadioCard`
+ * choices, `Error`), the layout of the form (`form.FieldSet`, `form.Legend`,
  * `form.Description`, `form.Group`, `form.Separator`), `form.SubmitButton`.
  * Its schema goes in `validators.onDynamic`; when it runs is decided here, never by a
  * screen.
