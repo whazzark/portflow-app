@@ -10,9 +10,8 @@ type FieldDividerProps = ComponentProps<'div'>
 /**
  * A hairline between fields, decorative, built in place of the `FieldSeparator` of
  * shadcn/ui. Its children, if any, are a short text in the middle of the line: it sits
- * between two lines (line, text, line, 8px apart), with no fill
- * behind it, so that it is right on the page and on a surface alike. Without a text, it
- * is one line. It takes 20px, 8px into the 16px of a `FieldGroup` on each side.
+ * between two lines (line, text, line, 8px apart), with no fill behind it, so that it is
+ * right on the page and on a surface alike. Without a text, it is one line. It takes 20px, 8px into the 16px of a `FieldGroup` on each side.
  */
 export function FieldDivider({ children, className, ...props }: FieldDividerProps) {
   const content = children !== undefined && children !== null && children !== false
