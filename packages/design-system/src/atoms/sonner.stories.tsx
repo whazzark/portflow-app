@@ -99,7 +99,7 @@ function AllKinds() {
         className="h-28"
       />
       <ShownToast
-        label="Loading: the spinner turns"
+        label="Loading: the spinner turns, still under reduced motion"
         kind="loading"
         message="Exporting the weighings"
         className="h-22"
