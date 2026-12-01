@@ -25,9 +25,12 @@ import {
   AppLayout,
   AppLayoutContent,
   AppLayoutNav,
+  AppLayoutNavContent,
+  AppLayoutNavGroup,
+  AppLayoutNavHeader,
   AppLayoutNavItem,
   AppLayoutNavLink,
-  AppLayoutNavList,
+  AppLayoutNavLogo,
   AppLayoutNavTitle,
   AppLayoutTrigger,
 } from '@portflow/design-system/templates/app-layout'
@@ -41,14 +44,20 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-// The icon of each section: a proposal, for the human to settle.
+// The sections of the navigation and the icon of each link: a proposal, for the human to
+// settle.
 const SECTIONS = [
-  { name: 'Vessels', icon: ShipIcon },
-  { name: 'Discharges', icon: PackageOpenIcon },
-  { name: 'Weighings', icon: ScaleIcon },
-  { name: 'Trucks', icon: TruckIcon },
-  { name: 'Reports', icon: ChartColumnIcon },
-  { name: 'Settings', icon: SettingsIcon },
+  {
+    label: 'Operations',
+    links: [
+      { name: 'Vessels', icon: ShipIcon },
+      { name: 'Discharges', icon: PackageOpenIcon },
+      { name: 'Weighings', icon: ScaleIcon },
+      { name: 'Trucks', icon: TruckIcon },
+    ],
+  },
+  { label: 'Reporting', links: [{ name: 'Reports', icon: ChartColumnIcon }] },
+  { label: 'Administration', links: [{ name: 'Settings', icon: SettingsIcon }] },
 ] as const
 
 // Invented vessels.
@@ -59,21 +68,35 @@ const VESSELS = [
 
 type NavigationProps = Readonly<{ label: string }>
 
-/** The navigation, the first section current. */
+/**
+ * The navigation, its first link current. Portflow has no logo yet: a provisional mark, a
+ * square of primary with the initial, stands in its place.
+ */
 function Navigation({ label }: NavigationProps) {
   return (
     <AppLayoutNav aria-label={label}>
-      <AppLayoutNavTitle>Portflow</AppLayoutNavTitle>
-      <AppLayoutNavList>
-        {SECTIONS.map(({ name, icon: Icon }, index) => (
-          <AppLayoutNavItem key={name}>
-            <AppLayoutNavLink href={`#${name.toLowerCase()}`} current={index === 0} tooltip={name}>
-              <Icon aria-hidden />
-              <span>{name}</span>
-            </AppLayoutNavLink>
-          </AppLayoutNavItem>
+      <AppLayoutNavHeader>
+        <AppLayoutNavLogo className="bg-primary text-label text-primary-foreground">P</AppLayoutNavLogo>
+        <AppLayoutNavTitle>Portflow</AppLayoutNavTitle>
+      </AppLayoutNavHeader>
+      <AppLayoutNavContent>
+        {SECTIONS.map((section, sectionIndex) => (
+          <AppLayoutNavGroup key={section.label} label={section.label}>
+            {section.links.map(({ name, icon: Icon }, index) => (
+              <AppLayoutNavItem key={name}>
+                <AppLayoutNavLink
+                  href={`#${name.toLowerCase()}`}
+                  current={sectionIndex === 0 && index === 0}
+                  tooltip={name}
+                >
+                  <Icon aria-hidden />
+                  <span>{name}</span>
+                </AppLayoutNavLink>
+              </AppLayoutNavItem>
+            ))}
+          </AppLayoutNavGroup>
         ))}
-      </AppLayoutNavList>
+      </AppLayoutNavContent>
     </AppLayoutNav>
   )
 }
@@ -89,7 +112,7 @@ function Sample({ label, defaultOpen }: SampleProps) {
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="text-caption text-text-muted">{label}</figcaption>
-      <div className="h-40 transform-gpu overflow-hidden rounded-card border bg-background md:h-96">
+      <div className="h-40 transform-gpu overflow-hidden rounded-card border bg-background md:h-112">
         <AppLayout defaultOpen={defaultOpen} className="h-full min-h-0">
           <Navigation label={`Sections, ${label.toLowerCase()}`} />
           <AppLayoutContent>
@@ -104,9 +127,11 @@ function Sample({ label, defaultOpen }: SampleProps) {
 }
 
 /**
- * The navigation expanded and collapsed to its icons, in each theme, its first link
- * current (filled, `aria-current="page"`). Hover a link for its fill; Tab to it for its
- * focus ring; collapsed, a link shows its name in a tooltip, in the theme of the toolbar.
+ * The navigation expanded and collapsed to its icons, in each theme: the logo and the name
+ * of the product at its top, the links in titled sections (a line between them when
+ * collapsed), the first link current (filled, a bar of primary, `aria-current="page"`).
+ * Hover a link for its fill; Tab to it for its focus ring; collapsed, a link shows its
+ * name in a tooltip, in the theme of the toolbar.
  * The trigger, or Ctrl+B (Cmd+B), toggles every navigation of the page.
  *
  * The switch to a sheet follows the width of the window, not of a panel: at a phone width
