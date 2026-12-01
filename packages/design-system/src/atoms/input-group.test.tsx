@@ -99,8 +99,8 @@ test('a group takes the look of an input, and its input draws none of its own', 
     'dark:bg-transparent',
     'shadow-none',
     'h-full',
-    'focus-visible:[--focus-ring-width:0px]',
   )
+  expect(input).not.toHaveClass('focus-visible:[--focus-ring-width:0px]')
   expect(input).not.toHaveClass(
     'h-control',
     'bg-surface',
@@ -109,21 +109,21 @@ test('a group takes the look of an input, and its input draws none of its own', 
   )
 })
 
-// The focus of the input draws the ring of an input around the whole group, at the width
-// of the token and in `ring`, at once: only the colours fade. In forced colours, the
-// input keeps its transparent outline, which they paint.
-test('a group draws the focus ring of an input when its input has the focus', () => {
+// The element that has the focus draws the indicator: the input draws the ring of the token
+// (its width, `ring`, no alpha) inside its own box, which no ancestor cuts off, and the
+// group turns its border to `ring` without a ring of its own, so that it does not show
+// twice. In forced colours, the input keeps its transparent outline, which they paint.
+test('the input of a group draws its own inset focus ring and the group its border', () => {
   render(<Weight />)
 
-  expect(group()).toHaveClass(
-    'has-[[data-slot=input-group-control]:focus-visible]:border-ring',
-    'has-[[data-slot=input-group-control]:focus-visible]:ring-focus',
-    'has-[[data-slot=input-group-control]:focus-visible]:ring-ring',
-  )
-  expect(group().className).not.toMatch(/ring-\[|ring-ring\/|ring-\d|transition-\[/)
   expect(screen.getByRole('textbox', { name: 'Gross weight' })).toHaveClass(
+    'focus-visible:ring-focus',
+    'focus-visible:ring-ring',
+    'focus-visible:ring-inset',
     'focus-visible:outline-hidden',
   )
+  expect(group()).toHaveClass('has-[[data-slot=input-group-control]:focus-visible]:border-ring')
+  expect(group().className).not.toMatch(/:ring-focus|:ring-ring|ring-\[|ring-ring\/|ring-\d|transition-\[/)
 })
 
 // An invalid input turns the border of the group to danger, with no ring at rest: focused,
