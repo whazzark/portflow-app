@@ -23,13 +23,13 @@ pub fn router(state: AppState) -> Router {
         .merge(health::routes())
         .merge(docs::routes())
         .with_state(state);
-    logging::log_requests(answer_problems(routes))
+    logging::log_requests(respond_with_problems(routes))
 }
 
 /// Makes the responses Axum produces by itself problems (ADR 0015): unknown route,
 /// wrong method, and a handler that panics. It is applied once every route is
-/// registered, because the answer to a wrong method is set on the routes that exist.
-fn answer_problems(routes: Router) -> Router {
+/// registered, because the response to a wrong method is set on the routes that exist.
+fn respond_with_problems(routes: Router) -> Router {
     routes
         .fallback(unknown_route)
         .method_not_allowed_fallback(wrong_method)
@@ -44,7 +44,7 @@ async fn wrong_method() -> Problem {
     Problem::method_not_allowed()
 }
 
-/// The answer to a handler that panicked. The value of the panic is its cause: it is
+/// The response to a handler that panicked. The value of the panic is its cause: it is
 /// dropped here, and the panic hook of Rust has already written it to the error output.
 fn panic_to_problem(_cause: Box<dyn Any + Send + 'static>) -> Response {
     Problem::internal().into_response()
@@ -67,11 +67,14 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_handler_that_panics_answers_an_internal_error_without_its_cause() {
+    async fn a_handler_that_panics_returns_an_internal_error_without_its_cause() {
         let routes = Router::new().route("/panic", get(panicking_handler));
         let request = Request::get("/panic").body(Body::empty()).unwrap();
 
-        let response = answer_problems(routes).oneshot(request).await.unwrap();
+        let response = respond_with_problems(routes)
+            .oneshot(request)
+            .await
+            .unwrap();
 
         assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
         assert_eq!(
