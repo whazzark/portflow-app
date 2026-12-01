@@ -212,7 +212,7 @@ included).
   has no loading or error branch. The router shows `RoutePending` while a loader waits
   (after `defaultPendingMs`, 1s, so a fast navigation keeps the previous page) and
   `RouteError` when it fails, with a retry that runs the loaders again
-  (`src/app/route-states.tsx`, defaults of `createAppRouter`). A route that needs other
+  (`src/app/route-states/`, defaults of `createAppRouter`). A route that needs other
   states declares its own `pendingComponent` or `errorComponent`.
 - A section the page can show without waits in its own `<Suspense>`: its loader starts
   the read without waiting (`void context.queryClient.prefetchQuery(...)`), and the

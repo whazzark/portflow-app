@@ -3,7 +3,9 @@ import { createRouter } from '@tanstack/react-router'
 
 import { routeTree } from '@/routeTree.gen'
 
-import { RouteError, RouteNotFound, RoutePending } from './route-states'
+import { RouteError } from './route-states/route-error'
+import { RouteNotFound } from './route-states/route-not-found'
+import { RoutePending } from './route-states/route-pending'
 
 /**
  * The router of the app. Its loaders reach TanStack Query through the context: each one
