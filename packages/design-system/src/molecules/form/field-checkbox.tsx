@@ -1,9 +1,15 @@
 import type { ComponentProps } from 'react'
 
 import { Checkbox } from '@portflow/design-system/atoms/checkbox'
+import {
+  Field as FieldAtom,
+  FieldLabel as FieldLabelAtom,
+} from '@portflow/design-system/atoms/field'
 
 import { useFieldContext } from './contexts'
 import { clearServerError, useControlState } from './control'
+import { useFieldIds } from './field'
+import { OptionContext } from './option'
 
 type FieldCheckboxProps = Omit<
   ComponentProps<typeof Checkbox>,
@@ -30,5 +36,24 @@ export function FieldCheckbox({ disabled, ...props }: FieldCheckboxProps) {
       {...control}
       {...props}
     />
+  )
+}
+
+type FieldCheckboxCardProps = ComponentProps<typeof FieldLabelAtom>
+
+/**
+ * The checkbox of the field in a card: a label that wraps a horizontal field, bound to the
+ * checkbox. The caller puts its `field.Checkbox` and a `field.Content` (`field.Title`,
+ * `field.Description`) inside, which name it. The card takes the primary once checked.
+ */
+export function FieldCheckboxCard({ children, ...props }: FieldCheckboxCardProps) {
+  const { input } = useFieldIds()
+
+  return (
+    <OptionContext value={{ id: input }}>
+      <FieldLabelAtom htmlFor={input} {...props}>
+        <FieldAtom orientation="horizontal">{children}</FieldAtom>
+      </FieldLabelAtom>
+    </OptionContext>
   )
 }

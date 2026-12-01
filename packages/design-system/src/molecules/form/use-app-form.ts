@@ -7,10 +7,18 @@ import {
   FieldTitle,
 } from '@portflow/design-system/atoms/field'
 import { FieldDivider } from '@portflow/design-system/atoms/field-divider'
+import {
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectValue,
+} from '@portflow/design-system/atoms/select'
 
 import { fieldContext, formContext } from './contexts'
 import { Field } from './field'
-import { FieldCheckbox } from './field-checkbox'
+import { FieldCheckbox, FieldCheckboxCard } from './field-checkbox'
 import { FieldDescription } from './field-description'
 import { FieldError } from './field-error'
 import { NumberInput, TextInput } from './field-input'
@@ -37,8 +45,16 @@ const { useAppForm: useBaseAppForm } = createFormHook({
     TextInput,
     NumberInput,
     Checkbox: FieldCheckbox,
+    CheckboxCard: FieldCheckboxCard,
     Select: FieldSelect,
     SelectTrigger: FieldSelectTrigger,
+    // The parts of the select atom that need no binding, so that a screen imports no atom.
+    SelectValue,
+    SelectContent,
+    SelectGroup,
+    SelectLabel,
+    SelectItem,
+    SelectSeparator,
     RadioGroup: FieldRadioGroup,
     Radio: FieldRadio,
     RadioCard: FieldRadioCard,
@@ -59,11 +75,14 @@ const { useAppForm: useBaseAppForm } = createFormHook({
 /**
  * The form of a screen: `form.AppForm`, `form.Form`, `form.AppField` with the field
  * family (`Field`, `Label`, `Content`, `Title`, `Description`, `TextInput`,
- * `NumberInput`, `Checkbox`, `Select` and its `SelectTrigger`, `RadioGroup` with its
- * `Radio` or `RadioCard` choices and their `RadioItem`, `Error`), the layout of the
+ * `NumberInput`, `Checkbox` and its `CheckboxCard`, `Select` with its `SelectTrigger`,
+ * `SelectValue`, `SelectContent`, `SelectGroup`, `SelectLabel`, `SelectItem` and
+ * `SelectSeparator`, `RadioGroup` with its `Radio` or `RadioCard` choices and their
+ * `RadioItem`, `Error`), the layout of the
  * form (`form.FieldSet`, `form.Legend`, `form.Description`, `form.Group`,
  * `form.Separator`), `form.SubmitButton`. Each part composes its atom: a select or a
- * choice takes the parts of its atom inside, as a screen would write them.
+ * choice takes the parts of its atom inside, all from this family: a screen imports no
+ * atom for its form.
  * Its schema goes in `validators.onDynamic`; when it runs is decided here, never by a
  * screen.
  */
