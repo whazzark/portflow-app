@@ -64,15 +64,17 @@ function useTableOverflow(containerRef: React.RefObject<HTMLDivElement | null>):
       setOverflow((current) => (sameOverflow(current, next) ? current : next))
     }
     update()
-    const observer = new ResizeObserver(update)
-    observer.observe(container)
-    if (container.firstElementChild) {
+    // Where `ResizeObserver` does not exist (the jsdom of a test), the table is measured
+    // once and on each scroll.
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(update)
+    observer?.observe(container)
+    if (observer && container.firstElementChild) {
       observer.observe(container.firstElementChild)
     }
     container.addEventListener('scroll', update, { passive: true })
 
     return () => {
-      observer.disconnect()
+      observer?.disconnect()
       container.removeEventListener('scroll', update)
     }
   }, [containerRef])
