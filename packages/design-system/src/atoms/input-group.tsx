@@ -29,9 +29,9 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
         'hover:not-[:where(:has([data-slot=input-group-control][readonly]))]:border-text',
         // Read-only, the muted fill of a read-only input: its value is shown, not edited.
         'has-[[data-slot=input-group-control][readonly]]:bg-surface-muted',
-        // The focus of the input draws the ring of an input around the whole group: at the
-        // width of the token, outside the border in `ring`, at once.
-        'has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-focus has-[[data-slot=input-group-control]:focus-visible]:ring-ring',
+        // The focus of the input turns the border of the group to `ring`; the ring itself is
+        // drawn by the input, inside its box (`InputGroupInput`).
+        'has-[[data-slot=input-group-control]:focus-visible]:border-ring',
         // An error draws the border in danger, after focus so that it keeps it; no ring at
         // rest, the ordinary ring on focus.
         'has-[[data-slot=input-group-control][aria-invalid=true]]:border-destructive',
@@ -100,17 +100,18 @@ function InputGroupText({ className, ...props }: React.ComponentProps<'span'>) {
 }
 
 /**
- * The input of the group: the input atom, which leaves its border, its fill, its shadow and
- * its ring to the group. Its own ring takes no width: `--focus-ring-width` is zero on it,
- * as an atom writes no raw ring width. It keeps its transparent outline on focus, which
- * forced colours paint.
+ * The input of the group: the input atom, which leaves its border, its fill and its shadow to the
+ * group, and its ring except the focus: the element that has the focus draws its own
+ * indicator, so it keeps the ring of the token (width, `ring`, no alpha) drawn inset, inside
+ * its box, where nothing cuts it, on top of the border of the group in `ring`. It keeps its
+ * transparent outline on focus, which forced colours paint.
  */
 function InputGroupInput({ className, ...props }: React.ComponentProps<'input'>) {
   return (
     <Input
       data-slot="input-group-control"
       className={cn(
-        'h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:[--focus-ring-width:0px] disabled:opacity-100 dark:bg-transparent [&[readonly]]:bg-transparent',
+        'h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-inset disabled:opacity-100 dark:bg-transparent [&[readonly]]:bg-transparent',
         className,
       )}
       {...props}

@@ -187,9 +187,10 @@ by a bar of `primary` (Highlight in forced colours) when `current` (`aria-curren
 which shows its name in a tooltip collapsed and closes the sheet on a phone.
 
 **Input group.** The group draws the control of the input atom (its height, border,
-fill, shadow, hover, the read-only fill, the `danger` border of an invalid input, and the
-focus ring of its input around the whole group); its `InputGroupInput` draws none of its
-own and keeps its transparent outline on focus, for forced colours. Change it with
+fill, shadow, hover, the read-only fill, and the `danger` border of an invalid input); its
+`InputGroupInput` draws none of its own, except the focus: the element that has the focus
+draws its indicator, the ring of the token drawn inset in the input (the group turns its
+border to `ring`), and it keeps its transparent outline on focus, for forced colours. Change it with
 `atoms/input.tsx`. A disabled input dims the group once. Neither the group nor an addon
 takes `role="group"` (shadcn/ui gives both one): a group with no name says nothing. An
 addon is drawn, not read: its input names its text in `aria-describedby`. The text of
