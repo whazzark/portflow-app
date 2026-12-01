@@ -4,6 +4,7 @@ import { useId } from 'react'
 import { Checkbox } from '@portflow/design-system/atoms/checkbox'
 import { Input } from '@portflow/design-system/atoms/input'
 import { Label } from '@portflow/design-system/atoms/label'
+import { RadioGroup, RadioGroupItem } from '@portflow/design-system/atoms/radio-group'
 import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'
 
 const meta = {
@@ -14,7 +15,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** Every way a label names its control, enabled and disabled. */
+/** Every way a label names its control (an input, a checkbox, a radio), enabled and disabled. */
 function AllStates() {
   const berth = useId()
   const closedBerth = useId()
@@ -42,6 +43,15 @@ function AllStates() {
         <Checkbox id={rainStop} disabled className="mt-0.5" />
         <Label htmlFor={rainStop}>Rain stop, disabled, after its control</Label>
       </div>
+      <RadioGroup aria-label="Discharge" defaultValue="grab">
+        <Label>
+          <RadioGroupItem value="grab" /> Grab, a radio on the first line
+        </Label>
+        <Label className="max-w-60">
+          <RadioGroupItem value="conveyor" /> Conveyor along the belt to the shed, a long label that
+          wraps
+        </Label>
+      </RadioGroup>
       <Label className="max-w-60">
         <Checkbox /> Hatches inspected and signed off by the foreman before the first grab
       </Label>
