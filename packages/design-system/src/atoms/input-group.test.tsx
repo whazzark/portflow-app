@@ -123,7 +123,9 @@ test('the input of a group draws its own inset focus ring and the group its bord
     'focus-visible:outline-hidden',
   )
   expect(group()).toHaveClass('has-[[data-slot=input-group-control]:focus-visible]:border-ring')
-  expect(group().className).not.toMatch(/:ring-focus|:ring-ring|ring-\[|ring-ring\/|ring-\d|transition-\[/)
+  expect(group().className).not.toMatch(
+    /:ring-focus|:ring-ring|ring-\[|ring-ring\/|ring-\d|transition-\[/,
+  )
 })
 
 // An invalid input turns the border of the group to danger, with no ring at rest: focused,
