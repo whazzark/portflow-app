@@ -21,7 +21,7 @@ export function ErrorState({ className, ...props }: ComponentProps<'div'>) {
 
 /** What went wrong, in the words of the user. */
 export function ErrorStateMessage({ className, ...props }: ComponentProps<'p'>) {
-  return <p className={cn('text-body text-text', className)} {...props} />
+  return <p className={cn('text-body wrap-anywhere text-text', className)} {...props} />
 }
 
 /** The way out of the error: usually a button that tries again. */
