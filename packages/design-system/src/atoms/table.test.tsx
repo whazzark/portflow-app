@@ -225,3 +225,17 @@ test('a table that scrolls fades the edge where columns are hidden', () => {
   expect(region).toHaveAttribute('data-fade-start')
   expect(region).not.toHaveAttribute('data-fade-end')
 })
+
+// A screen may run where `ResizeObserver` does not exist (the jsdom of a test of the web
+// app): the table still renders, measures itself and follows its scroll.
+test('a table renders and follows its scroll without ResizeObserver', () => {
+  vi.stubGlobal('ResizeObserver', undefined)
+  layOut(800, 400)
+  render(<HoldsTable />)
+
+  const region = screen.getByRole('region', { name: 'Holds' })
+  expect(region).toHaveAttribute('data-fade-end')
+  scrollBy(region, 400)
+  expect(region).not.toHaveAttribute('data-fade-end')
+  vi.unstubAllGlobals()
+})
