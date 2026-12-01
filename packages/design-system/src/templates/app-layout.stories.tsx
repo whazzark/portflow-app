@@ -76,7 +76,9 @@ function Navigation({ label }: NavigationProps) {
   return (
     <AppLayoutNav aria-label={label}>
       <AppLayoutNavHeader>
-        <AppLayoutNavLogo className="bg-primary text-label text-primary-foreground">P</AppLayoutNavLogo>
+        <AppLayoutNavLogo className="bg-primary text-label text-primary-foreground">
+          P
+        </AppLayoutNavLogo>
         <AppLayoutNavTitle>Portflow</AppLayoutNavTitle>
       </AppLayoutNavHeader>
       <AppLayoutNavContent>
