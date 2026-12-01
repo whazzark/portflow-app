@@ -59,6 +59,18 @@ These rules are checked by Oxlint (`no-restricted-imports` per folder, in
 Oxlint ignores type-only imports by default. Oxfmt sorts the imports: external
 packages, then `@portflow/*`, then `@/`, then relative.
 
+## Files
+
+- A component file (`.tsx`) exports only components, a family of them at most, and
+  their props types. A hook, a context, a constant or a function goes in a file of its
+  own. The one other export allowed is the `Route` of a file of `routes/`.
+- One hook per file, named after it: `hooks/use-weighing-total.ts` exports
+  `useWeighingTotal`. The functions it alone uses stay in its file.
+
+The first rule is checked by Oxlint (`react/only-export-components`), and keeps the
+Fast Refresh of Vite working: a file that exports something else than components
+reloads the whole page. The second is checked in review.
+
 ## Types
 
 - Declare object types with `type`, never `interface`: props, screen types, contexts

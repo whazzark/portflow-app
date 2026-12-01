@@ -8,6 +8,7 @@
   "ignorePatterns": ["dist/**", "src/routeTree.gen.ts"],
   "rules": {
     "import/no-cycle": ["error", { "ignoreTypes": false }],
+    "react/only-export-components": ["error", { "allowExportNames": ["Route"] }],
     "react/react-in-jsx-scope": "off",
     "no-restricted-imports": [
       "error",
