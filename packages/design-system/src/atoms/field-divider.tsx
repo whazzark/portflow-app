@@ -1,18 +1,16 @@
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps } from 'react'
 
 import { Separator } from '@portflow/design-system/atoms/separator'
 import { cn } from '@portflow/design-system/lib/utils'
 
 // Kept apart from `atoms/field.tsx`, which the shadcn CLI writes.
 
-type FieldDividerProps = ComponentProps<'div'> & {
-  /** A short text in the middle of the line. */
-  children?: ReactNode
-}
+type FieldDividerProps = ComponentProps<'div'>
 
 /**
  * A hairline between fields, decorative, built in place of the `FieldSeparator` of
- * shadcn/ui: a text sits between two lines (line, text, line, 8px apart), with no fill
+ * shadcn/ui. Its children, if any, are a short text in the middle of the line: it sits
+ * between two lines (line, text, line, 8px apart), with no fill
  * behind it, so that it is right on the page and on a surface alike. Without a text, it
  * is one line. It takes 20px, 8px into the 16px of a `FieldGroup` on each side.
  */
