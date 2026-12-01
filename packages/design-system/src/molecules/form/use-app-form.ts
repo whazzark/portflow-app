@@ -30,9 +30,14 @@ import {
   FieldComboboxValue,
   FieldMultiCombobox,
 } from './field-combobox'
+import {
+  FieldDatePicker,
+  FieldDatePickerCalendar,
+  FieldDatePickerTrigger,
+} from './field-date-picker'
 import { FieldDescription } from './field-description'
 import { FieldError } from './field-error'
-import { NumberInput, TextInput } from './field-input'
+import { NumberInput, TextInput, TimeInput } from './field-input'
 import { FieldLabel } from './field-label'
 import { FieldRadio, FieldRadioCard, FieldRadioGroup, FieldRadioItem } from './field-radio'
 import { FieldSelect, FieldSelectTrigger } from './field-select'
@@ -57,6 +62,10 @@ const { useAppForm: useBaseAppForm } = createFormHook({
     TextInput,
     NumberInput,
     TextArea,
+    DatePicker: FieldDatePicker,
+    DatePickerTrigger: FieldDatePickerTrigger,
+    DatePickerCalendar: FieldDatePickerCalendar,
+    TimeInput,
     Checkbox: FieldCheckbox,
     CheckboxCard: FieldCheckboxCard,
     Select: FieldSelect,
@@ -100,7 +109,8 @@ const { useAppForm: useBaseAppForm } = createFormHook({
 /**
  * The form of a screen: `form.AppForm`, `form.Form`, `form.AppField` with the field
  * family (`Field`, `Label`, `Content`, `Title`, `Description`, `TextInput`,
- * `NumberInput`, `TextArea`, `Checkbox` and its `CheckboxCard`, `Select` with its `SelectTrigger`,
+ * `NumberInput`, `TextArea`, `DatePicker` with its `DatePickerTrigger` and `DatePickerCalendar`,
+ * `TimeInput`, `Checkbox` and its `CheckboxCard`, `Select` with its `SelectTrigger`,
  * `SelectValue`, `SelectContent`, `SelectGroup`, `SelectLabel`, `SelectItem` and
  * `SelectSeparator`, `Combobox` (one value) or `MultiCombobox` (several) with its
  * `ComboboxTrigger`, `ComboboxValue`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`,
