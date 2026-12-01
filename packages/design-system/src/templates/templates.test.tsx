@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SettingsIcon, ShipIcon, TruckIcon } from 'lucide-react'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -172,9 +172,9 @@ test('the links of the app layout are sorted in sections, each a list named by i
   stubWindowWidth(1280)
   render(<GroupedApp />)
 
-  expect(screen.getByRole('list', { name: 'Operations' })).toContainElement(
-    screen.getByRole('link', { name: 'Vessels' }),
-  )
+  expect(
+    within(screen.getByRole('list', { name: 'Operations' })).getByRole('link', { name: 'Vessels' }),
+  ).toBeVisible()
   expect(screen.getByRole('list', { name: 'Administration' })).toContainElement(
     screen.getByRole('link', { name: 'Settings' }),
   )
@@ -219,7 +219,10 @@ test('the breadcrumb beside the trigger leads to the page, whose name is the hea
   const trigger = screen.getByRole('button', { name: 'Toggle sidebar' })
   const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
   expect(breadcrumb.parentElement).toBe(trigger.parentElement)
-  expect(breadcrumb).toContainElement(screen.getByRole('link', { name: 'Vessels' }))
+  expect(within(breadcrumb).getByRole('link', { name: 'Vessels' })).toHaveAttribute(
+    'href',
+    '#vessels',
+  )
   const title = screen.getByRole('heading', { level: 1, name: 'Northern Gull' })
   expect(breadcrumb).toContainElement(title)
   expect(title).toHaveAttribute('aria-current', 'page')
