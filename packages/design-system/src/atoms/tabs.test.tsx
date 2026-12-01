@@ -196,3 +196,14 @@ test('a panel that has the focus shows it with a ring, and an outline in forced 
   )
   expect(panel).not.toHaveClass('rounded-md')
 })
+
+// In a column, `flex-1` gives a tab a zero basis that wins over its height: a vertical tab
+// shrank to its text, 30px. It keeps the height of a control.
+test('a vertical tab keeps the height of a control', () => {
+  render(<HoldTabs orientation="vertical" />)
+
+  expect(screen.getByRole('tab', { name: 'Holds' })).toHaveClass(
+    'h-control',
+    'group-data-[orientation=vertical]/tabs:flex-none',
+  )
+})
