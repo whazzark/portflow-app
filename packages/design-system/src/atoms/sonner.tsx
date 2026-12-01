@@ -63,6 +63,8 @@ const LIST_MOTION = 'motion-reduce:transition-none!'
 const INNER_FOCUS_RING = `${FOCUS_RING} focus-visible:ring-offset-2! focus-visible:ring-offset-background!`
 // On a coloured toast the action swaps the two colours of the state, so that it stands
 // out from the fill as much as the text does.
+// It has no hover: at rest the success and warning pairs barely pass 4.5:1 in light, and
+// any visible darkening of its fill falls below (4.36:1 at 95%).
 const COLOURED_ACTION = [
   'in-data-[type=success]:bg-success-foreground! in-data-[type=success]:text-success!',
   'in-data-[type=error]:bg-danger-foreground! in-data-[type=error]:text-danger!',
