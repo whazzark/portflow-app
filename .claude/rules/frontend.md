@@ -72,8 +72,9 @@ packages, then `@portflow/*`, then `@/`, then relative.
   `<name>-context.ts`: one is never used without the other.
 
 - A subfolder per notion, once at least three files share it, their tests and stories
-  not counted, named after the notion, not after a kind of file: `shared/api/errors/` (`api-error.ts`, `to-api-error.ts`,
-  `is-transient.ts`, `problem.ts`), `app/route-states/`. Its tests stay beside its files.
+  not counted, named after the notion, not after a kind of file: `shared/api/errors/`
+  (`api-error.ts`, `to-api-error.ts`, `is-transient.ts`, `problem.ts`),
+  `app/route-states/`. Its tests stay beside its files.
 - One level of subfolder only, below `app/`, a folder of `shared/` or a folder of a
   feature (`features/<context>/components/rotations/`). Deeper is the sign that a new
   feature or a new folder of `shared` is needed.
