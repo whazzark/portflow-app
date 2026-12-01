@@ -73,14 +73,18 @@ function Calendar({
           'flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-label',
           defaultClassNames.dropdowns,
         ),
-        // The ring of every control, at the width of the token, opaque.
-        dropdown_root: cn(
-          'relative rounded-control border border-input shadow-control has-focus:border-ring has-focus:ring-focus has-focus:ring-ring',
-          defaultClassNames.dropdown_root,
+        dropdown_root: cn('relative rounded-control', defaultClassNames.dropdown_root),
+        // The list is the visible control: it draws its own border and the ring of every
+        // control, at the width of the token, opaque, over the label that sizes it.
+        dropdown: cn(
+          'absolute inset-0 cursor-pointer appearance-none rounded-control border border-input bg-transparent pl-2 text-label shadow-control focus-visible:border-ring focus-visible:ring-focus focus-visible:ring-ring focus-visible:outline-hidden [&>option]:bg-popover',
+          defaultClassNames.dropdown,
         ),
-        dropdown: cn('absolute inset-0 bg-popover opacity-0', defaultClassNames.dropdown),
         caption_label: cn(
           'text-label select-none',
+          // The label only sizes the list and draws its chevron: the list shows the value.
+          captionLayout !== 'label' &&
+            'pointer-events-none border border-transparent text-transparent',
           captionLayout !== 'label' &&
             'flex h-control items-center gap-1 rounded-control pr-1 pl-2 [&>svg]:size-3.5 [&>svg]:text-muted-foreground',
           defaultClassNames.caption_label,
