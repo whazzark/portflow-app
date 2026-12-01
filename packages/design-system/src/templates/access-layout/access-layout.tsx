@@ -35,7 +35,7 @@ export function AccessLayoutProduct({
       role="img"
       aria-label="Portflow"
       className={cn(
-        'block aspect-[1138/335] h-20 bg-(image:--access-logo-image) bg-contain bg-center bg-no-repeat',
+        'block aspect-[1138/335] h-24 bg-(image:--access-logo-image) bg-contain bg-center bg-no-repeat',
         className,
       )}
       {...props}
