@@ -1,54 +1,128 @@
-import type { ComponentProps } from 'react'
+import { Slot } from 'radix-ui'
+import type { ComponentProps, MouseEvent } from 'react'
 
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
+} from '@portflow/design-system/atoms/sidebar'
 import { cn } from '@portflow/design-system/lib/utils'
 
 /*
- * The layout of the app once the user is signed in: a navigation and the content. Below
- * `lg` the navigation is a bar above the content, whose links scroll sideways inside it,
- * with room for their focus ring when the focus scrolls one into view; from `lg` it is a
- * column on the left. The page itself never scrolls sideways.
+ * The layout of the app once the user is signed in: a navigation and the content, built
+ * on the sidebar. From `md` the navigation is a column on the left that collapses to its
+ * icons, with the name of each link in a tooltip; below `md` it is a sheet that
+ * `AppLayoutTrigger` opens. Ctrl+B or Cmd+B toggles it. The page itself never scrolls
+ * sideways.
  */
 
-export function AppLayout({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('flex min-h-dvh flex-col lg:flex-row', className)} {...props} />
+/** The whole page. `defaultOpen`, `open` and `onOpenChange` set whether the column is open. */
+export function AppLayout({ className, ...props }: ComponentProps<typeof SidebarProvider>) {
+  return <SidebarProvider className={cn('font-sans text-text', className)} {...props} />
 }
 
-/** The navigation; name it with `aria-label`. */
-export function AppLayoutNav({ className, ...props }: ComponentProps<'nav'>) {
+/**
+ * The navigation; name it with `aria-label`, which also names the sheet on a phone. It
+ * holds the title and the list of links.
+ */
+export function AppLayoutNav({ className, 'aria-label': label, ...props }: ComponentProps<'nav'>) {
   return (
-    <nav
-      className={cn(
-        'flex flex-col gap-3 border-b bg-surface-muted p-4 lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0',
-        className,
-      )}
-      {...props}
-    />
+    <Sidebar collapsible="icon" mobileTitle={label}>
+      <nav
+        aria-label={label}
+        className={cn('flex min-h-0 flex-1 flex-col', className)}
+        {...props}
+      />
+    </Sidebar>
   )
 }
 
-/** The name of the product or of the area, at the top of the navigation. */
+/** The name of the product or of the area, at the top of the navigation; hidden collapsed. */
 export function AppLayoutNavTitle({ className, ...props }: ComponentProps<'p'>) {
-  return <p className={cn('text-lg font-semibold', className)} {...props} />
+  return (
+    <SidebarHeader>
+      <p
+        className={cn(
+          'truncate px-2 text-section-title group-data-[collapsible=icon]:sr-only',
+          className,
+        )}
+        {...props}
+      />
+    </SidebarHeader>
+  )
 }
 
+/** The list of links; it scrolls when it is taller than the window. */
 export function AppLayoutNavList({ className, ...props }: ComponentProps<'ul'>) {
   return (
-    <ul
-      className={cn(
-        'flex scroll-px-1 gap-1 overflow-x-auto p-1 lg:flex-col lg:overflow-visible lg:p-0',
-        className,
-      )}
-      {...props}
-    />
+    <SidebarContent>
+      <SidebarGroup>
+        <SidebarMenu className={className} {...props} />
+      </SidebarGroup>
+    </SidebarContent>
   )
 }
 
 export function AppLayoutNavItem({ className, ...props }: ComponentProps<'li'>) {
-  return <li className={cn('shrink-0', className)} {...props} />
+  return <SidebarMenuItem className={className} {...props} />
 }
 
-export function AppLayoutContent({ className, ...props }: ComponentProps<'main'>) {
+type AppLayoutNavLinkProps = ComponentProps<'a'> & {
+  /** The link of the page shown: filled, and `aria-current="page"`. */
+  current?: boolean
+  /** The name shown in a tooltip when the column is collapsed to its icons. */
+  tooltip: string
+  /** Renders the child, the link of the router, in place of an `a`. */
+  asChild?: boolean
+}
+
+/**
+ * A link of the navigation: an icon, then its name in a `span`. On a phone it closes the
+ * sheet, so that the page it opens is seen.
+ */
+export function AppLayoutNavLink({
+  current = false,
+  tooltip,
+  asChild = false,
+  onClick,
+  ...props
+}: AppLayoutNavLinkProps) {
+  const { isMobile, setOpenMobile } = useSidebar()
+  const Comp = asChild ? Slot.Root : 'a'
+
   return (
-    <main className={cn('flex min-w-0 flex-1 flex-col gap-4 p-4 lg:p-6', className)} {...props} />
+    <SidebarMenuButton asChild isActive={current} tooltip={tooltip}>
+      <Comp
+        aria-current={current ? 'page' : undefined}
+        onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+          onClick?.(event)
+          if (isMobile) {
+            setOpenMobile(false)
+          }
+        }}
+        {...props}
+      />
+    </SidebarMenuButton>
   )
+}
+
+/**
+ * The button that opens and closes the navigation: the sheet on a phone, the column on a
+ * computer. Put it at the top of the content; `label` is its accessible name.
+ */
+export function AppLayoutTrigger(props: ComponentProps<typeof SidebarTrigger>) {
+  return <SidebarTrigger {...props} />
+}
+
+/** The content of the page: the `main`. */
+export function AppLayoutContent({ className, ...props }: ComponentProps<'main'>) {
+  return <SidebarInset className={cn('min-w-0 gap-4 p-4 lg:p-6', className)} {...props} />
 }
