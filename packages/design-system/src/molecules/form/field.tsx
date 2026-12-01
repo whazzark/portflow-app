@@ -1,6 +1,6 @@
 import { type ComponentProps, createContext, use, useId } from 'react'
 
-import { cn } from '@portflow/design-system/lib/utils'
+import { Field as FieldAtom } from '@portflow/design-system/atoms/field'
 
 /** The ids that tie the label, the input and the error of one field together. */
 type FieldIds = { input: string; error: string }
@@ -24,19 +24,22 @@ export function useFieldDisabled(): boolean {
   return use(FieldDisabledContext)
 }
 
-type FieldProps = ComponentProps<'div'> & {
+type FieldProps = ComponentProps<typeof FieldAtom> & {
   /** Disables the input of the field and dims its label. */
   disabled?: boolean
 }
 
-/** One field of a form: its label, its input and its error, one under the other. */
-export function Field({ className, disabled = false, ...props }: FieldProps) {
+/**
+ * One field of a form, on the field atom: its label, its input and its error, one under
+ * the other. A disabled one says so to the atom (`data-disabled`).
+ */
+export function Field({ disabled = false, ...props }: FieldProps) {
   const id = useId()
 
   return (
     <FieldIdsContext value={{ input: `${id}-input`, error: `${id}-error` }}>
       <FieldDisabledContext value={disabled}>
-        <div className={cn('flex flex-col gap-2', className)} {...props} />
+        <FieldAtom data-disabled={disabled ? 'true' : undefined} {...props} />
       </FieldDisabledContext>
     </FieldIdsContext>
   )
