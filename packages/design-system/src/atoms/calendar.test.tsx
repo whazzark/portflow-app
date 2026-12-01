@@ -127,3 +127,32 @@ test('a selected day keeps its fill in forced colours', () => {
     'forced-colors:data-[selected-single=true]:text-[HighlightText]',
   )
 })
+
+// The list that takes the keyboard focus draws the ring itself: a list hidden at zero opacity
+// over a decorative label shows nothing on the element that has the focus.
+test('the month and year lists are seen and draw the focus ring themselves', async () => {
+  render(
+    <Calendar
+      mode="single"
+      captionLayout="dropdown"
+      defaultMonth={MONTH}
+      today={TODAY}
+      startMonth={new Date(2025, 0)}
+      endMonth={new Date(2027, 11)}
+    />,
+  )
+
+  await userEvent.tab()
+  const lists = screen.getAllByRole('combobox')
+  expect(lists).toHaveLength(2)
+  for (const list of lists) {
+    for (let node: HTMLElement | null = list; node; node = node.parentElement) {
+      expect(node).not.toHaveClass('opacity-0')
+    }
+    expect(list).toHaveClass(
+      'focus-visible:border-ring',
+      'focus-visible:ring-focus',
+      'focus-visible:ring-ring',
+    )
+  }
+})
