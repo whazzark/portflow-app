@@ -234,8 +234,10 @@ The layout of fields, from shadcn/ui. A screen does not wire it to a value by ha
   dims (the form does it). Its legend stands 8px above
   what follows, its parts 16px apart; in a form, \`form.Description\` under the legend
   describes the set.
-- \`FieldGroup\` stacks fields 16px apart; \`FieldSeparator\` is a hairline between them,
-  with an optional short text in its middle, decorative.
+- \`FieldGroup\` stacks fields 16px apart. Between fields, use \`FieldDivider\`: a
+  decorative hairline, and with a short text, line, text, line, 8px apart, on no fill, so
+  that it is right on the page and on a surface. \`FieldSeparator\` (shadcn/ui) sets its
+  text on a patch of the page colour, which shows on a surface: do not use it.
 - \`Field\` stacks its label, its control, its description and its error 8px apart.
   \`orientation="horizontal"\` puts the control beside its label; \`"responsive"\` does
   once its \`FieldGroup\` is \`md\` wide. \`data-disabled="true"\` dims its label to
@@ -260,7 +262,7 @@ The layout of fields, from shadcn/ui. A screen does not wire it to a value by ha
           h(P.Input, { id: 'field-weight', defaultValue: 'abc', 'aria-invalid': true, 'aria-describedby': 'field-weight-description field-weight-error' }),
           h(P.FieldDescription, { id: 'field-weight-description' }, 'The weight the weighbridge shows.'),
           h(P.FieldLiveError, { id: 'field-weight-error' }, 'Enter a number')),
-        h(P.FieldSeparator),
+        h(P.FieldDivider),
         h(P.Field, { orientation: 'horizontal' },
           h(P.Checkbox, { id: 'field-sealed', 'aria-describedby': 'field-sealed-description' }),
           h(P.FieldContent, null,
@@ -279,7 +281,7 @@ The layout of fields, from shadcn/ui. A screen does not wire it to a value by ha
 
 A 1px hairline in the \`border\` colour, horizontal or vertical. Decorative by default: a
 screen reader skips it; \`decorative={false}\` makes it a \`separator\` when it divides
-content the user reads. Between fields, use \`FieldSeparator\`.
+content the user reads. Between fields, use \`FieldDivider\`.
 `,
     `h('div', { className: 'flex max-w-sm flex-col gap-3 text-body' },
       h('p', null, 'Hold 1: discharged.'),
@@ -391,16 +393,19 @@ parts, never configured through props.
   \`field.Content\` to hold its label and description beside its input. The form is laid
   out with \`form.FieldSet\` and \`form.Legend\` (a named set of fields; disabled, it
   disables them), \`form.Description\` under a legend (the set names it as described
-  by), \`form.Group\` and \`form.Separator\`.
+  by), \`form.Group\` and \`form.Separator\` (a \`FieldDivider\`).
 - Choices: \`field.Checkbox\` (a boolean; in a horizontal \`field.Field\`, its label, its
-  description and its error in \`field.Content\`), \`field.Select\` (the value of the
-  option taken, empty while none is) around \`field.SelectTrigger\` with its
-  \`SelectValue placeholder\`, then \`SelectContent\` and its \`SelectItem\`, the parts of
-  the select atom; \`field.RadioGroup\` (the same value; named by the label of its field)
+  description and its error in \`field.Content\`; or in a \`field.CheckboxCard\` with a
+  \`field.Content\` whose \`field.Title\` and \`field.Description\` name it),
+  \`field.Select\` (the value of the option taken, empty while none is) around
+  \`field.SelectTrigger\` with its \`field.SelectValue placeholder\`, then
+  \`field.SelectContent\` and its \`field.SelectItem\` (in \`field.SelectGroup\` with a
+  \`field.SelectLabel\`, apart by \`field.SelectSeparator\`); \`field.RadioGroup\` (the same value; named by the label of its field)
   with \`field.Radio\` choices (a \`field.RadioItem\` and its \`field.Label\`) or
   \`field.RadioCard\` choices in cards (a \`field.RadioItem\` and a \`field.Content\` whose
   \`field.Title\` and \`field.Description\` name it). Every part composes its atom: no prop
-  stands for a part. Each is checked like an input: when
+  stands for a part. Inside \`form.AppForm\`, a screen writes only \`form.*\` and
+  \`field.*\`: it imports no atom for its form. Each is checked like an input: when
   it loses the focus (not while a select's list is open, nor between the radios of a
   group), and its server error goes as soon as it changes.
 - The fields stack 16px apart, the label, the input and the error of a field 8px apart.
@@ -419,11 +424,12 @@ parts, never configured through props.
 `,
     `h(function WeighingForm() {
       var form = P.useAppForm({
-        defaultValues: { truck: '', tonnage: '' },
+        defaultValues: { truck: '', tonnage: '', berth: '' },
         validators: { onDynamic: function (props) {
           var fields = {}
           if (!props.value.truck.trim()) fields.truck = 'Enter the plate of the truck'
           if (!(Number(props.value.tonnage) > 0)) fields.tonnage = 'Enter a weight above zero'
+          if (!props.value.berth) fields.berth = 'Choose a berth'
           return Object.keys(fields).length > 0 ? { fields: fields } : undefined
         } },
         onSubmit: function () { P.showSuccessToast('Weighing recorded') },
@@ -438,6 +444,15 @@ parts, never configured through props.
           h(form.Form, { 'aria-label': 'Weighing', className: 'max-w-sm' },
             field('truck', 'Truck', 'TextInput'),
             field('tonnage', 'Gross weight (t)', 'NumberInput'),
+            h(form.AppField, { name: 'berth' }, function (f) {
+              return h(f.Field, null, h(f.Label, null, 'Berth'),
+                h(f.Select, null,
+                  h(f.SelectTrigger, null, h(f.SelectValue, { placeholder: 'Choose a berth' })),
+                  h(f.SelectContent, null,
+                    h(f.SelectItem, { value: 'north' }, 'North quay'),
+                    h(f.SelectItem, { value: 'south' }, 'South quay'))),
+                h(f.Error))
+            }),
             h(form.SubmitButton, null, 'Record'))))
     })`,
   ),
