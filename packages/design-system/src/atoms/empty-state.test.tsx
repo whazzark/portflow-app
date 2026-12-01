@@ -11,8 +11,8 @@ import {
 
 test('the empty state names what is missing and offers its action', () => {
   render(
-    <EmptyState aria-labelledby="empty-title">
-      <EmptyStateTitle id="empty-title">No vessel yet</EmptyStateTitle>
+    <EmptyState>
+      <EmptyStateTitle>No vessel yet</EmptyStateTitle>
       <EmptyStateDescription>Vessels appear here once announced.</EmptyStateDescription>
       <EmptyStateActions>
         <Button>Announce a vessel</Button>
@@ -25,10 +25,59 @@ test('the empty state names what is missing and offers its action', () => {
   expect(screen.getByRole('button', { name: 'Announce a vessel' })).toBeVisible()
 })
 
+test('the empty state is a region named by its title', () => {
+  render(
+    <EmptyState>
+      <EmptyStateTitle>No vessel yet</EmptyStateTitle>
+    </EmptyState>,
+  )
+
+  const region = screen.getByRole('region', { name: 'No vessel yet' })
+  const title = screen.getByRole('heading', { name: 'No vessel yet' })
+
+  expect(region).toHaveAttribute('aria-labelledby', title.id)
+})
+
+test('a title with its own id names the empty state by that id', () => {
+  render(
+    <EmptyState>
+      <EmptyStateTitle id="vessels-empty-title">No vessel yet</EmptyStateTitle>
+    </EmptyState>,
+  )
+
+  expect(screen.getByRole('region', { name: 'No vessel yet' })).toHaveAttribute(
+    'aria-labelledby',
+    'vessels-empty-title',
+  )
+})
+
+test('the name a caller gives an empty state wins over its title', () => {
+  render(
+    <>
+      <h2 id="vessels-heading">Vessels</h2>
+      <EmptyState aria-labelledby="vessels-heading">
+        <EmptyStateTitle>No vessel yet</EmptyStateTitle>
+      </EmptyState>
+    </>,
+  )
+
+  expect(screen.getByRole('region', { name: 'Vessels' })).toBeVisible()
+})
+
+test('an empty state without a title points to no missing name', () => {
+  const { container } = render(
+    <EmptyState>
+      <EmptyStateDescription>Vessels appear here once announced.</EmptyStateDescription>
+    </EmptyState>,
+  )
+
+  expect(container.querySelector('section')).not.toHaveAttribute('aria-labelledby')
+})
+
 test('the empty state takes the radius of a card, its title and description their type roles', () => {
   render(
-    <EmptyState aria-labelledby="empty-title">
-      <EmptyStateTitle id="empty-title">No vessel yet</EmptyStateTitle>
+    <EmptyState>
+      <EmptyStateTitle>No vessel yet</EmptyStateTitle>
       <EmptyStateDescription>Vessels appear here once announced.</EmptyStateDescription>
     </EmptyState>,
   )
