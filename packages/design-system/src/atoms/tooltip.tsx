@@ -36,11 +36,13 @@ type TooltipContentProps = React.ComponentProps<typeof TooltipPrimitive.Content>
 /**
  * The hint, in a portal over the page. `container` is the element the portal renders
  * into: the body by default, which takes the theme of the document. The tip of its arrow
- * stays 4px off the trigger, as the list of a select does.
+ * stays 4px off the trigger, as the list of a select does; pushed aside by the edge of
+ * the window, it keeps 8px from it.
  */
 function TooltipContent({
   className,
   sideOffset = 4,
+  collisionPadding = 8,
   children,
   container,
   ...props
@@ -50,6 +52,7 @@ function TooltipContent({
       <TooltipPrimitive.Content
         data-slot="tooltip-content"
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(
           // Inverted: the text of the theme as the fill, its page as the text. A transparent
           // border, which forced colours paint where they drop the fill, keeps its edge seen.
