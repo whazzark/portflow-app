@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
+import { useId, useState } from 'react'
 
-import { Button } from '@portflow/design-system/atoms/button'
 import { Checkbox } from '@portflow/design-system/atoms/checkbox'
 import {
   Table,
@@ -13,6 +12,12 @@ import {
   TableHeader,
   TableRow,
 } from '@portflow/design-system/atoms/table'
+import { TableDetailRow, TableExpandButton } from '@portflow/design-system/atoms/table-expand'
+import {
+  type TableSort,
+  TableSortButton,
+  TableSortHead,
+} from '@portflow/design-system/atoms/table-sort'
 import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'
 
 const meta = {
@@ -27,60 +32,131 @@ type Hold = Readonly<{
   name: string
   product: string
   destination: string
-  tonnage: string
+  tonnage: number
+  trucks: number
   selected?: boolean
-  expanded?: boolean
+  open?: boolean
 }>
 
 const HOLDS: ReadonlyArray<Hold> = [
-  { name: 'Hold 1', product: 'Wheat', destination: 'Silo A', tonnage: '4,210 t' },
-  { name: 'Hold 2', product: 'Barley', destination: 'Silo B', tonnage: '3,980 t', selected: true },
-  { name: 'Hold 3', product: 'Wheat', destination: 'Warehouse 2', tonnage: '4,005 t' },
+  { name: 'Hold 1', product: 'Wheat', destination: 'Silo A', tonnage: 4210, trucks: 14 },
+  {
+    name: 'Hold 2',
+    product: 'Barley',
+    destination: 'Silo B',
+    tonnage: 3980,
+    trucks: 13,
+    selected: true,
+    open: true,
+  },
+  { name: 'Hold 3', product: 'Wheat', destination: 'Warehouse 2', tonnage: 4005, trucks: 13 },
   {
     name: 'Hold 4',
     product: 'Rapeseed',
     destination: 'Silo A',
-    tonnage: '1,118 t',
-    expanded: true,
+    tonnage: 1118,
+    trucks: 4,
+    open: true,
   },
 ]
 
-type HoldRowProps = Readonly<{ hold: Hold }>
+const TONNES = new Intl.NumberFormat('en-GB')
 
-/** One hold: a box that selects it, its name as the header of the row, and a disclosure. */
-function HoldRow({ hold }: HoldRowProps) {
-  const Chevron = hold.expanded ? ChevronDownIcon : ChevronRightIcon
+function tonnes(value: number): string {
+  return `${TONNES.format(value)} t`
+}
+
+type Column = 'name' | 'product' | 'destination' | 'tonnage'
+
+type Order = Readonly<{ column: Column; sort: TableSort }>
+
+/** A click on a column sorts it up, then down; on another column, up again. */
+function nextOrder(order: Order, column: Column): Order {
+  if (order.column === column && order.sort === 'ascending') {
+    return { column, sort: 'descending' }
+  }
+
+  return { column, sort: 'ascending' }
+}
+
+function sortHolds(holds: ReadonlyArray<Hold>, { column, sort }: Order): ReadonlyArray<Hold> {
+  if (sort === 'none') {
+    return holds
+  }
+  const direction = sort === 'ascending' ? 1 : -1
+
+  return holds.toSorted((first, second) => {
+    const a = first[column]
+    const b = second[column]
+
+    return (
+      (typeof a === 'number' && typeof b === 'number'
+        ? a - b
+        : String(a).localeCompare(String(b))) * direction
+    )
+  })
+}
+
+type HoldRowsProps = Readonly<{ hold: Hold }>
+
+/**
+ * One hold: a box that selects it, its name as the header of the row, a disclosure, and
+ * the detail it opens below the row.
+ */
+function HoldRows({ hold }: HoldRowsProps) {
+  const [open, setOpen] = useState(hold.open ?? false)
+  const detailId = useId()
 
   return (
-    <TableRow data-state={hold.selected ? 'selected' : undefined}>
-      <TableCell>
-        <Checkbox defaultChecked={hold.selected} aria-label={`Select ${hold.name}`} />
-      </TableCell>
-      <TableHead scope="row">{hold.name}</TableHead>
-      <TableCell>{hold.product}</TableCell>
-      <TableCell>{hold.destination}</TableCell>
-      <TableCell className="text-right">{hold.tonnage}</TableCell>
-      <TableCell className="w-0">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-6 align-middle"
-          aria-expanded={hold.expanded ?? false}
-          aria-label={`Weighings of ${hold.name}`}
-        >
-          <Chevron aria-hidden />
-        </Button>
-      </TableCell>
-    </TableRow>
+    <>
+      <TableRow data-state={hold.selected ? 'selected' : undefined}>
+        <TableCell>
+          <Checkbox defaultChecked={hold.selected} aria-label={`Select ${hold.name}`} />
+        </TableCell>
+        <TableHead scope="row">{hold.name}</TableHead>
+        <TableCell>{hold.product}</TableCell>
+        <TableCell>{hold.destination}</TableCell>
+        <TableCell className="text-right">{tonnes(hold.tonnage)}</TableCell>
+        <TableCell className="w-0">
+          <TableExpandButton
+            aria-expanded={open}
+            aria-controls={detailId}
+            aria-label={`Weighings of ${hold.name}`}
+            onClick={() => setOpen(!open)}
+          />
+        </TableCell>
+      </TableRow>
+      <TableDetailRow id={detailId} hidden={!open}>
+        <TableCell colSpan={6}>
+          {hold.trucks} trucks weighed for {hold.name}, {tonnes(hold.tonnage)} net in all.
+        </TableCell>
+      </TableDetailRow>
+    </>
   )
 }
 
+type AllStatesProps = Readonly<{ initialOrder: Order }>
+
 /**
- * Every part and state: a caption, a header row with a box that selects every row, rows
- * with a header of their own, a column of quantities aligned right, a selected row, a row
- * whose disclosure is open, and a total.
+ * Every part and state: a caption, a header row with a box that selects every row, columns
+ * the user sorts (one sorted, the others not), rows with a header of their own, a column of
+ * quantities aligned right, a selected row, rows whose detail is open (one of them
+ * selected) or closed, and a total.
  */
-function AllStates() {
+function AllStates({ initialOrder }: AllStatesProps) {
+  const [order, setOrder] = useState(initialOrder)
+  const holds = sortHolds(HOLDS, order)
+
+  function sortHead(column: Column, label: string, className?: string) {
+    return (
+      <TableSortHead sort={order.column === column ? order.sort : 'none'} className={className}>
+        <TableSortButton onClick={() => setOrder(nextOrder(order, column))}>
+          {label}
+        </TableSortButton>
+      </TableSortHead>
+    )
+  }
+
   return (
     <Table>
       <TableCaption>Holds of the vessel</TableCaption>
@@ -89,18 +165,18 @@ function AllStates() {
           <TableHead>
             <Checkbox aria-label="Select every hold" />
           </TableHead>
-          <TableHead>Hold</TableHead>
-          <TableHead>Product</TableHead>
-          <TableHead>Destination</TableHead>
-          <TableHead className="text-right">Tonnage</TableHead>
+          {sortHead('name', 'Hold')}
+          {sortHead('product', 'Product')}
+          {sortHead('destination', 'Destination')}
+          {sortHead('tonnage', 'Tonnage', 'text-right')}
           <TableHead>
             <span className="sr-only">Weighings</span>
           </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {HOLDS.map((hold) => (
-          <HoldRow key={hold.name} hold={hold} />
+        {holds.map((hold) => (
+          <HoldRows key={hold.name} hold={hold} />
         ))}
       </TableBody>
       <TableFooter>
@@ -109,7 +185,9 @@ function AllStates() {
           <TableHead scope="row">Total</TableHead>
           <TableCell />
           <TableCell />
-          <TableCell className="text-right">13,313 t</TableCell>
+          <TableCell className="text-right">
+            {tonnes(HOLDS.reduce((sum, hold) => sum + hold.tonnage, 0))}
+          </TableCell>
           <TableCell />
         </TableRow>
       </TableFooter>
@@ -119,22 +197,28 @@ function AllStates() {
 
 /**
  * Every part and state of the table in each theme, on the page and on a surface. Its
- * caption sits above it, at its start. Hover a row of the body to tint it in muted, as the
- * row whose disclosure is open is; the selected row takes the secondary fill, hovered or
- * not. The header and the total do not tint. Narrower than its columns (the last table, or
- * any at a phone width), the table scrolls inside itself, never the page: the edge where
- * columns are hidden fades, and Tab reaches the table, named by its caption, to scroll it
- * with the arrows.
+ * caption sits above it, at its start.
+ *
+ * - Rows: hover a row of the body to tint it in muted; the selected row takes the
+ *   secondary fill, hovered or not. The header and the total do not tint.
+ * - Sorting: the first two tables are sorted by tonnage, down (the arrow before the label,
+ *   in a column aligned right), the last by hold, up; the other headers show the unsorted
+ *   arrows. Click a header, or Tab to it and press Enter or Space, to sort by it.
+ * - Detail: Hold 2 (selected) and Hold 4 are open, their detail joined below them; the
+ *   chevron opens and closes the others.
+ * - Overflow: narrower than its columns (the last table, or any at a phone width), the
+ *   table scrolls inside itself, never the page: the edge where columns are hidden fades,
+ *   and Tab reaches the table, named by its caption, to scroll it with the arrows.
  */
 export const Variants: Story = {
   render: () => (
     <ThemeMatrix>
-      <AllStates />
+      <AllStates initialOrder={{ column: 'tonnage', sort: 'descending' }} />
       <ThemeMatrixSurface>
-        <AllStates />
+        <AllStates initialOrder={{ column: 'tonnage', sort: 'descending' }} />
       </ThemeMatrixSurface>
       <div className="max-w-64">
-        <AllStates />
+        <AllStates initialOrder={{ column: 'name', sort: 'ascending' }} />
       </div>
     </ThemeMatrix>
   ),
