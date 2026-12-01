@@ -99,3 +99,10 @@ test('the button of a sortable header takes the type, hover and focus ring of a 
     'focus-visible:ring-ring',
   )
 })
+
+// On the baseline, the 24px button made the header row 38px, not the height of a control.
+test('the button of a sortable header keeps the header row as tall as a control', () => {
+  render(<TonnageHeader sort="none" />)
+
+  expect(screen.getByRole('button', { name: 'Tonnage' })).toHaveClass('h-6', 'align-middle')
+})
