@@ -225,11 +225,14 @@ The name of a control, read by assistive technologies and clickable to focus it.
 The layout of fields, from shadcn/ui. A screen does not wire it to a value by hand: the
 \`Form\` binds it to the state of each field and gives the same parts
 (\`field.Field\`, \`field.Label\`, \`field.Content\`, \`field.Description\`,
-\`field.Error\`; \`form.FieldSet\`, \`form.Legend\`, \`form.Group\`, \`form.Separator\`).
+\`field.Error\`; \`form.FieldSet\`, \`form.Legend\`, \`form.Description\`, \`form.Group\`,
+\`form.Separator\`).
 
 - \`FieldSet\` is a real \`fieldset\`, named by its \`FieldLegend\`: a section title
   (\`variant="legend"\`, the default) or the type of a label (\`variant="label"\`). Disabled,
-  it disables every control inside and dims their labels.
+  it disables every control inside and dims their labels. Its legend stands 8px above
+  what follows, its parts 16px apart; in a form, \`form.Description\` under the legend
+  describes the set.
 - \`FieldGroup\` stacks fields 16px apart; \`FieldSeparator\` is a hairline between them,
   with an optional short text in its middle, decorative.
 - \`Field\` stacks its label, its control, its description and its error 8px apart.
@@ -289,7 +292,8 @@ content the user reads. Between fields, use \`FieldSeparator\`.
 
 An option that is on or off, inside its \`Label\` so that the whole label is the target.
 
-- Toggled with Space. For one choice among several, use a \`Select\`.
+- Toggled with Space. For one choice among several, use a \`RadioGroup\` (few choices,
+  all in view) or a \`Select\`.
 - Hovering the box or the text of its label darkens the border of an unchecked box; the
   focus ring stands 2px off the box, so that it shows on a checked one.
 - \`disabled\` dims it and takes it out of the tab order; \`aria-invalid\` draws its border
@@ -303,6 +307,29 @@ An option that is on or off, inside its \`Label\` so that the whole label is the
       h(P.Label, null, h(P.Checkbox, { checked: 'indeterminate' }), 'Every hold'),
       h(P.Label, null, h(P.Checkbox, { disabled: true }), 'Closed hold'),
       h(P.Label, null, h(P.Checkbox, { 'aria-invalid': true }), 'Hatches inspected'))`,
+  ),
+  card(
+    'RadioGroup',
+    'Forms',
+    132,
+    `# RadioGroup
+
+One choice among a few, all in view: \`RadioGroup\` and its \`RadioGroupItem\`, each inside
+its \`Label\` (or a \`FieldLabel\` that wraps a \`Field\`, for a choice in a card).
+
+- Named by \`aria-labelledby\` (the label of its field, or a legend). Tab reaches it; the
+  arrows move the choice.
+- A 16px circle with the hit area of the checkbox; the chosen one takes \`primary\`, and
+  its focus ring stands 2px off it. Choices stand 12px apart.
+- \`disabled\` on the group or on one item dims it and takes it out of the tab order;
+  \`aria-invalid\` on the group draws each circle in \`danger\`.
+- In a form, \`field.RadioGroup\` with \`field.Radio\` or \`field.RadioCard\` binds it to
+  a field.
+`,
+    `h(P.RadioGroup, { 'aria-label': 'Discharge', defaultValue: 'conveyor' },
+      h(P.Label, null, h(P.RadioGroupItem, { value: 'grab' }), 'Grab'),
+      h(P.Label, null, h(P.RadioGroupItem, { value: 'conveyor' }), 'Conveyor'),
+      h(P.Label, null, h(P.RadioGroupItem, { value: 'pump', disabled: true }), 'Pump (unavailable)'))`,
   ),
   card(
     'Select',
@@ -359,7 +386,16 @@ parts, never configured through props.
   described by, before its error), \`orientation\` on \`field.Field\`, and
   \`field.Content\` to hold its label and description beside its input. The form is laid
   out with \`form.FieldSet\` and \`form.Legend\` (a named set of fields; disabled, it
-  disables them), \`form.Group\` and \`form.Separator\`.
+  disables them), \`form.Description\` under a legend (the set names it as described
+  by), \`form.Group\` and \`form.Separator\`.
+- Choices: \`field.Checkbox\` (a boolean; in a horizontal \`field.Field\`, its label, its
+  description and its error in \`field.Content\`), \`field.Select\` (the value of the
+  option taken, empty while none is; its \`placeholder\`, and \`SelectItem\` options as
+  children), \`field.RadioGroup\` (the same value; named by the label of its field) with
+  \`field.Radio\` choices, or \`field.RadioCard\` choices in cards whose
+  \`field.Title\` and \`field.Description\` name them. Each is checked like an input: when
+  it loses the focus (not while a select's list is open, nor between the radios of a
+  group), and its server error goes as soon as it changes.
 - The fields stack 16px apart, the label, the input and the error of a field 8px apart.
   The form takes the width the screen gives it; the submit button keeps the width of its
   label at the start of the form (\`self-stretch\` spreads it across).
