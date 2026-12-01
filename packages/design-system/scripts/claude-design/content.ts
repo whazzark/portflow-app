@@ -470,9 +470,8 @@ the padding of a cell.
   padding of a cell, with a row header or without.
 - States: a row of the body takes the \`surface-muted\` fill on hover, and while a
   control in it is open (\`aria-expanded\`); a selected row (\`data-state="selected"\`)
-  takes the \`secondary\` fill, hovered or not, and says so by a checked box too. The
-  header and the total never tint. In a selected row, keep text in \`text\`:
-  \`text-muted\` falls below 4.5:1 on \`secondary\` in the dark theme.
+  takes the \`border\` fill, hovered or not, and says so by a checked box too; its text
+  and secondary text keep 4.5:1 in each theme. The header and the total never tint.
 - Sorting: the screen owns the order and sorts the rows. \`TableSortHead\` takes
   \`sort\` (\`ascending\`, \`descending\` or \`none\`) and sets \`aria-sort\` on one
   column at a time; its \`TableSortButton\`, the whole label and icon, sorts with a click,

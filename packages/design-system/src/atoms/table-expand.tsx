@@ -32,7 +32,7 @@ export function TableExpandButton({
       data-slot="table-expand-button"
       className={cn(
         // The chevron turns in step with the detail row (`TableDetailCell`).
-        'size-6 align-middle hover:bg-border aria-expanded:[&>svg]:rotate-90 [&>svg]:transition-transform [&>svg]:duration-200 motion-reduce:[&>svg]:transition-none',
+        'size-6 align-middle hover:bg-border in-data-[state=selected]:hover:bg-secondary aria-expanded:[&>svg]:rotate-90 [&>svg]:transition-transform [&>svg]:duration-200 motion-reduce:[&>svg]:transition-none',
         className,
       )}
       {...props}

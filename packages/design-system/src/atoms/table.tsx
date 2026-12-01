@@ -170,7 +170,7 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
       className={cn(
         // Only a row of the body tints on hover: the header and the total are not rows one
         // points at. An open row joins its detail row below it: no line between them.
-        'border-b transition-colors in-data-[slot=table-body]:hover:bg-muted has-aria-expanded:border-b-0 has-aria-expanded:bg-muted data-[state=selected]:bg-secondary',
+        'border-b transition-colors in-data-[slot=table-body]:hover:bg-muted has-aria-expanded:border-b-0 has-aria-expanded:bg-muted data-[state=selected]:bg-border',
         className,
       )}
       {...props}

@@ -204,7 +204,7 @@ function AllStates({ initialOrder }: AllStatesProps) {
  * caption sits above it, at its start.
  *
  * - Rows: hover a row of the body to tint it in muted; the selected row takes the
- *   secondary fill, hovered or not. The header and the total do not tint.
+ *   border fill, hovered or not. The header and the total do not tint.
  * - Sorting: the first two tables are sorted by tonnage, down (the arrow before the label,
  *   in a column aligned right), the last by hold, up; the other headers show the unsorted
  *   arrows. Hover a header: only its icon answers, in a muted box. Click it, or Tab to it
