@@ -52,7 +52,9 @@ function BreadcrumbLink({
     <Comp
       data-slot="breadcrumb-link"
       className={cn(
-        'rounded-item transition-colors outline-hidden hover:text-text focus-visible:ring-focus focus-visible:ring-ring',
+        // On keyboard focus, the ring of every control, and `outline-hidden`: a transparent
+        // outline, which forced colours paint where they drop the ring.
+        'rounded-item transition-colors outline-none hover:text-text focus-visible:ring-focus focus-visible:ring-ring focus-visible:outline-hidden',
         className,
       )}
       {...props}
