@@ -192,6 +192,44 @@ test('a dialog taller than the window scrolls its body, its header and actions s
   )
 })
 
+test('a scrollable body draws the focus ring of every control inside its box, on keyboard focus', () => {
+  render(
+    <Dialog open>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Suspend 8 trucks</DialogTitle>
+          <DialogDescription>They can no longer be weighed.</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <ul aria-label="Trucks">
+            <li>Truck EF-456-GH</li>
+          </ul>
+        </DialogBody>
+      </DialogContent>
+    </Dialog>,
+  )
+
+  const body = screen.getByRole('list', { name: 'Trucks' }).parentElement
+  // The browser makes a body that scrolls a tab stop. Its ring is the one of every
+  // control, drawn inside its box: the body reaches the edges of the dialog, which hides
+  // its overflow and would cut a ring drawn outside. `outline-hidden`: a transparent
+  // outline, which forced colours paint where they drop the ring.
+  expect(body).toHaveClass(
+    'outline-none',
+    'focus-visible:ring-focus',
+    'focus-visible:ring-ring',
+    'focus-visible:ring-inset',
+    'focus-visible:outline-hidden',
+  )
+  // Forced colours draw that outline 2px outside the box, where the dialog cuts its sides:
+  // there it is drawn inside, as the ring.
+  expect(body).toHaveClass('forced-colors:focus-visible:-outline-offset-2')
+  expect(body).toHaveClass('-mx-6', 'px-6')
+  expect(body?.className).not.toMatch(/(^|[\s:])ring-\d/)
+  // A tab stop only when it scrolls: the browser decides, the body forces nothing.
+  expect(body).not.toHaveAttribute('tabindex')
+})
+
 test('a dialog opens in the container it is given', () => {
   const container = document.createElement('section')
   document.body.append(container)
