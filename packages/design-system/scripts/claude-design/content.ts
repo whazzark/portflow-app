@@ -237,7 +237,8 @@ The layout of fields, from shadcn/ui. A screen does not wire it to a value by ha
   describes the set.
 - \`FieldGroup\` stacks fields 16px apart. Between fields, use \`FieldDivider\`: a
   decorative hairline, and with a short text, line, text, line, 8px apart, on no fill, so
-  that it is right on the page and on a surface. \`FieldSeparator\` (shadcn/ui) sets its
+  that it is right on the page and on a surface; a text too long for its column wraps,
+  centred, and the divider grows with it. \`FieldSeparator\` (shadcn/ui) sets its
   text on a patch of the page colour, which shows on a surface: do not use it.
 - \`Field\` stacks its label, its control, its description and its error 8px apart.
   \`orientation="horizontal"\` puts the control beside its label; \`"responsive"\` does
