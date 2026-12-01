@@ -23,8 +23,10 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
         'has-[>[data-align=inline-start]]:[&>input]:ps-2',
         'has-[>[data-align=inline-end]]:[&>input]:pe-2',
         // Hovered, an editable group darkens its border to the colour of the text, as an
-        // input; a read-only one keeps its resting border.
-        'hover:not-has-[[data-slot=input-group-control][readonly]]:border-text',
+        // input; a read-only one keeps its resting border. The condition sits in `:where()`,
+        // so the hover keeps the specificity of one pseudo-class: the borders of focus and of
+        // an error read the input with `:has()`, weigh more, and keep their colour.
+        'hover:not-[:where(:has([data-slot=input-group-control][readonly]))]:border-text',
         // Read-only, the muted fill of a read-only input: its value is shown, not edited.
         'has-[[data-slot=input-group-control][readonly]]:bg-surface-muted',
         // The focus of the input draws the ring of an input around the whole group: at the
