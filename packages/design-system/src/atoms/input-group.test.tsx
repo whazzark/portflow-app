@@ -33,7 +33,12 @@ function Weight(props: Readonly<{ disabled?: boolean; readOnly?: boolean; invali
 }
 
 function group(): HTMLElement {
-  return screen.getByRole('group')
+  const element = document.querySelector<HTMLElement>('[data-slot=input-group]')
+  if (element === null) {
+    throw new Error('No input group is rendered')
+  }
+
+  return element
 }
 
 test('an input in a group is named by its label, described by its addon, and typed into', async () => {
@@ -54,16 +59,16 @@ test('clicking an addon moves the focus to the input', async () => {
   expect(screen.getByRole('textbox', { name: 'Gross weight' })).toHaveFocus()
 })
 
-// The addon is a text beside the value: it is not reached with Tab, and it is no group of
-// its own, which a screen reader would announce with no name.
-test('an addon is not reached with Tab and is no group of its own', async () => {
+// The addon is a text beside the value: it is not reached with Tab. Neither the group nor
+// its addon is a group for a screen reader, which would announce it with no name.
+test('an addon is not reached with Tab, and no group is announced with no name', async () => {
   render(<Weight />)
 
   await userEvent.tab()
   expect(screen.getByRole('textbox', { name: 'Gross weight' })).toHaveFocus()
   await userEvent.tab()
   expect(document.body).toHaveFocus()
-  expect(screen.getAllByRole('group')).toHaveLength(1)
+  expect(screen.queryAllByRole('group')).toHaveLength(0)
 })
 
 // The group draws the control an input draws: its height, its border, its corners, its
