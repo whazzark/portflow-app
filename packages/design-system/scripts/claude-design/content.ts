@@ -66,8 +66,8 @@ again. When the two differ, the code is right.
 
 - **Page layout**: one centred column, for technical pages and the states of a route.
 - **App layout**: the layout of the app once the user is signed in, a navigation and
-  the content; the navigation is a bar above the content below 1024px, a column on the
-  left from 1024px.
+  the content; the navigation is a sheet the trigger opens below 768px, a column on the
+  left from 768px that collapses to its icons.
 
 ## Iconography
 
@@ -386,6 +386,33 @@ A short hint on a control, shown on hover and on keyboard focus.
           h(P.TooltipContent, null, 'Export the weighings as a spreadsheet'))))`,
   ),
   card(
+    'Sheet',
+    'Overlays',
+    320,
+    `# Sheet
+
+A dialog that slides in from an edge of the window: the navigation on a phone.
+
+- Parts: \`Sheet\`, \`SheetTrigger\`, \`SheetContent\` (\`side\`: \`left\`, \`right\` by
+  default, \`top\`, \`bottom\`; with its close button), \`SheetHeader\`, \`SheetTitle\`
+  (its accessible name), \`SheetDescription\`, \`SheetFooter\`, \`SheetClose\`.
+- It sits on the \`surface\` with \`shadow-dialog\`, behind the \`overlay\`, as a dialog;
+  in \`dark\` its edge is \`border-strong\`. A side sheet is 3/4 of the window, at most
+  384px from \`sm\`.
+- Its close button, named "Close", sits in the top right corner.
+- It slides in; under reduced motion it only fades. Closed with Escape; the focus comes
+  back to the trigger.
+`,
+    `h(P.Sheet, { defaultOpen: true },
+      h(P.SheetTrigger, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Filters')),
+      h(P.SheetContent, { side: 'left' },
+        h(P.SheetHeader, null,
+          h(P.SheetTitle, null, 'Filter the vessels'),
+          h(P.SheetDescription, null, 'Only the vessels that match are listed.')),
+        h(P.SheetFooter, null,
+          h(P.SheetClose, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Cancel')))))`,
+  ),
+  card(
     'Toaster',
     'Overlays',
     300,
@@ -468,6 +495,61 @@ Views of the same subject, one shown at a time.
           h(P.TabsTrigger, { value: 'weighings' }, 'Weighings')),
         h(P.TabsContent, { value: 'holds' }, 'Three holds.'),
         h(P.TabsContent, { value: 'weighings' }, 'Twelve weighings.')))`,
+  ),
+  card(
+    'Sidebar',
+    'Navigation',
+    360,
+    `# Sidebar
+
+The shadcn/ui sidebar, on the tokens: the navigation of the app (\`AppLayout\` is built on
+it). Use \`AppLayout\` for a screen; the sidebar is its material.
+
+- Parts: \`SidebarProvider\`, \`Sidebar\` (\`collapsible\`: \`offcanvas\`, \`icon\`,
+  \`none\`; \`mobileTitle\` names its sheet), \`SidebarTrigger\` (\`label\`, "Toggle
+  sidebar" by default), \`SidebarInset\` (the \`main\`), \`SidebarHeader\`,
+  \`SidebarContent\`, \`SidebarGroup\`, \`SidebarGroupLabel\`, \`SidebarMenu\`,
+  \`SidebarMenuItem\`, \`SidebarMenuButton\` (\`isActive\`, \`tooltip\`, \`asChild\`),
+  \`SidebarMenuBadge\`, \`SidebarMenuSub\`, \`SidebarMenuSkeleton\`, \`SidebarSeparator\`,
+  \`SidebarFooter\`, and \`useSidebar\`.
+- On \`surface-muted\`; a hovered or current link is filled with \`secondary\`. A link is
+  the height of a control, its label \`text-label\`; the group label \`text-caption\` in
+  \`text-muted\`.
+- From 768px a column of 256px, collapsed to a column of icons; below 768px a sheet of
+  288px from the left. The trigger says \`aria-expanded\` and gets the focus back when
+  the sheet closes. Ctrl+B (Cmd+B) toggles it; its state is written to the
+  \`sidebar_state\` cookie for a week.
+`,
+    `h('div', { className: 'h-80 transform-gpu overflow-hidden' },
+      h(P.SidebarProvider, { className: 'h-full min-h-0' },
+        h(P.Sidebar, { collapsible: 'icon' },
+          h(P.SidebarContent, null,
+            h(P.SidebarGroup, null,
+              h(P.SidebarGroupLabel, null, 'Sections'),
+              h(P.SidebarMenu, null, ['Vessels', 'Discharges', 'Weighings'].map(function (s, i) {
+                return h(P.SidebarMenuItem, { key: s },
+                  h(P.SidebarMenuButton, { isActive: i === 0, tooltip: s }, h('span', null, s)))
+              }))))),
+        h(P.SidebarInset, { className: 'p-3' }, h(P.SidebarTrigger))))`,
+  ),
+  card(
+    'Separator',
+    'Navigation',
+    80,
+    `# Separator
+
+A hairline in \`border\` between two groups, horizontal or vertical (\`orientation\`).
+
+- Decorative by default: a screen reader skips it. \`decorative={false}\` makes it a
+  \`separator\` that is announced, when it divides content a reader must know about.
+`,
+    `h('div', { className: 'flex flex-col gap-3 text-body' },
+      h('p', null, 'Hold 3'),
+      h(P.Separator),
+      h('div', { className: 'flex h-5 items-center gap-3' },
+        h('span', null, 'Vessels'),
+        h(P.Separator, { orientation: 'vertical' }),
+        h('span', null, 'Discharges')))`,
   ),
   card(
     'Table',
@@ -706,31 +788,39 @@ A page of one centred column: technical pages and the states of a route.
     360,
     `# AppLayout
 
-The layout of the app once the user is signed in: a navigation and the content.
+The layout of the app once the user is signed in: a navigation and the content, built on
+the \`Sidebar\`.
 
-- Parts: \`AppLayout\`, \`AppLayoutNav\` (name it with \`aria-label\`),
-  \`AppLayoutNavTitle\`, \`AppLayoutNavList\`, \`AppLayoutNavItem\`,
-  \`AppLayoutContent\` (the \`main\`).
+- Parts: \`AppLayout\` (the sidebar provider), \`AppLayoutNav\` (a \`nav\` in the sidebar;
+  name it with \`aria-label\`, which also names the sheet on a phone),
+  \`AppLayoutNavTitle\`, \`AppLayoutNavList\`, \`AppLayoutNavItem\`, \`AppLayoutNavLink\`,
+  \`AppLayoutTrigger\`, \`AppLayoutContent\` (the \`main\`).
+- From 768px (\`md\`) the navigation is a column on the left, on \`surface-muted\`, that
+  stays in view when the page scrolls. The trigger, or Ctrl+B (Cmd+B), collapses it to
+  its icons, where the title hides and each link shows its name in a tooltip.
+- Below 768px it is a sheet from the left, which \`AppLayoutTrigger\` opens, at the top
+  of the content; Escape, the overlay or a link closes it, and the focus comes back to
+  the trigger. The page never scrolls sideways.
+- A link (\`AppLayoutNavLink\`) is an icon, then its name in a \`span\`, at the height of
+  a control; \`tooltip\` is its name collapsed. The current one (\`current\`) is filled
+  with \`secondary\` and says \`aria-current="page"\`. \`asChild\` renders the link of
+  the router.
 - Its former name, \`OfficeLayout\` (and \`OfficeLayoutNav\`...), is deprecated.
-- Below 1024px the navigation is a bar above the content whose links scroll inside it;
-  from 1024px it is a column on the left. The page never scrolls sideways.
-- A link of the navigation takes the look of a ghost button; the current one is
-  \`secondary\` with \`aria-current="page"\`.
 `,
-    `h(P.AppLayout, { className: 'min-h-0' },
-      h(P.AppLayoutNav, { 'aria-label': 'Sections' },
-        h(P.AppLayoutNavTitle, null, 'Portflow'),
-        h(P.AppLayoutNavList, null, ['Vessels', 'Discharges', 'Weighings', 'Trucks'].map(function (s, i) {
-          return h(P.AppLayoutNavItem, { key: s }, h('a', {
-            href: '#', 'aria-current': i === 0 ? 'page' : undefined,
-            className: P.buttonVariants({ variant: i === 0 ? 'secondary' : 'ghost', className: 'w-full justify-start' })
-          }, s))
-        }))),
-      h(P.AppLayoutContent, null,
-        h('h1', { className: 'text-2xl font-semibold' }, 'Vessels'),
-        h(P.EmptyState, null,
-          h(P.EmptyStateTitle, null, 'No vessel yet'),
-          h(P.EmptyStateActions, null, h(P.Button, null, 'Announce a vessel')))))`,
+    `h('div', { className: 'h-80 transform-gpu overflow-hidden' },
+      h(P.AppLayout, { className: 'h-full min-h-0' },
+        h(P.AppLayoutNav, { 'aria-label': 'Sections' },
+          h(P.AppLayoutNavTitle, null, 'Portflow'),
+          h(P.AppLayoutNavList, null, ['Vessels', 'Discharges', 'Weighings', 'Trucks'].map(function (s, i) {
+            return h(P.AppLayoutNavItem, { key: s },
+              h(P.AppLayoutNavLink, { href: '#', current: i === 0, tooltip: s }, h('span', null, s)))
+          }))),
+        h(P.AppLayoutContent, null,
+          h(P.AppLayoutTrigger),
+          h('h1', { className: 'text-page-title' }, 'Vessels'),
+          h(P.EmptyState, null,
+            h(P.EmptyStateTitle, null, 'No vessel yet'),
+            h(P.EmptyStateActions, null, h(P.Button, null, 'Announce a vessel'))))))`,
   ),
 ]
 
