@@ -332,7 +332,7 @@ test('a disabled set of fields disables its inputs and dims their labels', () =>
   render(<LaidOutForm truckDisabled />)
 
   expect(screen.getByRole('textbox', { name: 'Name' })).toBeDisabled()
-  expect(screen.getByText('Name')).toHaveClass('in-[fieldset:disabled]:text-text-muted')
+  expect(screen.getByText('Name')).toHaveAttribute('data-disabled', '')
   expect(screen.getByRole('textbox', { name: 'Tonnage' })).toBeEnabled()
 })
 

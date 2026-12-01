@@ -53,21 +53,6 @@ test('a field label is a label of its role, which dims in a disabled field', () 
   expect(label).not.toHaveClass('group-data-[disabled=true]/field:opacity-50', 'leading-snug')
 })
 
-test('a field error is a polite live region, kept in the accessibility tree while empty', () => {
-  const { rerender } = render(<FieldError data-testid="error" />)
-
-  // A live region must be there before its text for every screen reader to read it out:
-  // empty, it takes no room (`sr-only`) but is not removed (`hidden`, or no element).
-  const error = screen.getByTestId('error')
-  expect(error).toBeEmptyDOMElement()
-  expect(error).toHaveAttribute('aria-live', 'polite')
-  expect(error).not.toHaveAttribute('role', 'alert')
-  expect(error).toHaveClass('empty:sr-only', 'text-body', 'text-danger')
-
-  rerender(<FieldError data-testid="error">Enter the plate of the truck</FieldError>)
-  expect(screen.getByTestId('error')).toHaveTextContent('Enter the plate of the truck')
-})
-
 test('a field is vertical by default, and takes the horizontal and responsive orientations', () => {
   render(
     <>
@@ -105,8 +90,9 @@ test('a set of fields is a fieldset named by its legend, and disabling it disabl
   const set = screen.getByRole('group', { name: 'Truck' })
   expect(set.tagName).toBe('FIELDSET')
   expect(screen.getByRole('textbox', { name: 'Plate' })).toBeDisabled()
-  // The label of a control in a disabled fieldset dims, as in a disabled field.
-  expect(screen.getByText('Plate')).toHaveClass('in-[fieldset:disabled]:text-text-muted')
+  // The CLI part only dims a label in a field marked disabled: the form marks each field
+  // of a disabled set (`molecules/form/field-set.tsx`).
+  expect(screen.getByText('Plate')).not.toHaveClass('in-[fieldset:disabled]:text-text-muted')
 })
 
 test('a legend takes the type of a section title, or of a label', () => {
@@ -145,15 +131,20 @@ test('a description is body text in the muted colour; a title, the type of a lab
   expect(screen.getByText('Sealed')).not.toHaveClass('font-medium', 'leading-snug')
 })
 
-test('a field error shows the message of one error, once per message, and a list for several', () => {
-  const { rerender } = render(
+test('a field error, as shadcn/ui gives it: an alert, absent while there is no error', () => {
+  const { rerender } = render(<FieldError data-testid="error" errors={[]} />)
+
+  expect(screen.queryByTestId('error')).not.toBeInTheDocument()
+
+  rerender(
     <FieldError
       data-testid="error"
       errors={[{ message: 'Enter a number' }, { message: 'Enter a number' }]}
     />,
   )
-
-  expect(screen.getByTestId('error')).toHaveTextContent('Enter a number')
+  expect(screen.getByRole('alert')).toHaveTextContent('Enter a number')
+  expect(screen.getByRole('alert')).toHaveClass('text-body', 'text-danger')
+  expect(screen.getByRole('alert')).not.toHaveClass('text-sm', 'font-normal')
   expect(screen.queryByRole('list')).not.toBeInTheDocument()
 
   rerender(
@@ -168,16 +159,32 @@ test('a field error shows the message of one error, once per message, and a list
     'Enter a weight above zero',
   ])
 
-  // Its children win over its errors; with neither, it stays, empty, as a live region.
+  // Its children win over its errors.
   rerender(
     <FieldError data-testid="error" errors={[{ message: 'Enter a number' }]}>
       Own text
     </FieldError>,
   )
   expect(screen.getByTestId('error')).toHaveTextContent('Own text')
-  rerender(<FieldError data-testid="error" errors={[]} />)
-  expect(screen.getByTestId('error')).toBeEmptyDOMElement()
-  expect(screen.getByTestId('error')).toHaveAttribute('aria-live', 'polite')
+})
+
+test('a disabled choice card dims the primary of its border and its fill', () => {
+  render(
+    <FieldLabel htmlFor="grab" data-testid="card">
+      <Field orientation="horizontal">
+        <Checkbox id="grab" defaultChecked disabled />
+        <FieldContent>
+          <FieldTitle>Grab discharge</FieldTitle>
+        </FieldContent>
+      </Field>
+    </FieldLabel>,
+  )
+
+  expect(screen.getByTestId('card')).toHaveClass(
+    'has-[[data-state=checked]:disabled]:border-primary/50',
+    'has-[[data-state=checked]:disabled]:bg-primary/2.5',
+    'dark:has-[[data-state=checked]:disabled]:bg-primary/5',
+  )
 })
 
 test('a separator between fields is a decorative hairline, with an optional text read as text', () => {
@@ -191,7 +198,8 @@ test('a separator between fields is a decorative hairline, with an optional text
   expect(screen.queryByRole('separator')).not.toBeInTheDocument()
   expect(screen.getByTestId('plain')).toHaveAttribute('data-content', 'false')
   expect(screen.getByTestId('text')).toHaveAttribute('data-content', 'true')
-  expect(screen.getByText('Or')).toHaveClass('text-body', 'text-text-muted')
+  expect(screen.getByTestId('text')).toHaveClass('text-body')
+  expect(screen.getByText('Or')).toHaveClass('text-text-muted')
 })
 
 test('the parts of a set of fields sit on the 8px and 16px steps', () => {
