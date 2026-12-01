@@ -1,4 +1,7 @@
-import type { FieldErrorCode, ProblemCode } from './problem'
+import type { components } from '@portflow/contracts'
+
+type ProblemCode = components['schemas']['ProblemCode']
+type FieldErrorCode = components['schemas']['FieldErrorCode']
 
 /**
  * The label shown for each error of the API, keyed by its stable code (ADR 0015): the
