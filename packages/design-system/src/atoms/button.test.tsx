@@ -59,15 +59,20 @@ test('a button with an icon keeps the padding of the density', () => {
   expect(screen.getByRole('button', { name: 'Save' }).className).not.toMatch(/has-\[>svg\]:px-/)
 })
 
-// Forced colours drop the ring, a shadow: a transparent outline is what they paint.
+// Forced colours drop the ring, a shadow: a transparent outline is what they paint. On
+// keyboard focus only: an outline at rest would draw every button the same, focused or not.
 test.each(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const)(
-  'the focus ring of a %s button shows in forced colours',
+  'the focus ring of a %s button shows in forced colours, on the focused button only',
   (variant) => {
     render(<Button variant={variant}>Save</Button>)
 
     const button = screen.getByRole('button', { name: 'Save' })
-    expect(button).toHaveClass('focus-visible:ring-focus', 'outline-hidden')
-    expect(button).not.toHaveClass('outline-none')
+    expect(button).toHaveClass(
+      'focus-visible:ring-focus',
+      'outline-none',
+      'focus-visible:outline-hidden',
+    )
+    expect(button).not.toHaveClass('outline-hidden')
   },
 )
 
