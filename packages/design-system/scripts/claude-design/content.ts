@@ -794,28 +794,42 @@ the \`Sidebar\`.
 
 - Parts: \`AppLayout\` (the sidebar provider), \`AppLayoutNav\` (a \`nav\` in the sidebar;
   name it with \`aria-label\`, which also names the sheet on a phone),
-  \`AppLayoutNavTitle\`, \`AppLayoutNavList\`, \`AppLayoutNavItem\`, \`AppLayoutNavLink\`,
-  \`AppLayoutTrigger\`, \`AppLayoutContent\` (the \`main\`).
+  \`AppLayoutNavHeader\` (\`AppLayoutNavLogo\`, then \`AppLayoutNavTitle\`),
+  \`AppLayoutNavContent\` and its \`AppLayoutNavGroup\`s (a section: its \`label\` names
+  its list), or \`AppLayoutNavList\` for a navigation with no sections,
+  \`AppLayoutNavItem\`, \`AppLayoutNavLink\`, \`AppLayoutTrigger\`, \`AppLayoutContent\`
+  (the \`main\`).
+- The logo is a square at the height of a control, its child an \`svg\` or an \`img\`,
+  hidden from assistive technologies: the title names the product. Portflow has no logo
+  yet: a square of \`primary\` with its initial stands in.
 - From 768px (\`md\`) the navigation is a column on the left, on \`surface-muted\`, that
   stays in view when the page scrolls. The trigger, or Ctrl+B (Cmd+B), collapses it to
-  its icons, where the title hides and each link shows its name in a tooltip.
+  its icons, where the title and the section titles hide, a line sets the sections
+  apart, and each link shows its name in a tooltip.
 - Below 768px it is a sheet from the left, which \`AppLayoutTrigger\` opens, at the top
   of the content; Escape, the overlay or a link closes it, and the focus comes back to
   the trigger. The page never scrolls sideways.
 - A link (\`AppLayoutNavLink\`) is an icon, then its name in a \`span\`, at the height of
   a control; \`tooltip\` is its name collapsed. The current one (\`current\`) is filled
-  with \`secondary\` and says \`aria-current="page"\`. \`asChild\` renders the link of
+  with \`secondary\`, marked by a bar of \`primary\` on its left edge, and says
+  \`aria-current="page"\`. \`asChild\` renders the link of
   the router.
 - Its former name, \`OfficeLayout\` (and \`OfficeLayoutNav\`...), is deprecated.
 `,
     `h('div', { className: 'h-80 transform-gpu overflow-hidden' },
       h(P.AppLayout, { className: 'h-full min-h-0' },
         h(P.AppLayoutNav, { 'aria-label': 'Sections' },
-          h(P.AppLayoutNavTitle, null, 'Portflow'),
-          h(P.AppLayoutNavList, null, ['Vessels', 'Discharges', 'Weighings', 'Trucks'].map(function (s, i) {
-            return h(P.AppLayoutNavItem, { key: s },
-              h(P.AppLayoutNavLink, { href: '#', current: i === 0, tooltip: s }, h('span', null, s)))
-          }))),
+          h(P.AppLayoutNavHeader, null,
+            h(P.AppLayoutNavLogo, { className: 'bg-primary text-label text-primary-foreground' }, 'P'),
+            h(P.AppLayoutNavTitle, null, 'Portflow')),
+          h(P.AppLayoutNavContent, null,
+            h(P.AppLayoutNavGroup, { label: 'Operations' }, ['Vessels', 'Discharges', 'Trucks'].map(function (s, i) {
+              return h(P.AppLayoutNavItem, { key: s },
+                h(P.AppLayoutNavLink, { href: '#', current: i === 0, tooltip: s }, h('span', null, s)))
+            })),
+            h(P.AppLayoutNavGroup, { label: 'Administration' },
+              h(P.AppLayoutNavItem, null,
+                h(P.AppLayoutNavLink, { href: '#', tooltip: 'Settings' }, h('span', null, 'Settings')))))),
         h(P.AppLayoutContent, null,
           h(P.AppLayoutTrigger),
           h('h1', { className: 'text-page-title' }, 'Vessels'),

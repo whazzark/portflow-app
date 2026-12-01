@@ -175,8 +175,11 @@ column that collapses (`collapsible="icon"`); below `md` (`useIsMobile`, a media
 sheet named by `mobileTitle`, which gives the focus back to the trigger when it closes.
 The trigger says `aria-expanded`. Ctrl+B (Cmd+B) toggles it, and its state is written to
 the `sidebar_state` cookie, as shadcn/ui ships it. `AppLayout` builds the navigation of
-the app on it: `AppLayoutNavLink` is filled when `current` (`aria-current="page"`), shows
-its name in a tooltip collapsed, and closes the sheet on a phone.
+the app on it: a header with the logo (`AppLayoutNavLogo`, a square at the height of a
+control) and the title, the links in sections (`AppLayoutNavGroup`, a list its `label`
+names; collapsed, a line in place of the titles), and `AppLayoutNavLink`, filled and marked
+by a bar of `primary` (Highlight in forced colours) when `current` (`aria-current="page"`),
+which shows its name in a tooltip collapsed and closes the sheet on a phone.
 
 **Checkbox.** `checked="indeterminate"` is partly checked: a dash on the fill of a
 checked box, for a box that selects every row of a table when only some are.
