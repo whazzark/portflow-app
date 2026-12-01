@@ -16,7 +16,7 @@ function FieldSet({ className, ...props }: ComponentProps<'fieldset'>) {
     <fieldset
       data-slot="field-set"
       className={cn(
-        'flex flex-col gap-6',
+        'flex flex-col gap-4',
         'has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3',
         className,
       )}
@@ -37,7 +37,7 @@ function FieldLegend({ className, variant = 'legend', ...props }: FieldLegendPro
       data-slot="field-legend"
       data-variant={variant}
       className={cn(
-        'mb-3',
+        'mb-2',
         'data-[variant=legend]:text-section-title',
         'data-[variant=label]:text-label',
         className,
@@ -107,7 +107,7 @@ function FieldContent({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="field-content"
-      className={cn('group/field-content flex flex-1 flex-col gap-1.5', className)}
+      className={cn('group/field-content flex flex-1 flex-col gap-2', className)}
       {...props}
     />
   )
@@ -159,7 +159,7 @@ function FieldDescription({ className, ...props }: ComponentProps<'p'>) {
       data-slot="field-description"
       className={cn(
         'text-body text-text-muted group-has-[[data-orientation=horizontal]]/field:text-balance',
-        'last:mt-0 [[data-variant=legend]+&]:-mt-1.5',
+        'last:mt-0',
         '[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary',
         className,
       )}
@@ -223,7 +223,7 @@ function errorContent(errors: ReadonlyArray<FieldIssue> | undefined): ReactNode 
   }
 
   return (
-    <ul className="ml-4 flex list-disc flex-col gap-1">
+    <ul className="ml-4 list-disc">
       {messages.map((message) => (
         <li key={message}>{message}</li>
       ))}
