@@ -638,6 +638,7 @@ it appears, with what went wrong and a way to try again.
 - \`variant\`: \`default\`, a box bordered in danger, for an error state on the page;
   \`plain\`, no border and no box, inside a surface that is already the box (a card, a
   table).
+- Centred, as an empty state: the title, the message and the actions.
 `,
     `h(P.ErrorState, null,
       h(P.ErrorStateTitle, null, 'The vessels cannot be read'),
