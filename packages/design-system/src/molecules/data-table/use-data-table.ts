@@ -25,9 +25,9 @@ const { useAppTable, createAppColumnHelper } = createTableHook({
   tableContext,
   cellContext,
   headerContext,
-  // One column sorts at a time, up first, and a click never unsorts it.
+  // One column sorts at a time: up, then down, then a third click unsorts it.
   enableMultiSort: false,
-  enableSortingRemoval: false,
+  enableSortingRemoval: true,
   sortDescFirst: false,
   // A row opens on a detail the screen gives, not on rows of its own. An open detail stays
   // open when the rows come again (the API sorted them): sorting is the same action

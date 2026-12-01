@@ -170,7 +170,7 @@ type Story = StoryObj<typeof meta>
  * - Sorting: the first table is sorted by quantity, down (the arrow before the label, in
  *   a column aligned right); the second by name, up; the last by nothing, every arrow
  *   unsorted. Location is a column the user does not sort. Click a header, or Tab to it
- *   and press Enter or Space: a column sorts up, then down, and moves `aria-sort` to it.
+ *   and press Enter or Space: a column sorts up, then down, then not, and moves `aria-sort` to it.
  * - Selection: in the first table Sample 2 is selected, so the box of the header is
  *   partly checked; in the second every row is, the box checked; in the last none is.
  *   Check a box to select its row (`data-state="selected"`), or the box of the header to
