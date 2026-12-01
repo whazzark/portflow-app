@@ -5,7 +5,6 @@ import {
   FieldGroup,
   FieldLegend,
   FieldSeparator,
-  FieldSet,
 } from '@portflow/design-system/atoms/field'
 
 import { fieldContext, formContext } from './contexts'
@@ -14,6 +13,7 @@ import { FieldDescription } from './field-description'
 import { FieldError } from './field-error'
 import { NumberInput, TextInput } from './field-input'
 import { FieldLabel } from './field-label'
+import { FieldSet, FieldSetDescription } from './field-set'
 import { Form } from './form'
 import { SubmitButton } from './submit-button'
 import { formValidationLogic } from './validation-logic'
@@ -37,6 +37,7 @@ const { useAppForm: useBaseAppForm } = createFormHook({
     Form,
     FieldSet,
     Legend: FieldLegend,
+    Description: FieldSetDescription,
     Group: FieldGroup,
     Separator: FieldSeparator,
     SubmitButton,
@@ -46,8 +47,8 @@ const { useAppForm: useBaseAppForm } = createFormHook({
 /**
  * The form of a screen: `form.AppForm`, `form.Form`, `form.AppField` with the field
  * family (`Field`, `Label`, `Content`, `Description`, `TextInput`, `NumberInput`,
- * `Error`), the layout of the form (`form.FieldSet`, `form.Legend`, `form.Group`,
- * `form.Separator`), `form.SubmitButton`.
+ * `Error`), the layout of the form (`form.FieldSet`, `form.Legend`,
+ * `form.Description`, `form.Group`, `form.Separator`), `form.SubmitButton`.
  * Its schema goes in `validators.onDynamic`; when it runs is decided here, never by a
  * screen.
  */
