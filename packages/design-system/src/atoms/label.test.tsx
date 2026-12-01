@@ -135,3 +135,18 @@ test('a radio inside a label sits on its first line, as a checkbox does', () => 
   // The 16px circle, 2px down, is centred on the 20px line.
   expect(screen.getByTestId('label')).toHaveClass('*:data-[slot=radio-group-item]:mt-0.5')
 })
+
+test('a label shows the pointer over an enabled radio inside it, as over a checkbox', () => {
+  render(
+    <RadioGroup aria-label="Discharge">
+      <Label>
+        <RadioGroupItem value="grab" /> Grab
+      </Label>
+    </RadioGroup>,
+  )
+
+  expect(screen.getByText('Grab')).toHaveClass(
+    'has-[[data-slot=radio-group-item]:enabled]:cursor-pointer',
+    '*:data-[slot=radio-group-item]:enabled:cursor-pointer',
+  )
+})
