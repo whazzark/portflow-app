@@ -198,7 +198,7 @@ an addon is `text-control` in `text-muted`; a click on it focuses the input. In 
 `field.Unit` whose children the screen gives: the input names the unit as described by,
 first, before the description and the error. The atom and the molecule carry no unit.
 
-**Checkbox.** `checked="indeterminate" is partly checked: a dash on the fill of a
+**Checkbox.** `checked="indeterminate"` is partly checked: a dash on the fill of a
 checked box, for a box that selects every row of a table when only some are.
 
 **Data table.** TanStack Table (`@tanstack/react-table`, pinned) bound once to the table
