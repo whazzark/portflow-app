@@ -98,7 +98,8 @@ or in a toast (ADR 0021).
 
 `app`, `routes`, `features/<context>`, `shared`, with one-way dependencies and no
 import between features. Server state in TanStack Query, navigable state in the URL.
-Details in `.claude/rules/frontend.md`.
+A list of data is built from the data table molecule of the design system, which binds
+TanStack Table to the table atoms (ADR 0023). Details in `.claude/rules/frontend.md`.
 
 Components are layered by atomic design (ADR 0012): tokens, atoms, molecules and
 templates in the workspace `packages/design-system` (ADR 0019), organisms and pages in
