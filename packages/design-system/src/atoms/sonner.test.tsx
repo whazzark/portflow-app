@@ -270,13 +270,17 @@ test('Tab out of the list of toasts moves on, not back to where the focus came f
   render(
     <>
       <button type="button">Before</button>
-      <Toaster />
+      <Toaster id="tab-out" />
       <button type="button">After</button>
     </>,
   )
 
   act(() => {
-    showUndoToast({ message: 'Weighing deleted', undoLabel: 'Undo', onUndo: () => {} })
+    // A toaster of its own: the toasts of the other tests stay in sonner's store.
+    toast('Weighing deleted', {
+      action: { label: 'Undo', onClick: () => {} },
+      toasterId: 'tab-out',
+    })
   })
   const undo = await screen.findByRole('button', { name: 'Undo' })
   screen.getByRole('button', { name: 'Before' }).focus()
@@ -293,10 +297,10 @@ test('Tab out of the list of toasts moves on, not back to where the focus came f
 
 test('Alt+T still moves the focus to the list of toasts', async () => {
   const user = userEvent.setup()
-  render(<Toaster />)
+  render(<Toaster id="hotkey" />)
 
   act(() => {
-    showUndoToast({ message: 'Weighing restored', undoLabel: 'Undo', onUndo: () => {} })
+    toast('Weighing restored', { toasterId: 'hotkey' })
   })
   const item = (await screen.findByText('Weighing restored')).closest('[data-sonner-toast]')
 
