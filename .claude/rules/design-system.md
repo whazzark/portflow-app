@@ -154,7 +154,7 @@ would blend below 3:1.
 
 | Level | Files |
 |---|---|
-| Atoms | `button`, `pending-button`, `input`, `label`, `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
+| Atoms | `button`, `pending-button`, `input`, `label`, `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
 | Molecules | `form/` (`use-app-form`: `useAppForm` and its field family, ADR 0021), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
 | Templates | `page-layout`, `app-layout` (the layout of the app once the user is signed in, on the `sidebar`; `office-layout` is its deprecated alias, re-exporting each part under its old name) |
 
@@ -178,8 +178,10 @@ the `sidebar_state` cookie, as shadcn/ui ships it. `AppLayout` builds the naviga
 the app on it: a header with the logo (`AppLayoutNavLogo`, a square at the height of a
 control) and the title, the links in sections (`AppLayoutNavGroup`, a list its `label`
 names; collapsed, a line in place of the titles), the user signed in at its foot
-(`AppLayoutNavUser`: initials, name and role; collapsed, the initials only), the title of
-the page beside the trigger (`AppLayoutHeader`, `AppLayoutTitle`), and `AppLayoutNavLink`, filled and marked
+(`AppLayoutNavUser`: initials, name and role, a button that opens their menu of
+`AppLayoutNavUserItem`s; collapsed, the initials only), the breadcrumb beside the trigger
+as the title of the page (`AppLayoutHeader`, `AppLayoutBreadcrumb`, its last step
+`AppLayoutBreadcrumbPage` the `h1`), and `AppLayoutNavLink`, filled and marked
 by a bar of `primary` (Highlight in forced colours) when `current` (`aria-current="page"`),
 which shows its name in a tooltip collapsed and closes the sheet on a phone.
 
