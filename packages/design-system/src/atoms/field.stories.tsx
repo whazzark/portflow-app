@@ -15,6 +15,7 @@ import {
   FieldTitle,
 } from '@portflow/design-system/atoms/field'
 import { Input } from '@portflow/design-system/atoms/input'
+import { RadioGroup, RadioGroupItem } from '@portflow/design-system/atoms/radio-group'
 import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'
 
 // The labels and values are examples; the plates and weights are invented. A screen builds
@@ -110,6 +111,42 @@ function ChoiceCard({ title, description, checked = false }: CheckSampleProps) {
   )
 }
 
+type RadioCardProps = Readonly<{ value: string; title: string; description: string }>
+
+/** A radio in a card: one choice of a group, named by its title and its description. */
+function RadioCard({ value, title, description }: RadioCardProps) {
+  const id = useId()
+
+  return (
+    <FieldLabel htmlFor={id}>
+      <Field orientation="horizontal">
+        <RadioGroupItem id={id} value={value} />
+        <FieldContent>
+          <FieldTitle>{title}</FieldTitle>
+          <FieldDescription>{description}</FieldDescription>
+        </FieldContent>
+      </Field>
+    </FieldLabel>
+  )
+}
+
+/** A set of radio choices in cards, named by its legend. */
+function RadioCards() {
+  const legend = useId()
+
+  return (
+    <FieldSet>
+      <FieldLegend id={legend} variant="label">
+        Discharge (radio choices in cards)
+      </FieldLegend>
+      <RadioGroup aria-labelledby={legend} defaultValue="grab">
+        <RadioCard value="grab" title="Grab" description="A choice in a card, taken." />
+        <RadioCard value="conveyor" title="Conveyor" description="A choice in a card, free." />
+      </RadioGroup>
+    </FieldSet>
+  )
+}
+
 /** Every part and state of a field. */
 function AllStates() {
   return (
@@ -164,6 +201,7 @@ function AllStates() {
         <ChoiceCard title="Grab discharge" description="A choice in a card, checked." checked />
         <ChoiceCard title="Conveyor discharge" description="A choice in a card, unchecked." />
       </FieldGroup>
+      <RadioCards />
       <FieldSet disabled>
         <FieldLegend>A disabled set of fields</FieldLegend>
         <FieldGroup>
@@ -179,7 +217,8 @@ function AllStates() {
  * Every part of a field in each theme, on the page and on a surface: a set of fields and
  * its legend (a section title, or the type of a label), a group, a field in each state
  * (empty, filled, described, with one error, a long one, several, disabled), the three
- * orientations, a checkbox beside its content, choice cards, the separators (plain, and
+ * orientations, a checkbox beside its content, choice cards (checkboxes, and radios in a
+ * radio group), the separators (plain, and
  * with a text) and a disabled set. Fields stack 16px apart; the parts of a field sit 8px
  * apart. An empty error takes no room but stays in the accessibility tree, as a live
  * region. A responsive field turns horizontal once its group is `md` wide.
