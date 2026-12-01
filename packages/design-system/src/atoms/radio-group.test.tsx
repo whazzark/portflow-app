@@ -99,3 +99,28 @@ test('a radio keeps a focus outline in forced colours, and its dot their text co
   expect(dot).toHaveClass('fill-current')
   expect(dot).not.toHaveClass('fill-primary')
 })
+
+test('a free radio darkens its border when the circle or its label is hovered', () => {
+  render(<Discharge />)
+
+  expect(screen.getByRole('radio', { name: 'Grab' })).toHaveClass(
+    'hover:enabled:data-[state=unchecked]:not-aria-invalid:not-in-[[aria-invalid=true]]:border-text',
+    'in-[label:hover]:enabled:data-[state=unchecked]:not-aria-invalid:not-in-[[aria-invalid=true]]:border-text',
+  )
+})
+
+test('every radio of an invalid group draws its border in danger, hovered or not', () => {
+  render(<Discharge invalid />)
+
+  for (const radio of screen.getAllByRole('radio')) {
+    // The group carries `aria-invalid`: the hover guard reads it too, so that hovering a
+    // circle or its label keeps the danger border.
+    expect(radio).toHaveClass(
+      'in-[[aria-invalid=true]]:border-destructive',
+      'hover:enabled:data-[state=unchecked]:not-aria-invalid:not-in-[[aria-invalid=true]]:border-text',
+    )
+    expect(radio).not.toHaveClass(
+      'hover:enabled:data-[state=unchecked]:not-aria-invalid:border-text',
+    )
+  }
+})
