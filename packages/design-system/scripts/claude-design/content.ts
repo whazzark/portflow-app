@@ -364,6 +364,14 @@ A short hint on a control, shown on hover and on keyboard focus.
 
 - Parts: \`TooltipProvider\` (once, near the root), \`Tooltip\`, \`TooltipTrigger\`,
   \`TooltipContent\`.
+- Inverted: the text colour as its fill, the page colour as its text, in caption type,
+  with the corners and the shadow of what floats. An arrow points at the trigger, 4px off it.
+- On hover it waits 300ms, then the next tooltip opens at once; on keyboard focus it shows
+  at once. Escape hides it.
+- One line or a few words. A longer hint wraps within 320px; near the edge of the window
+  the tooltip keeps 8px from it.
+- It fades and zooms in; under reduced motion it only fades.
+- Gives the whole label of a truncated button, or names an icon button.
 - Never the only place of an information the user needs: touch screens have no hover.
 `,
     `h(P.TooltipProvider, null,
