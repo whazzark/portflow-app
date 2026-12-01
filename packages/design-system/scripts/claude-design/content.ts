@@ -202,8 +202,8 @@ A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
 The name of a control, read by assistive technologies and clickable to focus it.
 
 - Pair it with an \`Input\` or a \`Select\` through \`htmlFor\`; wrap a \`Checkbox\` in it.
-- \`text-label\`, 14/20px medium: a long label wraps, and the checkbox it holds stays on
-  its first line.
+- \`text-label\`, 14/20px medium: a long label wraps, and the checkbox or radio it holds
+  stays on its first line.
 - A label that wraps an enabled \`Checkbox\` shows the pointer: clicking its text toggles
   the box. Over a disabled one, it shows \`not-allowed\`.
 - Its text takes \`text-muted\` when its control is disabled: by itself when it wraps
@@ -230,7 +230,8 @@ The layout of fields, from shadcn/ui. A screen does not wire it to a value by ha
 
 - \`FieldSet\` is a real \`fieldset\`, named by its \`FieldLegend\`: a section title
   (\`variant="legend"\`, the default) or the type of a label (\`variant="label"\`). Disabled,
-  it disables every control inside and dims their labels. Its legend stands 8px above
+  it disables every control inside; mark each \`Field\` disabled too, so that its label
+  dims (the form does it). Its legend stands 8px above
   what follows, its parts 16px apart; in a form, \`form.Description\` under the legend
   describes the set.
 - \`FieldGroup\` stacks fields 16px apart; \`FieldSeparator\` is a hairline between them,
@@ -241,13 +242,15 @@ The layout of fields, from shadcn/ui. A screen does not wire it to a value by ha
   \`text-muted\`, a colour and not an opacity: the control dims itself.
 - \`FieldContent\` holds a title (\`FieldTitle\`, or a \`FieldLabel\`) and a description
   beside a checkbox. A \`FieldLabel\` that wraps a whole \`Field\` draws a choice card
-  whose border takes \`primary\` once checked.
+  whose border takes \`primary\` once checked, at half its strength when disabled.
 - \`FieldDescription\` says what a field asks for, in \`text-body\` and \`text-muted\`.
-- \`FieldError\` is the error, in words, in \`text-body\` and \`danger\`: its children, or
-  its \`errors\` (each message once, a list when several). It is always there, a polite
-  live region: empty, it takes no room but stays in the accessibility tree, so that a
-  screen reader reads it out when it appears. An invalid field does not turn red as a
-  whole: only its control's border and its error do.
+- \`FieldError\` is the error of shadcn/ui, in words, in \`text-body\` and \`danger\`: its
+  children, or its \`errors\` (each message once, a list when several). It is an alert,
+  absent while there is no error. Under a control, use \`FieldLiveError\` (with the \`id\`
+  the control names in \`aria-describedby\`), built on it: always there, a polite live
+  region, empty it takes no room but stays in the accessibility tree, so that a screen
+  reader reads it out when it appears; never one alert per field. An invalid field does
+  not turn red as a whole: only its control's border and its error do.
 `,
     `h(P.FieldSet, { className: 'max-w-sm' },
       h(P.FieldLegend, null, 'Truck'),
@@ -256,7 +259,7 @@ The layout of fields, from shadcn/ui. A screen does not wire it to a value by ha
           h(P.FieldLabel, { htmlFor: 'field-weight' }, 'Gross weight (t)'),
           h(P.Input, { id: 'field-weight', defaultValue: 'abc', 'aria-invalid': true, 'aria-describedby': 'field-weight-description field-weight-error' }),
           h(P.FieldDescription, { id: 'field-weight-description' }, 'The weight the weighbridge shows.'),
-          h(P.FieldError, { id: 'field-weight-error' }, 'Enter a number')),
+          h(P.FieldLiveError, { id: 'field-weight-error' }, 'Enter a number')),
         h(P.FieldSeparator),
         h(P.Field, { orientation: 'horizontal' },
           h(P.Checkbox, { id: 'field-sealed', 'aria-describedby': 'field-sealed-description' }),
@@ -266,7 +269,7 @@ The layout of fields, from shadcn/ui. A screen does not wire it to a value by ha
         h(P.Field, { 'data-disabled': 'true' },
           h(P.FieldLabel, { htmlFor: 'field-hold' }, 'Hold'),
           h(P.Input, { id: 'field-hold', defaultValue: 'Hold 3', disabled: true }),
-          h(P.FieldError))))`,
+          h(P.FieldLiveError, { id: 'field-hold-error' }))))`,
   ),
   card(
     'Separator',
@@ -323,7 +326,8 @@ its \`Label\` (or a \`FieldLabel\` that wraps a \`Field\`, for a choice in a car
   its focus ring stands 2px off it. Choices stand 12px apart.
 - \`disabled\` on the group or on one item dims it and takes it out of the tab order;
   \`aria-invalid\` on the group draws each circle in \`danger\`.
-- In a form, \`field.RadioGroup\` with \`field.Radio\` or \`field.RadioCard\` binds it to
+- In a form, \`field.RadioGroup\` with \`field.Radio\` or \`field.RadioCard\` (each around
+  a \`field.RadioItem\`) binds it to
   a field.
 `,
     `h(P.RadioGroup, { 'aria-label': 'Discharge', defaultValue: 'conveyor' },
@@ -390,10 +394,13 @@ parts, never configured through props.
   by), \`form.Group\` and \`form.Separator\`.
 - Choices: \`field.Checkbox\` (a boolean; in a horizontal \`field.Field\`, its label, its
   description and its error in \`field.Content\`), \`field.Select\` (the value of the
-  option taken, empty while none is; its \`placeholder\`, and \`SelectItem\` options as
-  children), \`field.RadioGroup\` (the same value; named by the label of its field) with
-  \`field.Radio\` choices, or \`field.RadioCard\` choices in cards whose
-  \`field.Title\` and \`field.Description\` name them. Each is checked like an input: when
+  option taken, empty while none is) around \`field.SelectTrigger\` with its
+  \`SelectValue placeholder\`, then \`SelectContent\` and its \`SelectItem\`, the parts of
+  the select atom; \`field.RadioGroup\` (the same value; named by the label of its field)
+  with \`field.Radio\` choices (a \`field.RadioItem\` and its \`field.Label\`) or
+  \`field.RadioCard\` choices in cards (a \`field.RadioItem\` and a \`field.Content\` whose
+  \`field.Title\` and \`field.Description\` name it). Every part composes its atom: no prop
+  stands for a part. Each is checked like an input: when
   it loses the focus (not while a select's list is open, nor between the radios of a
   group), and its server error goes as soon as it changes.
 - The fields stack 16px apart, the label, the input and the error of a field 8px apart.
