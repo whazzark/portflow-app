@@ -96,7 +96,7 @@ test('the empty state takes the radius of a card, its title and description thei
 
 // A filter value or an identifier can be one long word: it wraps inside the empty state
 // instead of running out of it at a phone width. `anywhere`, not `break-word`: the parts
-// are sized to their content (`items-start`), and only `anywhere` lowers that size.
+// are sized to their content (`items-center`), and only `anywhere` lowers that size.
 test('the title and description of an empty state break a word longer than their width', () => {
   render(
     <EmptyState>
@@ -204,4 +204,23 @@ test('the description of an empty state keeps a readable line length', () => {
   )
 
   expect(screen.getByText('Vessels appear here once announced.')).toHaveClass('max-w-prose')
+})
+
+test('an empty state centres its title, description and actions', () => {
+  render(
+    <EmptyState>
+      <EmptyStateTitle>No vessel yet</EmptyStateTitle>
+      <EmptyStateDescription>Vessels appear here once announced.</EmptyStateDescription>
+      <EmptyStateActions>
+        <Button>Announce a vessel</Button>
+      </EmptyStateActions>
+    </EmptyState>,
+  )
+
+  const region = screen.getByRole('region', { name: 'No vessel yet' })
+  const actions = screen.getByRole('button', { name: 'Announce a vessel' }).parentElement
+
+  expect(region).toHaveClass('items-center', 'text-center')
+  expect(region).not.toHaveClass('items-start')
+  expect(actions).toHaveClass('justify-center')
 })
