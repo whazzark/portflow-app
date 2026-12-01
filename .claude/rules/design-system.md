@@ -96,7 +96,7 @@ element that sets another theme (`@scope` in `theme.css`).
 | `--control-height` | `h-control`, `size-control` | 36px |
 | `--control-padding-x` | `px-control-x` | Inner padding of a control |
 | `--cell-padding-y` | `py-cell` | Padding of a table cell |
-| `--focus-ring-width` | `ring-focus` | The width of every focus ring, whatever the control: an atom names it beside `ring-ring`, never a raw `ring-2` or `ring-3` |
+| `--focus-ring-width` | `ring-focus` | The width of every focus ring, whatever the control: an atom names it beside `ring-ring`, never a raw `ring-2` or `ring-3`. An invalid control draws the same ring, in `ring`; only its border is `danger` |
 | (computed) | `-inset-hit` | Hit area of a control smaller than the control height (the checkbox) |
 
 The names shadcn/ui uses (`foreground`, `muted`, `accent`, `destructive`, `input`,
@@ -154,8 +154,8 @@ would blend below 3:1.
 
 | Level | Files |
 |---|---|
-| Atoms | `button`, `pending-button`, `input`, `label`, `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
-| Molecules | `form/` (`use-app-form`: `useAppForm` and its field family, ADR 0021), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
+| Atoms | `button`, `pending-button`, `input`, `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
+| Molecules | `form/` (`use-app-form`: `useAppForm`, its field family (text and number inputs, a checkbox, a select, a radio group, with every part a screen composes inside `form.AppForm`, so that it imports no atom for its form) and its layout parts on the `field` atom, ADR 0021, ADR 0024), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
 | Templates | `page-layout`, `app-layout` (the layout of the app once the user is signed in, on the `sidebar`; `office-layout` is its deprecated alias, re-exporting each part under its old name) |
 
 **Button.** A filled button, `default` and `destructive`, draws its focus ring with a

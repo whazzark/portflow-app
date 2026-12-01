@@ -1,25 +1,23 @@
 import type { ComponentProps } from 'react'
 
-import { cn } from '@portflow/design-system/lib/utils'
+import { FieldLiveError } from '@portflow/design-system/atoms/field-error'
 
 import { useFieldIds } from './field'
 import { useShownError } from './shown-error'
 
-type FieldErrorProps = Omit<ComponentProps<'p'>, 'children'>
+type FieldErrorProps = Omit<ComponentProps<typeof FieldLiveError>, 'children' | 'id'>
 
-/** The error of the field, under it, read out when it appears. Empty while there is none. */
-export function FieldError({ className, ...props }: FieldErrorProps) {
+/**
+ * The error of the field, on the live field error: under it, read out when it appears,
+ * empty while there is none (the atom keeps it in the accessibility tree).
+ */
+export function FieldError(props: FieldErrorProps) {
   const { error } = useFieldIds()
   const message = useShownError()
 
   return (
-    <p
-      id={error}
-      aria-live="polite"
-      className={cn('text-sm text-danger empty:hidden', className)}
-      {...props}
-    >
+    <FieldLiveError id={error} {...props}>
       {message}
-    </p>
+    </FieldLiveError>
   )
 }

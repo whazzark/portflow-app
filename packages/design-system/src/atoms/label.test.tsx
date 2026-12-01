@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 
 import { Checkbox } from '@portflow/design-system/atoms/checkbox'
 import { Label } from '@portflow/design-system/atoms/label'
+import { RadioGroup, RadioGroupItem } from '@portflow/design-system/atoms/radio-group'
 
 test('a label takes the type of its role', () => {
   render(<Label htmlFor="berth">Berth</Label>)
@@ -117,7 +118,36 @@ test('a label shows the pointer over an enabled checkbox inside it, not over a d
   expect(screen.getByText('Night shift')).toHaveClass(
     'has-[[data-slot=checkbox]:enabled]:cursor-pointer',
     'has-disabled:cursor-not-allowed',
-    // The box is a button, which does not inherit the cursor of its label: it takes it too.
-    '*:data-[slot=checkbox]:enabled:cursor-pointer',
+    // The box is a button, which does not inherit the cursor of its label: it takes it too,
+    // a child or deeper (a choice card).
+    '**:data-[slot=checkbox]:enabled:cursor-pointer',
+  )
+})
+
+test('a radio inside a label sits on its first line, as a checkbox does', () => {
+  render(
+    <RadioGroup aria-label="Discharge">
+      <Label data-testid="label">
+        <RadioGroupItem value="grab" /> Grab
+      </Label>
+    </RadioGroup>,
+  )
+
+  // The 16px circle, 2px down, is centred on the 20px line.
+  expect(screen.getByTestId('label')).toHaveClass('*:data-[slot=radio-group-item]:mt-0.5')
+})
+
+test('a label shows the pointer over an enabled radio inside it, as over a checkbox', () => {
+  render(
+    <RadioGroup aria-label="Discharge">
+      <Label>
+        <RadioGroupItem value="grab" /> Grab
+      </Label>
+    </RadioGroup>,
+  )
+
+  expect(screen.getByText('Grab')).toHaveClass(
+    'has-[[data-slot=radio-group-item]:enabled]:cursor-pointer',
+    '**:data-[slot=radio-group-item]:enabled:cursor-pointer',
   )
 })

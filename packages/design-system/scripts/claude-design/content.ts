@@ -203,8 +203,8 @@ A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
 The name of a control, read by assistive technologies and clickable to focus it.
 
 - Pair it with an \`Input\` or a \`Select\` through \`htmlFor\`; wrap a \`Checkbox\` in it.
-- \`text-label\`, 14/20px medium: a long label wraps, and the checkbox it holds stays on
-  its first line.
+- \`text-label\`, 14/20px medium: a long label wraps, and the checkbox or radio it holds
+  stays on its first line.
 - A label that wraps an enabled \`Checkbox\` shows the pointer: clicking its text toggles
   the box. Over a disabled one, it shows \`not-allowed\`.
 - Its text takes \`text-muted\` when its control is disabled: by itself when it wraps
@@ -218,6 +218,66 @@ The name of a control, read by assistive technologies and clickable to focus it.
       h(P.Label, null, h(P.Checkbox, { disabled: true }), 'Closed hold'))`,
   ),
   card(
+    'Field',
+    'Forms',
+    420,
+    `# Field
+
+The layout of fields, from shadcn/ui. A screen does not wire it to a value by hand: the
+\`Form\` binds it to the state of each field and gives the same parts
+(\`field.Field\`, \`field.Label\`, \`field.Content\`, \`field.Description\`,
+\`field.Error\`; \`form.FieldSet\`, \`form.Legend\`, \`form.Description\`, \`form.Group\`,
+\`form.Separator\`).
+
+- \`FieldSet\` is a real \`fieldset\`, named by its \`FieldLegend\`: a section title
+  (\`variant="legend"\`, the default) or the type of a label (\`variant="label"\`). Disabled,
+  it disables every control inside; mark each \`Field\` disabled too, so that its label
+  dims (the form does it). Its legend stands 8px above
+  what follows, its parts 16px apart; in a form, \`form.Description\` under the legend
+  describes the set.
+- \`FieldGroup\` stacks fields 16px apart. Between fields, use \`FieldDivider\`: a
+  decorative hairline, and with a short text, line, text, line, 8px apart, on no fill, so
+  that it is right on the page and on a surface; a text too long for its column wraps,
+  centred, and the divider grows with it. \`FieldSeparator\` (shadcn/ui) sets its
+  text on a patch of the page colour, which shows on a surface: do not use it.
+- \`Field\` stacks its label, its control, its description and its error 8px apart.
+  \`orientation="horizontal"\` puts the control beside its label; \`"responsive"\` does
+  once its \`FieldGroup\` is \`md\` wide. \`data-disabled="true"\` dims its label to
+  \`text-muted\`, a colour and not an opacity: the control dims itself.
+- \`FieldContent\` holds a title (\`FieldTitle\`, or a \`FieldLabel\`) and a description
+  beside a checkbox or a radio. A \`FieldLabel\` that wraps a whole \`Field\` draws a
+  choice card: unchecked, the edge of a control (\`input\`), which darkens to \`text\` on
+  hover while its control is enabled; checked, \`primary\`, at half its strength when
+  disabled. The whole card, its control included, shows the pointer.
+- \`FieldDescription\` says what a field asks for, in \`text-body\` and \`text-muted\`.
+- \`FieldError\` is the error of shadcn/ui, in words, in \`text-body\` and \`danger\`: its
+  children, or its \`errors\` (each message once, a list when several). It is an alert,
+  absent while there is no error. Under a control, use \`FieldLiveError\` (with the \`id\`
+  the control names in \`aria-describedby\`), built on it: always there, a polite live
+  region, empty it takes no room but stays in the accessibility tree, so that a screen
+  reader reads it out when it appears; never one alert per field. An invalid field does
+  not turn red as a whole: only its control's border and its error do.
+`,
+    `h(P.FieldSet, { className: 'max-w-sm' },
+      h(P.FieldLegend, null, 'Truck'),
+      h(P.FieldGroup, null,
+        h(P.Field, null,
+          h(P.FieldLabel, { htmlFor: 'field-weight' }, 'Gross weight (t)'),
+          h(P.Input, { id: 'field-weight', defaultValue: 'abc', 'aria-invalid': true, 'aria-describedby': 'field-weight-description field-weight-error' }),
+          h(P.FieldDescription, { id: 'field-weight-description' }, 'The weight the weighbridge shows.'),
+          h(P.FieldLiveError, { id: 'field-weight-error' }, 'Enter a number')),
+        h(P.FieldDivider),
+        h(P.Field, { orientation: 'horizontal' },
+          h(P.Checkbox, { id: 'field-sealed', 'aria-describedby': 'field-sealed-description' }),
+          h(P.FieldContent, null,
+            h(P.FieldLabel, { htmlFor: 'field-sealed' }, 'Hatches sealed'),
+            h(P.FieldDescription, { id: 'field-sealed-description' }, 'Before the first grab.'))),
+        h(P.Field, { 'data-disabled': 'true' },
+          h(P.FieldLabel, { htmlFor: 'field-hold' }, 'Hold'),
+          h(P.Input, { id: 'field-hold', defaultValue: 'Hold 3', disabled: true }),
+          h(P.FieldLiveError, { id: 'field-hold-error' }))))`,
+  ),
+  card(
     'Checkbox',
     'Forms',
     132,
@@ -225,11 +285,12 @@ The name of a control, read by assistive technologies and clickable to focus it.
 
 An option that is on or off, inside its \`Label\` so that the whole label is the target.
 
-- Toggled with Space. For one choice among several, use a \`Select\`.
+- Toggled with Space. For one choice among several, use a \`RadioGroup\` (few choices,
+  all in view) or a \`Select\`.
 - Hovering the box or the text of its label darkens the border of an unchecked box; the
   focus ring stands 2px off the box, so that it shows on a checked one.
 - \`disabled\` dims it and takes it out of the tab order; \`aria-invalid\` draws its border
-  in \`danger\`.
+  in \`danger\`, and on focus the ordinary \`ring\`, as an input.
 - \`checked="indeterminate"\`: partly checked, a dash on the fill of a checked box, for a
   box that selects every row of a table when only some are (\`DataTable\`).
 `,
@@ -239,6 +300,29 @@ An option that is on or off, inside its \`Label\` so that the whole label is the
       h(P.Label, null, h(P.Checkbox, { checked: 'indeterminate' }), 'Every hold'),
       h(P.Label, null, h(P.Checkbox, { disabled: true }), 'Closed hold'),
       h(P.Label, null, h(P.Checkbox, { 'aria-invalid': true }), 'Hatches inspected'))`,
+  ),
+  card(
+    'RadioGroup',
+    'Forms',
+    132,
+    `# RadioGroup
+
+One choice among a few, all in view: \`RadioGroup\` and its \`RadioGroupItem\`, each inside
+its \`Label\` (or a \`FieldLabel\` that wraps a \`Field\`, for a choice in a card).
+
+- Named by \`aria-labelledby\` (the label of its field, or a legend). Tab reaches it; the
+  arrows move the choice.
+- A 16px circle with the hit area of the checkbox; the chosen one takes \`primary\`, and
+  its focus ring stands 2px off it. Choices stand 12px apart.
+- \`disabled\` on the group or on one item dims it and takes it out of the tab order;
+  \`aria-invalid\` on the group draws each circle in \`danger\`.
+- In a form, \`field.RadioGroup\` with \`field.Radio\` or \`field.RadioCard\` (each around
+  a \`field.RadioItem\`) binds it to a field.
+`,
+    `h(P.RadioGroup, { 'aria-label': 'Discharge', defaultValue: 'conveyor' },
+      h(P.Label, null, h(P.RadioGroupItem, { value: 'grab' }), 'Grab'),
+      h(P.Label, null, h(P.RadioGroupItem, { value: 'conveyor' }), 'Conveyor'),
+      h(P.Label, null, h(P.RadioGroupItem, { value: 'pump', disabled: true }), 'Pump (unavailable)'))`,
   ),
   card(
     'Select',
@@ -257,7 +341,8 @@ One choice in a short list, named by a \`Label\`.
   the trigger ends with an ellipsis.
 - Its list fades and zooms in; under reduced motion it only fades.
 - \`disabled\` on \`Select\` dims it and takes it out of the tab order; \`aria-invalid\`
-  on \`SelectTrigger\` draws its border in \`danger\`.
+  on \`SelectTrigger\` draws its border in \`danger\`, and on focus the ordinary \`ring\`,
+  as an input.
 - The list opens 4px below the trigger, above it when there is no room below, as wide as
   the trigger and edged in \`border-strong\`; a long option wraps.
 - In the list, the highlighted option is filled with \`primary\`, the chosen one carries a
@@ -289,24 +374,53 @@ parts, never configured through props.
 
 - \`form.AppForm\` around \`form.Form\`; in it, one \`form.AppField name="..."\` per field,
   whose children assemble \`field.Field\`, \`field.Label\`, \`field.TextInput\` or
-  \`field.NumberInput\` (the decimal keyboard) and \`field.Error\`; then
-  \`form.SubmitButton\`, a \`PendingButton\` while the form is sent.
+  \`field.NumberInput\` (the decimal keyboard, its figures in columns, aligned left) and
+  \`field.Error\`; then
+  \`form.SubmitButton\`, a \`PendingButton\` while the form is sent. The parts sit on
+  the \`Field\` atom: \`form.Form\` stacks its children in a \`FieldGroup\`.
+- A field may take a \`field.Description\` (what it asks for, which its input names as
+  described by, before its error), \`orientation\` on \`field.Field\`, and
+  \`field.Content\` to hold its label and description beside its input. The form is laid
+  out with \`form.FieldSet\` and \`form.Legend\` (a named set of fields; disabled, it
+  disables them), \`form.Description\` under a legend (the set names it as described
+  by), \`form.Group\` and \`form.Separator\` (a \`FieldDivider\`).
+- Choices: \`field.Checkbox\` (a boolean; in a horizontal \`field.Field\`, its label, its
+  description and its error in \`field.Content\`; or in a \`field.CheckboxCard\` with a
+  \`field.Content\` whose \`field.Title\` and \`field.Description\` name it),
+  \`field.Select\` (the value of the option taken, empty while none is) around
+  \`field.SelectTrigger\` with its \`field.SelectValue placeholder\`, then
+  \`field.SelectContent\` and its \`field.SelectItem\` (in \`field.SelectGroup\` with a
+  \`field.SelectLabel\`, apart by \`field.SelectSeparator\`); \`field.RadioGroup\` (the same value; named by the label of its field)
+  with \`field.Radio\` choices (a \`field.RadioItem\` and its \`field.Label\`) or
+  \`field.RadioCard\` choices in cards (a \`field.RadioItem\` and a \`field.Content\` whose
+  \`field.Title\` and \`field.Description\` name it). Every part composes its atom: no prop
+  stands for a part. Inside \`form.AppForm\`, a screen writes only \`form.*\` and
+  \`field.*\`: it imports no atom for its form. Each is checked like an input: when
+  it loses the focus (not while a select's list is open, nor between the radios of a
+  group), and its server error goes as soon as it changes.
+- The fields stack 16px apart, the label, the input and the error of a field 8px apart;
+  the submit button stands 24px under the last field. The form takes the width the
+  screen gives it; the submit button keeps the width of its label at the start of the
+  form (\`self-stretch\` spreads it across).
 - \`disabled\` on \`field.Field\` disables its input and dims its label (the label sits
   before the input, so only the field can tell it). An input can also be disabled by
   itself; a disabled field wins over it.
 - The schema of the form (Zod) goes in \`validators.onDynamic\`. A field is checked when
   it loses the focus and when the form is submitted, then at each change once it shows
   an error.
-- An error shows under its field, in words. An error that no field can show, and a
-  success, show in a toast.
+- An error shows under its field, in words, in \`text-body\` and \`danger\`; its input
+  takes the \`danger\` border and names the error as its description, and a screen reader
+  reads it out when it appears. An error that no field can show, and a success, show in
+  a toast.
 `,
     `h(function WeighingForm() {
       var form = P.useAppForm({
-        defaultValues: { truck: '', tonnage: '' },
+        defaultValues: { truck: '', tonnage: '', berth: '' },
         validators: { onDynamic: function (props) {
           var fields = {}
           if (!props.value.truck.trim()) fields.truck = 'Enter the plate of the truck'
           if (!(Number(props.value.tonnage) > 0)) fields.tonnage = 'Enter a weight above zero'
+          if (!props.value.berth) fields.berth = 'Choose a berth'
           return Object.keys(fields).length > 0 ? { fields: fields } : undefined
         } },
         onSubmit: function () { P.showSuccessToast('Weighing recorded') },
@@ -321,7 +435,16 @@ parts, never configured through props.
           h(form.Form, { 'aria-label': 'Weighing', className: 'max-w-sm' },
             field('truck', 'Truck', 'TextInput'),
             field('tonnage', 'Gross weight (t)', 'NumberInput'),
-            h(form.SubmitButton, { className: 'self-start' }, 'Record'))))
+            h(form.AppField, { name: 'berth' }, function (f) {
+              return h(f.Field, null, h(f.Label, null, 'Berth'),
+                h(f.Select, null,
+                  h(f.SelectTrigger, null, h(f.SelectValue, { placeholder: 'Choose a berth' })),
+                  h(f.SelectContent, null,
+                    h(f.SelectItem, { value: 'north' }, 'North quay'),
+                    h(f.SelectItem, { value: 'south' }, 'South quay'))),
+                h(f.Error))
+            }),
+            h(form.SubmitButton, null, 'Record'))))
     })`,
   ),
   card(
@@ -595,6 +718,7 @@ A hairline in \`border\` between two groups, horizontal or vertical (\`orientati
 
 - Decorative by default: a screen reader skips it. \`decorative={false}\` makes it a
   \`separator\` that is announced, when it divides content a reader must know about.
+- Between fields, use \`FieldDivider\`.
 `,
     `h('div', { className: 'flex flex-col gap-3 text-body' },
       h('p', null, 'Hold 3'),

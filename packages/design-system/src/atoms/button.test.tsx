@@ -201,3 +201,18 @@ test('a button fades only its colours, never its focus ring', () => {
   expect(button).toHaveClass('transition-colors')
   expect(button).not.toHaveClass('transition-all')
 })
+
+// As an invalid input: an outlined button that triggers a field (a date picker, say) draws
+// its border in danger, and on focus the ordinary ring, in `ring`, so that focus reads the
+// same on every control.
+test('an invalid outlined button draws its border in danger and the ordinary focus ring', () => {
+  render(
+    <Button variant="outline" aria-invalid>
+      Pick a date
+    </Button>,
+  )
+
+  const button = screen.getByRole('button', { name: 'Pick a date' })
+  expect(button).toHaveClass('aria-invalid:border-destructive', 'focus-visible:ring-ring')
+  expect(button.className).not.toMatch(/(^|\s)aria-invalid:ring-destructive(\s|$)/)
+})

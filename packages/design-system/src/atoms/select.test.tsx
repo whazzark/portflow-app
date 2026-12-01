@@ -9,6 +9,7 @@ import {
   SelectGroup,
   SelectItem,
   SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@portflow/design-system/atoms/select'
@@ -169,12 +170,15 @@ test('a disabled select is skipped by the keyboard and cannot be opened', async 
   expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
 })
 
-test('an invalid select says so and draws its border and ring in danger', () => {
+// As an invalid input: its border in danger, and on focus the ordinary ring, in `ring`,
+// so that focus reads the same on every control.
+test('an invalid select says so, draws its border in danger and the ordinary focus ring', () => {
   render(<BerthSelect invalid />)
 
   const trigger = screen.getByRole('combobox', { name: 'Berth' })
   expect(trigger).toBeInvalid()
-  expect(trigger).toHaveClass('aria-invalid:border-destructive', 'aria-invalid:ring-destructive')
+  expect(trigger).toHaveClass('aria-invalid:border-destructive', 'focus-visible:ring-ring')
+  expect(trigger.className).not.toMatch(/(^|\s)[^\s]*:ring-destructive(\s|$)/)
 })
 
 test('the keyboard skips a disabled option', async () => {
@@ -345,4 +349,22 @@ test('the list of a select draws its edge in the colour of a control border', as
   await userEvent.click(screen.getByRole('combobox', { name: 'Berth' }))
   const list = document.querySelector('[data-slot=select-content]')
   expect(list).toHaveClass('border', 'border-border-strong')
+})
+
+test('the separator of a list stays visible in forced colours, in their text colour', async () => {
+  render(
+    <Select defaultOpen>
+      <SelectTrigger aria-label="Berth">
+        <SelectValue placeholder="Choose a berth" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="north">North quay</SelectItem>
+        <SelectSeparator data-testid="separator" />
+        <SelectItem value="anchorage">Anchorage</SelectItem>
+      </SelectContent>
+    </Select>,
+  )
+
+  // Forced colours turn the `border` fill into the page colour: the line would vanish.
+  expect(await screen.findByTestId('separator')).toHaveClass('forced-colors:bg-[CanvasText]')
 })
