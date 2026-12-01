@@ -12,7 +12,11 @@ import {
   TableHeader,
   TableRow,
 } from '@portflow/design-system/atoms/table'
-import { TableDetailRow, TableExpandButton } from '@portflow/design-system/atoms/table-expand'
+import {
+  TableDetailCell,
+  TableDetailRow,
+  TableExpandButton,
+} from '@portflow/design-system/atoms/table-expand'
 import {
   type TableSort,
   TableSortButton,
@@ -126,10 +130,10 @@ function HoldRows({ hold }: HoldRowsProps) {
           />
         </TableCell>
       </TableRow>
-      <TableDetailRow id={detailId} hidden={!open}>
-        <TableCell colSpan={6}>
+      <TableDetailRow id={detailId} open={open}>
+        <TableDetailCell colSpan={6}>
           {hold.trucks} trucks weighed for {hold.name}, {tonnes(hold.tonnage)} net in all.
-        </TableCell>
+        </TableDetailCell>
       </TableDetailRow>
     </>
   )

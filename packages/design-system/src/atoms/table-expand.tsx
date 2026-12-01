@@ -31,7 +31,8 @@ export function TableExpandButton({
       size="icon"
       data-slot="table-expand-button"
       className={cn(
-        'size-6 align-middle hover:bg-border aria-expanded:[&>svg]:rotate-90 [&>svg]:transition-transform motion-reduce:[&>svg]:transition-none',
+        // The chevron turns in step with the detail row (`TableDetailCell`).
+        'size-6 align-middle hover:bg-border aria-expanded:[&>svg]:rotate-90 [&>svg]:transition-transform [&>svg]:duration-200 motion-reduce:[&>svg]:transition-none',
         className,
       )}
       {...props}
@@ -41,18 +42,54 @@ export function TableExpandButton({
   )
 }
 
+type TableDetailRowProps = ComponentProps<'tr'> & {
+  /** Whether the detail shows: the `aria-expanded` of its button. The screen owns it. */
+  open: boolean
+}
+
 /**
- * The detail of the row above it, which its `TableExpandButton` controls: one cell that
- * spans every column (`colSpan`). It shares the fill of the open row, with no line between
- * them, and does not tint on hover as a row of its own; its text wraps. Keep it rendered
- * and `hidden` while closed, so that the button always controls it.
+ * The detail of the row above it, which its `TableExpandButton` controls (its `id`), with
+ * one `TableDetailCell` that spans every column. It stays in the table while closed, so
+ * that the button always controls it and it can shrink: closed, it is inert and hidden
+ * from assistive technologies, and nothing of it shows.
  */
-export function TableDetailRow({ className, ...props }: ComponentProps<'tr'>) {
+export function TableDetailRow({ open, className, ...props }: TableDetailRowProps) {
   return (
     <tr
       data-slot="table-detail-row"
-      className={cn('border-b bg-muted [&>td]:whitespace-normal', className)}
+      data-state={open ? 'open' : 'closed'}
+      inert={!open}
+      aria-hidden={open ? undefined : true}
+      className={cn('group/detail-row', className)}
       {...props}
     />
+  )
+}
+
+type TableDetailCellProps = ComponentProps<'td'> & {
+  /** The number of columns of the table: the detail spans them all. */
+  colSpan: number
+}
+
+/**
+ * The cell of a `TableDetailRow`. A row cannot animate its height: a grid inside the cell
+ * grows from 0fr to 1fr, in the 200ms of a dialog and the easing of every transition of
+ * the package, at once under reduced motion. The fill of the open row and the line below
+ * the detail are drawn inside the part that grows, so that the detail joins its row, does
+ * not tint on hover as a row of its own, and shows nothing when closed. Its text wraps.
+ */
+export function TableDetailCell({ className, children, ...props }: TableDetailCellProps) {
+  return (
+    <td data-slot="table-detail-cell" className="p-0" {...props}>
+      <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 group-data-[state=open]/detail-row:grid-rows-[1fr] motion-reduce:transition-none">
+        <div className="min-h-0 overflow-hidden">
+          <div
+            className={cn('border-b bg-muted px-2 py-cell text-body whitespace-normal', className)}
+          >
+            {children}
+          </div>
+        </div>
+      </div>
+    </td>
   )
 }
