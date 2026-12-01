@@ -65,7 +65,9 @@ packages, then `@portflow/*`, then `@/`, then relative.
   their props types. A hook, a context, a constant or a function goes in a file of its
   own. The one other export allowed is the `Route` of a file of `routes/`.
 - One hook per file, named after it: `hooks/use-weighing-total.ts` exports
-  `useWeighingTotal`. The functions it alone uses stay in its file.
+  `useWeighingTotal`. The functions it alone uses stay in its file. The one exception
+  is a context and the one hook that reads it, which go together in
+  `<name>-context.ts`: one is never used without the other.
 
 The first rule is checked by Oxlint (`react/only-export-components`), and keeps the
 Fast Refresh of Vite working: a file that exports something else than components
