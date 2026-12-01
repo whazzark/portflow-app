@@ -64,7 +64,7 @@ export function TableSortButton({
       {...props}
     >
       {children}
-      <Icon aria-hidden className={cn('size-4 shrink-0', sort === 'none' && 'text-text-muted')} />
+      <Icon aria-hidden className={cn('size-3.5 shrink-0', sort === 'none' && 'text-text-muted')} />
     </button>
   )
 }
