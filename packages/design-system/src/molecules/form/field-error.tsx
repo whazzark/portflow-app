@@ -2,8 +2,8 @@ import type { ComponentProps } from 'react'
 
 import { FieldLiveError } from '@portflow/design-system/atoms/field-error'
 
-import { useFieldIds } from './field'
-import { useShownError } from './shown-error'
+import { useFieldIds } from './field-ids-context'
+import { useShownError } from './use-shown-error'
 
 type FieldErrorProps = Omit<ComponentProps<typeof FieldLiveError>, 'children' | 'id'>
 

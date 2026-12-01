@@ -2,8 +2,9 @@ import type { ComponentProps } from 'react'
 
 import { Textarea } from '@portflow/design-system/atoms/textarea'
 
+import { clearServerError } from './clear-server-error'
 import { useFieldContext } from './contexts'
-import { clearServerError, useControlState } from './control'
+import { useControlState } from './use-control-state'
 
 type TextAreaProps = Omit<ComponentProps<typeof Textarea>, 'value' | 'onChange' | 'onBlur'>
 

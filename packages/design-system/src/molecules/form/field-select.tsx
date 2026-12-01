@@ -2,8 +2,9 @@ import { type ComponentProps, createContext, use, useRef } from 'react'
 
 import { Select, SelectTrigger } from '@portflow/design-system/atoms/select'
 
+import { clearServerError } from './clear-server-error'
 import { useFieldContext } from './contexts'
-import { clearServerError, useControlState } from './control'
+import { useControlState } from './use-control-state'
 
 /** Whether the list of the select is open, which its trigger reads when it loses the focus. */
 type SelectOpen = { current: boolean }

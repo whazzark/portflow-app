@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { TableExpandButton } from '@portflow/design-system/atoms/table-expand'
 
 import { useCellContext } from './contexts'
-import { useDetailId } from './detail-id'
+import { useDetailId } from './detail-id-context'
 
 type ExpandButtonProps = Omit<
   ComponentProps<typeof TableExpandButton>,

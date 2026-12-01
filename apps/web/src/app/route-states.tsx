@@ -1,7 +1,8 @@
 import { useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { type ErrorComponentProps, Link, useRouter } from '@tanstack/react-router'
 
-import { Button, buttonVariants } from '@portflow/design-system/atoms/button'
+import { Button } from '@portflow/design-system/atoms/button'
+import { buttonVariants } from '@portflow/design-system/atoms/button-variants'
 import {
   ErrorState,
   ErrorStateActions,

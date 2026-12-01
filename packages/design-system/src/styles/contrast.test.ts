@@ -86,7 +86,7 @@ const INPUT_FILL = /(?<![\w-])dark:(?:[^\s'"`:]+:)*bg-input\/(\d+)/g
 const INPUT_FILL_ALPHAS = [
   ...new Set(
     readdirSync(ATOMS, { encoding: 'utf8' })
-      .filter((path) => path.endsWith('.tsx') && !/\.(test|stories)\.tsx$/.test(path))
+      .filter((path) => /\.tsx?$/.test(path) && !/\.(test|stories)\.tsx?$/.test(path))
       .flatMap((path) => [...readFileSync(new URL(path, ATOMS), 'utf8').matchAll(INPUT_FILL)])
       .map(([, percent = '']) => Number(percent)),
   ),

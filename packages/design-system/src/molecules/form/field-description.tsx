@@ -2,8 +2,9 @@ import { type ComponentProps, useEffect } from 'react'
 
 import { FieldDescription as FieldDescriptionAtom } from '@portflow/design-system/atoms/field'
 
-import { useFieldDescription, useFieldIds } from './field'
-import { useOption } from './option'
+import { useFieldDescription } from './field-description-context'
+import { useFieldIds } from './field-ids-context'
+import { useOption } from './option-context'
 
 type FieldDescriptionProps = Omit<ComponentProps<typeof FieldDescriptionAtom>, 'id'>
 

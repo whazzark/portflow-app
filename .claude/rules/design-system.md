@@ -23,7 +23,7 @@ src/
   atoms/      the shadcn/ui primitives, and every component built on one primitive or none
   molecules/  generic composites of several atoms, with no domain vocabulary
   templates/  page layouts with slots, no data
-  lib/        cn; hooks/use-mobile (the phone width, below `md`)
+  lib/        cn; hooks/use-is-mobile (the phone width, below `md`)
   storybook/  theme-matrix.tsx: ThemeMatrix and ThemeMatrixSurface, the helper of the
               Variants stories; Storybook only, not in the exports of the package
 scripts/claude-design/   what the sync with Claude Design builds and publishes
@@ -47,6 +47,18 @@ scripts/claude-design/   what the sync with Claude Design builds and publishes
   written before the pattern (`./atoms/toasts`). A folder exports only the file that
   assembles it; its other files are hidden by a `null` entry
   (`"./molecules/form/*": null`).
+- A component file (`.tsx`) exports only components, a family of them at most, and their
+  props types. A hook, a context, a constant or a function goes in a file of its own: the
+  variants another file needs in `<name>-variants.ts` (`atoms/button-variants`); variants
+  only their component reads stay in its file, not exported (`atoms/badge`). Checked by Oxlint (`react/only-export-components`), which also keeps the
+  Fast Refresh of Storybook working.
+- One hook per file, named after it: `molecules/form/use-control-state.ts` exports
+  `useControlState`. The functions it alone uses stay in its file. The one exception is a
+  context and the one hook that reads it, which go together in `<name>-context.ts`
+  (`atoms/sidebar-context`, `molecules/form/field-ids-context`); the contexts TanStack
+  creates together stay in the `contexts.ts` of their folder. Checked in review.
+- No import cycle, type-only imports included. Checked by Oxlint (`import/no-cycle` with
+  `ignoreTypes: false`).
 - Each component is a family of small parts composed like shadcn/ui
   (`.claude/rules/frontend.md`, Components). Visual variants (`variant`, `size`) belong
   to atoms only.
@@ -154,7 +166,7 @@ would blend below 3:1.
 
 | Level | Files |
 |---|---|
-| Atoms | `button`, `pending-button`, `input`, `input-group` (`InputGroup`, `InputGroupAddon`, `InputGroupText`, `InputGroupInput`: an input with a text beside its value; the button and the textarea of shadcn/ui left out), `textarea` (the look of an `input` over several lines: it opens at two lines, grows with its text, and is resized only in height), `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `popover` (the shadcn/ui popover: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`), `calendar` (the shadcn/ui calendar, on `react-day-picker`, pinned), `command` (the shadcn/ui command, on `cmdk`, pinned, without its `CommandDialog`: `Command`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandSeparator`, `CommandShortcut`), `dialog`, `alert-dialog` (the confirmation of an action that cannot be undone), `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
+| Atoms | `button`, `pending-button`, `input`, `input-group` (`InputGroup`, `InputGroupAddon`, `InputGroupText`, `InputGroupInput`: an input with a text beside its value; the button and the textarea of shadcn/ui left out), `textarea` (the look of an `input` over several lines: it opens at two lines, grows with its text, and is resized only in height), `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `popover` (the shadcn/ui popover: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`), `calendar` (the shadcn/ui calendar, on `react-day-picker`, pinned), `command` (the shadcn/ui command, on `cmdk`, pinned, without its `CommandDialog`: `Command`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandSeparator`, `CommandShortcut`), `dialog`, `alert-dialog` (the confirmation of an action that cannot be undone), `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-is-mobile`), `loading-state`, `empty-state`, `error-state` |
 | Molecules | `form/` (`use-app-form`: `useAppForm`, its field family (text, number and time inputs, alone or in `field.InputGroup` with a `field.Unit`, a text area, a date in a calendar, a checkbox, a select, a combobox for one value or several, a radio group, with every part a screen composes inside `form.AppForm`, so that it imports no atom for its form) and its layout parts on the `field` atom, ADR 0021, ADR 0024), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
 | Templates | `page-layout`, `app-layout` (the layout of the app once the user is signed in, on the `sidebar`; `office-layout` is its deprecated alias, re-exporting each part under its old name) |
 
@@ -290,7 +302,10 @@ also expands it while the focus is in it, so that no toast leaves under the focu
 4. Adapt it once: heights on the control tokens (`h-control`), semantic colours, the
    semantic type, radius and shadow utilities (`text-label`, `rounded-control`,
    `shadow-control`) in place of the raw scale, no arbitrary value where a token
-   exists, `type` and function declarations (Oxlint), no `"use client"`.
+   exists, `type` and function declarations (Oxlint), no `"use client"`. What the file
+   exports besides its components stops being exported when no other file needs it (its
+   `cva` variants, most often), or moves to a file of its own (Structure). A hook it writes is named after the hook: the
+   `use-mobile.ts` of the CLI is `lib/hooks/use-is-mobile.ts` here.
 5. Its tests, its stories, and its entry for Claude Design (below).
 
 ## Claude Design

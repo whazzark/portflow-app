@@ -9,7 +9,8 @@ import {
   type WeekNumber,
 } from 'react-day-picker'
 
-import { Button, buttonVariants } from '@portflow/design-system/atoms/button'
+import { Button } from '@portflow/design-system/atoms/button'
+import { buttonVariants } from '@portflow/design-system/atoms/button-variants'
 import { cn } from '@portflow/design-system/lib/utils'
 
 type CalendarProps = React.ComponentProps<typeof DayPicker> & {

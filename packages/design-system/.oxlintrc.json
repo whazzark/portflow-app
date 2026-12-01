@@ -7,7 +7,8 @@
   },
   "ignorePatterns": ["storybook-static/**", "claude-design/**"],
   "rules": {
-    "import/no-cycle": "error",
+    "import/no-cycle": ["error", { "ignoreTypes": false }],
+    "react/only-export-components": "error",
     "react/react-in-jsx-scope": "off",
     "import/no-unassigned-import": [
       "error",

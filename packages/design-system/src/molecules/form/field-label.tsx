@@ -2,8 +2,9 @@ import type { ComponentProps } from 'react'
 
 import { FieldLabel as FieldLabelAtom } from '@portflow/design-system/atoms/field'
 
-import { useFieldDisabled, useFieldIds } from './field'
-import { useOption } from './option'
+import { useFieldDisabled } from './field-disabled-context'
+import { useFieldIds } from './field-ids-context'
+import { useOption } from './option-context'
 
 type FieldLabelProps = ComponentProps<typeof FieldLabelAtom>
 

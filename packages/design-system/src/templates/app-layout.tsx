@@ -30,8 +30,8 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-  useSidebar,
 } from '@portflow/design-system/atoms/sidebar'
+import { useSidebar } from '@portflow/design-system/atoms/sidebar-context'
 import { cn } from '@portflow/design-system/lib/utils'
 
 /*

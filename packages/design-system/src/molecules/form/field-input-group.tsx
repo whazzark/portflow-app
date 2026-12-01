@@ -1,4 +1,4 @@
-import { type ComponentProps, createContext, use, useEffect } from 'react'
+import { type ComponentProps, useEffect } from 'react'
 
 import {
   InputGroup,
@@ -6,14 +6,9 @@ import {
   InputGroupText,
 } from '@portflow/design-system/atoms/input-group'
 
-import { useFieldIds, useFieldUnit } from './field'
-
-const InInputGroupContext = createContext(false)
-
-/** Whether the input that calls it sits in a `field.InputGroup`, which draws its control. */
-export function useInInputGroup(): boolean {
-  return use(InInputGroupContext)
-}
+import { useFieldIds } from './field-ids-context'
+import { useFieldUnit } from './field-unit-context'
+import { InInputGroupContext, useInInputGroup } from './in-input-group-context'
 
 type FieldInputGroupProps = ComponentProps<typeof InputGroup>
 
