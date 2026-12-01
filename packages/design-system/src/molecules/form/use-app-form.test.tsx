@@ -240,6 +240,14 @@ function StretchedSubmitForm() {
   )
 }
 
+test('the submit button stands 24px under the last field: 8px more than between fields', () => {
+  const { save } = renderForm()
+
+  // Inside the 16px gap of the group of fields, its own 8px makes 24px.
+  expect(save).toHaveClass('mt-2')
+  expect(save.closest('[data-slot=field-group]')).toHaveClass('gap-4')
+})
+
 test('the submit button keeps the width of its label, unless the screen stretches it', () => {
   const { save } = renderForm()
 
