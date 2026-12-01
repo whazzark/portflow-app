@@ -99,7 +99,7 @@ test('a group takes the look of an input, and its input draws none of its own', 
     'dark:bg-transparent',
     'shadow-none',
     'h-full',
-    'focus-visible:ring-0',
+    'focus-visible:ring-transparent',
   )
   expect(input).not.toHaveClass(
     'h-control',
