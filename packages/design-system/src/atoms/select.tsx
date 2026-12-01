@@ -32,7 +32,8 @@ function SelectTrigger({
         // Hovered, the trigger darkens its border; while its list is open, the border keeps the
         // colour of the focus, so that the list reads as the one of this field.
         'hover:enabled:not-aria-invalid:border-text data-[state=open]:not-aria-invalid:border-ring',
-        'aria-invalid:border-destructive aria-invalid:ring-destructive',
+        // Invalid, its border in danger; on focus, the ordinary ring, as every control.
+        'aria-invalid:border-destructive',
         className,
       )}
       {...props}
