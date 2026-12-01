@@ -317,3 +317,39 @@ test('a selection follows its row when the table is sorted', async () => {
     'selected',
   )
 })
+
+/** A list the API sorts by name, whatever column is asked. */
+function ResortedByServer() {
+  const [sorting, setSorting] = useState<SortingState>([])
+  const [rows, setRows] = useState(ITEMS)
+
+  return (
+    <ItemTable
+      data={rows}
+      sorting={sorting}
+      onSortingChange={(next) => {
+        setSorting(next)
+        setRows(ITEMS.toSorted((a, b) => a.name.localeCompare(b.name)))
+      }}
+      manualSorting
+    />
+  )
+}
+
+// Sorting is the same action wherever the rows are sorted: an open detail and a selection
+// stay, even when the API returns the rows again in a new order.
+test('in manual mode an open detail and a selection stay when the API returns the rows sorted', async () => {
+  const user = userEvent.setup()
+  render(<ResortedByServer />)
+
+  await user.click(screen.getByRole('button', { name: 'Detail of Gamma' }))
+  await user.click(screen.getByRole('checkbox', { name: 'Select Gamma' }))
+  await user.click(screen.getByRole('button', { name: 'Name' }))
+
+  expect(rowNames()).toEqual(['Alpha', 'Beta', 'Gamma'])
+  expect(screen.getByRole('button', { name: 'Detail of Gamma' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+  expect(screen.getByRole('checkbox', { name: 'Select Gamma' })).toBeChecked()
+})
