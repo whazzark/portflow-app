@@ -66,8 +66,20 @@ test.each(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as
     render(<Button variant={variant}>Save</Button>)
 
     const button = screen.getByRole('button', { name: 'Save' })
-    expect(button).toHaveClass('focus-visible:ring-3', 'outline-hidden')
+    expect(button).toHaveClass('focus-visible:ring-focus', 'outline-hidden')
     expect(button).not.toHaveClass('outline-none')
+  },
+)
+
+// One width for every focus ring, the token's: no raw `ring-2` or `ring-3`.
+test.each(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const)(
+  'the focus ring of a %s button takes the width of the tokens',
+  (variant) => {
+    render(<Button variant={variant}>Save</Button>)
+
+    const button = screen.getByRole('button', { name: 'Save' })
+    expect(button).toHaveClass('focus-visible:ring-focus')
+    expect(button.className).not.toMatch(/(^|[\s:])ring-\d/)
   },
 )
 

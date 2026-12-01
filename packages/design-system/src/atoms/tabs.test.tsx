@@ -139,7 +139,7 @@ test('a tab shows its focus with a ring, and an outline in forced colours', () =
   const tab = screen.getByRole('tab', { name: 'Holds' })
   expect(tab).toHaveClass(
     'outline-none',
-    'focus-visible:ring-3',
+    'focus-visible:ring-focus',
     'focus-visible:ring-ring',
     'focus-visible:outline-hidden',
   )
@@ -190,7 +190,7 @@ test('a panel that has the focus shows it with a ring, and an outline in forced 
   expect(panel).toHaveClass(
     'rounded-control',
     'outline-none',
-    'focus-visible:ring-3',
+    'focus-visible:ring-focus',
     'focus-visible:ring-ring',
     'focus-visible:outline-hidden',
   )
@@ -227,3 +227,23 @@ test.each(['default', 'line'] as const)(
     expect(tab.className).not.toMatch(/forced-colors:[^\s]*bg-\[Highlight\]!|HighlightText/)
   },
 )
+
+// One width for every focus ring, the token's: no raw `ring-2` or `ring-3`.
+test('a tab and its panel draw their focus ring at the width of the tokens', () => {
+  render(
+    <Tabs defaultValue="holds">
+      <TabsList>
+        <TabsTrigger value="holds">Holds</TabsTrigger>
+      </TabsList>
+      <TabsContent value="holds">Three holds</TabsContent>
+    </Tabs>,
+  )
+
+  for (const element of [
+    screen.getByRole('tab', { name: 'Holds' }),
+    screen.getByRole('tabpanel', { name: 'Holds' }),
+  ]) {
+    expect(element).toHaveClass('focus-visible:ring-focus', 'focus-visible:ring-ring')
+    expect(element.className).not.toMatch(/(^|[\s:])ring-\d/)
+  }
+})

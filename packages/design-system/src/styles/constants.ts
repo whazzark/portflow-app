@@ -22,3 +22,6 @@ export const SHADOW_ROLES = ['control', 'raised', 'overlay', 'dialog'] as const
 
 /** The sizes of the controls in `theme.css`: `h-control`, `px-control-x`, `py-cell`, `-inset-hit`. */
 export const SPACING_ROLES = ['control', 'control-x', 'cell', 'hit'] as const
+
+/** The roles of the ring widths of `theme.css`: `ring-focus`, the width of every focus ring. */
+export const RING_WIDTH_ROLES = ['focus'] as const

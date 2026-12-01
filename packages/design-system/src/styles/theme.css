@@ -28,6 +28,7 @@
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-skeleton: var(--skeleton);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-border: var(--border);
@@ -67,6 +68,8 @@
   --spacing-cell: var(--cell-padding-y);
   /* Around a control smaller than the control height (a checkbox): its hit area. */
   --spacing-hit: calc((var(--control-height) - 1rem) / 2);
+  /* The width of the focus ring of every control: `ring-focus`. */
+  --ring-width-focus: var(--focus-ring-width);
 
   /* The type of body text, the value of a control, a label, set in `tokens.css`. */
   --text-body: var(--type-body-size);
