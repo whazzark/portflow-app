@@ -380,8 +380,9 @@ result of an action, or a piece of information, without stopping the user.
   \`-text\` token; their action swaps the two. A neutral toast and the undo toast stay
   on the surface, their action in \`primary\`. The colour never says the message alone:
   the icon and the text do too.
-- **Shape**: a toast floats (\`rounded-overlay\`, \`shadow-overlay\`); its text is
-  \`text-body\` and its action \`text-label\`.
+- **Shape**: a toast floats (\`rounded-overlay\`, \`shadow-overlay\`); its title and its
+  action are \`text-label\`, its description \`text-body\`, in the typeface of the
+  system.
 `,
     `(function () {
       setTimeout(function () {
