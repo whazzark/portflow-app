@@ -154,8 +154,8 @@ would blend below 3:1.
 
 | Level | Files |
 |---|---|
-| Atoms | `button`, `pending-button`, `input`, `textarea` (the look of an `input` over several lines: it opens at two lines, grows with its text, and is resized only in height), `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `popover` (the shadcn/ui popover: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`), `command` (the shadcn/ui command, on `cmdk`, pinned, without its `CommandDialog`: `Command`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandSeparator`, `CommandShortcut`), `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
-| Molecules | `form/` (`use-app-form`: `useAppForm`, its field family (text and number inputs, a text area, a checkbox, a select, a combobox for one value or several, a radio group, with every part a screen composes inside `form.AppForm`, so that it imports no atom for its form) and its layout parts on the `field` atom, ADR 0021, ADR 0024), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
+| Atoms | `button`, `pending-button`, `input`, `textarea` (the look of an `input` over several lines: it opens at two lines, grows with its text, and is resized only in height), `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `popover` (the shadcn/ui popover: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`), `calendar` (the shadcn/ui calendar, on `react-day-picker`, pinned), `command` (the shadcn/ui command, on `cmdk`, pinned, without its `CommandDialog`: `Command`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandSeparator`, `CommandShortcut`), `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
+| Molecules | `form/` (`use-app-form`: `useAppForm`, its field family (text, number and time inputs, a text area, a date in a calendar, a checkbox, a select, a combobox for one value or several, a radio group, with every part a screen composes inside `form.AppForm`, so that it imports no atom for its form) and its layout parts on the `field` atom, ADR 0021, ADR 0024), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
 | Templates | `page-layout`, `app-layout` (the layout of the app once the user is signed in, on the `sidebar`; `office-layout` is its deprecated alias, re-exporting each part under its old name) |
 
 **Button.** A filled button, `default` and `destructive`, draws its focus ring with a
@@ -188,6 +188,18 @@ which shows its name in a tooltip collapsed and closes the sheet on a phone.
 
 **Checkbox.** `checked="indeterminate"` is partly checked: a dash on the fill of a
 checked box, for a box that selects every row of a table when only some are.
+
+**Date and time.** A date and a time are two fields of a form, each with its label and
+its error, named together by a `form.FieldSet`. The date: `field.DatePicker` around
+`field.DatePickerTrigger` (a button with the look of an input, named by the label of the
+field and the date it shows, or its `placeholder`) and `field.DatePickerCalendar` (the
+`calendar` in a `popover`, a dialog named by the label, the focus on the day of the date
+or on today; choosing a day closes it and gives the focus back). Its value is the day
+chosen, `YYYY-MM-DD`, the empty string while none is. The time: `field.TimeInput`, an
+input of type `time`, its value `HH:mm` as the browser gives it, its clock button hidden as
+shadcn/ui does. Neither carries a time zone: how they become the value of the API is the
+mapper's (ADR 0021). The trigger shows the date as `Dec 9, 2026`, in the language of the
+calendar, whose weeks start on Sunday.
 
 **Combobox.** One or several values chosen in a list too long for a select: the
 `command` in a `popover`, bound to a field. `field.Combobox` (one value: the value of the

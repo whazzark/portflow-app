@@ -52,3 +52,22 @@ export function NumberInput({ className, ...props }: FieldInputProps) {
     />
   )
 }
+
+/**
+ * An input of a time, typed with the keyboard, its figures in columns. Its value is the
+ * time as the input gives it, `HH:mm` on 24 hours whatever the browser shows, with no time
+ * zone; the empty string while it is not whole. The clock button of the browser is hidden,
+ * as the shadcn/ui date and time picker hides it: its list does not take the tokens.
+ */
+export function TimeInput({ className, ...props }: FieldInputProps) {
+  return (
+    <FieldInput
+      type="time"
+      className={cn(
+        'appearance-none tabular-nums [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none',
+        className,
+      )}
+      {...props}
+    />
+  )
+}

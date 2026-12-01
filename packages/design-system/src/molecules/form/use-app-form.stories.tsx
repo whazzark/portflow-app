@@ -340,6 +340,94 @@ function CommentState({ caption, ...props }: CommentStateProps) {
 const LONG_COMMENT =
   'Discharge stopped twice for rain in the afternoon.\nThe grab of crane 2 was changed before the last hold, and the quay was swept after the final draft survey.'
 
+// A date and a time: the calendar in a popover, and an input of a time. Their values are
+// the day chosen, `YYYY-MM-DD`, and the time typed, `HH:mm`, with no time zone; the empty
+// string while none is.
+const momentSchema = z.object({
+  startDate: z.string().min(1, 'Choose a date'),
+  startTime: z.string().min(1, 'Enter a time'),
+})
+
+type MomentValues = z.input<typeof momentSchema>
+
+const NO_MOMENT: MomentValues = { startDate: '', startTime: '' }
+
+type MomentFormProps = Readonly<{
+  /** The name of the form, for the story that uses it alone (see `WeighingForm`). */
+  label?: string
+  values?: MomentValues
+  /** Disables both fields: the date and the time, and their labels dim. */
+  disabled?: boolean
+  /** Story only: submits the form once shown, to draw its errors without a click. */
+  submitted?: boolean
+}>
+
+function MomentForm({
+  label,
+  values = NO_MOMENT,
+  disabled = false,
+  submitted = false,
+}: MomentFormProps) {
+  const form = useAppForm({
+    defaultValues: values,
+    validators: { onDynamic: momentSchema },
+    onSubmit: nothing,
+  })
+
+  // Synchronises the story with a click it does not make: submitting is outside React.
+  useEffect(() => {
+    if (submitted) {
+      void form.handleSubmit()
+    }
+  }, [form, submitted])
+
+  return (
+    <form.AppForm>
+      <form.Form aria-label={label} className="max-w-sm">
+        <form.FieldSet>
+          <form.Legend>Planned start</form.Legend>
+          <form.Group className="grid grid-cols-2">
+            <form.AppField name="startDate">
+              {(field) => (
+                <field.Field disabled={disabled}>
+                  <field.Label>Date</field.Label>
+                  <field.DatePicker>
+                    <field.DatePickerTrigger placeholder="Choose a date" />
+                    <field.DatePickerCalendar />
+                  </field.DatePicker>
+                  <field.Error />
+                </field.Field>
+              )}
+            </form.AppField>
+            <form.AppField name="startTime">
+              {(field) => (
+                <field.Field disabled={disabled}>
+                  <field.Label>Time</field.Label>
+                  <field.TimeInput />
+                  <field.Error />
+                </field.Field>
+              )}
+            </form.AppField>
+          </form.Group>
+        </form.FieldSet>
+        <form.SubmitButton>Record</form.SubmitButton>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+type MomentStateProps = Readonly<{ caption: string } & MomentFormProps>
+
+/** One state of the form of a date and a time, under the caption that names it. */
+function MomentState({ caption, ...props }: MomentStateProps) {
+  return (
+    <figure className="flex flex-col gap-2">
+      <figcaption className="text-caption text-text-muted">{caption}</figcaption>
+      <MomentForm {...props} />
+    </figure>
+  )
+}
+
 type ChoicesStateProps = Readonly<{ caption: string } & ChoicesFormProps>
 
 /** One state of the form of choices, under the caption that names it. */
@@ -420,6 +508,17 @@ function AllStates() {
         values={{ sealed: true, berth: 'north', discharge: 'grab', swept: true }}
         disabled
       />
+      <MomentState caption="A date and a time, none chosen: the date shows its placeholder" />
+      <MomentState
+        caption="A date and a time, chosen"
+        values={{ startDate: '2026-12-09', startTime: '07:45' }}
+      />
+      <MomentState caption="A date and a time submitted empty: each shows its error" submitted />
+      <MomentState
+        caption="A date and a time disabled: each is disabled, its label dims"
+        values={{ startDate: '2026-12-09', startTime: '07:45' }}
+        disabled
+      />
       <State
         caption="Sent: the button is busy until the response"
         values={{ truck: 'XY-000-ZZ', tonnage: '28.4' }}
@@ -475,4 +574,14 @@ export const SubmitFlow: Story = {
       <WeighingForm label="Weighing" onSubmit={recordWeighing} />
     </>
   ),
+}
+
+/**
+ * A date chosen in its calendar and a time typed, in the theme of the toolbar: the calendar
+ * opens in a portal, on the month of the date (or of today), the focus on that day. The
+ * arrow keys move between the days, Page Up and Page Down change the month, Enter chooses
+ * and closes it, Escape closes it; either gives the focus back to the button of the date.
+ */
+export const DateAndTime: Story = {
+  render: () => <MomentForm label="Planned start" />,
 }
