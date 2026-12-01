@@ -6,10 +6,11 @@ human (the product gate). They are written by `/discover`.
 | File | Content | Created by |
 |---|---|---|
 | `vision.md` | Who the product is for, the problem, success, principles, non-goals | `/discover vision` |
-| `story-map.md` | User activities in order, the user actions under each, and the MVP line in each activity | `/discover map` |
+| `story-map.md` | User activities in order, the user actions under each, and the line of the release being built in each activity | `/discover map`, `/discover release` |
 
-The first run of `/discover` created them, for authentication (issue #157).
+The first run of `/discover` created them (issue #157). The release being built is the
+MVP.
 
-In GitHub: an epic per activity, a milestone per release, a feature per action.
-Only the release being built is broken down into issues. Later releases stay as
-titles until they are next.
+In GitHub: a milestone per release, an epic per activity that has an action above the
+line, a feature per action above the line. Actions below the line stay in the story
+map until a later release draws its own line.
