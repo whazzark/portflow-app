@@ -102,12 +102,22 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
  * What may be longer than the window, between the header and the footer: it takes the room
  * the dialog leaves and scrolls, so that the title and the actions stay in view. It reaches
  * the edges of the dialog (its scrollbar on the border) and leaves a focus ring room.
+ *
+ * When it scrolls, the browser makes it a tab stop, so that the keyboard scrolls it. Its
+ * focus is the ring of every control, on keyboard focus only, drawn inside its box: the
+ * body reaches the edges of the dialog, which hides its overflow and would cut a ring drawn
+ * outside. `outline-hidden`: a transparent outline, which forced colours paint where they
+ * drop the ring.
  */
 function DialogBody({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="dialog-body"
-      className={cn('-mx-6 -my-1 min-h-0 flex-1 overflow-y-auto px-6 py-1', className)}
+      className={cn(
+        '-mx-6 -my-1 min-h-0 flex-1 overflow-y-auto px-6 py-1',
+        'outline-none focus-visible:ring-focus focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-hidden',
+        className,
+      )}
       {...props}
     />
   )
