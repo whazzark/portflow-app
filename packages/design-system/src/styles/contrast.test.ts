@@ -63,7 +63,7 @@ const PAIRS: [string, string, number][] = [
 ]
 
 /*
- * In the dark theme an input, a select, an outlined button and the active tab are filled
+ * In the dark theme an input, a select and an outlined button are filled
  * with `bg-input/NN`: NN% of border-strong over the ground they sit on, more when
  * hovered. The placeholder (text-muted) and the value or label (text) are drawn on that
  * fill. Every alpha an atom gives it, at rest or in a state, is read from the atoms.
@@ -216,8 +216,10 @@ const SOURCES = [
 ]
 
 const RING = /(?<![\w-])(?:[\w-]+:|\[[^\]]*\]:)*(ring|outline)-([^\s'"`;!]+)/g
+// `ring-focus`: the width of the tokens. `ring-w`: the group of tailwind-merge that `cn`
+// extends with it, not a utility.
 const RING_ALLOWED =
-  /^(\d+(\.\d+)?|inset|offset-\d+|offset-background|ring|destructive|none|hidden)$/
+  /^(\d+(\.\d+)?|focus|w|inset|offset-\d+|offset-background|ring|destructive|none|hidden)$/
 // A chain of variants holding a focus or highlight state, named groups and arbitrary
 // variants included: `focus:`, `dark:focus:`, `group-focus/tabs:`, `focus-within:`,
 // `data-[state=open]:focus:`, `has-[:focus-visible]:`, `data-highlighted:`, `[&:focus]:`.

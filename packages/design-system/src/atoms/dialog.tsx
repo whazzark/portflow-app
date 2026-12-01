@@ -76,7 +76,7 @@ function DialogContent({
               'absolute top-5 right-5 flex size-control items-center justify-center rounded-item text-text-muted transition-colors hover:bg-accent hover:text-text disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
               // The ring of a ghost button, on keyboard focus only. `outline-hidden`: a
               // transparent outline, which forced colours paint where they drop the ring.
-              'outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden',
+              'outline-none focus-visible:ring-focus focus-visible:ring-ring focus-visible:outline-hidden',
             )}
           >
             <XIcon aria-hidden />

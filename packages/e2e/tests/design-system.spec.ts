@@ -273,11 +273,11 @@ test('the option that has the focus in a select can be seen', async ({ page }) =
 })
 
 test('a tab panel that has the focus shows it', async ({ page }) => {
-  await gotoStory(page, 'atoms-tabs--default')
-  await page.getByRole('tab', { name: 'Holds' }).focus()
+  await gotoStory(page, 'atoms-tabs--variants')
+  await page.getByRole('tab', { name: 'Holds' }).first().focus()
   await page.keyboard.press('Tab')
 
-  const panel = page.getByRole('tabpanel', { name: 'Holds' })
+  const panel = page.getByRole('tabpanel', { name: 'Holds' }).first()
   await expect(panel).toBeFocused()
   const style = await panel.evaluate((element) => {
     const computed = getComputedStyle(element)

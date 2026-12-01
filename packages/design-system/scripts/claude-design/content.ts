@@ -58,6 +58,9 @@ again. When the two differ, the code is right.
   shadow colour of the theme: darker in \`dark\`, so that they show on a dark page.
 - **Spacing.** The 4px scale of Tailwind. Control heights and table row padding are
   tokens.
+- **Focus.** Every control shows the keyboard focus with the same ring: in \`ring\`, at
+  one width for every control, the token \`focus-ring-width\` (the utility
+  \`ring-focus\`), never a width of its own.
 
 ## Layouts
 
@@ -173,7 +176,8 @@ A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
 - In light it is filled with \`surface\`, a white well on the page; in dark, with a
   30% fill of \`border-strong\`.
 - Hovering an editable input darkens its border; a read-only one keeps its resting
-  border. On focus, its border and a 2px ring take the \`ring\` colour, at once.
+  border. On focus, its border and the focus ring (\`ring-focus\`) take the \`ring\`
+  colour, at once.
 - \`aria-invalid\` draws its border in \`danger\`; on focus it draws the ordinary
   \`ring\` over that border. The message is a text next to it, never the colour alone.
   \`disabled\` dims it and takes it out of the tab order; \`readOnly\` fills it with
@@ -412,23 +416,39 @@ result of an action, or a piece of information, without stopping the user.
   card(
     'Tabs',
     'Navigation',
-    120,
+    200,
     `# Tabs
 
 Views of the same subject, one shown at a time.
 
 - Parts: \`Tabs\`, \`TabsList\`, \`TabsTrigger\`, \`TabsContent\`. Arrow keys move between
-  tabs.
+  tabs; Tab moves to the panel.
+- \`TabsList\` takes \`variant\`: \`default\`, a quiet track where the active tab is a raised
+  surface edged like a control; \`line\`, no track, a 2px line in the text colour under the
+  active tab. \`orientation="vertical"\` on \`Tabs\` stacks the tabs beside the panel.
+- An inactive tab is muted and takes the text colour on hover; the active tab takes the
+  text colour. \`disabled\` on a \`TabsTrigger\` dims it and the arrow keys skip it. An icon
+  sits before the label, 16px.
+- A list longer than its container scrolls inside itself, never the page.
+- Name the list with \`aria-label\` on \`TabsList\` when the page holds more than one, or
+  when no heading names the subject of its views.
 - When the view must survive a reload or be shared, keep it in the URL.
 `,
-    `h(P.Tabs, { defaultValue: 'holds' },
-      h(P.TabsList, null,
-        h(P.TabsTrigger, { value: 'holds' }, 'Holds'),
-        h(P.TabsTrigger, { value: 'weighings' }, 'Weighings'),
-        h(P.TabsTrigger, { value: 'stops' }, 'Stops')),
-      h(P.TabsContent, { value: 'holds' }, 'Three holds.'),
-      h(P.TabsContent, { value: 'weighings' }, 'Twelve weighings.'),
-      h(P.TabsContent, { value: 'stops' }, 'No stop.'))`,
+    `h('div', { className: 'flex flex-col gap-4' },
+      h(P.Tabs, { defaultValue: 'holds' },
+        h(P.TabsList, null,
+          h(P.TabsTrigger, { value: 'holds' }, 'Holds'),
+          h(P.TabsTrigger, { value: 'weighings' }, 'Weighings'),
+          h(P.TabsTrigger, { value: 'stops', disabled: true }, 'Stops')),
+        h(P.TabsContent, { value: 'holds' }, 'Three holds.'),
+        h(P.TabsContent, { value: 'weighings' }, 'Twelve weighings.'),
+        h(P.TabsContent, { value: 'stops' }, 'No stop.')),
+      h(P.Tabs, { defaultValue: 'weighings' },
+        h(P.TabsList, { variant: 'line' },
+          h(P.TabsTrigger, { value: 'holds' }, 'Holds'),
+          h(P.TabsTrigger, { value: 'weighings' }, 'Weighings')),
+        h(P.TabsContent, { value: 'holds' }, 'Three holds.'),
+        h(P.TabsContent, { value: 'weighings' }, 'Twelve weighings.')))`,
   ),
   card(
     'Table',
@@ -529,6 +549,9 @@ width, only the CSS changes.
 
 A grey shape standing for content that loads. Used by \`LoadingState\`; on its own, hide
 it from assistive technologies and give the section a status.
+
+- It pulses, and stays still when the user asks for reduced motion.
+- Give it the size of what it stands for: \`h-control\` for a line, a width in fractions.
 `,
     `h('div', { className: 'flex max-w-sm flex-col gap-2' },
       h(P.Skeleton, { className: 'h-control w-full' }),

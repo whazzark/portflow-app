@@ -28,11 +28,11 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
         // too. Its specificity outweighs the dark fill.
         '[&[readonly]]:bg-surface-muted',
         // On focus, `outline-hidden`: a transparent outline, which forced colours paint where
-        // they drop the ring. The ring shows at once: only the colours fade. A 2px ring
-        // outside the 1px border in `ring`: the focus reads 3px wide.
-        'focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+        // they drop the ring. The ring shows at once: only the colours fade. A ring at the
+        // width of the token, outside the 1px border in `ring`.
+        'focus-visible:border-ring focus-visible:ring-focus focus-visible:ring-ring focus-visible:outline-hidden',
         // An error draws its border in danger, after focus so that it keeps it. Focused, it
-        // draws the ordinary ring over that border; at rest, no ring (`ring-2` is on focus).
+        // draws the ordinary ring over that border; at rest, no ring (`ring-focus` is on focus).
         'aria-invalid:border-destructive',
         className,
       )}
