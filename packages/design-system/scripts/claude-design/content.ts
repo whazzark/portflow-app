@@ -413,6 +413,8 @@ Views of the same subject, one shown at a time.
   text colour. \`disabled\` on a \`TabsTrigger\` dims it and the arrow keys skip it. An icon
   sits before the label, 16px.
 - A list longer than its container scrolls inside itself, never the page.
+- Name the list with \`aria-label\` on \`TabsList\` when the page holds more than one, or
+  when no heading names the subject of its views.
 - When the view must survive a reload or be shared, keep it in the URL.
 `,
     `h('div', { className: 'flex flex-col gap-4' },
