@@ -14,6 +14,8 @@ describe('a path that matches no route', () => {
     renderApp('/nowhere')
 
     expect(await screen.findByRole('heading', { name: PAGE_LABELS.notFound })).toBeVisible()
+    expect(screen.getAllByRole('main')).toHaveLength(1)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     await userEvent.click(screen.getByRole('link', { name: PAGE_LABELS.home }))
     expect(await screen.findByRole('table')).toBeVisible()
   })

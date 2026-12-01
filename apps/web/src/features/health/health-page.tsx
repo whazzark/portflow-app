@@ -1,6 +1,12 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 
-import { PageLayout, PageLayoutTitle } from '@portflow/design-system/templates/page-layout'
+import {
+  AppLayout,
+  AppLayoutBreadcrumb,
+  AppLayoutBreadcrumbPage,
+  AppLayoutContent,
+  AppLayoutHeader,
+} from '@portflow/design-system/templates/app-layout'
 
 import { healthQuery } from './api/health-query'
 import { HealthTable } from './components/health-table'
@@ -14,9 +20,15 @@ export function HealthPage() {
   const { data: status } = useSuspenseQuery(healthQuery())
 
   return (
-    <PageLayout>
-      <PageLayoutTitle>{HEALTH_LABELS.title}</PageLayoutTitle>
-      <HealthTable status={status} />
-    </PageLayout>
+    <AppLayout>
+      <AppLayoutContent>
+        <AppLayoutHeader>
+          <AppLayoutBreadcrumb>
+            <AppLayoutBreadcrumbPage>{HEALTH_LABELS.title}</AppLayoutBreadcrumbPage>
+          </AppLayoutBreadcrumb>
+        </AppLayoutHeader>
+        <HealthTable status={status} />
+      </AppLayoutContent>
+    </AppLayout>
   )
 }
