@@ -393,7 +393,8 @@ parts, never configured through props.
   \`field.SelectLabel\`, apart by \`field.SelectSeparator\`); \`field.RadioGroup\` (the same value; named by the label of its field)
   with \`field.Radio\` choices (a \`field.RadioItem\` and its \`field.Label\`) or
   \`field.RadioCard\` choices in cards (a \`field.RadioItem\` and a \`field.Content\` whose
-  \`field.Title\` and \`field.Description\` name it). Every part composes its atom: no prop
+  \`field.Title\` and \`field.Description\` name it). A date and a time: see the card
+  Date and time. Every part composes its atom: no prop
   stands for a part. Inside \`form.AppForm\`, a screen writes only \`form.*\` and
   \`field.*\`: it imports no atom for its form. Each is checked like an input: when
   it loses the focus (not while a select's list is open, nor between the radios of a
@@ -446,6 +447,84 @@ parts, never configured through props.
             }),
             h(form.SubmitButton, null, 'Record'))))
     })`,
+  ),
+  card(
+    'Date and time',
+    'Forms',
+    460,
+    `# Date and time
+
+A date and a time in a form: the date chosen in a calendar that opens in a popover, the
+time typed in an input of a time (shadcn/ui has no time picker). Each is a field of its
+own, with its label and its error; a \`form.FieldSet\` and its \`form.Legend\` name the pair.
+
+- \`field.DatePicker\` around \`field.DatePickerTrigger placeholder="..."\` (the button, the
+  look of an input, named by the label of the field and the date it shows, \`Dec 9, 2026\`,
+  or its placeholder in \`text-muted\`, a calendar icon at its end) and
+  \`field.DatePickerCalendar\` (the \`Calendar\` in a \`Popover\`, a dialog named by the label;
+  it takes the props of the calendar that restrict the days, such as \`disabled\`).
+- Its value is the day chosen, \`YYYY-MM-DD\`, the empty string while none is.
+  \`field.TimeInput\` gives the time as the browser's input of a time gives it, \`HH:mm\` on
+  24 hours. Neither carries a time zone: how the two become the value the API expects is
+  for the mapper of the screen.
+- Keyboard: Enter or Space on the date opens the calendar, the focus on the day of the
+  date or on today; the arrow keys move between the days, Page Up and Page Down change
+  the month, Enter chooses and closes it, Escape closes it; the focus comes back to the
+  button. The time is typed, hours then minutes.
+- The date is checked when its button loses the focus with the calendar closed, as a
+  select; its server error goes as soon as it changes. \`disabled\` on \`field.Field\`
+  disables it and dims its label, as every field.
+`,
+    `h(function PlannedStart() {
+      var form = P.useAppForm({
+        defaultValues: { startDate: '2026-12-09', startTime: '' },
+        validators: { onDynamic: function (props) {
+          var fields = {}
+          if (!props.value.startDate) fields.startDate = 'Choose a date'
+          if (!props.value.startTime) fields.startTime = 'Enter a time'
+          return Object.keys(fields).length > 0 ? { fields: fields } : undefined
+        } },
+        onSubmit: function () { P.showSuccessToast('Shift planned') },
+      })
+      return h('div', null, h(P.Toaster, { position: 'top-left' }),
+        h(form.AppForm, null,
+          h(form.Form, { 'aria-label': 'Planned start', className: 'max-w-sm' },
+            h(form.FieldSet, null,
+              h(form.Legend, null, 'Planned start'),
+              h(form.Group, { className: 'grid grid-cols-2' },
+                h(form.AppField, { name: 'startDate' }, function (f) {
+                  return h(f.Field, null, h(f.Label, null, 'Date'),
+                    h(f.DatePicker, null,
+                      h(f.DatePickerTrigger, { placeholder: 'Choose a date' }),
+                      h(f.DatePickerCalendar)),
+                    h(f.Error))
+                }),
+                h(form.AppField, { name: 'startTime' }, function (f) {
+                  return h(f.Field, null, h(f.Label, null, 'Time'), h(f.TimeInput), h(f.Error))
+                }))),
+            h(form.SubmitButton, null, 'Record'))))
+    })`,
+  ),
+  card(
+    'Calendar',
+    'Forms',
+    340,
+    `# Calendar
+
+The days of a month to choose from: the shadcn/ui calendar, on react-day-picker. In a
+form, use it through \`field.DatePickerCalendar\` (card Date and time).
+
+- A grid named by its month; each day a button the height of a control, named by its
+  date. Buttons to the previous and the next month above it.
+- Today on the muted fill; the selected day on the \`primary\` fill; the days of the
+  months around in \`text-muted\`; a day that cannot be chosen (\`disabled\`) dims.
+- \`captionLayout="dropdown"\` chooses the month and the year from lists.
+- Keyboard: the arrow keys move between the days, Page Up and Page Down change the month,
+  Home and End go to the start and the end of the week, Enter chooses. The day the
+  keyboard is on draws the focus ring, set apart from a selected fill by a halo.
+- Its days are named in American English, and its weeks start on Sunday.
+`,
+    `h(P.Calendar, { mode: 'single', defaultMonth: new Date(2026, 11, 1), selected: new Date(2026, 11, 9), className: 'rounded-card border' })`,
   ),
   card(
     'Dialog',
@@ -508,6 +587,34 @@ A short hint on a control, shown on hover and on keyboard focus.
         h(P.Tooltip, { defaultOpen: true },
           h(P.TooltipTrigger, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Export')),
           h(P.TooltipContent, null, 'Export the weighings as a spreadsheet'))))`,
+  ),
+  card(
+    'Popover',
+    'Overlays',
+    240,
+    `# Popover
+
+A small panel a button opens next to it: a calendar, a few filters. Not a menu (use the
+dropdown menu), not a hint (use the tooltip), not a task to finish (use the dialog).
+
+- Parts: \`Popover\`, \`PopoverTrigger\`, \`PopoverContent\` (\`align\`, \`side\`), and for its
+  text \`PopoverHeader\`, \`PopoverTitle\`, \`PopoverDescription\`; \`PopoverAnchor\` places it
+  against another element than its trigger.
+- On the \`surface\`, with the \`border-strong\` border, \`rounded-overlay\` and
+  \`shadow-overlay\` of what floats, 4px off its trigger; 288px wide by default, 16px of
+  padding. Near the edge of the window it keeps 8px from it.
+- A dialog: it takes the focus when it opens; Escape or a click outside closes it, and the
+  focus comes back to the trigger. Name it (\`aria-label\` or \`aria-labelledby\`).
+- It fades and zooms in; under reduced motion it only fades.
+`,
+    `h(P.Popover, { defaultOpen: true },
+      h(P.PopoverTrigger, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Filters')),
+      h(P.PopoverContent, { 'aria-label': 'Filters', align: 'start' },
+        h('div', { className: 'flex flex-col gap-4' },
+          h(P.PopoverHeader, null,
+            h(P.PopoverTitle, null, 'Filters'),
+            h(P.PopoverDescription, null, 'Narrow the list of rotations.')),
+          h(P.Button, { className: 'self-start' }, 'Apply'))))`,
   ),
   card(
     'Sheet',
