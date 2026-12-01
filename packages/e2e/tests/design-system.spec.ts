@@ -435,13 +435,36 @@ test('the toolbar switches the theme without reloading the story', async ({ page
   expect(await frame?.evaluate(() => 'notReloaded' in window)).toBe(true)
 })
 
-test('the app layout keeps its navigation and its content reachable', async ({ page }) => {
-  await openStory(page, 'templates-app-layout--default')
-
+// The navigation is a sheet the trigger opens on a phone, and a column on a computer that
+// the trigger or Ctrl+B (Cmd+B) collapses to its icons.
+test('the app layout keeps its navigation and its content reachable', async ({
+  page,
+}, testInfo) => {
+  await openStory(page, 'templates-app-layout--on-the-page')
+  const trigger = page.getByRole('button', { name: 'Toggle sidebar' })
   const navigation = page.getByRole('navigation', { name: 'Sections' })
-  const lastSection = navigation.getByRole('link', { name: 'Settings' })
-  await lastSection.scrollIntoViewIfNeeded()
-  await expect(lastSection).toBeInViewport()
+
+  if (testInfo.project.name === 'phone') {
+    await expect(navigation).toHaveCount(0)
+    await trigger.click()
+    await expect(page.getByRole('dialog', { name: 'Sections' })).toBeVisible()
+    await expect(navigation.getByRole('link', { name: 'Settings' })).toBeInViewport()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  } else {
+    await expect(navigation.getByRole('link', { name: 'Settings' })).toBeInViewport()
+    await expect(navigation.getByRole('link', { name: 'Vessels' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await page.keyboard.press('ControlOrMeta+KeyB')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await expect(navigation.getByRole('link', { name: 'Settings' })).toBeInViewport()
+    await trigger.click()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  }
+
   await expect(page.getByRole('table', { name: 'Vessels of the week' })).toBeVisible()
   await expectNoHorizontalScroll(page)
 })
