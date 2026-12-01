@@ -125,3 +125,30 @@ test('the title of an empty state renders the heading a caller gives it', () => 
   expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
   expect(screen.getByRole('region', { name: 'No vessel yet' })).toBeVisible()
 })
+
+// Inside a card or a table, the surface is already the box: a second border would nest.
+test('a plain empty state draws no box, for inside a surface', () => {
+  render(
+    <EmptyState variant="plain">
+      <EmptyStateTitle>No vessel yet</EmptyStateTitle>
+    </EmptyState>,
+  )
+
+  const region = screen.getByRole('region', { name: 'No vessel yet' })
+
+  expect(region).toHaveAttribute('data-variant', 'plain')
+  expect(region).not.toHaveClass('border', 'border-dashed', 'border-border-strong', 'rounded-card')
+})
+
+test('an empty state is a dashed box on the page by default', () => {
+  render(
+    <EmptyState>
+      <EmptyStateTitle>No vessel yet</EmptyStateTitle>
+    </EmptyState>,
+  )
+
+  const region = screen.getByRole('region', { name: 'No vessel yet' })
+
+  expect(region).toHaveAttribute('data-variant', 'default')
+  expect(region).toHaveClass('rounded-card', 'border', 'border-dashed', 'border-border-strong')
+})
