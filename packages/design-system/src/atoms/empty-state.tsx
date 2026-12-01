@@ -100,7 +100,7 @@ export function EmptyStateTitle({
 }
 
 export function EmptyStateDescription({ className, ...props }: ComponentProps<'p'>) {
-  return <p className={cn('text-body wrap-anywhere text-text-muted', className)} {...props} />
+  return <p className={cn('max-w-prose text-body wrap-anywhere text-text-muted', className)} {...props} />
 }
 
 /** The action that fills the empty state: create the first item, change the filters. */
