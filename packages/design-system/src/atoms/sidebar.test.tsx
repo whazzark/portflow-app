@@ -82,7 +82,7 @@ test.each(['{Control>}b{/Control}', '{Meta>}b{/Meta}'])('%s toggles the sidebar'
 test('collapsed, a link of the sidebar shows its name in a tooltip on keyboard focus', async () => {
   stubWindowWidth(1280)
   render(<Navigation />)
-  await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+  await userEvent.keyboard('{Control>}b{/Control}')
 
   await userEvent.tab()
 
