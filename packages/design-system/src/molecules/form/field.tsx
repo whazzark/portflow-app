@@ -5,7 +5,7 @@ import { Field as FieldAtom } from '@portflow/design-system/atoms/field'
 import { FieldDescriptionContext } from './field-description-context'
 import { FieldDisabledContext } from './field-disabled-context'
 import { FieldIdsContext } from './field-ids-context'
-import { useFieldSetDisabled } from './field-set'
+import { useFieldSetDisabled } from './field-set-disabled-context'
 import { FieldUnitContext } from './field-unit-context'
 
 type FieldProps = ComponentProps<typeof FieldAtom> & {

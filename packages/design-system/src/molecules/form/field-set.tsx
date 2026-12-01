@@ -5,17 +5,12 @@ import {
   FieldSet as FieldSetAtom,
 } from '@portflow/design-system/atoms/field'
 
+import { FieldSetDisabledContext, useFieldSetDisabled } from './field-set-disabled-context'
+
 /** The id of the description of a set of fields, and whether it is shown. */
 type FieldSetDescriptionState = { id: string; setShown: (shown: boolean) => void }
 
 const FieldSetDescriptionContext = createContext<FieldSetDescriptionState | null>(null)
-
-const FieldSetDisabledContext = createContext(false)
-
-/** Whether a set of fields around the part that calls it is disabled. */
-export function useFieldSetDisabled(): boolean {
-  return use(FieldSetDisabledContext)
-}
 
 type FieldSetProps = ComponentProps<typeof FieldSetAtom>
 
