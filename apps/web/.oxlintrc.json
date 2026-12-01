@@ -125,8 +125,8 @@
                 "message": "routes never import app"
               },
               {
-                "regex": "^@/features/[^/]+/(model|components|hooks|constants)(/|$)",
-                "message": "A route imports the page of a feature and its queries (api/) only"
+                "regex": "^@/features/[^/]+/(model|components|hooks)(/|$)",
+                "message": "A route imports the page of a feature, its queries (api/) and its constants only"
               },
               {
                 "regex": "^@/shared/api(/|$)",
