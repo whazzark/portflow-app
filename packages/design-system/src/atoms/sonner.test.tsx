@@ -276,15 +276,19 @@ test('the description of a neutral toast is muted, that of a coloured one is not
 })
 
 test('the description of a loading toast is muted, as that of a neutral one', async () => {
-  render(<Toaster />)
+  // A toaster of its own: sonner keeps the toasts of earlier tests in its global store.
+  render(<Toaster id="loading-description" />)
 
   act(() => {
-    toast.loading('Exporting the discharges', { description: 'Hold 3 of the vessel' })
+    toast.loading('Exporting the discharges', {
+      description: 'Weighings of hold 2',
+      toasterId: 'loading-description',
+    })
   })
 
   // A loading toast stays on the surface, as a neutral one: its description takes the
   // secondary text.
-  const description = await screen.findByText('Hold 3 of the vessel')
+  const description = await screen.findByText('Weighings of hold 2')
   expect(description).toHaveClass('in-data-[type=loading]:text-text-muted!')
   expect(description.closest('[data-sonner-toast]')).toHaveAttribute('data-type', 'loading')
 })
