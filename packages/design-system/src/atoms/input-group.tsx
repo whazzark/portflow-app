@@ -101,7 +101,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<'span'>) {
 
 /**
  * The input of the group: the input atom, which leaves its border, its fill, its shadow and
- * its ring to the group. It keeps its transparent outline on focus, which forced colours
+ * its ring to the group (its ring is transparent: no raw width, `theme.test.ts`). It keeps its transparent outline on focus, which forced colours
  * paint.
  */
 function InputGroupInput({ className, ...props }: React.ComponentProps<'input'>) {
@@ -109,7 +109,7 @@ function InputGroupInput({ className, ...props }: React.ComponentProps<'input'>)
     <Input
       data-slot="input-group-control"
       className={cn(
-        'h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 disabled:opacity-100 dark:bg-transparent [&[readonly]]:bg-transparent',
+        'h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-transparent disabled:opacity-100 dark:bg-transparent [&[readonly]]:bg-transparent',
         className,
       )}
       {...props}
