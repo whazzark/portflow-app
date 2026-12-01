@@ -1,6 +1,6 @@
 import type { AnyFieldApi } from '@tanstack/react-form'
 
-import { useFieldDescription, useFieldDisabled, useFieldIds } from './field'
+import { useFieldDescription, useFieldDisabled, useFieldIds, useFieldUnit } from './field'
 import { useShownError } from './shown-error'
 
 /**
@@ -25,15 +25,18 @@ type ControlState = {
 
 /**
  * The state every control of a field shares: its id, its error (`aria-invalid`), what
- * describes it (the description first, then the error: what the field asks for, then
- * what is wrong) and the disabled state of its field, or its own.
+ * describes it (its unit first, then the description, then the error: what the value is
+ * counted in, what the field asks for, then what is wrong) and the disabled state of its
+ * field, or its own.
  */
 export function useControlState(ownDisabled: boolean | undefined): ControlState {
   const ids = useFieldIds()
   const fieldDisabled = useFieldDisabled()
   const error = useShownError()
   const description = useFieldDescription()
+  const unit = useFieldUnit()
   const describedBy = [
+    unit.shown ? ids.unit : undefined,
     description.shown ? ids.description : undefined,
     error === undefined ? undefined : ids.error,
   ].filter((id) => id !== undefined)
