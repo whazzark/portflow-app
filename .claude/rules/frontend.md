@@ -42,8 +42,8 @@ file that declares what you need.
 ## Dependency rules
 
 - `routes` imports `features`, `features` import `shared`. Never the other way.
-- A route imports the page of a feature (`<context>-page.tsx`) and its queries (`api/`),
-  nothing else of it.
+- A route imports the page of a feature (`<context>-page.tsx`), its queries (`api/`) and
+  its `constants.ts` (for the `staticData.title` of the route), nothing else of it.
 - A feature never imports another feature. Inside a feature, import relatively; across
   folders of `src`, through the alias `@/`, never with `../../`.
 - Feature names match the back-end contexts.
