@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
   ChartColumnIcon,
+  LogOutIcon,
   PackageOpenIcon,
   ScaleIcon,
   SettingsIcon,
@@ -23,6 +24,9 @@ import {
 import { ThemeMatrix } from '@portflow/design-system/storybook/theme-matrix'
 import {
   AppLayout,
+  AppLayoutBreadcrumb,
+  AppLayoutBreadcrumbLink,
+  AppLayoutBreadcrumbPage,
   AppLayoutContent,
   AppLayoutHeader,
   AppLayoutNav,
@@ -35,7 +39,7 @@ import {
   AppLayoutNavLogo,
   AppLayoutNavTitle,
   AppLayoutNavUser,
-  AppLayoutTitle,
+  AppLayoutNavUserItem,
   AppLayoutTrigger,
 } from '@portflow/design-system/templates/app-layout'
 
@@ -105,7 +109,12 @@ function Navigation({ label }: NavigationProps) {
       </AppLayoutNavContent>
       <AppLayoutNavFooter>
         {/* An invented user. */}
-        <AppLayoutNavUser name="Camille Martin" detail="Operations lead" />
+        <AppLayoutNavUser name="Camille Martin" detail="Operations lead">
+          <AppLayoutNavUserItem>
+            <LogOutIcon aria-hidden />
+            Log out
+          </AppLayoutNavUserItem>
+        </AppLayoutNavUser>
       </AppLayoutNavFooter>
     </AppLayoutNav>
   )
@@ -128,9 +137,12 @@ function Sample({ label, defaultOpen }: SampleProps) {
           <AppLayoutContent>
             <AppLayoutHeader>
               <AppLayoutTrigger />
-              <AppLayoutTitle>Vessels</AppLayoutTitle>
+              <AppLayoutBreadcrumb aria-label={`Breadcrumb, ${label.toLowerCase()}`}>
+                <AppLayoutBreadcrumbLink href="#vessels">Vessels</AppLayoutBreadcrumbLink>
+                <AppLayoutBreadcrumbPage>Northern Gull</AppLayoutBreadcrumbPage>
+              </AppLayoutBreadcrumb>
             </AppLayoutHeader>
-            <p className="text-body text-text-muted">The page of the current link.</p>
+            <p className="text-body text-text-muted">A page under the current link.</p>
           </AppLayoutContent>
         </AppLayout>
       </div>
@@ -140,7 +152,9 @@ function Sample({ label, defaultOpen }: SampleProps) {
 
 /**
  * The navigation expanded and collapsed to its icons, in each theme: the logo and the name
- * of the product at its top, the user signed in at its foot, the links in titled sections (a line between them when
+ * of the product at its top, the user signed in at its foot (a button that opens their
+ * menu, Log out, in the theme of the toolbar), the breadcrumb beside the trigger (a page
+ * under the current link), the links in titled sections (a line between them when
  * collapsed), the first link current (filled, a bar of primary, `aria-current="page"`).
  * Hover a link for its fill; Tab to it for its focus ring; collapsed, a link shows its
  * name in a tooltip, in the theme of the toolbar.
@@ -173,7 +187,9 @@ export const OnThePage: Story = {
       <AppLayoutContent>
         <AppLayoutHeader>
           <AppLayoutTrigger />
-          <AppLayoutTitle>Vessels</AppLayoutTitle>
+          <AppLayoutBreadcrumb>
+            <AppLayoutBreadcrumbPage>Vessels</AppLayoutBreadcrumbPage>
+          </AppLayoutBreadcrumb>
         </AppLayoutHeader>
         <div className="flex max-w-sm flex-col gap-2">
           <Label htmlFor="search">Search</Label>
