@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { z } from 'zod'
 
-import { SelectItem } from '@portflow/design-system/atoms/select'
+import { SelectContent, SelectItem, SelectValue } from '@portflow/design-system/atoms/select'
 import { useAppForm } from '@portflow/design-system/molecules/form/use-app-form'
 
 // A form of the tests: its labels are examples, not labels of the product.
@@ -400,9 +400,14 @@ function ChoicesForm({
             {(field) => (
               <field.Field disabled={disabled}>
                 <field.Label>Berth</field.Label>
-                <field.Select placeholder="Choose a berth">
-                  <SelectItem value="north">North quay</SelectItem>
-                  <SelectItem value="south">South quay</SelectItem>
+                <field.Select>
+                  <field.SelectTrigger>
+                    <SelectValue placeholder="Choose a berth" />
+                  </field.SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="north">North quay</SelectItem>
+                    <SelectItem value="south">South quay</SelectItem>
+                  </SelectContent>
                 </field.Select>
                 <field.Error />
               </field.Field>
@@ -413,10 +418,16 @@ function ChoicesForm({
               <field.Field disabled={disabled}>
                 <field.Label>Discharge</field.Label>
                 <field.RadioGroup>
-                  <field.Radio value="grab">Grab</field.Radio>
-                  <field.RadioCard value="conveyor">
-                    <field.Title>Conveyor</field.Title>
-                    <field.Description>Belt to the shed.</field.Description>
+                  <field.Radio>
+                    <field.RadioItem value="grab" />
+                    <field.Label>Grab</field.Label>
+                  </field.Radio>
+                  <field.RadioCard>
+                    <field.RadioItem value="conveyor" />
+                    <field.Content>
+                      <field.Title>Conveyor</field.Title>
+                      <field.Description>Belt to the shed.</field.Description>
+                    </field.Content>
                   </field.RadioCard>
                 </field.RadioGroup>
                 <field.Error />
@@ -441,6 +452,9 @@ function choices() {
 
 test('a checkbox, a select and a radio group are named by their labels', () => {
   render(<ChoicesForm />)
+
+  // The label of a choice names its radio, not the group: the group keeps the field's label.
+  expect(screen.getByText('Grab')).not.toHaveAttribute('id')
 
   const { berth } = choices()
   expect(berth).toHaveTextContent('Choose a berth')
