@@ -100,6 +100,39 @@ function keepFocusMovingOn(event: FocusEvent<HTMLDivElement>) {
   event.stopPropagation()
 }
 
+// Sonner stops the time of its toasts while their list is expanded, which it does on hover
+// and on Alt+T, not when Tab brings the focus in: the time of an undo toast ran out under
+// the focus of its action. The list is expanded while the focus is in it, through the
+// event sonner expands it on (a mouse move), and folded again when the focus leaves,
+// through the one it folds it on (the end of a drag), unless the pointer is over it.
+function expandList(element: Element | null) {
+  element
+    ?.closest('[data-sonner-toaster]')
+    ?.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }))
+}
+
+function foldList(element: Element | null) {
+  const list = element?.closest('[data-sonner-toaster]')
+  if (!list || list.matches(':hover')) {
+    return
+  }
+
+  list.dispatchEvent(new Event('dragend', { bubbles: true }))
+}
+
+function pauseWhileFocused(event: FocusEvent<HTMLDivElement>) {
+  keepFocusMovingOn(event)
+  expandList(event.target)
+}
+
+function resumeWhenFocusLeaves(event: FocusEvent<HTMLDivElement>) {
+  if (event.currentTarget.contains(event.relatedTarget)) {
+    return
+  }
+
+  foldList(event.target)
+}
+
 /** Where the toasts of the app appear: rendered once, near the root. */
 export function Toaster({ className, style, toastOptions, ...props }: ToasterProps) {
   return (
@@ -107,7 +140,8 @@ export function Toaster({ className, style, toastOptions, ...props }: ToasterPro
       data-toaster-tokens
       className="contents"
       style={STATE_TEXT_STYLE}
-      onFocusCapture={keepFocusMovingOn}
+      onFocusCapture={pauseWhileFocused}
+      onBlurCapture={resumeWhenFocusLeaves}
     >
       <Sonner
         className={cn('toaster group', LIST_TYPEFACE, LIST_MOTION, LIST_FOCUS_RING, className)}
