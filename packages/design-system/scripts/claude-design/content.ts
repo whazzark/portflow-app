@@ -391,11 +391,15 @@ result of an action, or a piece of information, without stopping the user.
 - **Colours**: a success, an error, a warning and an information are filled with the
   colour of their state (\`success\`, \`danger\`, \`warning\`, \`info\`), their text in its
   \`-text\` token; their action swaps the two. A neutral toast and the undo toast stay
-  on the surface, their action in \`primary\`. The colour never says the message alone:
-  the icon and the text do too.
+  on the surface, their description in \`text-muted\`, their action in \`primary\`,
+  darker on hover. The colour never says the message alone: the icon and the text do too.
 - **Shape**: a toast floats (\`rounded-overlay\`, \`shadow-overlay\`); its title and its
   action are \`text-label\`, its description \`text-body\`, in the typeface of the
-  system.
+  system. Its close button is a 24px circle on its corner.
+- **Motion**: under reduced motion the toasts and their list do not move, and the
+  spinner of a loading toast stands still: its text says that it is working.
+- **Keyboard**: Alt+T moves the focus to the toasts; Tab moves through them, then on to
+  the rest of the page.
 `,
     `(function () {
       setTimeout(function () {
