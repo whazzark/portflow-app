@@ -304,7 +304,7 @@ An option that is on or off, inside its \`Label\` so that the whole label is the
 - Hovering the box or the text of its label darkens the border of an unchecked box; the
   focus ring stands 2px off the box, so that it shows on a checked one.
 - \`disabled\` dims it and takes it out of the tab order; \`aria-invalid\` draws its border
-  in \`danger\`.
+  in \`danger\`, and on focus the ordinary \`ring\`, as an input.
 - \`checked="indeterminate"\`: partly checked, a dash on the fill of a checked box, for a
   box that selects every row of a table when only some are (\`DataTable\`).
 `,
@@ -354,7 +354,8 @@ One choice in a short list, named by a \`Label\`.
   \`ring\`, and its border keeps that colour while its list is open. A value longer than
   the trigger ends with an ellipsis.
 - \`disabled\` on \`Select\` dims it and takes it out of the tab order; \`aria-invalid\`
-  on \`SelectTrigger\` draws its border in \`danger\`.
+  on \`SelectTrigger\` draws its border in \`danger\`, and on focus the ordinary \`ring\`,
+  as an input.
 - The list opens 4px below the trigger, above it when there is no room below, as wide as
   the trigger and edged in \`border-strong\`; a long option wraps.
 - In the list, the highlighted option is filled with \`primary\`, the chosen one carries a
