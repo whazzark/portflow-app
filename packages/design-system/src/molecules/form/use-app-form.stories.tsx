@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect } from 'react'
 import { z } from 'zod'
 
+import { SelectItem } from '@portflow/design-system/atoms/select'
 import { Toaster } from '@portflow/design-system/atoms/sonner'
 import { showSuccessToast } from '@portflow/design-system/atoms/toasts'
 import { useAppForm } from '@portflow/design-system/molecules/form/use-app-form'
@@ -144,6 +145,107 @@ function WeighingForm({
   )
 }
 
+// A form of choices: a checkbox holds a boolean, a select and a radio group the value of
+// the option taken, empty while none is.
+const choicesSchema = z.object({
+  sealed: z.boolean().refine((sealed) => sealed, 'Confirm the hatches are sealed'),
+  berth: z.string().min(1, 'Choose a berth'),
+  discharge: z.string().min(1, 'Choose a discharge'),
+})
+
+type ChoicesValues = z.input<typeof choicesSchema>
+
+const NO_CHOICES: ChoicesValues = { sealed: false, berth: '', discharge: '' }
+
+type ChoicesFormProps = Readonly<{
+  values?: ChoicesValues
+  /** Disables every field: each choice, and its label dims. */
+  disabled?: boolean
+  /** Story only: submits the form once shown, to draw its errors without a click. */
+  submitted?: boolean
+}>
+
+function ChoicesForm({
+  values = NO_CHOICES,
+  disabled = false,
+  submitted = false,
+}: ChoicesFormProps) {
+  const form = useAppForm({
+    defaultValues: values,
+    validators: { onDynamic: choicesSchema },
+    onSubmit: nothing,
+  })
+
+  // Synchronises the story with a click it does not make: submitting is outside React.
+  useEffect(() => {
+    if (submitted) {
+      void form.handleSubmit()
+    }
+  }, [form, submitted])
+
+  return (
+    <form.AppForm>
+      <form.Form className="max-w-sm">
+        <form.AppField name="sealed">
+          {(field) => (
+            <field.Field orientation="horizontal" disabled={disabled}>
+              <field.Checkbox />
+              <field.Content>
+                <field.Label>Hatches sealed</field.Label>
+                <field.Description>Before the first grab.</field.Description>
+                <field.Error />
+              </field.Content>
+            </field.Field>
+          )}
+        </form.AppField>
+        <form.AppField name="berth">
+          {(field) => (
+            <field.Field disabled={disabled}>
+              <field.Label>Berth</field.Label>
+              <field.Select placeholder="Choose a berth">
+                <SelectItem value="north">North quay</SelectItem>
+                <SelectItem value="south">South quay</SelectItem>
+              </field.Select>
+              <field.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+        <form.AppField name="discharge">
+          {(field) => (
+            <field.Field disabled={disabled}>
+              <field.Label>Discharge</field.Label>
+              <field.RadioGroup>
+                <field.RadioCard value="grab">
+                  <field.Title>Grab</field.Title>
+                  <field.Description>From the hold to the hopper.</field.Description>
+                </field.RadioCard>
+                <field.RadioCard value="conveyor">
+                  <field.Title>Conveyor</field.Title>
+                  <field.Description>Along the belt to the shed.</field.Description>
+                </field.RadioCard>
+              </field.RadioGroup>
+              <field.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+        <form.SubmitButton>Record</form.SubmitButton>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+type ChoicesStateProps = Readonly<{ caption: string } & ChoicesFormProps>
+
+/** One state of the form of choices, under the caption that names it. */
+function ChoicesState({ caption, ...props }: ChoicesStateProps) {
+  return (
+    <figure className="flex flex-col gap-2">
+      <figcaption className="text-caption text-text-muted">{caption}</figcaption>
+      <ChoicesForm {...props} />
+    </figure>
+  )
+}
+
 type StateProps = Readonly<{ caption: string } & WeighingFormProps>
 
 /** One state of the form, under the caption that names it. */
@@ -186,6 +288,17 @@ function AllStates() {
         submitted
       />
       <State caption="Two sets of fields, each named by its legend, apart by a separator" inSets />
+      <ChoicesState caption="Choices: a checkbox, a select, a radio group in cards, none made" />
+      <ChoicesState caption="Choices submitted with none made: each shows its error" submitted />
+      <ChoicesState
+        caption="Choices made"
+        values={{ sealed: true, berth: 'south', discharge: 'conveyor' }}
+      />
+      <ChoicesState
+        caption="Choices disabled: each choice is disabled, its label dims"
+        values={{ sealed: true, berth: 'north', discharge: 'grab' }}
+        disabled
+      />
       <State
         caption="Sent: the button is busy until the response"
         values={{ truck: 'XY-000-ZZ', tonnage: '28.4' }}
