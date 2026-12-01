@@ -126,6 +126,22 @@ test('the title of an empty state renders the heading a caller gives it', () => 
   expect(screen.getByRole('region', { name: 'No vessel yet' })).toBeVisible()
 })
 
+test('the heading given with asChild names the empty state by its own id', () => {
+  render(
+    <EmptyState>
+      <EmptyStateTitle asChild>
+        <h3 id="shift-empty-title">No downtime on this shift</h3>
+      </EmptyStateTitle>
+    </EmptyState>,
+  )
+
+  expect(screen.getByRole('heading', { level: 3 })).toHaveAttribute('id', 'shift-empty-title')
+  expect(screen.getByRole('region', { name: 'No downtime on this shift' })).toHaveAttribute(
+    'aria-labelledby',
+    'shift-empty-title',
+  )
+})
+
 // Inside a card or a table, the surface is already the box: a second border would nest.
 test('a plain empty state draws no box, for inside a surface', () => {
   render(
