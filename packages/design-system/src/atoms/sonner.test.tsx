@@ -221,3 +221,17 @@ test('the list of toasts does not move under reduced motion', async () => {
     'motion-reduce:transition-none!',
   )
 })
+
+test('the close button of a toast is a 24px circle, in the radius of its role', async () => {
+  render(<Toaster closeButton />)
+
+  act(() => {
+    toast('Hold weighed')
+  })
+
+  // Sonner draws it 20px wide: 24px is the smallest target of WCAG 2.2 (2.5.8).
+  const item = (await screen.findByText('Hold weighed')).closest<HTMLElement>('[data-sonner-toast]')
+  const close = within(item ?? document.body).getByRole('button', { name: 'Close toast' })
+  expect(close).toHaveClass('size-6!')
+  expect(close).toHaveClass('rounded-pill!')
+})
