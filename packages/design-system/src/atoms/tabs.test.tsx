@@ -207,3 +207,14 @@ test('a vertical tab keeps the height of a control', () => {
     'group-data-[orientation=vertical]/tabs:flex-none',
   )
 })
+
+// Forced colours paint every fill, border and line of a tab in the same system colours:
+// the active tab could not be told apart. It takes the colours of a selected item.
+test('the active tab stands out in forced colours, in both lists', () => {
+  render(<HoldTabs variant="line" />)
+
+  expect(screen.getByRole('tab', { name: 'Holds', selected: true })).toHaveClass(
+    'forced-colors:data-[state=active]:bg-[Highlight]',
+    'forced-colors:data-[state=active]:text-[HighlightText]',
+  )
+})
