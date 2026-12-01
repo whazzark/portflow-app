@@ -24,14 +24,18 @@ import { ThemeMatrix } from '@portflow/design-system/storybook/theme-matrix'
 import {
   AppLayout,
   AppLayoutContent,
+  AppLayoutHeader,
   AppLayoutNav,
   AppLayoutNavContent,
+  AppLayoutNavFooter,
   AppLayoutNavGroup,
   AppLayoutNavHeader,
   AppLayoutNavItem,
   AppLayoutNavLink,
   AppLayoutNavLogo,
   AppLayoutNavTitle,
+  AppLayoutNavUser,
+  AppLayoutTitle,
   AppLayoutTrigger,
 } from '@portflow/design-system/templates/app-layout'
 
@@ -99,6 +103,10 @@ function Navigation({ label }: NavigationProps) {
           </AppLayoutNavGroup>
         ))}
       </AppLayoutNavContent>
+      <AppLayoutNavFooter>
+        {/* An invented user. */}
+        <AppLayoutNavUser name="Camille Martin" detail="Operations lead" />
+      </AppLayoutNavFooter>
     </AppLayoutNav>
   )
 }
@@ -108,18 +116,20 @@ type SampleProps = Readonly<{ label: string; defaultOpen: boolean }>
 /**
  * The layout drawn inside the panel of its theme. Its page is a containing block
  * (`transform-gpu`) of a fixed height: the column, fixed to the window in the app, takes
- * the edge of the page here.
+ * the edge and the height of the page here, so that its foot shows.
  */
 function Sample({ label, defaultOpen }: SampleProps) {
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="text-caption text-text-muted">{label}</figcaption>
-      <div className="h-40 transform-gpu overflow-hidden rounded-card border bg-background md:h-112">
+      <div className="h-40 transform-gpu overflow-hidden rounded-card border bg-background md:h-128 [&_[data-slot=sidebar-container]]:h-full">
         <AppLayout defaultOpen={defaultOpen} className="h-full min-h-0">
           <Navigation label={`Sections, ${label.toLowerCase()}`} />
           <AppLayoutContent>
-            <AppLayoutTrigger />
-            <p className="text-section-title">Vessels</p>
+            <AppLayoutHeader>
+              <AppLayoutTrigger />
+              <AppLayoutTitle>Vessels</AppLayoutTitle>
+            </AppLayoutHeader>
             <p className="text-body text-text-muted">The page of the current link.</p>
           </AppLayoutContent>
         </AppLayout>
@@ -130,7 +140,7 @@ function Sample({ label, defaultOpen }: SampleProps) {
 
 /**
  * The navigation expanded and collapsed to its icons, in each theme: the logo and the name
- * of the product at its top, the links in titled sections (a line between them when
+ * of the product at its top, the user signed in at its foot, the links in titled sections (a line between them when
  * collapsed), the first link current (filled, a bar of primary, `aria-current="page"`).
  * Hover a link for its fill; Tab to it for its focus ring; collapsed, a link shows its
  * name in a tooltip, in the theme of the toolbar.
@@ -161,8 +171,10 @@ export const OnThePage: Story = {
     <AppLayout>
       <Navigation label="Sections" />
       <AppLayoutContent>
-        <AppLayoutTrigger />
-        <h1 className="text-page-title">Vessels</h1>
+        <AppLayoutHeader>
+          <AppLayoutTrigger />
+          <AppLayoutTitle>Vessels</AppLayoutTitle>
+        </AppLayoutHeader>
         <div className="flex max-w-sm flex-col gap-2">
           <Label htmlFor="search">Search</Label>
           <Input id="search" placeholder="Name of the vessel" />
