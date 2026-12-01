@@ -50,15 +50,16 @@ function useCombobox(part: string): ComboboxState {
   return state
 }
 
-type FieldComboboxProps = Omit<ComponentProps<typeof Popover>, 'open' | 'defaultOpen'>
+/** `defaultOpen` opens the list on the first render (a story holds it open). */
+type FieldComboboxProps = Omit<ComponentProps<typeof Popover>, 'open'>
 
 type ComboboxRootProps = FieldComboboxProps & {
   state: Omit<ComboboxState, 'contentId' | 'open' | 'setOpen'>
 }
 
 /** The popover of a combobox, and the state its parts read. */
-function ComboboxRoot({ state, onOpenChange, ...props }: ComboboxRootProps) {
-  const [open, setOpen] = useState(false)
+function ComboboxRoot({ state, defaultOpen = false, onOpenChange, ...props }: ComboboxRootProps) {
+  const [open, setOpen] = useState(defaultOpen)
   const contentId = useId()
 
   return (
@@ -230,12 +231,14 @@ export function FieldComboboxValue({
   )
 }
 
-type FieldComboboxContentProps = Omit<ComponentProps<typeof Command>, 'label'> & {
-  /** The name of the search, read by assistive technologies: what its placeholder says. */
-  label: string
-  container?: ComponentProps<typeof PopoverContent>['container']
-  align?: ComponentProps<typeof PopoverContent>['align']
-}
+type FieldComboboxContentProps = Omit<ComponentProps<typeof Command>, 'label'> &
+  Pick<
+    ComponentProps<typeof PopoverContent>,
+    'container' | 'align' | 'side' | 'avoidCollisions' | 'onOpenAutoFocus'
+  > & {
+    /** The name of the search, read by assistive technologies: what its placeholder says. */
+    label: string
+  }
 
 /**
  * The list to search, in the popover: a dialog named by the label of the field, as wide as
@@ -246,6 +249,9 @@ export function FieldComboboxContent({
   label,
   container,
   align = 'start',
+  side,
+  avoidCollisions,
+  onOpenAutoFocus,
   className,
   ...props
 }: FieldComboboxContentProps) {
@@ -258,6 +264,9 @@ export function FieldComboboxContent({
       id={contentId}
       aria-labelledby={ids.label}
       align={align}
+      side={side}
+      avoidCollisions={avoidCollisions}
+      onOpenAutoFocus={onOpenAutoFocus}
       container={container}
       className="w-(--radix-popover-trigger-width) min-w-48 p-0"
       onCloseAutoFocus={() => {
