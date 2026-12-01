@@ -78,21 +78,53 @@ After the MVP
 
 ## 6. Maintain site references
 
+One activity, grouped by family of reference because each family has its own rules.
+Every role consults the references it needs to prepare and run a discharge. The line
+between the MVP and what follows is drawn in each group.
+
+### Customers and transport companies
+
 MVP
-- Operations admin consults the site references of each kind
+- Operations admin consults the customers and the transport companies
 - Operations admin registers a customer with its customer code
 - Operations admin registers a transport company
+- Operations admin updates a customer or a transport company
+
+After the MVP
+- Operations admin archives a customer or a transport company, and reactivates it
+
+### Trucks
+
+MVP
+- Operations admin consults the trucks
 - Operations admin registers a truck with its registration, vehicle model, capacity and transport company
-- Operations admin registers a dock with its GPS location
-- Operations admin registers a weighing area with its GPS location
-- Operations admin registers a warehouse with its footprint
-- Operations admin adds a door with its GPS location to a warehouse
-- Operations admin updates a site reference
+- Operations admin updates a truck
 
 After the MVP
 - Operations admin suspends a truck, and returns it to service
-- Operations admin archives a site reference
-- Operations admin reactivates an archived site reference
+- Operations admin archives a truck, and reactivates it
+
+### Docks and weighing areas
+
+MVP
+- Operations admin consults the docks and the weighing areas
+- Operations admin registers a dock with its GPS location
+- Operations admin registers a weighing area with its GPS location
+- Operations admin updates a dock or a weighing area
+
+After the MVP
+- Operations admin archives a dock or a weighing area, and reactivates it
+
+### Warehouses and their doors
+
+MVP
+- Operations admin consults the warehouses and their doors
+- Operations admin registers a warehouse with its footprint
+- Operations admin adds a door with its GPS location to a warehouse
+- Operations admin updates a warehouse or a door
+
+After the MVP
+- Operations admin archives a warehouse, and reactivates it
 - Operations admin archives a warehouse door on its own, and reactivates it
 
 ## 7. Prepare a discharge
