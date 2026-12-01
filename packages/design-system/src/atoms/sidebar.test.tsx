@@ -136,3 +136,13 @@ test('a link of the sidebar and its trigger take the height of a control', () =>
   expect(screen.getByRole('link', { name: 'Vessels' })).toHaveClass('h-control')
   expect(screen.getByRole('button', { name: 'Toggle sidebar' })).toHaveClass('size-control')
 })
+
+test('the current link of the sidebar is marked by a primary bar, Highlight in forced colours', () => {
+  stubWindowWidth(1280)
+  render(<Navigation />)
+
+  expect(screen.getByRole('link', { name: 'Vessels' })).toHaveClass(
+    'data-[active=true]:before:bg-primary',
+    'forced-colors:data-[active=true]:before:bg-[Highlight]',
+  )
+})

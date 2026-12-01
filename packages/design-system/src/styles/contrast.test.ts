@@ -45,6 +45,8 @@ const PAIRS: [string, string, number][] = [
   // The navigation of the app layout is surface-muted: the links and controls it holds.
   ['primary', 'surface-muted', TEXT],
   ['border-strong', 'surface-muted', NON_TEXT],
+  // The bar that marks its current link: primary on the secondary fill of that link.
+  ['primary', 'secondary', NON_TEXT],
   // The border of an invalid control and of an error state, and the error text under a
   // field of a form.
   ['danger', 'background', TEXT],
