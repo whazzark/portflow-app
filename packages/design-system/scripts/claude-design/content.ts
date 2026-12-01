@@ -195,6 +195,34 @@ A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
         h(P.Input, { id: 'weight', 'aria-invalid': true, defaultValue: '-3' })))`,
   ),
   card(
+    'Textarea',
+    'Forms',
+    224,
+    `# Textarea
+
+A text over several lines, as a comment, always named by a \`Label\` (\`htmlFor\` and
+\`id\`). The look of an \`Input\`, over several lines.
+
+- It opens at two lines (64px) and grows with its text, where the browser sizes a field
+  to its content; the user can drag it taller, never wider. Its text in \`text-control\`;
+  Enter adds a line. The placeholder is an example, never the label.
+- In light it is filled with \`surface\`; in dark, with a 30% fill of \`border-strong\`.
+- Hovering an editable textarea darkens its border; on focus, its border and the focus
+  ring (\`ring-focus\`) take the \`ring\` colour, at once.
+- \`aria-invalid\` draws its border in \`danger\`; the message is a text next to it,
+  never the colour alone. \`disabled\` dims it and takes it out of the tab order;
+  \`readOnly\` fills it with \`surface-muted\` and keeps it in the tab order.
+- In a form, use \`field.TextArea\` of \`useAppForm\`, not the atom.
+`,
+    `h('div', { className: 'flex max-w-sm flex-col gap-4' },
+      h('div', { className: 'flex flex-col gap-2' },
+        h(P.Label, { htmlFor: 'comment' }, 'Comment'),
+        h(P.Textarea, { id: 'comment', placeholder: 'What happened, in a few words' })),
+      h('div', { className: 'flex flex-col gap-2' },
+        h(P.Label, { htmlFor: 'reason' }, 'Reason'),
+        h(P.Textarea, { id: 'reason', 'aria-invalid': true, defaultValue: 'Rain' })))`,
+  ),
+  card(
     'Label',
     'Forms',
     104,
@@ -482,8 +510,9 @@ A form of a screen, built with \`useAppForm\` (TanStack Form) and assembled from
 parts, never configured through props.
 
 - \`form.AppForm\` around \`form.Form\`; in it, one \`form.AppField name="..."\` per field,
-  whose children assemble \`field.Field\`, \`field.Label\`, \`field.TextInput\` or
-  \`field.NumberInput\` (the decimal keyboard, its figures in columns, aligned left) and
+  whose children assemble \`field.Field\`, \`field.Label\`, \`field.TextInput\`,
+  \`field.NumberInput\` (the decimal keyboard, its figures in columns, aligned left) or
+  \`field.TextArea\` (a text over several lines, as a comment) and
   \`field.Error\`; then
   \`form.SubmitButton\`, a \`PendingButton\` while the form is sent. The parts sit on
   the \`Field\` atom: \`form.Form\` stacks its children in a \`FieldGroup\`.
