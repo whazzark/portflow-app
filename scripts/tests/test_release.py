@@ -49,7 +49,8 @@ class ReleaseTests(unittest.TestCase):
         self.commit("chore: add the manifests (#1)")
 
     def commit(self, message):
-        (self.repo / "log").write_text(message)
+        self.commits = getattr(self, "commits", 0) + 1
+        (self.repo / f"change-{self.commits}").write_text(message)
         run_git(self.repo, "add", ".")
         run_git(self.repo, "commit", "-q", "-m", message)
 
@@ -129,6 +130,25 @@ class ReleaseTests(unittest.TestCase):
         releases.prepare(".", "main")
 
         self.assertEqual([heading for heading, _ in releases.changelog_sections(".")], ["0.2.1", "0.2.0"])
+
+    def test_prepare_again_replaces_the_unreleased_section(self):
+        run_git(self.repo, "tag", "v0.1.0")
+        self.commit("feat(auth): log out (#5)")
+        self.release_branch()
+        releases.prepare(".", "main")
+        self.commit("chore(release): 0.2.0")
+        run_git(self.repo, "switch", "-q", "main")
+        self.commit("fix(web): keep the session (#7)")
+        run_git(self.repo, "switch", "-q", "chore/009-release")
+        run_git(self.repo, "merge", "-q", "--no-edit", "main")
+
+        self.assertEqual(releases.prepare(".", "main", version="0.2.0"), "0.2.0")
+
+        sections = releases.changelog_sections(".")
+        self.assertEqual([heading for heading, _ in sections], ["0.2.0"])
+        self.assertIn("keep the session", sections[0][1])
+        self.commit("chore(release): 0.2.0 after main moved")
+        self.assertEqual(releases.check(".", "main"), "0.2.0")
 
     def test_check_accepts_a_prepared_release(self):
         run_git(self.repo, "tag", "v0.1.0")
