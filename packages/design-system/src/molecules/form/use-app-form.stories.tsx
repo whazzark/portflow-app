@@ -37,6 +37,10 @@ type WeighingFormProps = Readonly<{
   values?: WeighingValues
   /** Disables the truck field: its input, and its label dims. */
   truckDisabled?: boolean
+  /** Describes the weight field: what it asks for, under its input. */
+  described?: boolean
+  /** Lays the fields out in two sets, each named by its legend, apart by a separator. */
+  inSets?: boolean
   onSubmit?: SubmitHandler
   /**
    * Story only: submits the form once shown, to draw the state a submit leaves (the
@@ -69,6 +73,8 @@ function WeighingForm({
   label,
   values = EMPTY,
   truckDisabled = false,
+  described = false,
+  inSets = false,
   onSubmit = nothing,
   submitted = false,
 }: WeighingFormProps) {
@@ -85,27 +91,53 @@ function WeighingForm({
     }
   }, [form, submitted])
 
+  const truckField = (
+    <form.AppField name="truck">
+      {(field) => (
+        <field.Field disabled={truckDisabled}>
+          <field.Label>Truck</field.Label>
+          <field.TextInput />
+          <field.Error />
+        </field.Field>
+      )}
+    </form.AppField>
+  )
+  const tonnageField = (
+    <form.AppField name="tonnage">
+      {(field) => (
+        <field.Field>
+          <field.Label>Gross weight (t)</field.Label>
+          <field.NumberInput />
+          {described ? (
+            <field.Description>The weight the weighbridge shows, in tonnes.</field.Description>
+          ) : null}
+          <field.Error />
+        </field.Field>
+      )}
+    </form.AppField>
+  )
+
   return (
     <form.AppForm>
       <form.Form aria-label={label} className="max-w-sm">
-        <form.AppField name="truck">
-          {(field) => (
-            <field.Field disabled={truckDisabled}>
-              <field.Label>Truck</field.Label>
-              <field.TextInput />
-              <field.Error />
-            </field.Field>
-          )}
-        </form.AppField>
-        <form.AppField name="tonnage">
-          {(field) => (
-            <field.Field>
-              <field.Label>Gross weight (t)</field.Label>
-              <field.NumberInput />
-              <field.Error />
-            </field.Field>
-          )}
-        </form.AppField>
+        {inSets ? (
+          <>
+            <form.FieldSet>
+              <form.Legend>Vehicle</form.Legend>
+              {truckField}
+            </form.FieldSet>
+            <form.Separator />
+            <form.FieldSet>
+              <form.Legend>Weighing</form.Legend>
+              {tonnageField}
+            </form.FieldSet>
+          </>
+        ) : (
+          <>
+            {truckField}
+            {tonnageField}
+          </>
+        )}
         <form.SubmitButton>Record</form.SubmitButton>
       </form.Form>
     </form.AppForm>
@@ -147,6 +179,13 @@ function AllStates() {
         values={{ truck: 'XY-000-ZZ', tonnage: '' }}
         truckDisabled
       />
+      <State
+        caption="A described field: its description under its input, before its error"
+        values={{ truck: 'XY-000-ZZ', tonnage: 'abc' }}
+        described
+        submitted
+      />
+      <State caption="Two sets of fields, each named by its legend, apart by a separator" inSets />
       <State
         caption="Sent: the button is busy until the response"
         values={{ truck: 'XY-000-ZZ', tonnage: '28.4' }}
