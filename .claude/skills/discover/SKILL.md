@@ -1,6 +1,6 @@
 ---
 name: discover
-description: Build or update the product vision, the story map and the roadmap, then propose the issues of the next release (human product gate). Use when the user runs /discover, at project start and at the end of each release.
+description: Build or update the product vision and the story map, draw the line of the next release in the story map, then propose its issues (human product gate). Use when the user runs /discover, at project start and at the end of each release.
 argument-hint: [vision|map|release]
 disable-model-invocation: true
 ---
@@ -30,21 +30,27 @@ Use `CONTEXT.md` vocabulary. Challenge vague answers with concrete cases.
 - Delegate to the `product-owner` agent, in discovery mode, to check for missing
   actions, actions that are really two, and actions that are solutions rather than needs.
 
-## release: `docs/product/roadmap.md`
+## release: the line of the next release in `docs/product/story-map.md`
 
-- Draw the next release as a horizontal slice of the map: the minimum in each activity
-  that lets a user go through the whole flow end to end.
-- The roadmap has three levels only: Now (the release being built, fully listed),
-  Next (titles), Later (titles). No dates.
-- For the Now release, list the issues to create: one epic per activity touched, one
-  feature per action, in delivery order, each with a one-line outcome.
-- Later slices stay as titles. Do not specify what will not be built soon.
+There is no roadmap file: the release is drawn in the story map itself.
+
+- Under each activity, split the actions with a line: the actions of the next release
+  above it, the ones that come after it below. The first release is the MVP.
+- The release is a horizontal slice of the map: the minimum in each activity that lets
+  a user go through the whole flow end to end. An activity may have no action above
+  the line.
+- Check the chain with the `product-owner` agent: no action above the line may depend
+  on one below it. Each move across the line is the human's decision.
+- No dates. Actions below the line stay as they are: do not specify what will not be
+  built soon.
 
 ## After the human has merged the discovery PR
 
-Only then, and only on request, create in GitHub: the milestone for the release, the
-epics, then the features following `.github/ISSUE_TEMPLATE/feature.yml`, each linked
-to its epic and milestone. List what you created.
+Only then, and only on request, create in GitHub, from the actions above the line of
+the release: the milestone for the release, one epic per activity that has an action
+above the line, then one feature per action, in delivery order, following
+`.github/ISSUE_TEMPLATE/feature.yml`, each linked to its epic and milestone. List what
+you created.
 
 Title each issue as `docs/conventions.md` says: `<Area>: <what the user does>` for a
 feature, the name of the activity for an epic, no type prefix. Give each issue its label
