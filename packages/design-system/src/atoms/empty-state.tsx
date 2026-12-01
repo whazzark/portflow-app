@@ -20,7 +20,7 @@ type EmptyStateTitleIds = {
 
 const EmptyStateTitleContext = createContext<EmptyStateTitleIds | null>(null)
 
-const emptyStateVariants = cva('flex w-full flex-col items-start gap-3 p-4 sm:p-6', {
+const emptyStateVariants = cva('flex w-full flex-col items-start gap-2 p-4 sm:p-6', {
   variants: {
     variant: {
       // On the page: a dashed box marks where the content will be.
@@ -105,5 +105,5 @@ export function EmptyStateDescription({ className, ...props }: ComponentProps<'p
 
 /** The action that fills the empty state: create the first item, change the filters. */
 export function EmptyStateActions({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('flex flex-wrap gap-2', className)} {...props} />
+  return <div className={cn('mt-2 flex flex-wrap gap-2', className)} {...props} />
 }
