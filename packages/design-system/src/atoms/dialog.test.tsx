@@ -221,6 +221,9 @@ test('a scrollable body draws the focus ring of every control inside its box, on
     'focus-visible:ring-inset',
     'focus-visible:outline-hidden',
   )
+  // Forced colours draw that outline 2px outside the box, where the dialog cuts its sides:
+  // there it is drawn inside, as the ring.
+  expect(body).toHaveClass('forced-colors:focus-visible:-outline-offset-2')
   expect(body).toHaveClass('-mx-6', 'px-6')
   expect(body?.className).not.toMatch(/(^|[\s:])ring-\d/)
   // A tab stop only when it scrolls: the browser decides, the body forces nothing.

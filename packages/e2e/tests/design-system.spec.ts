@@ -327,6 +327,19 @@ test('a dialog body that scrolls shows the focus ring of every control, uncut', 
   expect(style.shadow).toMatch(new RegExp(`0px 0px 0px ${style.width}`))
   // Seen by the measure every story goes through: opaque, 3:1, not cut by the dialog.
   expect(await measureFocus(page)).toMatchObject({ visible: true })
+
+  // Forced colours drop the ring and paint the outline: it is drawn inside the box too,
+  // where the dialog cannot cut it.
+  await page.emulateMedia({ forcedColors: 'active' })
+  const outline = await body.evaluate((element) => {
+    const computed = getComputedStyle(element)
+    return {
+      style: computed.outlineStyle,
+      reach: Number.parseFloat(computed.outlineWidth) + Number.parseFloat(computed.outlineOffset),
+    }
+  })
+  expect(outline.style).toBe('solid')
+  expect(outline.reach).toBeLessThanOrEqual(0)
 })
 
 test('the action of a toast takes the height of a control', async ({ page }) => {
