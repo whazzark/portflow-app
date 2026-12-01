@@ -1,0 +1,59 @@
+import { render, screen, within } from '@testing-library/react'
+import { expect, test } from 'vitest'
+
+import {
+  AccessLayout,
+  AccessLayoutColumn,
+  AccessLayoutDescription,
+  AccessLayoutProduct,
+  AccessLayoutTitle,
+} from '@portflow/design-system/templates/access-layout'
+
+test('the access layout is one main landmark with the product name, the title and the content', () => {
+  render(
+    <AccessLayout>
+      <AccessLayoutProduct>Portflow</AccessLayoutProduct>
+      <AccessLayoutColumn>
+        <AccessLayoutTitle>Welcome back</AccessLayoutTitle>
+        <AccessLayoutDescription>Use your account to continue.</AccessLayoutDescription>
+        <button type="button">Continue</button>
+      </AccessLayoutColumn>
+    </AccessLayout>,
+  )
+
+  const main = screen.getByRole('main')
+
+  expect(screen.getAllByRole('main')).toHaveLength(1)
+  expect(within(main).getByText('Portflow')).toBeVisible()
+  expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  expect(within(main).getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible()
+  expect(within(main).getByText('Use your account to continue.')).toBeVisible()
+  expect(within(main).getByRole('button', { name: 'Continue' })).toBeVisible()
+})
+
+test('the product name is not a heading, so that the title is the only h1', () => {
+  render(
+    <AccessLayout>
+      <AccessLayoutProduct>Portflow</AccessLayoutProduct>
+      <AccessLayoutColumn>
+        <AccessLayoutTitle>Reset your password</AccessLayoutTitle>
+      </AccessLayoutColumn>
+    </AccessLayout>,
+  )
+
+  expect(screen.queryByRole('heading', { name: 'Portflow' })).toBeNull()
+  expect(screen.getAllByRole('heading')).toHaveLength(1)
+})
+
+test('the column holds content with no title and no description', () => {
+  render(
+    <AccessLayout>
+      <AccessLayoutColumn>
+        <p>Your link has expired.</p>
+      </AccessLayoutColumn>
+    </AccessLayout>,
+  )
+
+  expect(screen.getByRole('main')).toContainElement(screen.getByText('Your link has expired.'))
+  expect(screen.queryByRole('heading')).toBeNull()
+})
