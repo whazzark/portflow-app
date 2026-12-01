@@ -540,6 +540,16 @@ width, only the CSS changes.
   \`ResponsiveTableCell\`.
 - Each \`ResponsiveTableCell\` takes the name of its column as \`label\`: a card shows it
   before the value. No datum and no action is hidden on a narrow screen.
+- From 768px it is the \`Table\`: its type, its caption above at the start, its hover and
+  selected fills, its scroll when it is wider than its room.
+- A card: the \`surface\` fill, a \`border\` line, \`card\` corners, 12px of padding and
+  12px between cards; each line as tall as a row of the table. The name of the column in
+  \`label\`, \`text-muted\`, at the start; the value at the end, wrapping under itself
+  when it is long. A hovered card tints in \`surface-muted\`, a selected one
+  (\`data-state="selected"\`) takes the \`border\` fill.
+- A \`ResponsiveTableHead\` with \`scope="row"\` is the header of its row (role
+  \`rowheader\`) and the title of its card, with no column name. Give quantities
+  \`text-right\`, their header too.
 `,
     `(function () {
       var columns = ['Truck', 'Hold', 'Gross', 'Net']
@@ -547,11 +557,13 @@ width, only the CSS changes.
       return h(P.ResponsiveTable, null,
         h(P.ResponsiveTableCaption, null, 'Weighings of the day'),
         h(P.ResponsiveTableHeader, null, h(P.ResponsiveTableRow, null,
-          columns.map(function (c) { return h(P.ResponsiveTableHead, { key: c }, c) }))),
+          columns.map(function (c, i) { return h(P.ResponsiveTableHead, { key: c, className: i > 1 ? 'text-right' : undefined }, c) }))),
         h(P.ResponsiveTableBody, null, rows.map(function (row) {
-          return h(P.ResponsiveTableRow, { key: row[0] }, row.map(function (value, i) {
-            return h(P.ResponsiveTableCell, { key: columns[i], label: columns[i] }, value)
-          }))
+          return h(P.ResponsiveTableRow, { key: row[0] },
+            h(P.ResponsiveTableHead, { scope: 'row' }, row[0]),
+            row.slice(1).map(function (value, i) {
+              return h(P.ResponsiveTableCell, { key: columns[i + 1], label: columns[i + 1], className: i > 0 ? 'text-right' : undefined }, value)
+            }))
         })))
     })()`,
   ),
