@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 
-import { Skeleton } from '@portflow/design-system/atoms/skeleton'
 import {
   LoadingState,
   LoadingStateLabel,
   LoadingStatePlaceholder,
 } from '@portflow/design-system/atoms/loading-state'
+import { Skeleton } from '@portflow/design-system/atoms/skeleton'
 
 test('the loading state is a status that reads its label only', () => {
   render(

@@ -21,11 +21,7 @@ export function LoadingStateLabel({ className, ...props }: ComponentProps<'p'>) 
  * Give it `Skeleton` shapes like the content it stands for (rows of a table, a form),
  * so that the page moves less when the content comes; with none, three lines.
  */
-export function LoadingStatePlaceholder({
-  className,
-  children,
-  ...props
-}: ComponentProps<'div'>) {
+export function LoadingStatePlaceholder({ className, children, ...props }: ComponentProps<'div'>) {
   return (
     <div aria-hidden className={cn('flex flex-col gap-2', className)} {...props}>
       {children ?? (
