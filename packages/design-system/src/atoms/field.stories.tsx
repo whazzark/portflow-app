@@ -6,7 +6,6 @@ import {
   Field,
   FieldContent,
   FieldDescription,
-  FieldError,
   FieldGroup,
   FieldLabel,
   FieldLegend,
@@ -14,6 +13,7 @@ import {
   FieldSet,
   FieldTitle,
 } from '@portflow/design-system/atoms/field'
+import { FieldLiveError } from '@portflow/design-system/atoms/field-error'
 import { Input } from '@portflow/design-system/atoms/input'
 import { RadioGroup, RadioGroupItem } from '@portflow/design-system/atoms/radio-group'
 import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'
@@ -35,7 +35,7 @@ type SampleProps = Readonly<{
   value?: string
   description?: string
   error?: string
-  errors?: ReadonlyArray<{ message: string }>
+  errors?: Array<{ message: string }>
   disabled?: boolean
   orientation?: 'vertical' | 'horizontal' | 'responsive'
 }>
@@ -70,22 +70,32 @@ function Sample({
       {description === undefined ? null : (
         <FieldDescription id={`${id}-description`}>{description}</FieldDescription>
       )}
-      <FieldError id={`${id}-error`} errors={errors}>
+      <FieldLiveError id={`${id}-error`} errors={errors}>
         {error}
-      </FieldError>
+      </FieldLiveError>
     </Field>
   )
 }
 
-type CheckSampleProps = Readonly<{ title: string; description: string; checked?: boolean }>
+type CheckSampleProps = Readonly<{
+  title: string
+  description: string
+  checked?: boolean
+  disabled?: boolean
+}>
 
 /** A checkbox beside its title and description, in a horizontal field. */
-function CheckSample({ title, description, checked = false }: CheckSampleProps) {
+function CheckSample({ title, description, checked = false, disabled = false }: CheckSampleProps) {
   const id = useId()
 
   return (
-    <Field orientation="horizontal">
-      <Checkbox id={id} defaultChecked={checked} aria-describedby={`${id}-description`} />
+    <Field orientation="horizontal" data-disabled={disabled ? 'true' : undefined}>
+      <Checkbox
+        id={id}
+        defaultChecked={checked}
+        disabled={disabled}
+        aria-describedby={`${id}-description`}
+      />
       <FieldContent>
         <FieldLabel htmlFor={id}>{title}</FieldLabel>
         <FieldDescription id={`${id}-description`}>{description}</FieldDescription>
@@ -95,13 +105,13 @@ function CheckSample({ title, description, checked = false }: CheckSampleProps) 
 }
 
 /** A checkbox in a card: the label wraps the whole field and takes the primary once checked. */
-function ChoiceCard({ title, description, checked = false }: CheckSampleProps) {
+function ChoiceCard({ title, description, checked = false, disabled = false }: CheckSampleProps) {
   const id = useId()
 
   return (
     <FieldLabel htmlFor={id}>
       <Field orientation="horizontal">
-        <Checkbox id={id} defaultChecked={checked} />
+        <Checkbox id={id} defaultChecked={checked} disabled={disabled} />
         <FieldContent>
           <FieldTitle>{title}</FieldTitle>
           <FieldDescription>{description}</FieldDescription>
@@ -200,13 +210,27 @@ function AllStates() {
       <FieldGroup>
         <ChoiceCard title="Grab discharge" description="A choice in a card, checked." checked />
         <ChoiceCard title="Conveyor discharge" description="A choice in a card, unchecked." />
+        <ChoiceCard
+          title="Pump discharge"
+          description="A choice in a card, checked and disabled: its primary dims."
+          checked
+          disabled
+        />
       </FieldGroup>
       <RadioCards />
       <FieldSet disabled>
         <FieldLegend>A disabled set of fields</FieldLegend>
+        <FieldDescription>
+          Each field is marked disabled too, so that its label dims (the form does it).
+        </FieldDescription>
         <FieldGroup>
-          <Sample label="Plate" value="XY-000-ZZ" />
-          <CheckSample title="Hatches sealed" description="Disabled with its set." checked />
+          <Sample label="Plate" value="XY-000-ZZ" disabled />
+          <CheckSample
+            title="Hatches sealed"
+            description="Disabled with its set."
+            checked
+            disabled
+          />
         </FieldGroup>
       </FieldSet>
     </div>
