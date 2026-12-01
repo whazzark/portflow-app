@@ -1,15 +1,19 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ShipIcon, TruckIcon } from 'lucide-react'
+import { SettingsIcon, ShipIcon, TruckIcon } from 'lucide-react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
   AppLayout,
   AppLayoutContent,
   AppLayoutNav,
+  AppLayoutNavContent,
+  AppLayoutNavGroup,
+  AppLayoutNavHeader,
   AppLayoutNavItem,
   AppLayoutNavLink,
   AppLayoutNavList,
+  AppLayoutNavLogo,
   AppLayoutNavTitle,
   AppLayoutTrigger,
 } from '@portflow/design-system/templates/app-layout'
@@ -104,6 +108,61 @@ test('on a phone the trigger opens the navigation in a sheet, which a link close
 
   await userEvent.click(screen.getByRole('link', { name: 'Trucks' }))
   expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+function GroupedApp() {
+  return (
+    <AppLayout>
+      <AppLayoutNav aria-label="Sections">
+        <AppLayoutNavHeader>
+          <AppLayoutNavLogo data-testid="logo">P</AppLayoutNavLogo>
+          <AppLayoutNavTitle>Portflow</AppLayoutNavTitle>
+        </AppLayoutNavHeader>
+        <AppLayoutNavContent>
+          <AppLayoutNavGroup label="Operations">
+            <AppLayoutNavItem>
+              <AppLayoutNavLink href="#vessels" current tooltip="Vessels">
+                <ShipIcon aria-hidden />
+                <span>Vessels</span>
+              </AppLayoutNavLink>
+            </AppLayoutNavItem>
+          </AppLayoutNavGroup>
+          <AppLayoutNavGroup label="Administration">
+            <AppLayoutNavItem>
+              <AppLayoutNavLink href="#settings" tooltip="Settings">
+                <SettingsIcon aria-hidden />
+                <span>Settings</span>
+              </AppLayoutNavLink>
+            </AppLayoutNavItem>
+          </AppLayoutNavGroup>
+        </AppLayoutNavContent>
+      </AppLayoutNav>
+      <AppLayoutContent>Content</AppLayoutContent>
+    </AppLayout>
+  )
+}
+
+test('the links of the app layout are sorted in sections, each a list named by its title', () => {
+  stubWindowWidth(1280)
+  render(<GroupedApp />)
+
+  expect(screen.getByRole('list', { name: 'Operations' })).toContainElement(
+    screen.getByRole('link', { name: 'Vessels' }),
+  )
+  expect(screen.getByRole('list', { name: 'Administration' })).toContainElement(
+    screen.getByRole('link', { name: 'Settings' }),
+  )
+})
+
+test('the logo of the app layout comes first in the navigation, before its title', () => {
+  stubWindowWidth(1280)
+  render(<GroupedApp />)
+
+  const logo = screen.getByTestId('logo')
+  const title = screen.getByText('Portflow')
+  expect(screen.getByRole('navigation', { name: 'Sections' })).toContainElement(logo)
+  expect(logo).toHaveAttribute('aria-hidden', 'true')
+  expect(logo.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
 test('the office layout is the former name of the app layout', () => {
