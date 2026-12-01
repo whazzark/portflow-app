@@ -4,7 +4,7 @@ import type { ComponentProps, MouseEvent } from 'react'
 import { Button } from '@portflow/design-system/atoms/button'
 import { cn } from '@portflow/design-system/lib/utils'
 
-// Kept apart from `atoms/button.tsx`, which the shadcn CLI writes.
+// Kept apart from `atoms/button/button.tsx`, which the shadcn CLI writes.
 
 type PendingButtonProps = ComponentProps<typeof Button> & {
   /** The action of the button runs: it cannot be pressed again until it ends. */

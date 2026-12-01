@@ -26,7 +26,6 @@ import {
   AppLayoutTrigger,
 } from '@portflow/design-system/templates/app-layout'
 import { OfficeLayout } from '@portflow/design-system/templates/office-layout'
-import { PageLayout, PageLayoutTitle } from '@portflow/design-system/templates/page-layout'
 import { stubWindowWidth } from '@portflow/design-system/test/match-media'
 
 afterEach(() => {
@@ -244,16 +243,4 @@ test('the breadcrumb beside the trigger leads to the page, whose name is the hea
 
 test('the office layout is the former name of the app layout', () => {
   expect(OfficeLayout).toBe(AppLayout)
-})
-
-test('the page layout is the main content with its heading', () => {
-  render(
-    <PageLayout>
-      <PageLayoutTitle>Service health</PageLayoutTitle>
-    </PageLayout>,
-  )
-
-  expect(screen.getByRole('main')).toContainElement(
-    screen.getByRole('heading', { level: 1, name: 'Service health' }),
-  )
 })

@@ -12,7 +12,8 @@ Zod, shadcn/ui and sonner, Oxlint, Oxfmt, Vitest, Testing Library, MSW. See `doc
 
 ```
 src/
-  app/        bootstrap: providers, router, query client, pending and error states of a route
+  app/        bootstrap: providers, router, query client
+    route-states/  the pending, error and not-found states of a route
   routes/     file-based routes; thin
   features/<context>/
     api/          <context>-query-keys.ts, queryOptions, mutations, schemas of the responses
@@ -22,7 +23,8 @@ src/
     constants.ts  the fixed values the files of the feature share
     <context>-page.tsx   page: connects a template and organisms to data
   shared/
-    api/          HTTP client bound to the types of @portflow/contracts; ApiError; contractSchema
+    api/          HTTP client bound to the types of @portflow/contracts; contractSchema
+      errors/     ApiError, how a response becomes one, which ones a retry can pass
     form/         the errors of a submitted form: under its fields or in a toast
     styles/       the entry stylesheet: Tailwind, then the tokens of the design system
     lib/          utilities; schemas of wire values (isoDateTime)
@@ -69,9 +71,21 @@ packages, then `@portflow/*`, then `@/`, then relative.
   is a context and the one hook that reads it, which go together in
   `<name>-context.ts`: one is never used without the other.
 
+- A subfolder per notion, once at least three files share it, their tests and stories
+  not counted, named after the notion, not after a kind of file: `shared/api/errors/`
+  (`api-error.ts`, `to-api-error.ts`, `is-transient.ts`, `problem.ts`),
+  `app/route-states/`. Its tests stay beside its files.
+- One level of subfolder only, below `app/`, a folder of `shared/` or a folder of a
+  feature (`features/<context>/components/rotations/`). Deeper is the sign that a new
+  feature or a new folder of `shared` is needed.
+- No `index.ts` in a subfolder either: import the file itself
+  (`@/shared/api/errors/api-error`). The import boundaries do not change: their
+  patterns cover the subfolders.
+- No subfolder per read in `features/<context>/api/` while the feature has one read.
+
 The first rule is checked by Oxlint (`react/only-export-components`), and keeps the
 Fast Refresh of Vite working: a file that exports something else than components
-reloads the whole page. The second is checked in review.
+reloads the whole page. The others are checked in review.
 
 ## Words
 
@@ -212,7 +226,7 @@ included).
   has no loading or error branch. The router shows `RoutePending` while a loader waits
   (after `defaultPendingMs`, 1s, so a fast navigation keeps the previous page) and
   `RouteError` when it fails, with a retry that runs the loaders again
-  (`src/app/route-states.tsx`, defaults of `createAppRouter`). A route that needs other
+  (`src/app/route-states/`, defaults of `createAppRouter`). A route that needs other
   states declares its own `pendingComponent` or `errorComponent`.
 - A section the page can show without waits in its own `<Suspense>`: its loader starts
   the read without waiting (`void context.queryClient.prefetchQuery(...)`), and the

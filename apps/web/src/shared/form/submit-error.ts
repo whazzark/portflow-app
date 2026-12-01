@@ -2,7 +2,7 @@ import type { AnyFormApi } from '@tanstack/react-form'
 
 import { showErrorToast } from '@portflow/design-system/atoms/toasts'
 
-import { ApiError } from '@/shared/api/problem'
+import { ApiError } from '@/shared/api/errors/api-error'
 
 import { type FieldOfPointer, toFormErrors } from './field-errors'
 

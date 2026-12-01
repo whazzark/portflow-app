@@ -4,7 +4,7 @@ import { type ComponentProps, createContext, useContext } from 'react'
 import { TableHead } from '@portflow/design-system/atoms/table'
 import { cn } from '@portflow/design-system/lib/utils'
 
-// Kept apart from `atoms/table.tsx`, which the shadcn CLI writes.
+// Kept apart from `atoms/table/table.tsx`, which the shadcn CLI writes.
 
 /** The order of a column: sorted up, down, or not at all. */
 export type TableSort = 'ascending' | 'descending' | 'none'

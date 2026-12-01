@@ -85,7 +85,7 @@ const INPUT_FILL = /(?<![\w-])dark:(?:[^\s'"`:]+:)*bg-input\/(\d+)/g
 
 const INPUT_FILL_ALPHAS = [
   ...new Set(
-    readdirSync(ATOMS, { encoding: 'utf8' })
+    readdirSync(ATOMS, { recursive: true, encoding: 'utf8' })
       .filter((path) => /\.tsx?$/.test(path) && !/\.(test|stories)\.tsx?$/.test(path))
       .flatMap((path) => [...readFileSync(new URL(path, ATOMS), 'utf8').matchAll(INPUT_FILL)])
       .map(([, percent = '']) => Number(percent)),
@@ -216,12 +216,12 @@ describe.each(THEMES)('the %s theme, hovered', (theme) => {
 })
 
 /*
- * A checked choice card (`FieldLabel` around a `Field`, `atoms/field.tsx`) is filled with
+ * A checked choice card (`FieldLabel` around a `Field`, `atoms/field/field.tsx`) is filled with
  * `bg-primary/NN` over the ground it sits on: 5% in light, 10% in dark, half that when it is
  * disabled. Its title (text), its description (text-muted) and the border of its unchecked
  * control (border-strong) are drawn on that fill. Every alpha is read from the atom.
  */
-const FIELD = new URL('../atoms/field.tsx', import.meta.url)
+const FIELD = new URL('../atoms/field/field.tsx', import.meta.url)
 
 const CARD_FILL = /(?<![\w-])(dark:)?has-[^\s'"`]*:bg-primary\/([\d.]+)/g
 

@@ -8,7 +8,7 @@ import { cn } from '@portflow/design-system/lib/utils'
 // keeps the input and its text addons only: its button and its textarea are left out
 // until a screen needs them.
 
-// The group draws the control: the look of the input atom (`atoms/input.tsx`), which the
+// The group draws the control: the look of the input atom (`atoms/input/input.tsx`), which the
 // input inside gives up. Change the two together. It takes no `role="group"` (shadcn/ui
 // gives it one): a group with no name says nothing to a screen reader, and the input
 // already names what its addons say.

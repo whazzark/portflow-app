@@ -10,11 +10,12 @@
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 import { COMPONENTS, COVER, README } from './content.ts'
+import { resolveExport } from './package-exports.ts'
 
 const PACKAGE = fileURLToPath(new URL('../../', import.meta.url))
 const OUT = join(PACKAGE, 'claude-design')
@@ -312,16 +313,43 @@ function preview(component: (typeof COMPONENTS)[number]): string {
 `
 }
 
-/** The declarations of the package, one `declare module` per file, as documentation. */
+/**
+ * The public name of a file of a level, if the `exports` of package.json map one to
+ * it: `atoms/button/button-variants.d.ts` is `atoms/button-variants`, and
+ * `molecules/form/use-app-form.d.ts` is `molecules/form/use-app-form`.
+ */
+function publicName(folder: string, file: string): string | undefined {
+  const source = join(PACKAGE, 'src', folder, file.replace(/\.d\.ts$/, ''))
+  const candidates = [basename(file, '.d.ts'), file.replace(/\.d\.ts$/, '')].map(
+    (name) => `@portflow/design-system/${folder}/${name}`,
+  )
+
+  return candidates.find((name) => {
+    const target = resolveExport(name)
+
+    return target === `${source}.ts` || target === `${source}.tsx`
+  })
+}
+
+/**
+ * The declarations of the package, one `declare module` per public name, as
+ * documentation: each file of a component's folder that the `exports` of package.json
+ * name (`atoms/button`, `atoms/button-variants`, `molecules/form/use-app-form`).
+ */
 function declarationsFile(): string {
   const types = join(OUT, 'types', 'src')
   const parts = ['atoms', 'molecules', 'templates'].flatMap((folder) =>
-    readdirSync(join(types, folder))
+    readdirSync(join(types, folder), { recursive: true, encoding: 'utf8' })
       .filter((file) => file.endsWith('.d.ts') && !/\.(test|stories)\.d\.ts$/.test(file))
-      .toSorted()
-      .map((file) => {
-        const name = `@portflow/design-system/${folder}/${file.replace(/\.d\.ts$/, '')}`
+      .flatMap((file) => {
+        const name = publicName(folder, file)
+
+        return name === undefined ? [] : [{ file, name }]
+      })
+      .toSorted((a, b) => (a.name < b.name ? -1 : 1))
+      .map(({ file, name }) => {
         const body = readFileSync(join(types, folder, file), 'utf8').trim()
+
         return `declare module '${name}' {\n${body.replaceAll(/^/gm, '  ')}\n}`
       }),
   )

@@ -2,7 +2,8 @@ import createClient from 'openapi-fetch'
 
 import type { paths } from '@portflow/contracts'
 
-import { ApiError, toApiError } from './problem'
+import { ApiError } from './errors/api-error'
+import { toApiError } from './errors/to-api-error'
 
 /**
  * The HTTP client of the API, typed by the contract (ADR 0016, 0017). The API is

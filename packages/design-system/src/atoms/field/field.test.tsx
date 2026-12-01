@@ -49,7 +49,7 @@ test('a field label is a label of its role, which dims in a disabled field', () 
 
   const label = screen.getByText('Truck')
   expect(label).toHaveClass('text-label', 'group-data-[disabled=true]/field:text-text-muted')
-  // A colour, not an opacity: the control dims itself (`atoms/label.tsx`).
+  // A colour, not an opacity: the control dims itself (`atoms/label/label.tsx`).
   expect(label).not.toHaveClass('group-data-[disabled=true]/field:opacity-50', 'leading-snug')
 })
 

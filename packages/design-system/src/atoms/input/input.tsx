@@ -16,7 +16,7 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
         // specificity, and keep their own border.
         'hover:not-[:where([readonly])]:border-text',
         // The button of a file input takes the look of the outline variant of the button
-        // (`atoms/button-variants.ts`): change the two together. A pseudo-element cannot render the
+        // (`atoms/button/button-variants.ts`): change the two together. A pseudo-element cannot render the
         // Button, so its classes are repeated with `file:`. It differs in two points: the
         // height of the content box, not of a control, so that it fits and sits centred;
         // and no focus ring, as the input takes focus. Its border is border-strong in both

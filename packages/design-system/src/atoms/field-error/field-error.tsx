@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 
 import { FieldError } from '@portflow/design-system/atoms/field'
 
-// Kept apart from `atoms/field.tsx`, which the shadcn CLI writes.
+// Kept apart from `atoms/field/field.tsx`, which the shadcn CLI writes.
 
 type FieldLiveErrorProps = ComponentProps<typeof FieldError> & {
   /** The id the control of the field names in its `aria-describedby`. */

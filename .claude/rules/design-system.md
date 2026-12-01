@@ -23,16 +23,30 @@ src/
   atoms/      the shadcn/ui primitives, and every component built on one primitive or none
   molecules/  generic composites of several atoms, with no domain vocabulary
   templates/  page layouts with slots, no data
-  lib/        cn; hooks/use-is-mobile (the phone width, below `md`)
+              (each of these three: one folder per component, below)
+  lib/        cn; hooks/use-is-mobile (the phone width, below `md`), flat
   storybook/  theme-matrix.tsx: ThemeMatrix and ThemeMatrixSurface, the helper of the
               Variants stories; Storybook only, not in the exports of the package
 scripts/claude-design/   what the sync with Claude Design builds and publishes
 ```
 
+- One folder per component, always, in `atoms/`, `molecules/` and `templates/`, named
+  after it: the file of the component, its stories, its tests, and any file of its own
+  (`atoms/button/` holds `button.tsx`, `button-variants.ts`, `button.stories.tsx`,
+  `button.test.tsx`). A hook, a context or variants go in the folder of the component they
+  belong to (`atoms/sidebar/sidebar-context.ts`), as a helper built on a primitive does
+  when it is no component (`atoms/sonner/toasts.ts`); a deprecated alias in the folder of
+  the component it renames (`templates/app-layout/office-layout.tsx`). One level only: no
+  folder inside a component's folder. `lib/` stays flat (`lib/utils.ts`,
+  `lib/hooks/use-is-mobile.ts`). Checked in review; a file left out of its folder, or a
+  public name its folder no longer gives, fails the build of the package or of the web
+  app.
 - The package imports its own files by their public name, `@portflow/design-system/...`,
-  never with `../../`. A component made of many parts may be a folder, one file per
-  part (`molecules/form/`): its files import each other with `./`, and the others import
-  the file that assembles them (`molecules/form/use-app-form`).
+  never with `../../`. A component made of many parts is one file per part
+  (`molecules/form/`): its files import each other with `./`, and the others import the
+  file that assembles them (`molecules/form/use-app-form`). The public name of a
+  component is its level and its folder (`atoms/button`), never its path in the folder:
+  moving a file inside the package changes no import of `apps/web`.
 - Atoms import the tokens, `lib` and other atoms, molecules import atoms, templates
   import molecules and atoms; the package imports nothing of `apps/`. Checked by Oxlint
   (`packages/design-system/.oxlintrc.json`).
@@ -40,13 +54,19 @@ scripts/claude-design/   what the sync with Claude Design builds and publishes
   plain elements, is an atom (`pending-button` on `button`, `toasts` on `sonner`,
   `error-state`); a component that assembles several primitives is a molecule (`form/`).
 - A file the shadcn CLI writes holds the primitive only: what we build on it goes in a
-  file of its own next to it (`atoms/pending-button.tsx` next to `atoms/button.tsx`), so
+  file of its own, in its own folder (`atoms/pending-button/` beside `atoms/button/`), so
   that generating the primitive again never erases it.
-- No barrel: the `exports` of `package.json` map each file, by a pattern for the `.tsx`
-  files of a level. A `.ts` file (a hook, functions with no JSX) gets its own entry,
-  written before the pattern (`./atoms/toasts`). A folder exports only the file that
-  assembles it; its other files are hidden by a `null` entry
-  (`"./molecules/form/*": null`).
+- No barrel: the `exports` of `package.json` map each public name to its file, by a
+  pattern per level for the file named after its folder
+  (`"./atoms/*": "./src/atoms/*/*.tsx"`). Another file of a folder gets its own entry,
+  written before the pattern, only when another file or package imports it
+  (`"./atoms/toasts": "./src/atoms/sonner/toasts.ts"`), a `.ts` file that assembles a
+  folder too (`./molecules/form/use-app-form`). A folder of many parts hides the others
+  by a `null` entry (`"./molecules/form/*": null`). Vite, Vitest, Storybook and the
+  bundle of Claude Design resolve the names of the package by these `exports`
+  (`scripts/claude-design/package-exports.ts`), TypeScript by the name of the package:
+  `paths` of `tsconfig.json` maps only the folders kept out of the exports
+  (`storybook/`, `test/`).
 - A component file (`.tsx`) exports only components, a family of them at most, and their
   props types. A hook, a context, a constant or a function goes in a file of its own: the
   variants another file needs in `<name>-variants.ts` (`atoms/button-variants`); variants
@@ -203,7 +223,7 @@ fill, shadow, hover, the read-only fill, and the `danger` border of an invalid i
 `InputGroupInput` draws none of its own, except the focus: the element that has the focus
 draws its indicator, the ring of the token drawn inset in the input (the group turns its
 border to `ring`), and it keeps its transparent outline on focus, for forced colours. Change it with
-`atoms/input.tsx`. A disabled input dims the group once. Neither the group nor an addon
+`atoms/input/input.tsx`. A disabled input dims the group once. Neither the group nor an addon
 takes `role="group"` (shadcn/ui gives both one): a group with no name says nothing. An
 addon is drawn, not read: its input names its text in `aria-describedby`. The text of
 an addon is `text-control` in `text-muted`; a click on it focuses the input. In a form,
@@ -296,17 +316,22 @@ also expands it while the focus is in it, so that no toast leaves under the focu
 1. Only an atom a screen needs now.
 2. Generate it with the pinned CLI, from `packages/design-system/`:
    `pnpm dlx shadcn@4.23.0 add <name>` (`components.json` writes into `src/atoms/`).
-3. Check what the CLI changed: pin each dependency it added to an exact version, remove
+3. Move each file the CLI wrote, `src/atoms/<name>.tsx`, into its folder,
+   `src/atoms/<name>/<name>.tsx` (the alias `ui` of `components.json` names a level, not
+   a folder): until then the pattern of the `exports` does not find it. A primitive the
+   CLI writes again lands at `src/atoms/<name>.tsx` too, beside its folder: carry what
+   changed into the file of the folder, then delete it.
+4. Check what the CLI changed: pin each dependency it added to an exact version, remove
    any it added by mistake (it has added a package named `cn` and `next-themes`), and
    leave `src/styles/` as it was.
-4. Adapt it once: heights on the control tokens (`h-control`), semantic colours, the
+5. Adapt it once: heights on the control tokens (`h-control`), semantic colours, the
    semantic type, radius and shadow utilities (`text-label`, `rounded-control`,
    `shadow-control`) in place of the raw scale, no arbitrary value where a token
    exists, `type` and function declarations (Oxlint), no `"use client"`. What the file
    exports besides its components stops being exported when no other file needs it (its
    `cva` variants, most often), or moves to a file of its own (Structure). A hook it writes is named after the hook: the
    `use-mobile.ts` of the CLI is `lib/hooks/use-is-mobile.ts` here.
-5. Its tests, its stories, and its entry for Claude Design (below).
+6. Its tests and its stories in its folder, and its entry for Claude Design (below).
 
 ## Claude Design
 

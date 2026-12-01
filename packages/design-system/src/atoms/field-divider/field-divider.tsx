@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { Separator } from '@portflow/design-system/atoms/separator'
 import { cn } from '@portflow/design-system/lib/utils'
 
-// Kept apart from `atoms/field.tsx`, which the shadcn CLI writes.
+// Kept apart from `atoms/field/field.tsx`, which the shadcn CLI writes.
 
 type FieldDividerProps = ComponentProps<'div'>
 

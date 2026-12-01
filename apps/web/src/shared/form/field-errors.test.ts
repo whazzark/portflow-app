@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { ApiError, type ApiFieldError } from '@/shared/api/problem'
+import { ApiError, type ApiFieldError } from '@/shared/api/errors/api-error'
 
 import { toFormErrors } from './field-errors'
 

@@ -2,7 +2,7 @@ import * as React from 'react'
 
 import { cn } from '@portflow/design-system/lib/utils'
 
-// The look of an input (`atoms/input.tsx`), over several lines: change the two together.
+// The look of an input (`atoms/input/input.tsx`), over several lines: change the two together.
 function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
   return (
     <textarea
