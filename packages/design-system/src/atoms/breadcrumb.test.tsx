@@ -51,3 +51,12 @@ test('a breadcrumb takes the body text, its pages above in muted text', () => {
   expect(screen.getByRole('list')).toHaveClass('text-body', 'text-text-muted')
   expect(screen.getByText('Northern Gull')).toHaveClass('text-text')
 })
+
+// Unscoped, `outline-hidden` outlines every link in forced colours, focused or not.
+test('only the focused link of a breadcrumb is outlined in forced colours', () => {
+  render(<Trail />)
+
+  const link = screen.getByRole('link', { name: 'Discharges' })
+  expect(link).toHaveClass('outline-none', 'focus-visible:outline-hidden')
+  expect(link).not.toHaveClass('outline-hidden')
+})
