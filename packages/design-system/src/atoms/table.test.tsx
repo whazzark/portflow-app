@@ -1,5 +1,6 @@
-import { render, screen, within } from '@testing-library/react'
-import { expect, test } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, expect, test, vi } from 'vitest'
 
 import {
   Table,
@@ -139,4 +140,88 @@ test('the caption sits above the table, at its start', () => {
   const caption = screen.getByText('Holds')
   expect(caption).toHaveClass('text-left', 'mb-4')
   expect(caption).not.toHaveClass('mt-4')
+})
+
+/** The table is `width` pixels wide, in a container `room` pixels wide. */
+function layOut(width: number, room: number) {
+  vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(width)
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(room)
+}
+
+/** Scrolls the container of the table by `amount` pixels. */
+function scrollBy(container: HTMLElement, amount: number) {
+  Object.defineProperty(container, 'scrollLeft', { configurable: true, value: amount })
+  fireEvent.scroll(container)
+}
+
+afterEach(() => vi.restoreAllMocks())
+
+// A table that fits is not a stop of the keyboard: nothing to scroll.
+test('a table that fits is neither a region nor a stop of the keyboard', async () => {
+  layOut(400, 400)
+  const { container } = render(<HoldsTable />)
+
+  expect(screen.queryByRole('region')).not.toBeInTheDocument()
+  const scroller = container.querySelector('[data-slot=table-container]')
+  expect(scroller).not.toHaveAttribute('tabindex')
+  expect(scroller).not.toHaveAttribute('data-fade-start')
+  expect(scroller).not.toHaveAttribute('data-fade-end')
+  await userEvent.tab()
+  expect(document.body).toHaveFocus()
+})
+
+// Wider than its room, the table scrolls inside its container: the keyboard reaches the
+// container, named by the caption, to scroll it with the arrows (WCAG 2.1.1).
+test('a table wider than its room is a region named by its caption, reached by Tab', async () => {
+  layOut(800, 400)
+  render(<HoldsTable />)
+
+  const region = screen.getByRole('region', { name: 'Holds' })
+  expect(within(region).getByRole('table', { name: 'Holds' })).toBeVisible()
+  await userEvent.tab()
+  expect(region).toHaveFocus()
+})
+
+test('a table with no caption takes its region name from its own label', () => {
+  layOut(800, 400)
+  render(
+    <Table aria-label="Holds">
+      <TableBody>
+        <TableRow>
+          <TableCell>Hold 1</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  )
+
+  expect(screen.getByRole('region', { name: 'Holds' })).toBeVisible()
+})
+
+test('the region of a table that scrolls shows the focus ring of a control', () => {
+  layOut(800, 400)
+  render(<HoldsTable />)
+
+  const region = screen.getByRole('region', { name: 'Holds' })
+  expect(region).toHaveClass(
+    'outline-none',
+    'focus-visible:outline-hidden',
+    'focus-visible:ring-3',
+    'focus-visible:ring-ring',
+  )
+})
+
+// The edge where columns are hidden fades, so that the table reads as cut, not complete.
+test('a table that scrolls fades the edge where columns are hidden', () => {
+  layOut(800, 400)
+  render(<HoldsTable />)
+
+  const region = screen.getByRole('region', { name: 'Holds' })
+  expect(region).not.toHaveAttribute('data-fade-start')
+  expect(region).toHaveAttribute('data-fade-end')
+  scrollBy(region, 200)
+  expect(region).toHaveAttribute('data-fade-start')
+  expect(region).toHaveAttribute('data-fade-end')
+  scrollBy(region, 400)
+  expect(region).toHaveAttribute('data-fade-start')
+  expect(region).not.toHaveAttribute('data-fade-end')
 })
