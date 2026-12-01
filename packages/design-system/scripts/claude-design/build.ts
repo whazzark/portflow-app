@@ -313,34 +313,44 @@ function preview(component: (typeof COMPONENTS)[number]): string {
 `
 }
 
-/** The public name of a file of a level: `atoms/button/button-variants.d.ts` is `atoms/button-variants`. */
-function publicName(folder: string, file: string): string {
-  return `@portflow/design-system/${folder}/${basename(file, '.d.ts')}`
-}
-
-/** Whether the `exports` of package.json map the public name of the file to its source. */
-function isExported(folder: string, file: string): boolean {
+/**
+ * The public name of a file of a level, if the `exports` of package.json map one to
+ * it: `atoms/button/button-variants.d.ts` is `atoms/button-variants`, and
+ * `molecules/form/use-app-form.d.ts` is `molecules/form/use-app-form`.
+ */
+function publicName(folder: string, file: string): string | undefined {
   const source = join(PACKAGE, 'src', folder, file.replace(/\.d\.ts$/, ''))
-  const target = resolveExport(publicName(folder, file))
+  const candidates = [basename(file, '.d.ts'), file.replace(/\.d\.ts$/, '')].map(
+    (name) => `@portflow/design-system/${folder}/${name}`,
+  )
 
-  return target === `${source}.ts` || target === `${source}.tsx`
+  return candidates.find((name) => {
+    const target = resolveExport(name)
+
+    return target === `${source}.ts` || target === `${source}.tsx`
+  })
 }
 
 /**
  * The declarations of the package, one `declare module` per public name, as
  * documentation: each file of a component's folder that the `exports` of package.json
- * name (`atoms/button`, `atoms/button-variants`).
+ * name (`atoms/button`, `atoms/button-variants`, `molecules/form/use-app-form`).
  */
 function declarationsFile(): string {
   const types = join(OUT, 'types', 'src')
   const parts = ['atoms', 'molecules', 'templates'].flatMap((folder) =>
     readdirSync(join(types, folder), { recursive: true, encoding: 'utf8' })
       .filter((file) => file.endsWith('.d.ts') && !/\.(test|stories)\.d\.ts$/.test(file))
-      .filter((file) => isExported(folder, file))
-      .toSorted((a, b) => (basename(a) < basename(b) ? -1 : 1))
-      .map((file) => {
+      .flatMap((file) => {
+        const name = publicName(folder, file)
+
+        return name === undefined ? [] : [{ file, name }]
+      })
+      .toSorted((a, b) => (a.name < b.name ? -1 : 1))
+      .map(({ file, name }) => {
         const body = readFileSync(join(types, folder, file), 'utf8').trim()
-        return `declare module '${publicName(folder, file)}' {\n${body.replaceAll(/^/gm, '  ')}\n}`
+
+        return `declare module '${name}' {\n${body.replaceAll(/^/gm, '  ')}\n}`
       }),
   )
   return `// The components of window.${NAMESPACE}, by the file of @portflow/design-system that declares them.\n\n${parts.join('\n\n')}\n`
