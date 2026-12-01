@@ -225,7 +225,8 @@ test('expanded, the logo of the app layout is the full logo, which follows the t
   const classes = screen.getByTestId('logo').className
   expect(classes).toContain('bg-(image:--access-logo-image)')
   expect(classes).toContain('aspect-[544/160]')
-  expect(classes).toContain('w-full')
+  expect(classes).toContain('h-12')
+  expect(classes).toContain('max-w-full')
   expect(classes).toContain('group-data-[collapsible=icon]:bg-(image:--app-logo-image)')
 })
 
