@@ -60,3 +60,23 @@ test('the close button of a sheet draws the focus ring at the width of the token
   expect(close).toHaveClass('focus-visible:ring-focus', 'focus-visible:ring-ring')
   expect(close.className).not.toMatch(/ring-2/)
 })
+
+test('the close button of a sheet keeps an outline on focus only in forced colours', async () => {
+  render(<FiltersSheet />)
+
+  await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
+  const close = screen.getByRole('button', { name: 'Close' })
+  expect(close).toHaveClass('outline-none', 'focus-visible:outline-hidden')
+  expect(close).not.toHaveClass('outline-hidden')
+})
+
+// Reduced motion: the sheet still fades, but does not slide from its edge.
+test('a sheet fades in place when the user asks for reduced motion', async () => {
+  render(<FiltersSheet />)
+
+  await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
+  expect(screen.getByRole('dialog')).toHaveClass(
+    'motion-reduce:data-[state=open]:slide-in-from-left-0',
+    'motion-reduce:data-[state=closed]:slide-out-to-left-0',
+  )
+})
