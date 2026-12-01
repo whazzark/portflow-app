@@ -90,6 +90,7 @@ element that sets another theme (`@scope` in `theme.css`).
 | `--danger`, `--success`, `--warning` (+ `-text`) | `bg-danger`, `text-danger-foreground`... | States |
 | `--info`, `--info-text` | `bg-info`, `text-info-foreground`, `text-info` | Neutral information: an informative toast or status. A teal cyan, apart from the marine primary, never read as an action |
 | `--overlay` | `bg-overlay` | Behind a dialog |
+| `--skeleton` | `bg-skeleton` | The fill of a skeleton |
 | `--shadow-color` | (in every `shadow-*`) | The colour of the shadows: a 10% black in light, 50% in dark, so that a shadow shows on a dark page. `shadow-control` takes half of it |
 | `--control-height` | `h-control`, `size-control` | 36px |
 | `--control-padding-x` | `px-control-x` | Inner padding of a control |
