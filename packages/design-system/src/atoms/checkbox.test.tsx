@@ -81,6 +81,19 @@ test('a checkbox keeps a focus outline in forced colours', () => {
   expect(checkbox).not.toHaveClass('outline-hidden')
 })
 
+// One width for every focus ring, the token's: no raw `ring-2` or `ring-3`.
+test('a checkbox draws its focus ring at the width of the tokens', () => {
+  render(
+    <Label>
+      <Checkbox /> Night shift
+    </Label>,
+  )
+
+  const checkbox = screen.getByRole('checkbox', { name: 'Night shift' })
+  expect(checkbox).toHaveClass('focus-visible:ring-focus', 'focus-visible:ring-ring')
+  expect(checkbox.className).not.toMatch(/(^|[\s:])ring-\d/)
+})
+
 test('a checkbox draws its focus ring apart from the box', () => {
   render(
     <Label>

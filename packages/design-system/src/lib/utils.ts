@@ -3,6 +3,7 @@ import { extendTailwindMerge } from 'tailwind-merge'
 
 import {
   RADIUS_ROLES,
+  RING_WIDTH_ROLES,
   SHADOW_ROLES,
   SPACING_ROLES,
   TYPE_ROLES,
@@ -11,6 +12,8 @@ import {
 // The semantic sizes, radii and shadows of `theme.css`: without them, `text-label` would
 // be taken for a colour and dropped beside `text-text-muted`. The sizes of the controls
 // too: without them, `h-8` given by a consumer would not replace the `h-control` of an atom.
+// The width of the focus ring: without it, `ring-focus` would be taken for a colour and
+// dropped beside `ring-ring`.
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
@@ -18,6 +21,9 @@ const twMerge = extendTailwindMerge({
       radius: [...RADIUS_ROLES],
       shadow: [...SHADOW_ROLES],
       spacing: [...SPACING_ROLES],
+    },
+    classGroups: {
+      'ring-w': [{ ring: [...RING_WIDTH_ROLES] }],
     },
   },
 })

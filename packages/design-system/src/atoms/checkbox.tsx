@@ -13,7 +13,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
         // On focus, `outline-hidden`: a transparent outline, which forced colours paint where they
         // drop the ring.
         // The offset keeps the ring apart from a checked box, which has its colour.
-        'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background focus-visible:outline-hidden',
+        'focus-visible:border-ring focus-visible:ring-focus focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background focus-visible:outline-hidden',
         // Hovered, the box or the text of its label, an unchecked box darkens its border.
         'hover:enabled:data-[state=unchecked]:not-aria-invalid:border-text in-[label:hover]:enabled:data-[state=unchecked]:not-aria-invalid:border-text',
         'aria-invalid:border-destructive aria-invalid:ring-destructive',

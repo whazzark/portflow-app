@@ -75,7 +75,7 @@ const COLOUR_USAGE: Record<string, string> = {
     'Hairlines between rows and around cards: decoration, never the only boundary of a control.',
   'border-strong':
     'The border of a control (input, select, checkbox): 3:1 on its ground. In the dark theme, 30% of it fills a control (35% hovered), and its placeholder in text-muted keeps 4.5:1 on that fill.',
-  ring: 'The focus ring of every control: 3:1 on the page.',
+  ring: 'The focus ring of every control, at the width of focus-ring-width: 3:1 on the page.',
   primary: 'The main action of an area and links; text in primary reaches 4.5:1 on the page.',
   'primary-text': 'Text and icons on primary.',
   secondary: 'A secondary action, the current item of a navigation.',
@@ -135,6 +135,8 @@ function densityTokens() {
     'control-height': 'The height of buttons, inputs, selects, tabs and table header rows.',
     'control-padding-x': 'The inner horizontal padding of buttons and inputs.',
     'cell-padding-y': 'The vertical padding of a table cell.',
+    'focus-ring-width':
+      'The width of every focus ring (ring-focus): buttons, inputs, selects, checkboxes, tabs, the close button of a dialog, toasts.',
   }
 
   return {
