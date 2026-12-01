@@ -68,6 +68,8 @@ const COLOURED_ACTION = [
   'in-data-[type=warning]:bg-warning-foreground! in-data-[type=warning]:text-warning!',
   'in-data-[type=info]:bg-info-foreground! in-data-[type=info]:text-info!',
 ].join(' ')
+// The action of a neutral toast, which has no type, darkens on hover as a primary button.
+const NEUTRAL_ACTION_HOVER = 'hover:not-in-data-[type]:bg-primary/90!'
 const CLASS_NAMES = {
   toast: `text-body! shadow-overlay! ${FOCUS_RING}`,
   // Sonner sets line heights of its own (1.5 and 1.4): the roles carry 20px. The title
@@ -76,7 +78,7 @@ const CLASS_NAMES = {
   // A neutral toast, the undo toast among them, has no type: its description takes the
   // secondary text. A coloured toast keeps the `-text` colour of its state.
   description: 'text-body! not-in-data-[type]:text-text-muted!',
-  actionButton: `h-control! rounded-control! bg-primary! px-control-x! text-label! text-primary-foreground! ${COLOURED_ACTION} ${INNER_FOCUS_RING}`,
+  actionButton: `h-control! rounded-control! bg-primary! px-control-x! text-label! text-primary-foreground! ${NEUTRAL_ACTION_HOVER} ${COLOURED_ACTION} ${INNER_FOCUS_RING}`,
   // Sonner turns the close button light grey on hover, whatever the colour of its text:
   // it keeps the colours of its toast instead.
   // Sonner draws it 20px wide: 24px is the smallest target of WCAG 2.2 (2.5.8). It keeps
