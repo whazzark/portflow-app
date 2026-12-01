@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { act } from 'react'
 import { toast } from 'sonner'
 import { expect, test } from 'vitest'
@@ -262,4 +263,44 @@ test('the action of a neutral toast darkens on hover, as a primary button', asyn
   expect(await screen.findByRole('button', { name: 'Undo' })).toHaveClass(
     'hover:not-in-data-[type]:bg-primary/90!',
   )
+})
+
+test('Tab out of the list of toasts moves on, not back to where the focus came from', async () => {
+  const user = userEvent.setup()
+  render(
+    <>
+      <button type="button">Before</button>
+      <Toaster />
+      <button type="button">After</button>
+    </>,
+  )
+
+  act(() => {
+    showUndoToast({ message: 'Weighing deleted', undoLabel: 'Undo', onUndo: () => {} })
+  })
+  const undo = await screen.findByRole('button', { name: 'Undo' })
+  screen.getByRole('button', { name: 'Before' }).focus()
+
+  await user.tab()
+  expect(undo.closest('[data-sonner-toast]')).toHaveFocus()
+  await user.tab()
+  expect(undo).toHaveFocus()
+  await user.tab()
+
+  // Sonner gives the focus back to the element before the list: Tab would loop on it.
+  expect(screen.getByRole('button', { name: 'After' })).toHaveFocus()
+})
+
+test('Alt+T still moves the focus to the list of toasts', async () => {
+  const user = userEvent.setup()
+  render(<Toaster />)
+
+  act(() => {
+    showUndoToast({ message: 'Weighing restored', undoLabel: 'Undo', onUndo: () => {} })
+  })
+  const item = (await screen.findByText('Weighing restored')).closest('[data-sonner-toast]')
+
+  await user.keyboard('{Alt>}t{/Alt}')
+
+  expect(item?.closest('[data-sonner-toaster]')).toHaveFocus()
 })
