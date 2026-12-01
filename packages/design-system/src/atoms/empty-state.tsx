@@ -3,6 +3,8 @@ import { Slot } from 'radix-ui'
 import {
   type ComponentProps,
   createContext,
+  isValidElement,
+  type ReactNode,
   use,
   useId,
   useLayoutEffect,
@@ -62,9 +64,18 @@ type EmptyStateTitleProps = ComponentProps<'h2'> & {
   asChild?: boolean
 }
 
+/** The `id` of the heading a title is given with `asChild`, if it has one. */
+function idOfChild(children: ReactNode) {
+  if (!isValidElement<{ id?: string }>(children)) {
+    return undefined
+  }
+
+  return children.props.id
+}
+
 /**
  * What is missing, an `h2`, or the heading it is given with `asChild`. It names the empty
- * state, by its own `id` when it has one.
+ * state, by its own `id` or that of its `asChild` heading when it has one.
  */
 export function EmptyStateTitle({
   className,
@@ -74,7 +85,8 @@ export function EmptyStateTitle({
   ...props
 }: EmptyStateTitleProps) {
   const titleIds = use(EmptyStateTitleContext)
-  const titleId = id ?? titleIds?.fallbackId
+  const childId = asChild ? idOfChild(children) : undefined
+  const titleId = id ?? childId ?? titleIds?.fallbackId
   const setTitleId = titleIds?.setTitleId
 
   // Before the first paint, so that the region is never shown without its name.
