@@ -82,6 +82,14 @@ test('each input is named by its label; a number input asks for a decimal keyboa
   expect(tonnage).toHaveAttribute('inputmode', 'decimal')
 })
 
+test('a number input sets its figures in columns, still aligned left', () => {
+  const { name, tonnage } = renderForm()
+
+  expect(tonnage).toHaveClass('tabular-nums')
+  expect(tonnage).not.toHaveClass('text-right')
+  expect(name).not.toHaveClass('tabular-nums')
+})
+
 test('an error of the schema shows under its field once the field loses the focus', async () => {
   const user = userEvent.setup()
   const { name, tonnage } = renderForm()
