@@ -562,6 +562,7 @@ that fills it.
 - \`variant\`: \`default\`, a dashed box, for an empty state on the page;
   \`plain\`, no border and no box, inside a surface that is already the box (a card, a
   table).
+- Centred: the title, the description and the actions.
 - A filtered list that finds nothing offers to change the filters, not to create.
 `,
     `h(P.EmptyState, null,
