@@ -683,3 +683,230 @@ test('a checkbox in a card is named by its title and description, its error unde
   expect(sealed).toBeChecked()
   expect(sealed).not.toHaveAccessibleDescription()
 })
+
+// A date and a time: the calendar in a popover, and an input of a time. Their values are
+// the date and the time as the user chose them, with no time zone (the questions of the
+// format are the screen's): `YYYY-MM-DD` and `HH:mm`, the empty string while none is.
+const momentSchema = z.object({
+  startDate: z.string().min(1, 'Choose a date'),
+  startTime: z.string().min(1, 'Enter a time'),
+})
+
+type MomentValues = z.input<typeof momentSchema>
+
+type MomentFormProps = Readonly<{
+  onSubmit?: SubmitHandler
+  disabled?: boolean
+  values?: MomentValues
+}>
+
+function MomentForm({
+  onSubmit = () => {},
+  disabled = false,
+  values = { startDate: '', startTime: '' },
+}: MomentFormProps) {
+  const form = useAppForm({
+    defaultValues: values,
+    validators: { onDynamic: momentSchema },
+    onSubmit: (submitted) => onSubmit(submitted as unknown as SubmittedForm),
+  })
+
+  return (
+    <form.AppForm>
+      <form.Form aria-label="Moment">
+        <form.FieldSet>
+          <form.Legend>Start</form.Legend>
+          <form.AppField name="startDate">
+            {(field) => (
+              <field.Field disabled={disabled}>
+                <field.Label>Date</field.Label>
+                <field.DatePicker>
+                  <field.DatePickerTrigger placeholder="Choose a date" />
+                  <field.DatePickerCalendar />
+                </field.DatePicker>
+                <field.Error />
+              </field.Field>
+            )}
+          </form.AppField>
+          <form.AppField name="startTime">
+            {(field) => (
+              <field.Field disabled={disabled}>
+                <field.Label>Time</field.Label>
+                <field.TimeInput />
+                <field.Error />
+              </field.Field>
+            )}
+          </form.AppField>
+        </form.FieldSet>
+        <form.SubmitButton>Save</form.SubmitButton>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+function moment() {
+  return {
+    date: screen.getByRole('button', { name: /^Date/ }),
+    time: screen.getByLabelText('Time'),
+    save: screen.getByRole('button', { name: 'Save' }),
+  }
+}
+
+test('the date is a button named by its label and its value, which says it opens a dialog', () => {
+  render(<MomentForm values={{ startDate: '2026-12-09', startTime: '' }} />)
+  const { date } = moment()
+
+  expect(date).toHaveAccessibleName('Date Dec 9, 2026')
+  expect(date).toHaveAttribute('aria-haspopup', 'dialog')
+  expect(date).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('with no date, the button shows its placeholder in the muted colour', () => {
+  render(<MomentForm />)
+  const { date } = moment()
+
+  expect(date).toHaveAccessibleName('Date Choose a date')
+  expect(date).toHaveAttribute('data-placeholder', '')
+  expect(date).toHaveClass('data-[placeholder]:text-muted-foreground')
+})
+
+test('the date opens a calendar on its day, chosen with the keyboard, then gives the focus back', async () => {
+  const user = userEvent.setup()
+  render(<MomentForm values={{ startDate: '2026-12-09', startTime: '' }} />)
+  const { date } = moment()
+
+  date.focus()
+  await user.keyboard('{Enter}')
+  const dialog = await screen.findByRole('dialog', { name: 'Date' })
+  expect(within(dialog).getByRole('grid', { name: 'December 2026' })).toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: /December 9th, 2026/ })).toHaveFocus()
+
+  await user.keyboard('{ArrowRight}{Enter}')
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(date).toHaveFocus()
+  expect(date).toHaveAccessibleName('Date Dec 10, 2026')
+})
+
+test('Escape closes the calendar without changing the date', async () => {
+  const user = userEvent.setup()
+  render(<MomentForm values={{ startDate: '2026-12-09', startTime: '' }} />)
+  const { date } = moment()
+
+  await user.click(date)
+  await screen.findByRole('dialog', { name: 'Date' })
+  await user.keyboard('{ArrowRight}{Escape}')
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(date).toHaveFocus()
+  expect(date).toHaveAccessibleName('Date Dec 9, 2026')
+})
+
+test('the time is an input of a time, its figures in columns', () => {
+  render(<MomentForm />)
+  const { time } = moment()
+
+  expect(time).toHaveAttribute('type', 'time')
+  expect(time).toHaveClass('tabular-nums')
+})
+
+test('submitting shows the error of the date and of the time, described and invalid', async () => {
+  const user = userEvent.setup()
+  const onSubmit = vi.fn<SubmitHandler>()
+  render(<MomentForm onSubmit={onSubmit} />)
+  const { date, time, save } = moment()
+
+  await user.click(save)
+
+  await vi.waitFor(() => expect(date).toHaveAccessibleDescription('Choose a date'))
+  expect(date).toHaveAttribute('aria-invalid', 'true')
+  expect(time).toHaveAccessibleDescription('Enter a time')
+  expect(time).toBeInvalid()
+  expect(onSubmit).not.toHaveBeenCalled()
+})
+
+test('the date shows its error once it loses the focus, not while its calendar is open', async () => {
+  const user = userEvent.setup()
+  render(<MomentForm />)
+  const { date, time } = moment()
+
+  await user.tab()
+  expect(date).toHaveFocus()
+  await user.keyboard('{Enter}')
+  await screen.findByRole('dialog', { name: 'Date' })
+  expect(date).not.toHaveAccessibleDescription()
+  await user.keyboard('{Escape}')
+  expect(date).toHaveFocus()
+  await user.tab()
+
+  expect(time).toHaveFocus()
+  expect(date).toHaveAccessibleDescription('Choose a date')
+})
+
+test('the date and the time are sent as chosen, with no time zone', async () => {
+  const user = userEvent.setup()
+  const onSubmit = vi.fn<SubmitHandler>()
+  render(<MomentForm onSubmit={onSubmit} values={{ startDate: '2026-12-09', startTime: '' }} />)
+  const { date, time, save } = moment()
+
+  await user.click(date)
+  await screen.findByRole('dialog', { name: 'Date' })
+  await user.keyboard('{ArrowLeft}{Enter}')
+  await user.type(time, '07:45')
+  await user.click(save)
+
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
+  expect(onSubmit.mock.calls[0]?.[0].value).toEqual({
+    startDate: '2026-12-08',
+    startTime: '07:45',
+  })
+})
+
+test('an error of the server on the date goes away when the date changes', async () => {
+  const user = userEvent.setup()
+  render(
+    <MomentForm
+      values={{ startDate: '2026-12-09', startTime: '07:45' }}
+      onSubmit={({ formApi }) => {
+        formApi.setErrorMap({ onServer: { fields: { startDate: 'The shift has ended.' } } })
+      }}
+    />,
+  )
+  const { date, save } = moment()
+
+  await user.click(save)
+  expect(date).toHaveAccessibleDescription('The shift has ended.')
+
+  await user.click(date)
+  await screen.findByRole('dialog', { name: 'Date' })
+  await user.keyboard('{ArrowRight}{Enter}')
+  expect(date).not.toHaveAccessibleDescription()
+})
+
+test('a disabled field disables its date and its time, and dims their labels', () => {
+  render(<MomentForm disabled />)
+  const { date, time } = moment()
+
+  expect(date).toBeDisabled()
+  expect(time).toBeDisabled()
+  expect(screen.getByText('Date')).toHaveAttribute('data-disabled', '')
+})
+
+// The trigger of the date looks like the other controls of a form: the fill of an input,
+// its border darker when hovered, never the hover fill of an outlined button, the type of
+// a value, and the border of an error.
+test('the date looks like the other controls of a form', () => {
+  render(<MomentForm />)
+  const { date } = moment()
+
+  expect(date).toHaveClass(
+    'h-control',
+    'w-full',
+    'bg-surface',
+    'text-control',
+    'hover:not-aria-invalid:border-text',
+    'aria-invalid:border-destructive',
+    'data-[state=open]:not-aria-invalid:border-ring',
+  )
+  expect(date).not.toHaveClass('text-label', 'hover:bg-accent')
+})
