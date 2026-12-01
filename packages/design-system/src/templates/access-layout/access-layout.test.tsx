@@ -71,3 +71,22 @@ test('the column breaks a long unbroken word instead of overflowing on a phone',
 
   expect(screen.getByTestId('column')).toHaveClass('wrap-anywhere')
 })
+
+test('the picture behind the column is decorative: it adds no image, name or element', () => {
+  render(
+    <AccessLayout>
+      <AccessLayoutProduct>Portflow</AccessLayoutProduct>
+      <AccessLayoutColumn>
+        <AccessLayoutTitle>Welcome back</AccessLayoutTitle>
+      </AccessLayoutColumn>
+    </AccessLayout>,
+  )
+
+  const main = screen.getByRole('main')
+
+  expect(screen.queryByRole('img')).toBeNull()
+  expect(main.querySelector('img, picture, svg, canvas, video')).toBeNull()
+  expect(main.children).toHaveLength(2)
+  expect(main).not.toHaveAccessibleName()
+  expect(main.className).toContain('bg-access')
+})
