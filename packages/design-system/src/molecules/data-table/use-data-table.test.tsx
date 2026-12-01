@@ -76,7 +76,7 @@ type ItemTableProps = Readonly<{
 /** A table of items: sortable by name and quantity, each row selectable and with a detail. */
 function ItemTable({ data = ITEMS, sorting, onSortingChange, manualSorting }: ItemTableProps) {
   const table = useDataTable({
-    data: data as Array<Item>,
+    data,
     columns: COLUMNS,
     getRowId: (item) => item.id,
     manualSorting,
@@ -108,7 +108,7 @@ function ItemTable({ data = ITEMS, sorting, onSortingChange, manualSorting }: It
 }
 
 /** The names of the rows, in the order they show. */
-function rowNames(): Array<string> {
+function rowNames(): string[] {
   return screen.getAllByRole('rowheader').map((cell) => cell.textContent ?? '')
 }
 
@@ -180,9 +180,7 @@ test('a sort controlled by the screen shows its order and asks the screen to cha
   // The screen has not changed its state yet (the URL): the order stays.
   expect(quantityHeader()).toHaveAttribute('aria-sort', 'descending')
 
-  rerender(
-    <ItemTable sorting={[{ id: 'name', desc: false }]} onSortingChange={onSortingChange} />,
-  )
+  rerender(<ItemTable sorting={[{ id: 'name', desc: false }]} onSortingChange={onSortingChange} />)
   expect(nameHeader()).toHaveAttribute('aria-sort', 'ascending')
   expect(quantityHeader()).not.toHaveAttribute('aria-sort')
   expect(rowNames()).toEqual(['Alpha', 'Beta', 'Gamma'])
@@ -190,13 +188,14 @@ test('a sort controlled by the screen shows its order and asks the screen to cha
 
 // In manual mode the API sorts: the table says the order it asked for and shows the rows
 // in the order it was given.
+function ServerSorted() {
+  const [sorting, setSorting] = useState<SortingState>([])
+
+  return <ItemTable sorting={sorting} onSortingChange={setSorting} manualSorting />
+}
+
 test('in manual mode the rows keep the order of the data while the headers say the sort', async () => {
   const user = userEvent.setup()
-  function ServerSorted() {
-    const [sorting, setSorting] = useState<SortingState>([])
-
-    return <ItemTable sorting={sorting} onSortingChange={setSorting} manualSorting />
-  }
   render(<ServerSorted />)
 
   await user.click(screen.getByRole('button', { name: 'Quantity' }))
