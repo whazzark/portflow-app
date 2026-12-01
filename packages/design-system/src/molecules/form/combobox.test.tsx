@@ -33,6 +33,7 @@ type ComboboxFormProps = Readonly<{
   onSubmit?: SubmitHandler
   values?: Values
   disabled?: boolean
+  defaultOpen?: boolean
 }>
 
 function labelOf(id: string): string | undefined {
@@ -43,6 +44,7 @@ function ComboboxForm({
   onSubmit = () => {},
   values = EMPTY,
   disabled = false,
+  defaultOpen = false,
 }: ComboboxFormProps) {
   const form = useAppForm({
     defaultValues: values,
@@ -57,7 +59,7 @@ function ComboboxForm({
           {(field) => (
             <field.Field disabled={disabled}>
               <field.Label>Door</field.Label>
-              <field.Combobox>
+              <field.Combobox defaultOpen={defaultOpen}>
                 <field.ComboboxTrigger>
                   <field.ComboboxValue placeholder="Choose a door">
                     {labelOf(field.state.value)}
@@ -343,4 +345,12 @@ test('the trigger looks like a select: the height, the type and the border of a 
   const { door } = fields()
 
   expect(door).toHaveClass('h-control', 'text-control', 'w-full', 'aria-invalid:border-destructive')
+})
+
+// A story draws the list open, held in the panel of its theme.
+test('a combobox can open on its first render', () => {
+  render(<ComboboxForm defaultOpen />)
+
+  expect(fields().door).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByRole('listbox', { name: 'Door' })).toBeVisible()
 })
