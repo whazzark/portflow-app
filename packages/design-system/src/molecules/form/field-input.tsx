@@ -4,9 +4,10 @@ import { Input } from '@portflow/design-system/atoms/input'
 import { InputGroupInput } from '@portflow/design-system/atoms/input-group'
 import { cn } from '@portflow/design-system/lib/utils'
 
+import { clearServerError } from './clear-server-error'
 import { useFieldContext } from './contexts'
-import { clearServerError, useControlState } from './control'
 import { useInInputGroup } from './in-input-group-context'
+import { useControlState } from './use-control-state'
 
 type FieldInputProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'onBlur'>
 

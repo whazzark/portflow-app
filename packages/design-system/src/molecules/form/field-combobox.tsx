@@ -19,9 +19,10 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@portflow/design-system/atoms/popover'
 import { cn } from '@portflow/design-system/lib/utils'
 
+import { clearServerError } from './clear-server-error'
 import { useFieldContext } from './contexts'
-import { clearServerError, useControlState } from './control'
 import { useFieldIds } from './field-ids-context'
+import { useControlState } from './use-control-state'
 
 /**
  * What the parts of one combobox share: whether its list is open, whether it takes several

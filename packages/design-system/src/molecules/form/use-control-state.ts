@@ -1,22 +1,8 @@
-import type { AnyFieldApi } from '@tanstack/react-form'
-
 import { useFieldDescription } from './field-description-context'
 import { useFieldDisabled } from './field-disabled-context'
 import { useFieldIds } from './field-ids-context'
 import { useFieldUnit } from './field-unit-context'
-import { useShownError } from './shown-error'
-
-/**
- * An error the server set on a field is about the value it was sent: it goes away as soon
- * as the value changes.
- */
-export function clearServerError(field: AnyFieldApi) {
-  if (field.state.meta.errorMap.onServer === undefined) {
-    return
-  }
-
-  field.setMeta((meta) => ({ ...meta, errorMap: { ...meta.errorMap, onServer: undefined } }))
-}
+import { useShownError } from './use-shown-error'
 
 /** What a control of the field says to assistive technologies, and whether it is disabled. */
 type ControlState = {
