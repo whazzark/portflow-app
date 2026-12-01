@@ -47,6 +47,19 @@ scripts/claude-design/   what the sync with Claude Design builds and publishes
   written before the pattern (`./atoms/toasts`). A folder exports only the file that
   assembles it; its other files are hidden by a `null` entry
   (`"./molecules/form/*": null`).
+- A component file (`.tsx`) exports only components, a family of them at most, and their
+  props types. A hook, a context, a constant or a function goes in a file of its own: the
+  variants of an atom in `<name>-variants.ts` (`atoms/button-variants`), the `cva` its
+  component reads. Checked by Oxlint (`react/only-export-components`), which also keeps the
+  Fast Refresh of Storybook working. `atoms/button` still re-exports `buttonVariants`,
+  deprecated, until `apps/web` imports it from `atoms/button-variants`.
+- One hook per file, named after it: `molecules/form/use-control-state.ts` exports
+  `useControlState`. The functions it alone uses stay in its file. The one exception is a
+  context and the one hook that reads it, which go together in `<name>-context.ts`
+  (`atoms/sidebar-context`, `molecules/form/field-ids-context`); the contexts TanStack
+  creates together stay in the `contexts.ts` of their folder. Checked in review.
+- No import cycle, type-only imports included. Checked by Oxlint (`import/no-cycle` with
+  `ignoreTypes: false`).
 - Each component is a family of small parts composed like shadcn/ui
   (`.claude/rules/frontend.md`, Components). Visual variants (`variant`, `size`) belong
   to atoms only.
@@ -290,7 +303,9 @@ also expands it while the focus is in it, so that no toast leaves under the focu
 4. Adapt it once: heights on the control tokens (`h-control`), semantic colours, the
    semantic type, radius and shadow utilities (`text-label`, `rounded-control`,
    `shadow-control`) in place of the raw scale, no arbitrary value where a token
-   exists, `type` and function declarations (Oxlint), no `"use client"`.
+   exists, `type` and function declarations (Oxlint), no `"use client"`. What the file
+   exports besides its components (its `cva` variants, a context and its hook) moves to a
+   file of its own (Structure).
 5. Its tests, its stories, and its entry for Claude Design (below).
 
 ## Claude Design
