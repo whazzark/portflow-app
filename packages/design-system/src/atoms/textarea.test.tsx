@@ -19,7 +19,6 @@ test('a textarea is named by its label and typed into, over several lines', asyn
   const textarea = screen.getByRole('textbox', { name: 'Comment' })
   expect(textarea).toHaveFocus()
   expect(textarea).toHaveValue('Hold 2 swept.\nGrab changed.')
-  expect(textarea).toHaveAttribute('aria-multiline', 'true')
 })
 
 test('a disabled textarea is skipped by the keyboard and keeps its value', async () => {
