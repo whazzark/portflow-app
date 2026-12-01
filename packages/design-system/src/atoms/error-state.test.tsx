@@ -128,3 +128,30 @@ test('the title of an error state renders the heading a caller gives it', () => 
     'shift-error-title',
   )
 })
+
+// Inside a card or a table, the surface is already the box: a second border would nest.
+test('a plain error state draws no box, for inside a surface', () => {
+  render(
+    <ErrorState variant="plain">
+      <ErrorStateMessage>The weighings cannot be read.</ErrorStateMessage>
+    </ErrorState>,
+  )
+
+  const alert = screen.getByRole('alert')
+
+  expect(alert).toHaveAttribute('data-variant', 'plain')
+  expect(alert).not.toHaveClass('border', 'border-danger', 'bg-surface', 'rounded-card')
+})
+
+test('an error state is a box bordered in danger on the page by default', () => {
+  render(
+    <ErrorState>
+      <ErrorStateMessage>The weighings cannot be read.</ErrorStateMessage>
+    </ErrorState>,
+  )
+
+  const alert = screen.getByRole('alert')
+
+  expect(alert).toHaveAttribute('data-variant', 'default')
+  expect(alert).toHaveClass('rounded-card', 'border', 'border-danger', 'bg-surface')
+})
