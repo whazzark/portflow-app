@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { act } from 'react'
 import { toast } from 'sonner'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { Toaster } from '@portflow/design-system/atoms/sonner'
 import {
@@ -349,4 +349,56 @@ test('Alt+T still moves the focus to the list of toasts', async () => {
   await user.keyboard('{Alt>}t{/Alt}')
 
   expect(item?.closest('[data-sonner-toaster]')).toHaveFocus()
+})
+
+// Sonner stops the time of its toasts on hover, not while the focus is in its list: the
+// time of an undo toast ran out under the focus of its action.
+test('a toast stays while the focus is in the list, then leaves after the rest of its time', async () => {
+  vi.useFakeTimers()
+  try {
+    render(
+      <>
+        <Toaster id="focus-pause" />
+        <button type="button">After</button>
+      </>,
+    )
+
+    act(() => {
+      toast('Weighing deleted', {
+        action: { label: 'Undo', onClick: () => {} },
+        toasterId: 'focus-pause',
+      })
+    })
+    // Sonner hands a toast to its list on the next tick.
+    act(() => {
+      vi.advanceTimersByTime(0)
+    })
+    // A second of the 4 of sonner's default time runs out before the focus comes.
+    act(() => {
+      vi.advanceTimersByTime(1_000)
+    })
+
+    act(() => {
+      screen.getByRole('button', { name: 'Undo' }).focus()
+    })
+    act(() => {
+      vi.advanceTimersByTime(20_000)
+    })
+    expect(screen.getByText('Weighing deleted')).toBeInTheDocument()
+
+    act(() => {
+      screen.getByRole('button', { name: 'After' }).focus()
+    })
+    // The 3 seconds left, not 4 again, then the short animation of its leaving.
+    act(() => {
+      vi.advanceTimersByTime(2_900)
+    })
+    expect(screen.getByText('Weighing deleted')).toBeInTheDocument()
+    act(() => {
+      vi.advanceTimersByTime(1_000)
+    })
+    expect(screen.queryByText('Weighing deleted')).not.toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
 })
