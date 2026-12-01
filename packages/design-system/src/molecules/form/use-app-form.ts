@@ -1,7 +1,16 @@
 import { createFormHook } from '@tanstack/react-form'
 
+import {
+  FieldContent,
+  FieldGroup,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+} from '@portflow/design-system/atoms/field'
+
 import { fieldContext, formContext } from './contexts'
 import { Field } from './field'
+import { FieldDescription } from './field-description'
 import { FieldError } from './field-error'
 import { NumberInput, TextInput } from './field-input'
 import { FieldLabel } from './field-label'
@@ -18,16 +27,27 @@ const { useAppForm: useBaseAppForm } = createFormHook({
   fieldComponents: {
     Field,
     Label: FieldLabel,
+    Content: FieldContent,
+    Description: FieldDescription,
     TextInput,
     NumberInput,
     Error: FieldError,
   },
-  formComponents: { Form, SubmitButton },
+  formComponents: {
+    Form,
+    FieldSet,
+    Legend: FieldLegend,
+    Group: FieldGroup,
+    Separator: FieldSeparator,
+    SubmitButton,
+  },
 })
 
 /**
  * The form of a screen: `form.AppForm`, `form.Form`, `form.AppField` with the field
- * family (`Field`, `Label`, `TextInput`, `NumberInput`, `Error`), `form.SubmitButton`.
+ * family (`Field`, `Label`, `Content`, `Description`, `TextInput`, `NumberInput`,
+ * `Error`), the layout of the form (`form.FieldSet`, `form.Legend`, `form.Group`,
+ * `form.Separator`), `form.SubmitButton`.
  * Its schema goes in `validators.onDynamic`; when it runs is decided here, never by a
  * screen.
  */

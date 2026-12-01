@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 import { Input } from '@portflow/design-system/atoms/input'
 
 import { useFieldContext } from './contexts'
-import { useFieldDisabled, useFieldIds } from './field'
+import { useFieldDescription, useFieldDisabled, useFieldIds } from './field'
 import { useShownError } from './shown-error'
 
 type FieldInputProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'onBlur'>
@@ -27,6 +27,12 @@ function FieldInput({ className, disabled, ...props }: FieldInputProps) {
   const ids = useFieldIds()
   const fieldDisabled = useFieldDisabled()
   const error = useShownError()
+  const description = useFieldDescription()
+  // The description first, then the error: what the field asks for, then what is wrong.
+  const describedBy = [
+    description.shown ? ids.description : undefined,
+    error === undefined ? undefined : ids.error,
+  ].filter((id) => id !== undefined)
 
   return (
     <Input
@@ -39,7 +45,7 @@ function FieldInput({ className, disabled, ...props }: FieldInputProps) {
         field.handleChange(event.target.value)
       }}
       aria-invalid={error !== undefined || undefined}
-      aria-describedby={error === undefined ? undefined : ids.error}
+      aria-describedby={describedBy.length === 0 ? undefined : describedBy.join(' ')}
       className={className}
       disabled={fieldDisabled || disabled}
       {...props}

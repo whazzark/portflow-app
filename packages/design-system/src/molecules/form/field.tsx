@@ -1,9 +1,9 @@
-import { type ComponentProps, createContext, use, useId } from 'react'
+import { type ComponentProps, createContext, use, useId, useState } from 'react'
 
 import { Field as FieldAtom } from '@portflow/design-system/atoms/field'
 
-/** The ids that tie the label, the input and the error of one field together. */
-type FieldIds = { input: string; error: string }
+/** The ids that tie the label, the input, the description and the error of one field together. */
+type FieldIds = { input: string; description: string; error: string }
 
 const FieldIdsContext = createContext<FieldIds | null>(null)
 
@@ -24,22 +24,41 @@ export function useFieldDisabled(): boolean {
   return use(FieldDisabledContext)
 }
 
+/** Whether the field shows a description, which its input then names as described by. */
+type FieldDescription = { shown: boolean; setShown: (shown: boolean) => void }
+
+const FieldDescriptionContext = createContext<FieldDescription>({
+  shown: false,
+  setShown: () => {},
+})
+
+/** Whether the field around the part that calls it shows a description, and its setter. */
+export function useFieldDescription(): FieldDescription {
+  return use(FieldDescriptionContext)
+}
+
 type FieldProps = ComponentProps<typeof FieldAtom> & {
   /** Disables the input of the field and dims its label. */
   disabled?: boolean
 }
 
 /**
- * One field of a form, on the field atom: its label, its input and its error, one under
- * the other. A disabled one says so to the atom (`data-disabled`).
+ * One field of a form, on the field atom: its label, its input, its description and its
+ * error, one under the other, or beside (`orientation`). A disabled one says so to the
+ * atom (`data-disabled`).
  */
 export function Field({ disabled = false, ...props }: FieldProps) {
   const id = useId()
+  const [descriptionShown, setDescriptionShown] = useState(false)
 
   return (
-    <FieldIdsContext value={{ input: `${id}-input`, error: `${id}-error` }}>
+    <FieldIdsContext
+      value={{ input: `${id}-input`, description: `${id}-description`, error: `${id}-error` }}
+    >
       <FieldDisabledContext value={disabled}>
-        <FieldAtom data-disabled={disabled ? 'true' : undefined} {...props} />
+        <FieldDescriptionContext value={{ shown: descriptionShown, setShown: setDescriptionShown }}>
+          <FieldAtom data-disabled={disabled ? 'true' : undefined} {...props} />
+        </FieldDescriptionContext>
       </FieldDisabledContext>
     </FieldIdsContext>
   )
