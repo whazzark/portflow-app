@@ -148,7 +148,7 @@ function Sample({ label, defaultOpen }: SampleProps) {
 }
 
 /**
- * The navigation expanded and collapsed to its icons, in each theme: the logo and the name
+ * The navigation expanded and collapsed to its icons, in each theme: the Portflow mark and the name
  * of the product at its top, the user signed in at its foot (a button that opens their
  * menu, Log out, in the theme of the toolbar), the breadcrumb beside the trigger (a page
  * under the current link), the links in titled sections (a line between them when
