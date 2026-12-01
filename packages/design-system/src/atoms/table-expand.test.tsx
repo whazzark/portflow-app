@@ -43,21 +43,25 @@ function HoldWithWeighings() {
   )
 }
 
+/** The row of the detail of Hold 1. */
+function detailRow() {
+  return screen.getByText('12 trucks weighed').closest('tr')
+}
+
 test('the expand button opens and closes the detail of a row with the keyboard', async () => {
   render(<HoldWithWeighings />)
 
   const button = screen.getByRole('button', { name: 'Weighings of Hold 1' })
-  const detail = () => screen.getByText('12 trucks weighed').closest('tr')
   expect(button).toHaveAttribute('aria-expanded', 'false')
-  expect(detail()).toHaveAttribute('data-state', 'closed')
+  expect(detailRow()).toHaveAttribute('data-state', 'closed')
   await userEvent.tab()
   expect(button).toHaveFocus()
   await userEvent.keyboard('{Enter}')
   expect(button).toHaveAttribute('aria-expanded', 'true')
-  expect(detail()).toHaveAttribute('data-state', 'open')
+  expect(detailRow()).toHaveAttribute('data-state', 'open')
   await userEvent.keyboard(' ')
   expect(button).toHaveAttribute('aria-expanded', 'false')
-  expect(detail()).toHaveAttribute('data-state', 'closed')
+  expect(detailRow()).toHaveAttribute('data-state', 'closed')
 })
 
 // Closed, the detail stays in the table to shrink, but out of the tab order and hidden

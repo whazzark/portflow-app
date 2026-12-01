@@ -48,7 +48,7 @@ test('a column that is not sorted has no aria-sort', () => {
 })
 
 test('the button of a sortable header is named by its label and sorts with the keyboard', async () => {
-  const onSort = vi.fn()
+  const onSort = vi.fn<() => void>()
   render(<TonnageHeader sort="none" onSort={onSort} />)
 
   const button = screen.getByRole('button', { name: 'Tonnage' })
@@ -61,18 +61,22 @@ test('the button of a sortable header is named by its label and sorts with the k
 })
 
 // The icon shows the order; it is hidden from assistive technologies, which read aria-sort.
+/** The icon of the Tonnage sort button. */
+function sortIcon() {
+  return screen.getByRole('button', { name: 'Tonnage' }).querySelector('svg')
+}
+
 test('the icon of a sortable header shows its order', () => {
-  const icon = () => screen.getByRole('button', { name: 'Tonnage' }).querySelector('svg')
   const { rerender } = render(<TonnageHeader sort="none" />)
-  expect(icon()).toHaveClass('lucide-arrow-up-down', 'text-text-muted')
-  expect(icon()).toHaveAttribute('aria-hidden', 'true')
+  expect(sortIcon()).toHaveClass('lucide-arrow-up-down', 'text-text-muted')
+  expect(sortIcon()).toHaveAttribute('aria-hidden', 'true')
 
   rerender(<TonnageHeader sort="ascending" />)
-  expect(icon()).toHaveClass('lucide-arrow-up')
-  expect(icon()).not.toHaveClass('text-text-muted')
+  expect(sortIcon()).toHaveClass('lucide-arrow-up')
+  expect(sortIcon()).not.toHaveClass('text-text-muted')
 
   rerender(<TonnageHeader sort="descending" />)
-  expect(icon()).toHaveClass('lucide-arrow-down')
+  expect(sortIcon()).toHaveClass('lucide-arrow-down')
 })
 
 // In a column aligned right (quantities), the label ends at the edge of the numbers: the
