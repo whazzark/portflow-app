@@ -5,7 +5,7 @@ import {
   OctagonXIcon,
   TriangleAlertIcon,
 } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, FocusEvent } from 'react'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 
 import { cn } from '@portflow/design-system/lib/utils'
@@ -86,10 +86,24 @@ const CLASS_NAMES = {
   closeButton: `size-6! rounded-pill! hover:bg-inherit! hover:border-inherit! ${INNER_FOCUS_RING}`,
 }
 
+// When the focus leaves its list, sonner gives it back to the element focused before it
+// entered: Tab out of a toast came back to that element, then into the list again, a loop
+// while the toast stays. Sonner notes that element when the focus enters its list; kept
+// from seeing that focus, it gives nothing back, and Tab moves on in the order of the page.
+// Alt+T and Escape are keys sonner listens to on the document: they still work.
+function keepFocusMovingOn(event: FocusEvent<HTMLDivElement>) {
+  event.stopPropagation()
+}
+
 /** Where the toasts of the app appear: rendered once, near the root. */
 export function Toaster({ className, style, toastOptions, ...props }: ToasterProps) {
   return (
-    <div data-toaster-tokens className="contents" style={STATE_TEXT_STYLE}>
+    <div
+      data-toaster-tokens
+      className="contents"
+      style={STATE_TEXT_STYLE}
+      onFocusCapture={keepFocusMovingOn}
+    >
       <Sonner
         className={cn('toaster group', LIST_TYPEFACE, LIST_MOTION, LIST_FOCUS_RING, className)}
         icons={{
