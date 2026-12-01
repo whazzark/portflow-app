@@ -552,8 +552,8 @@ the rows, the content of a detail and every name.
       var c = P.createDataTableColumnHelper()
       var columns = React.useMemo(function () { return c.columns([
         c.display({ id: 'select',
-          header: function (p) { return h(P.TableHead, null, h(p.header.SelectAllCheckbox, { 'aria-label': 'Select every row' })) },
-          cell: function (p) { return h(P.TableCell, null, h(p.cell.SelectRowCheckbox, { 'aria-label': 'Select ' + p.row.original.name })) } }),
+          header: function (p) { return h(P.TableHead, { className: 'w-0' }, h(p.header.SelectAllCheckbox, { 'aria-label': 'Select every row' })) },
+          cell: function (p) { return h(P.TableCell, { className: 'w-0' }, h(p.cell.SelectRowCheckbox, { 'aria-label': 'Select ' + p.row.original.name })) } }),
         c.accessor('name', {
           header: function (p) { return h(p.header.SortHead, null, h(p.header.SortButton, null, 'Name')) },
           cell: function (p) { return h(P.TableHead, { scope: 'row' }, p.getValue()) } }),

@@ -36,12 +36,12 @@ const COLUMNS = column.columns([
   column.display({
     id: 'select',
     header: ({ header }) => (
-      <TableHead>
+      <TableHead className="w-0">
         <header.SelectAllCheckbox aria-label="Select every row" />
       </TableHead>
     ),
     cell: ({ cell, row }) => (
-      <TableCell>
+      <TableCell className="w-0">
         <cell.SelectRowCheckbox aria-label={`Select ${row.original.name}`} />
       </TableCell>
     ),
