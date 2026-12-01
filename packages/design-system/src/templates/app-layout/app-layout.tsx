@@ -93,8 +93,8 @@ export function AppLayoutNavLogo({
       role="img"
       aria-label="Portflow"
       className={cn(
-        'block aspect-[544/160] h-12 max-w-full min-w-0 bg-(image:--access-logo-image) bg-contain bg-center bg-no-repeat',
-        'group-data-[collapsible=icon]:aspect-auto group-data-[collapsible=icon]:h-control group-data-[collapsible=icon]:size-control group-data-[collapsible=icon]:shrink-0 group-data-[collapsible=icon]:bg-(image:--app-logo-image)',
+        'mt-2 ml-2 block aspect-[544/160] h-12 max-w-full min-w-0 bg-(image:--access-logo-image) bg-contain bg-center bg-no-repeat',
+        'group-data-[collapsible=icon]:m-0 group-data-[collapsible=icon]:aspect-autogroup-data-[collapsible=icon]:h-control group-data-[collapsible=icon]:size-control group-data-[collapsible=icon]:shrink-0 group-data-[collapsible=icon]:bg-(image:--app-logo-image)',
         className,
       )}
       {...props}
