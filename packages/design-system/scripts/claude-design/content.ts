@@ -368,8 +368,8 @@ One choice in a short list, named by a \`Label\`.
 
 - Parts: \`Select\`, \`SelectTrigger\` (give it the \`id\` of the label), \`SelectValue\`
   (its \`placeholder\`), \`SelectContent\`, \`SelectItem\`.
-- Opened and chosen with the keyboard. A long list that needs a search is another
-  component, not this one.
+- Opened and chosen with the keyboard. A long list that needs a search is a
+  \`field.Combobox\` (card Combobox), not this one.
 - The trigger is a control: hovering it darkens its border, its focus ring is drawn in
   \`ring\`, and its border keeps that colour while its list is open. A value longer than
   the trigger ends with an ellipsis.
@@ -396,6 +396,115 @@ One choice in a short list, named by a \`Label\`.
         h(P.SelectContent, null,
           h(P.SelectItem, { value: 'north' }, 'North quay'),
           h(P.SelectItem, { value: 'south' }, 'South quay'))))`,
+  ),
+  card(
+    'Command',
+    'Forms',
+    330,
+    `# Command
+
+A list to search and choose from: the shadcn/ui command, on cmdk. In a form, use it
+through \`field.Combobox\` (card Combobox), which puts it in a popover.
+
+- Parts: \`Command\` (its \`label\` names the search, hidden), \`CommandInput\` (the search,
+  its \`placeholder\`), \`CommandList\` (the options; its \`label\` names it),
+  \`CommandEmpty\` (what it says when the search leaves no option), \`CommandGroup\` (its
+  \`heading\`), \`CommandItem\`, \`CommandSeparator\`, \`CommandShortcut\`.
+- The search is a combobox that points to the highlighted option; the list is a listbox
+  of options, scrolled past 288px. Typing narrows the options to those whose text matches.
+- An option is the height of a control; highlighted (arrow keys or pointer) it takes the
+  \`primary\` fill. A \`disabled\` option is dimmed and skipped. Headings are captions in
+  \`text-muted\`.
+- Keyboard: the arrow keys move the highlight, Enter chooses it; the focus stays in the
+  search, which draws its focus ring inside its box.
+`,
+    `h(P.Command, { label: 'Search a door', className: 'max-w-xs border border-border-strong shadow-overlay' },
+      h(P.CommandInput, { placeholder: 'Search a door' }),
+      h(P.CommandList, { label: 'Doors' },
+        h(P.CommandEmpty, null, 'No door matches the search.'),
+        h(P.CommandGroup, { heading: 'North shed' },
+          h(P.CommandItem, null, 'Door N1'),
+          h(P.CommandItem, null, 'Door N2'),
+          h(P.CommandItem, { disabled: true }, 'Door N3 (closed)')),
+        h(P.CommandSeparator),
+        h(P.CommandGroup, { heading: 'South shed' },
+          h(P.CommandItem, null, 'Door S7'))))`,
+  ),
+  card(
+    'Combobox',
+    'Forms',
+    420,
+    `# Combobox
+
+One or several values chosen in a list too long for a \`Select\` or radio cards: a
+button that opens a list to search (\`Command\`) in a \`Popover\`. A field of a form.
+
+- One value: \`field.Combobox\`; several: \`field.MultiCombobox\`. Inside, the same parts:
+  \`field.ComboboxTrigger\` around \`field.ComboboxValue placeholder="..."\`, whose children
+  are the text of what is chosen, written by the screen from its data; then
+  \`field.ComboboxContent label="..."\` (its \`label\` names the search), with
+  \`field.ComboboxInput placeholder="..."\` and \`field.ComboboxList\`, which holds
+  \`field.ComboboxEmpty\`, \`field.ComboboxItem value="..."\`, in \`field.ComboboxGroup
+  heading="..."\`, apart by \`field.ComboboxSeparator\`.
+- Its value: one value, the value of the option chosen, the empty string while none is;
+  several, the values chosen, in the order they were chosen, empty while none is.
+- The trigger looks like the trigger of a \`Select\`, named by the label of its field; a
+  long text ends with an ellipsis. The list is as wide as the trigger, a dialog named by
+  the label, its listbox named by the label too. A chosen option carries a check.
+- Keyboard: Enter, Space or an arrow key opens it with the focus in the search; typing
+  narrows the options (to those whose text matches), the arrow keys move, Enter chooses.
+  One value: choosing closes the list and gives the focus back to the trigger. Several:
+  choosing adds the option, or removes it once chosen, and the list stays open; Escape
+  closes it.
+- It is checked when the focus leaves it with the list closed, as a select; its server
+  error goes as soon as its value changes. \`disabled\` on \`field.Field\` disables it.
+`,
+    `h(function ShiftForm() {
+      var doors = [['n1', 'Door N1'], ['n2', 'Door N2'], ['s7', 'Door S7']]
+      var form = P.useAppForm({
+        defaultValues: { door: 'n2', crews: [] },
+        validators: { onDynamic: function (props) {
+          var fields = {}
+          if (!props.value.door) fields.door = 'Choose a door'
+          if (props.value.crews.length === 0) fields.crews = 'Choose at least one crew'
+          return Object.keys(fields).length > 0 ? { fields: fields } : undefined
+        } },
+        onSubmit: function () { P.showSuccessToast('Shift recorded') },
+      })
+      return h('div', null, h(P.Toaster, { position: 'top-left' }),
+        h(form.AppForm, null,
+          h(form.Form, { 'aria-label': 'Shift', className: 'max-w-sm' },
+            h(form.AppField, { name: 'door' }, function (f) {
+              var chosen = doors.find(function (door) { return door[0] === f.state.value })
+              return h(f.Field, null, h(f.Label, null, 'Door'),
+                h(f.Combobox, null,
+                  h(f.ComboboxTrigger, null,
+                    h(f.ComboboxValue, { placeholder: 'Choose a door' }, chosen ? chosen[1] : null)),
+                  h(f.ComboboxContent, { label: 'Search a door' },
+                    h(f.ComboboxInput, { placeholder: 'Search a door' }),
+                    h(f.ComboboxList, null,
+                      h(f.ComboboxEmpty, null, 'No door matches the search.'),
+                      doors.map(function (door) {
+                        return h(f.ComboboxItem, { key: door[0], value: door[0] }, door[1])
+                      })))),
+                h(f.Error))
+            }),
+            h(form.AppField, { name: 'crews' }, function (f) {
+              return h(f.Field, null, h(f.Label, null, 'Crews'),
+                h(f.MultiCombobox, null,
+                  h(f.ComboboxTrigger, null,
+                    h(f.ComboboxValue, { placeholder: 'Choose the crews' }, f.state.value.join(', '))),
+                  h(f.ComboboxContent, { label: 'Search a crew' },
+                    h(f.ComboboxInput, { placeholder: 'Search a crew' }),
+                    h(f.ComboboxList, null,
+                      h(f.ComboboxEmpty, null, 'No crew matches the search.'),
+                      ['Crew A', 'Crew B', 'Crew C'].map(function (crew) {
+                        return h(f.ComboboxItem, { key: crew, value: crew }, crew)
+                      })))),
+                h(f.Error))
+            }),
+            h(form.SubmitButton, null, 'Record'))))
+    })`,
   ),
   card(
     'Form',
@@ -436,6 +545,7 @@ parts, never configured through props.
   \`field.*\`: it imports no atom for its form. Each is checked like an input: when
   it loses the focus (not while a select's list is open, nor between the radios of a
   group), and its server error goes as soon as it changes.
+  A long list to search, for one value or several: see the card Combobox.
 - The fields stack 16px apart, the label, the input and the error of a field 8px apart;
   the submit button stands 24px under the last field. The form takes the width the
   screen gives it; the submit button keeps the width of its label at the start of the
@@ -550,6 +660,34 @@ A short hint on a control, shown on hover and on keyboard focus.
         h(P.Tooltip, { defaultOpen: true },
           h(P.TooltipTrigger, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Export')),
           h(P.TooltipContent, null, 'Export the weighings as a spreadsheet'))))`,
+  ),
+  card(
+    'Popover',
+    'Overlays',
+    240,
+    `# Popover
+
+A small panel a button opens next to it: a calendar, a few filters. Not a menu (use the
+dropdown menu), not a hint (use the tooltip), not a task to finish (use the dialog).
+
+- Parts: \`Popover\`, \`PopoverTrigger\`, \`PopoverContent\` (\`align\`, \`side\`), and for its
+  text \`PopoverHeader\`, \`PopoverTitle\`, \`PopoverDescription\`; \`PopoverAnchor\` places it
+  against another element than its trigger.
+- On the \`surface\`, with the \`border-strong\` border, \`rounded-overlay\` and
+  \`shadow-overlay\` of what floats, 4px off its trigger; 288px wide by default, 16px of
+  padding. Near the edge of the window it keeps 8px from it.
+- A dialog: it takes the focus when it opens; Escape or a click outside closes it, and the
+  focus comes back to the trigger. Name it (\`aria-label\` or \`aria-labelledby\`).
+- It fades and zooms in; under reduced motion it only fades.
+`,
+    `h(P.Popover, { defaultOpen: true },
+      h(P.PopoverTrigger, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Filters')),
+      h(P.PopoverContent, { 'aria-label': 'Filters', align: 'start' },
+        h('div', { className: 'flex flex-col gap-4' },
+          h(P.PopoverHeader, null,
+            h(P.PopoverTitle, null, 'Filters'),
+            h(P.PopoverDescription, null, 'Narrow the list of rotations.')),
+          h(P.Button, { className: 'self-start' }, 'Apply'))))`,
   ),
   card(
     'Sheet',
