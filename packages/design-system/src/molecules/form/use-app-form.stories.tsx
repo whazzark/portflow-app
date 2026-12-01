@@ -39,6 +39,13 @@ type WeighingFormProps = Readonly<{
   truckDisabled?: boolean
   /** Describes the weight field: what it asks for, under its input. */
   described?: boolean
+  /**
+   * Shows the unit of the weight after its value, in a group, in place of the unit in its
+   * label. The unit is an example: a screen gives its own.
+   */
+  withUnit?: boolean
+  /** Disables the weight field: its input, its unit with it, and its label dims. */
+  tonnageDisabled?: boolean
   /** Lays the fields out in two sets, each named by its legend, apart by a separator. */
   inSets?: boolean
   onSubmit?: SubmitHandler
@@ -74,6 +81,8 @@ function WeighingForm({
   values = EMPTY,
   truckDisabled = false,
   described = false,
+  withUnit = false,
+  tonnageDisabled = false,
   inSets = false,
   onSubmit = nothing,
   submitted = false,
@@ -105,9 +114,21 @@ function WeighingForm({
   const tonnageField = (
     <form.AppField name="tonnage">
       {(field) => (
-        <field.Field>
-          <field.Label>Gross weight (t)</field.Label>
-          <field.NumberInput />
+        <field.Field disabled={tonnageDisabled}>
+          {withUnit ? (
+            <>
+              <field.Label>Gross weight</field.Label>
+              <field.InputGroup>
+                <field.NumberInput />
+                <field.Unit>t</field.Unit>
+              </field.InputGroup>
+            </>
+          ) : (
+            <>
+              <field.Label>Gross weight (t)</field.Label>
+              <field.NumberInput />
+            </>
+          )}
           {described ? (
             <field.Description>The weight the weighbridge shows, in tonnes.</field.Description>
           ) : null}
@@ -320,6 +341,25 @@ function AllStates() {
         values={{ truck: 'XY-000-ZZ', tonnage: 'abc' }}
         described
         submitted
+      />
+      <State
+        caption="A unit after the value: read with the input, as its description"
+        values={{ truck: 'XY-000-ZZ', tonnage: '28.4' }}
+        withUnit
+      />
+      <State caption="A unit, empty" withUnit />
+      <State
+        caption="A unit on an invalid field: the border of the group turns danger"
+        values={{ truck: 'XY-000-ZZ', tonnage: 'abc' }}
+        withUnit
+        described
+        submitted
+      />
+      <State
+        caption="A unit on a disabled field: the group dims, its unit with it"
+        values={{ truck: 'XY-000-ZZ', tonnage: '28.4' }}
+        withUnit
+        tonnageDisabled
       />
       <State caption="Two sets of fields, each named by its legend, apart by a separator" inSets />
       <ChoicesState caption="Choices: a checkbox, a select, a radio group, a checkbox card, none made" />
