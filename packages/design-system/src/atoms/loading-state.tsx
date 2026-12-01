@@ -13,7 +13,7 @@ export function LoadingState({ className, ...props }: ComponentProps<'output'>) 
 
 /** The text of the loading state, such as "Loading…". */
 export function LoadingStateLabel({ className, ...props }: ComponentProps<'p'>) {
-  return <p className={cn('text-sm text-text-muted', className)} {...props} />
+  return <p className={cn('text-body text-text-muted', className)} {...props} />
 }
 
 /** Grey lines standing for the content that loads; hidden from assistive technologies. */
