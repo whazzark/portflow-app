@@ -65,8 +65,9 @@ again. When the two differ, the code is right.
 ## Layouts
 
 - **Page layout**: one centred column, for technical pages and the states of a route.
-- **Office layout**: a navigation and the content; the navigation is a bar above the
-  content below 1024px, a column on the left from 1024px.
+- **App layout**: the layout of the app once the user is signed in, a navigation and
+  the content; the navigation is a bar above the content below 1024px, a column on the
+  left from 1024px.
 
 ## Iconography
 
@@ -700,31 +701,32 @@ A page of one centred column: technical pages and the states of a route.
       h('p', null, 'One column, centred.'))`,
   ),
   card(
-    'OfficeLayout',
+    'AppLayout',
     'Templates',
     360,
-    `# OfficeLayout
+    `# AppLayout
 
-The layout of the office screens: a navigation and the content.
+The layout of the app once the user is signed in: a navigation and the content.
 
-- Parts: \`OfficeLayout\`, \`OfficeLayoutNav\` (name it with \`aria-label\`),
-  \`OfficeLayoutNavTitle\`, \`OfficeLayoutNavList\`, \`OfficeLayoutNavItem\`,
-  \`OfficeLayoutContent\` (the \`main\`).
+- Parts: \`AppLayout\`, \`AppLayoutNav\` (name it with \`aria-label\`),
+  \`AppLayoutNavTitle\`, \`AppLayoutNavList\`, \`AppLayoutNavItem\`,
+  \`AppLayoutContent\` (the \`main\`).
+- Its former name, \`OfficeLayout\` (and \`OfficeLayoutNav\`...), is deprecated.
 - Below 1024px the navigation is a bar above the content whose links scroll inside it;
   from 1024px it is a column on the left. The page never scrolls sideways.
 - A link of the navigation takes the look of a ghost button; the current one is
   \`secondary\` with \`aria-current="page"\`.
 `,
-    `h(P.OfficeLayout, { className: 'min-h-0' },
-      h(P.OfficeLayoutNav, { 'aria-label': 'Sections' },
-        h(P.OfficeLayoutNavTitle, null, 'Portflow'),
-        h(P.OfficeLayoutNavList, null, ['Vessels', 'Discharges', 'Weighings', 'Trucks'].map(function (s, i) {
-          return h(P.OfficeLayoutNavItem, { key: s }, h('a', {
+    `h(P.AppLayout, { className: 'min-h-0' },
+      h(P.AppLayoutNav, { 'aria-label': 'Sections' },
+        h(P.AppLayoutNavTitle, null, 'Portflow'),
+        h(P.AppLayoutNavList, null, ['Vessels', 'Discharges', 'Weighings', 'Trucks'].map(function (s, i) {
+          return h(P.AppLayoutNavItem, { key: s }, h('a', {
             href: '#', 'aria-current': i === 0 ? 'page' : undefined,
             className: P.buttonVariants({ variant: i === 0 ? 'secondary' : 'ghost', className: 'w-full justify-start' })
           }, s))
         }))),
-      h(P.OfficeLayoutContent, null,
+      h(P.AppLayoutContent, null,
         h('h1', { className: 'text-2xl font-semibold' }, 'Vessels'),
         h(P.EmptyState, null,
           h(P.EmptyStateTitle, null, 'No vessel yet'),

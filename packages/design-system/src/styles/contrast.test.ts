@@ -42,7 +42,7 @@ const PAIRS: [string, string, number][] = [
   ['ring', 'background', NON_TEXT],
   ['ring', 'surface', NON_TEXT],
   ['ring', 'surface-muted', NON_TEXT],
-  // The navigation of the office layout is surface-muted: the links and controls it holds.
+  // The navigation of the app layout is surface-muted: the links and controls it holds.
   ['primary', 'surface-muted', TEXT],
   ['border-strong', 'surface-muted', NON_TEXT],
   // The border of an invalid control and of an error state, and the error text under a

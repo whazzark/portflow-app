@@ -14,19 +14,19 @@ import {
   TableRow,
 } from '@portflow/design-system/atoms/table'
 import {
-  OfficeLayout,
-  OfficeLayoutContent,
-  OfficeLayoutNav,
-  OfficeLayoutNavItem,
-  OfficeLayoutNavList,
-  OfficeLayoutNavTitle,
-} from '@portflow/design-system/templates/office-layout'
+  AppLayout,
+  AppLayoutContent,
+  AppLayoutNav,
+  AppLayoutNavItem,
+  AppLayoutNavList,
+  AppLayoutNavTitle,
+} from '@portflow/design-system/templates/app-layout'
 
 const meta = {
-  title: 'Templates/Office layout',
-  component: OfficeLayout,
+  title: 'Templates/App layout',
+  component: AppLayout,
   parameters: { layout: 'fullscreen' },
-} satisfies Meta<typeof OfficeLayout>
+} satisfies Meta<typeof AppLayout>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -40,12 +40,12 @@ const VESSELS = [
 
 export const Default: Story = {
   render: (args) => (
-    <OfficeLayout {...args}>
-      <OfficeLayoutNav aria-label="Sections">
-        <OfficeLayoutNavTitle>Portflow</OfficeLayoutNavTitle>
-        <OfficeLayoutNavList>
+    <AppLayout {...args}>
+      <AppLayoutNav aria-label="Sections">
+        <AppLayoutNavTitle>Portflow</AppLayoutNavTitle>
+        <AppLayoutNavList>
           {SECTIONS.map((section, index) => (
-            <OfficeLayoutNavItem key={section}>
+            <AppLayoutNavItem key={section}>
               <a
                 href={`#${section.toLowerCase()}`}
                 aria-current={index === 0 ? 'page' : undefined}
@@ -56,11 +56,11 @@ export const Default: Story = {
               >
                 {section}
               </a>
-            </OfficeLayoutNavItem>
+            </AppLayoutNavItem>
           ))}
-        </OfficeLayoutNavList>
-      </OfficeLayoutNav>
-      <OfficeLayoutContent>
+        </AppLayoutNavList>
+      </AppLayoutNav>
+      <AppLayoutContent>
         <h1 className="text-2xl font-semibold">Vessels</h1>
         <div className="flex max-w-sm flex-col gap-2">
           <Label htmlFor="search">Search</Label>
@@ -87,7 +87,7 @@ export const Default: Story = {
             ))}
           </TableBody>
         </Table>
-      </OfficeLayoutContent>
-    </OfficeLayout>
+      </AppLayoutContent>
+    </AppLayout>
   ),
 }

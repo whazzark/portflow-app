@@ -68,7 +68,7 @@ function declarations(css: string): { selector: string; values: Map<string, stri
 const COLOUR_USAGE: Record<string, string> = {
   background: 'The page behind everything.',
   surface: 'Cards, dialogs, menus, toasts, table rows: what sits on the page.',
-  'surface-muted': 'A quiet area: the navigation of the office layout, hovered rows.',
+  'surface-muted': 'A quiet area: the navigation of the app layout, hovered rows.',
   text: 'Body text and headings, on background, surface and surface-muted.',
   'text-muted': 'Secondary text: captions, descriptions, placeholders, column names of a card.',
   border:

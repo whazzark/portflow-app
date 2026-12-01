@@ -2,26 +2,26 @@ import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 
 import {
-  OfficeLayout,
-  OfficeLayoutContent,
-  OfficeLayoutNav,
-  OfficeLayoutNavItem,
-  OfficeLayoutNavList,
-} from '@portflow/design-system/templates/office-layout'
+  AppLayout,
+  AppLayoutContent,
+  AppLayoutNav,
+  AppLayoutNavItem,
+  AppLayoutNavList,
+} from '@portflow/design-system/templates/app-layout'
 import { PageLayout, PageLayoutTitle } from '@portflow/design-system/templates/page-layout'
 
-test('the office layout has a named navigation and a main content', () => {
+test('the app layout has a named navigation and a main content', () => {
   render(
-    <OfficeLayout>
-      <OfficeLayoutNav aria-label="Sections">
-        <OfficeLayoutNavList>
-          <OfficeLayoutNavItem>
+    <AppLayout>
+      <AppLayoutNav aria-label="Sections">
+        <AppLayoutNavList>
+          <AppLayoutNavItem>
             <a href="/vessels">Vessels</a>
-          </OfficeLayoutNavItem>
-        </OfficeLayoutNavList>
-      </OfficeLayoutNav>
-      <OfficeLayoutContent>Content</OfficeLayoutContent>
-    </OfficeLayout>,
+          </AppLayoutNavItem>
+        </AppLayoutNavList>
+      </AppLayoutNav>
+      <AppLayoutContent>Content</AppLayoutContent>
+    </AppLayout>,
   )
 
   expect(screen.getByRole('navigation', { name: 'Sections' })).toContainElement(

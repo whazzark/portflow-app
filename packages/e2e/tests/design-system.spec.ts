@@ -435,8 +435,8 @@ test('the toolbar switches the theme without reloading the story', async ({ page
   expect(await frame?.evaluate(() => 'notReloaded' in window)).toBe(true)
 })
 
-test('the office layout keeps its navigation and its content reachable', async ({ page }) => {
-  await openStory(page, 'templates-office-layout--default')
+test('the app layout keeps its navigation and its content reachable', async ({ page }) => {
+  await openStory(page, 'templates-app-layout--default')
 
   const navigation = page.getByRole('navigation', { name: 'Sections' })
   const lastSection = navigation.getByRole('link', { name: 'Settings' })
