@@ -683,3 +683,142 @@ test('a checkbox in a card is named by its title and description, its error unde
   expect(sealed).toBeChecked()
   expect(sealed).not.toHaveAccessibleDescription()
 })
+
+// A form with a comment over several lines: its label and messages are examples.
+const commentSchema = z.object({
+  comment: z.string().trim().min(1, 'Enter a comment'),
+  other: z.string(),
+})
+
+type CommentValues = z.input<typeof commentSchema>
+
+/** What the test reads of the comment form when it is submitted. */
+type CommentSubmitHandler = (form: {
+  value: CommentValues
+  formApi: { setErrorMap: (map: object) => void }
+}) => unknown
+
+type CommentFormProps = Readonly<{
+  onSubmit: CommentSubmitHandler
+  fieldDisabled?: boolean
+  textAreaDisabled?: boolean
+  described?: boolean
+}>
+
+function CommentForm({ onSubmit, fieldDisabled, textAreaDisabled, described }: CommentFormProps) {
+  const form = useAppForm({
+    defaultValues: { comment: '', other: '' } satisfies CommentValues,
+    validators: { onDynamic: commentSchema },
+    onSubmit,
+  })
+
+  return (
+    <form.AppForm>
+      <form.Form aria-label="Closure">
+        <form.AppField name="comment">
+          {(field) => (
+            <field.Field disabled={fieldDisabled}>
+              <field.Label>Comment</field.Label>
+              <field.TextArea disabled={textAreaDisabled} />
+              {described ? (
+                <field.Description>What the next shift should know.</field.Description>
+              ) : null}
+              <field.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+        <form.AppField name="other">
+          {(field) => (
+            <field.Field>
+              <field.Label>Other</field.Label>
+              <field.TextInput />
+            </field.Field>
+          )}
+        </form.AppField>
+        <form.SubmitButton>Close</form.SubmitButton>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+function renderCommentForm(props: Partial<CommentFormProps> = {}) {
+  render(<CommentForm onSubmit={() => {}} {...props} />)
+
+  return {
+    comment: screen.getByRole('textbox', { name: 'Comment' }),
+    other: screen.getByRole('textbox', { name: 'Other' }),
+    close: screen.getByRole('button', { name: 'Close' }),
+  }
+}
+
+test('a text area is a textarea named by its label, whose lines are sent as typed', async () => {
+  const user = userEvent.setup()
+  const onSubmit = vi.fn<CommentSubmitHandler>()
+  const { comment, close } = renderCommentForm({ onSubmit })
+
+  expect(comment.tagName).toBe('TEXTAREA')
+  await user.type(comment, 'Hold 2 swept.{Enter}Grab changed.')
+  // Enter adds a line: it does not send the form.
+  expect(onSubmit).not.toHaveBeenCalled()
+  await user.click(close)
+
+  expect(onSubmit).toHaveBeenCalledOnce()
+  expect(onSubmit.mock.calls[0]?.[0].value).toMatchObject({
+    comment: 'Hold 2 swept.\nGrab changed.',
+  })
+})
+
+test('a text area shows its error once it loses the focus, and clears it when corrected', async () => {
+  const user = userEvent.setup()
+  const { comment, other } = renderCommentForm()
+
+  await user.click(comment)
+  await user.click(other)
+  expect(comment).toHaveAccessibleDescription('Enter a comment')
+  expect(comment).toBeInvalid()
+
+  await user.type(comment, 'Rain')
+  expect(comment).not.toHaveAccessibleDescription()
+  expect(comment).toBeValid()
+})
+
+test('a described text area names its description, then its error', async () => {
+  const user = userEvent.setup()
+  const { comment, close } = renderCommentForm({ described: true })
+
+  expect(comment).toHaveAccessibleDescription('What the next shift should know.')
+  await user.click(close)
+  expect(comment).toHaveAccessibleDescription('What the next shift should know. Enter a comment')
+})
+
+test('an error of the server on a text area goes away when its text changes', async () => {
+  const user = userEvent.setup()
+  const { comment, close } = renderCommentForm({
+    onSubmit: ({ formApi }) => {
+      formApi.setErrorMap({ onServer: { fields: { comment: 'This comment is too long.' } } })
+    },
+  })
+  await user.type(comment, 'Rain')
+
+  await user.click(close)
+  expect(comment).toHaveAccessibleDescription('This comment is too long.')
+  expect(comment).toHaveValue('Rain')
+
+  await user.type(comment, '{Backspace}')
+  expect(comment).not.toHaveAccessibleDescription()
+  expect(comment).toBeValid()
+})
+
+test('a disabled field disables its text area and dims its label', () => {
+  renderCommentForm({ fieldDisabled: true })
+
+  expect(screen.getByRole('textbox', { name: 'Comment' })).toBeDisabled()
+  expect(screen.getByText('Comment')).toHaveAttribute('data-disabled', '')
+})
+
+test('a text area disabled by itself is disabled, and its field does not dim its label', () => {
+  renderCommentForm({ textAreaDisabled: true })
+
+  expect(screen.getByRole('textbox', { name: 'Comment' })).toBeDisabled()
+  expect(screen.getByText('Comment')).not.toHaveAttribute('data-disabled')
+})
