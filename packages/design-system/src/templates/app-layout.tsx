@@ -195,7 +195,7 @@ export function AppLayoutNavUser({
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className={cn('data-[state=open]:bg-sidebar-accent', className)}
+              className={cn('group/user data-[state=open]:bg-sidebar-accent', className)}
               {...props}
             >
               <span
@@ -207,7 +207,11 @@ export function AppLayoutNavUser({
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-label">{name}</span>
                 {detail === undefined ? null : (
-                  <span className="truncate text-caption text-text-muted">{detail}</span>
+                  // Muted at rest; the text of the fill when hovered or open, since muted
+                  // text falls below 4.5:1 on secondary in dark.
+                  <span className="truncate text-caption text-text-muted group-hover/user:text-secondary-foreground group-data-[state=open]/user:text-secondary-foreground">
+                    {detail}
+                  </span>
                 )}
               </span>
               <ChevronsUpDownIcon aria-hidden className="ml-auto" />
