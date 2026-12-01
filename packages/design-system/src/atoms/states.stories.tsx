@@ -2,12 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Button } from '@portflow/design-system/atoms/button'
 import {
-  EmptyState,
-  EmptyStateActions,
-  EmptyStateDescription,
-  EmptyStateTitle,
-} from '@portflow/design-system/atoms/empty-state'
-import {
   ErrorState,
   ErrorStateActions,
   ErrorStateMessage,
@@ -32,18 +26,6 @@ export const Loading: Story = {
       <LoadingStateLabel>Loading…</LoadingStateLabel>
       <LoadingStatePlaceholder />
     </LoadingState>
-  ),
-}
-
-export const Empty: Story = {
-  render: () => (
-    <EmptyState>
-      <EmptyStateTitle>No vessel yet</EmptyStateTitle>
-      <EmptyStateDescription>Vessels appear here once announced.</EmptyStateDescription>
-      <EmptyStateActions>
-        <Button>Announce a vessel</Button>
-      </EmptyStateActions>
-    </EmptyState>
   ),
 }
 
