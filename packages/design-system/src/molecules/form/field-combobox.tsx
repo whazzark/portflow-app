@@ -325,7 +325,6 @@ export function FieldComboboxItem({ value, children, ...props }: FieldComboboxIt
   return (
     <CommandItem
       aria-checked={chosen}
-      data-checked={chosen ? '' : undefined}
       onSelect={() => {
         choose(value)
         if (!multiple) {
