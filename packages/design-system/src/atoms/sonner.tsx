@@ -79,8 +79,10 @@ const CLASS_NAMES = {
   // keeps the weight sonner gives it, that of a label.
   title: 'text-label!',
   // A neutral toast, the undo toast among them, has no type: its description takes the
-  // secondary text. A coloured toast keeps the `-text` colour of its state.
-  description: 'text-body! not-in-data-[type]:text-text-muted!',
+  // secondary text, as that of a loading toast, which stays on the surface too. A coloured
+  // toast keeps the `-text` colour of its state.
+  description:
+    'text-body! not-in-data-[type]:text-text-muted! in-data-[type=loading]:text-text-muted!',
   actionButton: `h-control! rounded-control! bg-primary! px-control-x! text-label! text-primary-foreground! ${NEUTRAL_ACTION_HOVER} ${COLOURED_ACTION} ${INNER_FOCUS_RING}`,
   // Sonner turns the close button light grey on hover, whatever the colour of its text:
   // it keeps the colours of its toast instead.

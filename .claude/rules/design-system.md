@@ -171,7 +171,7 @@ button in a `Tooltip` that gives the whole label.
 a success, an error, a warning and an information are filled with `success`, `danger`,
 `warning` or `info`, their text and icon in its `-text` token, and their action swaps the
 two, with no hover (a darker fill would fall below 4.5:1 in light); a neutral toast and the undo toast stay on `surface`, their description in
-`text-muted`, their action in `primary`, `primary/90` on hover. Sonner names its own
+`text-muted` (as that of a loading toast), their action in `primary`, `primary/90` on hover. Sonner names its own
 `--success-text`, `--warning-text` and `--info-text` on its list:
 the `Toaster` reads our tokens on a wrapper under `--toaster-<state>-text` and gives them
 back to the list. A button inside a toast draws its ring with a `background` halo

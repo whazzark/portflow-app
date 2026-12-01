@@ -395,7 +395,8 @@ result of an action, or a piece of information, without stopping the user.
 - **Colours**: a success, an error, a warning and an information are filled with the
   colour of their state (\`success\`, \`danger\`, \`warning\`, \`info\`), their text in its
   \`-text\` token; their action swaps the two. A neutral toast and the undo toast stay
-  on the surface, their description in \`text-muted\`, their action in \`primary\`,
+  on the surface, their description in \`text-muted\` (as that of a loading toast),
+  their action in \`primary\`,
   darker on hover. The colour never says the message alone: the icon and the text do too.
 - **Shape**: a toast floats (\`rounded-overlay\`, \`shadow-overlay\`); its title and its
   action are \`text-label\`, its description \`text-body\`, in the typeface of the

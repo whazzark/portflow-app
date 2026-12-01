@@ -84,6 +84,9 @@ const WITH_EVERYTHING: ExternalToast = {
   closeButton: true,
 }
 
+// Outside the render, so that the effect that shows the toast runs once.
+const WITH_DESCRIPTION: ExternalToast = { description: 'Hold 3 of the vessel' }
+
 /** Every kind of toast, alone, then with a description, an action and the close button. */
 function AllKinds() {
   return (
@@ -103,6 +106,13 @@ function AllKinds() {
         kind="loading"
         message="Exporting the weighings"
         className="h-22"
+      />
+      <ShownToast
+        label="Loading, with a description"
+        kind="loading"
+        message="Exporting the weighings"
+        options={WITH_DESCRIPTION}
+        className="h-26"
       />
       <ShownToast
         label="Undo, on a surface: a neutral toast with its action"
