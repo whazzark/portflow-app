@@ -77,7 +77,9 @@ const CLASS_NAMES = {
   actionButton: `h-control! rounded-control! bg-primary! px-control-x! text-label! text-primary-foreground! ${COLOURED_ACTION} ${INNER_FOCUS_RING}`,
   // Sonner turns the close button light grey on hover, whatever the colour of its text:
   // it keeps the colours of its toast instead.
-  closeButton: `hover:bg-inherit! hover:border-inherit! ${INNER_FOCUS_RING}`,
+  // Sonner draws it 20px wide: 24px is the smallest target of WCAG 2.2 (2.5.8). It keeps
+  // sonner's place on the corner, a translation by a share of its size.
+  closeButton: `size-6! rounded-pill! hover:bg-inherit! hover:border-inherit! ${INNER_FOCUS_RING}`,
 }
 
 /** Where the toasts of the app appear: rendered once, near the root. */
