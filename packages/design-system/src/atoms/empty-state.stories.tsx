@@ -19,7 +19,8 @@ type Story = StoryObj<typeof meta>
 
 /**
  * Every composition an empty state takes: a title alone, with a description, with the
- * action that fills it, the filtered case, several actions, and text that wraps.
+ * action that fills it, the filtered case, several actions, text that wraps, and
+ * a word longer than the width.
  */
 function AllEmptyStates() {
   return (
@@ -66,6 +67,12 @@ function AllEmptyStates() {
         <EmptyStateActions>
           <Button variant="outline">Enter a weighing by hand</Button>
         </EmptyStateActions>
+      </EmptyState>
+      <EmptyState>
+        <EmptyStateTitle>No rotation matches ROTATION-2026-0042-0117-0003-LOADED</EmptyStateTitle>
+        <EmptyStateDescription>
+          Nothing matches DISCHARGE-2026-0042-ROTATION-0117-EFFECTIVE-LOADED-WEIGHING.
+        </EmptyStateDescription>
       </EmptyState>
     </div>
   )
