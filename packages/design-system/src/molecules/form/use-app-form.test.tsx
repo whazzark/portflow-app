@@ -692,8 +692,14 @@ const commentSchema = z.object({
 
 type CommentValues = z.input<typeof commentSchema>
 
+/** What the test reads of the comment form when it is submitted. */
+type CommentSubmitHandler = (form: {
+  value: CommentValues
+  formApi: { setErrorMap: (map: object) => void }
+}) => unknown
+
 type CommentFormProps = Readonly<{
-  onSubmit: SubmitHandler
+  onSubmit: CommentSubmitHandler
   fieldDisabled?: boolean
   textAreaDisabled?: boolean
   described?: boolean
@@ -747,7 +753,7 @@ function renderCommentForm(props: Partial<CommentFormProps> = {}) {
 
 test('a text area is a textarea named by its label, whose lines are sent as typed', async () => {
   const user = userEvent.setup()
-  const onSubmit = vi.fn<SubmitHandler>()
+  const onSubmit = vi.fn<CommentSubmitHandler>()
   const { comment, close } = renderCommentForm({ onSubmit })
 
   expect(comment.tagName).toBe('TEXTAREA')
