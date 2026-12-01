@@ -288,10 +288,20 @@ export function AppLayoutTrigger(props: ComponentProps<typeof SidebarTrigger>) {
 
 /**
  * The top of the content: `AppLayoutTrigger`, then the breadcrumb (`AppLayoutBreadcrumb`),
- * on one line.
+ * on one line. It takes back part of the padding of the content, so that the trigger sits
+ * 8px from the top and from the column, on the line of the logo (`p-2` in the header of
+ * the navigation): `-m*-2` below `lg`, `-m*-4` from it, as the content is `p-4 lg:p-6`.
  */
 export function AppLayoutHeader({ className, ...props }: ComponentProps<'header'>) {
-  return <header className={cn('flex min-w-0 items-center gap-2', className)} {...props} />
+  return (
+    <header
+      className={cn(
+        '-mt-2 -ml-2 flex min-w-0 items-center gap-1 lg:-mt-4 lg:-ml-4',
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 /**
