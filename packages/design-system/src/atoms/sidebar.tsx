@@ -7,6 +7,11 @@ import { Button } from '@portflow/design-system/atoms/button'
 import { Input } from '@portflow/design-system/atoms/input'
 import { Separator } from '@portflow/design-system/atoms/separator'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@portflow/design-system/atoms/sheet'
+import {
+  SidebarContext,
+  type SidebarContextProps,
+  useSidebar,
+} from '@portflow/design-system/atoms/sidebar-context'
 import { Skeleton } from '@portflow/design-system/atoms/skeleton'
 import {
   Tooltip,
@@ -32,29 +37,6 @@ const SIDEBAR_WIDTH = '16rem'
 const SIDEBAR_WIDTH_MOBILE = '18rem'
 const SIDEBAR_WIDTH_ICON = 'calc(var(--control-height) + 1rem)'
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b'
-
-type SidebarContextProps = {
-  state: 'expanded' | 'collapsed'
-  open: boolean
-  setOpen: (open: boolean) => void
-  openMobile: boolean
-  setOpenMobile: (open: boolean) => void
-  isMobile: boolean
-  toggleSidebar: () => void
-  /** The trigger: the sheet gives it the focus back when it closes. */
-  triggerRef: React.RefObject<HTMLButtonElement | null>
-}
-
-const SidebarContext = React.createContext<SidebarContextProps | null>(null)
-
-function useSidebar() {
-  const context = React.useContext(SidebarContext)
-  if (!context) {
-    throw new Error('useSidebar must be used within a SidebarProvider.')
-  }
-
-  return context
-}
 
 function SidebarProvider({
   defaultOpen = true,
@@ -731,5 +713,4 @@ export {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
-  useSidebar,
 }
