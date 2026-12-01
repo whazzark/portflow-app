@@ -67,7 +67,7 @@ class PathTests(unittest.TestCase):
     def test_the_frame_changes_only_on_a_chore_branch(self):
         frame = (".claude/hooks/guard_git.py", ".claude/settings.json", ".githooks/pre-push",
                  "scripts/conventions.py", "scripts/checks/specs.py", "scripts/tests/test_specs.py",
-                 ".github/workflows/conventions.yml", ".github/CODEOWNERS", ".github/pull_request_template.md", "specs/_TEMPLATE/spec.md")
+                 ".github/workflows/conventions.yml", ".github/workflows/release.yml", ".github/CODEOWNERS", ".github/pull_request_template.md", "specs/_TEMPLATE/spec.md")
         for branch in ("feat/012-record-weighing", "fix/031-negative-weight", "spec/012-record-weighing",
                        "design/012-record-weighing", "docs/003-product-discovery", "style/042-review-badge"):
             for path in frame:

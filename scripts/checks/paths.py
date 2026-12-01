@@ -16,6 +16,7 @@ FRAME = (
     ".githooks/",
     "scripts/",
     ".github/workflows/conventions.yml",
+    ".github/workflows/release.yml",
     ".github/CODEOWNERS",
     ".github/pull_request_template.md",
     ".github/ISSUE_TEMPLATE/",
