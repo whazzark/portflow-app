@@ -63,7 +63,9 @@ function Paths() {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>Northern Gull, North quay, berth 4, beside the grain silos</BreadcrumbPage>
+            <BreadcrumbPage>
+              Northern Gull, North quay, berth 4, beside the grain silos
+            </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
