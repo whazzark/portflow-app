@@ -1269,21 +1269,6 @@ it appears, with what went wrong and a way to try again.
       h(P.ErrorStateActions, null, h(P.Button, { variant: 'outline' }, 'Try again')))`,
   ),
   card(
-    'PageLayout',
-    'Templates',
-    160,
-    `# PageLayout
-
-A page of one centred column: technical pages and the states of a route.
-
-- Parts: \`PageLayout\` (the \`main\` of the page), \`PageLayoutTitle\` (its \`h1\`).
-- Slots only: the page puts its content inside.
-`,
-    `h(P.PageLayout, null,
-      h(P.PageLayoutTitle, null, 'Service health'),
-      h('p', null, 'One column, centred.'))`,
-  ),
-  card(
     'AppLayout',
     'Templates',
     360,

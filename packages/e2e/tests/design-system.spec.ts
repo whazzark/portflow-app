@@ -462,10 +462,3 @@ test('the app layout keeps its navigation and its content reachable', async ({
   await expect(page.getByRole('table', { name: 'Vessels of the week' })).toBeVisible()
   await expectNoHorizontalScroll(page)
 })
-
-test('the page layout shows its title', async ({ page }) => {
-  await openStory(page, 'templates-page-layout--default')
-
-  await expect(page.getByRole('heading', { level: 1, name: 'Service health' })).toBeVisible()
-  await expectNoHorizontalScroll(page)
-})
