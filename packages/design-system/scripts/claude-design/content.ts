@@ -797,8 +797,12 @@ the \`Sidebar\`.
   \`AppLayoutNavHeader\` (\`AppLayoutNavLogo\`, then \`AppLayoutNavTitle\`),
   \`AppLayoutNavContent\` and its \`AppLayoutNavGroup\`s (a section: its \`label\` names
   its list), or \`AppLayoutNavList\` for a navigation with no sections,
-  \`AppLayoutNavItem\`, \`AppLayoutNavLink\`, \`AppLayoutTrigger\`, \`AppLayoutContent\`
-  (the \`main\`).
+  \`AppLayoutNavItem\`, \`AppLayoutNavLink\`, \`AppLayoutNavFooter\` with
+  \`AppLayoutNavUser\` (\`name\`, \`detail\`), \`AppLayoutContent\` (the \`main\`), and at
+  its top \`AppLayoutHeader\`: \`AppLayoutTrigger\`, then \`AppLayoutTitle\` (the \`h1\`).
+- The user signed in sits at the foot of the navigation: their initials in a
+  \`secondary\` circle, then their name and a second line (their role). Collapsed, only
+  the circle shows.
 - The logo is a square at the height of a control, its child an \`svg\` or an \`img\`,
   hidden from assistive technologies: the title names the product. Portflow has no logo
   yet: a square of \`primary\` with its initial stands in.
@@ -829,10 +833,13 @@ the \`Sidebar\`.
             })),
             h(P.AppLayoutNavGroup, { label: 'Administration' },
               h(P.AppLayoutNavItem, null,
-                h(P.AppLayoutNavLink, { href: '#', tooltip: 'Settings' }, h('span', null, 'Settings')))))),
+                h(P.AppLayoutNavLink, { href: '#', tooltip: 'Settings' }, h('span', null, 'Settings'))))),
+          h(P.AppLayoutNavFooter, null,
+            h(P.AppLayoutNavUser, { name: 'Camille Martin', detail: 'Operations lead' }))),
         h(P.AppLayoutContent, null,
-          h(P.AppLayoutTrigger),
-          h('h1', { className: 'text-page-title' }, 'Vessels'),
+          h(P.AppLayoutHeader, null,
+            h(P.AppLayoutTrigger),
+            h(P.AppLayoutTitle, null, 'Vessels')),
           h(P.EmptyState, null,
             h(P.EmptyStateTitle, null, 'No vessel yet'),
             h(P.EmptyStateActions, null, h(P.Button, null, 'Announce a vessel'))))))`,

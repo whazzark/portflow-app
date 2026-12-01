@@ -177,7 +177,9 @@ The trigger says `aria-expanded`. Ctrl+B (Cmd+B) toggles it, and its state is wr
 the `sidebar_state` cookie, as shadcn/ui ships it. `AppLayout` builds the navigation of
 the app on it: a header with the logo (`AppLayoutNavLogo`, a square at the height of a
 control) and the title, the links in sections (`AppLayoutNavGroup`, a list its `label`
-names; collapsed, a line in place of the titles), and `AppLayoutNavLink`, filled and marked
+names; collapsed, a line in place of the titles), the user signed in at its foot
+(`AppLayoutNavUser`: initials, name and role; collapsed, the initials only), the title of
+the page beside the trigger (`AppLayoutHeader`, `AppLayoutTitle`), and `AppLayoutNavLink`, filled and marked
 by a bar of `primary` (Highlight in forced colours) when `current` (`aria-current="page"`),
 which shows its name in a tooltip collapsed and closes the sheet on a phone.
 
