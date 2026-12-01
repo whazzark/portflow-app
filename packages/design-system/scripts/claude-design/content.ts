@@ -219,34 +219,67 @@ The name of a control, read by assistive technologies and clickable to focus it.
   card(
     'Field',
     'Forms',
-    250,
+    420,
     `# Field
 
-The layout of a field, from shadcn/ui: \`FieldGroup\`, \`Field\`, \`FieldLabel\`,
-\`FieldError\`. A screen does not assemble it by hand: the \`Form\` binds it to the state
-of each field (\`field.Field\`, \`field.Label\`, \`field.Error\`).
+The layout of fields, from shadcn/ui. A screen does not wire it to a value by hand: the
+\`Form\` binds it to the state of each field and gives the same parts
+(\`field.Field\`, \`field.Label\`, \`field.Content\`, \`field.Description\`,
+\`field.Error\`; \`form.FieldSet\`, \`form.Legend\`, \`form.Group\`, \`form.Separator\`).
 
-- \`FieldGroup\` stacks fields 16px apart; a \`Field\` stacks its label, its control and
-  its error 8px apart.
-- \`data-disabled="true"\` on a \`Field\` dims its \`FieldLabel\` to \`text-muted\`, a colour
-  and not an opacity: the control dims itself.
-- \`FieldError\` is the error, in words, in \`text-body\` and \`danger\`. It is always
-  there, a polite live region: empty, it takes no room but stays in the accessibility
-  tree, so that a screen reader reads it out when it appears.
+- \`FieldSet\` is a real \`fieldset\`, named by its \`FieldLegend\`: a section title
+  (\`variant="legend"\`, the default) or the type of a label (\`variant="label"\`). Disabled,
+  it disables every control inside and dims their labels.
+- \`FieldGroup\` stacks fields 16px apart; \`FieldSeparator\` is a hairline between them,
+  with an optional short text in its middle, decorative.
+- \`Field\` stacks its label, its control, its description and its error 8px apart.
+  \`orientation="horizontal"\` puts the control beside its label; \`"responsive"\` does
+  once its \`FieldGroup\` is \`md\` wide. \`data-disabled="true"\` dims its label to
+  \`text-muted\`, a colour and not an opacity: the control dims itself.
+- \`FieldContent\` holds a title (\`FieldTitle\`, or a \`FieldLabel\`) and a description
+  beside a checkbox. A \`FieldLabel\` that wraps a whole \`Field\` draws a choice card
+  whose border takes \`primary\` once checked.
+- \`FieldDescription\` says what a field asks for, in \`text-body\` and \`text-muted\`.
+- \`FieldError\` is the error, in words, in \`text-body\` and \`danger\`: its children, or
+  its \`errors\` (each message once, a list when several). It is always there, a polite
+  live region: empty, it takes no room but stays in the accessibility tree, so that a
+  screen reader reads it out when it appears. An invalid field does not turn red as a
+  whole: only its control's border and its error do.
 `,
-    `h(P.FieldGroup, { className: 'max-w-sm' },
-      h(P.Field, null,
-        h(P.FieldLabel, { htmlFor: 'field-truck' }, 'Truck'),
-        h(P.Input, { id: 'field-truck', defaultValue: 'XY-000-ZZ' }),
-        h(P.FieldError)),
-      h(P.Field, null,
-        h(P.FieldLabel, { htmlFor: 'field-weight' }, 'Gross weight (t)'),
-        h(P.Input, { id: 'field-weight', defaultValue: 'abc', 'aria-invalid': true, 'aria-describedby': 'field-weight-error' }),
-        h(P.FieldError, { id: 'field-weight-error' }, 'Enter a number')),
-      h(P.Field, { 'data-disabled': 'true' },
-        h(P.FieldLabel, { htmlFor: 'field-hold' }, 'Hold'),
-        h(P.Input, { id: 'field-hold', defaultValue: 'Hold 3', disabled: true }),
-        h(P.FieldError)))`,
+    `h(P.FieldSet, { className: 'max-w-sm' },
+      h(P.FieldLegend, null, 'Truck'),
+      h(P.FieldGroup, null,
+        h(P.Field, null,
+          h(P.FieldLabel, { htmlFor: 'field-weight' }, 'Gross weight (t)'),
+          h(P.Input, { id: 'field-weight', defaultValue: 'abc', 'aria-invalid': true, 'aria-describedby': 'field-weight-description field-weight-error' }),
+          h(P.FieldDescription, { id: 'field-weight-description' }, 'The weight the weighbridge shows.'),
+          h(P.FieldError, { id: 'field-weight-error' }, 'Enter a number')),
+        h(P.FieldSeparator),
+        h(P.Field, { orientation: 'horizontal' },
+          h(P.Checkbox, { id: 'field-sealed', 'aria-describedby': 'field-sealed-description' }),
+          h(P.FieldContent, null,
+            h(P.FieldLabel, { htmlFor: 'field-sealed' }, 'Hatches sealed'),
+            h(P.FieldDescription, { id: 'field-sealed-description' }, 'Before the first grab.'))),
+        h(P.Field, { 'data-disabled': 'true' },
+          h(P.FieldLabel, { htmlFor: 'field-hold' }, 'Hold'),
+          h(P.Input, { id: 'field-hold', defaultValue: 'Hold 3', disabled: true }),
+          h(P.FieldError))))`,
+  ),
+  card(
+    'Separator',
+    'Layout',
+    120,
+    `# Separator
+
+A 1px hairline in the \`border\` colour, horizontal or vertical. Decorative by default: a
+screen reader skips it; \`decorative={false}\` makes it a \`separator\` when it divides
+content the user reads. Between fields, use \`FieldSeparator\`.
+`,
+    `h('div', { className: 'flex max-w-sm flex-col gap-3 text-body' },
+      h('p', null, 'Hold 1: discharged.'),
+      h(P.Separator),
+      h('div', { className: 'flex h-5 items-center gap-3' },
+        h('span', null, 'North quay'), h(P.Separator, { orientation: 'vertical' }), h('span', null, 'Berth 4')))`,
   ),
   card(
     'Checkbox',
@@ -322,6 +355,11 @@ parts, never configured through props.
   \`field.NumberInput\` (the decimal keyboard) and \`field.Error\`; then
   \`form.SubmitButton\`, a \`PendingButton\` while the form is sent. The parts sit on
   the \`Field\` atom: \`form.Form\` stacks its children in a \`FieldGroup\`.
+- A field may take a \`field.Description\` (what it asks for, which its input names as
+  described by, before its error), \`orientation\` on \`field.Field\`, and
+  \`field.Content\` to hold its label and description beside its input. The form is laid
+  out with \`form.FieldSet\` and \`form.Legend\` (a named set of fields; disabled, it
+  disables them), \`form.Group\` and \`form.Separator\`.
 - The fields stack 16px apart, the label, the input and the error of a field 8px apart.
   The form takes the width the screen gives it; the submit button keeps the width of its
   label at the start of the form (\`self-stretch\` spreads it across).
