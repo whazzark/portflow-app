@@ -125,7 +125,7 @@ gate is that only you click "Merge" (see `docs/workflow.md`).
 A feature:
 
 ```
-/discover          vision, story map, roadmap, issues     gate: product
+/discover          vision, story map, release, issues     gate: product
 /spec <issue>      spec pull request                      gate 1: spec
 /design <issue>    mock-up pull request (UI features)     gate 2: design
 /develop <issue>   plan, code, unit and integration tests on the work branch
