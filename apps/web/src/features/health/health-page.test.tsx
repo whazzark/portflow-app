@@ -37,7 +37,7 @@ describe('the health page', () => {
     ).toBeVisible()
   })
 
-  test('says that it is checking while the API has not answered', async () => {
+  test('says that it is checking while the API has not responded', async () => {
     server.use(
       http.get(HEALTH_PATH, async () => {
         await delay('infinite')
@@ -50,7 +50,7 @@ describe('the health page', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(PAGE_LABELS.loading)
   })
 
-  test('shows the error the API answered, and shows the health once tried again', async () => {
+  test('shows the error the API returned, and shows the health once tried again', async () => {
     server.use(
       http.get(HEALTH_PATH, () => HttpResponse.json(DATABASE_UNAVAILABLE, { status: 503 }), {
         once: true,

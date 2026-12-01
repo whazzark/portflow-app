@@ -8,7 +8,7 @@ import {
   UNREACHABLE_LABEL,
 } from './constants'
 
-/** The body of every error the API answers (RFC 9457, ADR 0015). */
+/** The body of every error the API returns (RFC 9457, ADR 0015). */
 export type Problem = components['schemas']['Problem']
 export type ProblemCode = components['schemas']['ProblemCode']
 export type FieldErrorCode = components['schemas']['FieldErrorCode']
@@ -22,15 +22,15 @@ export type ApiFieldError = {
 }
 
 type ApiErrorOptions = ErrorOptions & {
-  /** The API answered a problem, with a code this build does not know. */
+  /** The API returned a problem, with a code this build does not know. */
   refused?: boolean
   /** The fields of the request body the problem names. */
   fieldErrors?: ReadonlyArray<ApiFieldError>
 }
 
 /**
- * What a read throws when the API answers an error. `code` is `null` when the answer
- * is not a problem this build knows: no network, a proxy that answered in its place,
+ * What a read throws when the API returns an error. `code` is `null` when the response
+ * is not a problem this build knows: no network, a proxy that responded in its place,
  * or a code of a newer API (`refused`).
  */
 export class ApiError extends Error {
@@ -137,7 +137,7 @@ function isProblemCode(code: string): code is ProblemCode {
 }
 
 // The error of a query is any `Error`, never only an `ApiError`: a read throws an
-// `ApiError` when the API answers an error or cannot be reached (see `unwrap`), a
+// `ApiError` when the API returns an error or cannot be reached (see `unwrap`), a
 // `ZodError` when the response does not match its schema, and TanStack Query throws
 // an `Error` of its own when a read resolves without data. Narrow it with
 // `instanceof ApiError` before reading `label` or `code`.

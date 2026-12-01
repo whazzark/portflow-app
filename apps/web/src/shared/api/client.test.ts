@@ -4,39 +4,39 @@ import { unwrap } from './client'
 import { REFUSED_LABEL } from './constants'
 import { ApiError } from './problem'
 
-function answer<Data>(data: Data | undefined, error: unknown, status: number) {
+function response<Data>(data: Data | undefined, error: unknown, status: number) {
   return Promise.resolve({ data, error, response: new Response(null, { status }) })
 }
 
 describe('unwrap', () => {
-  test('returns the data of a successful answer', async () => {
-    await expect(unwrap(answer({ status: 'up' }, undefined, 200))).resolves.toEqual({
+  test('returns the data of a successful response', async () => {
+    await expect(unwrap(response({ status: 'up' }, undefined, 200))).resolves.toEqual({
       status: 'up',
     })
   })
 
-  test('accepts a successful answer without a body', async () => {
-    await expect(unwrap(answer(undefined, undefined, 204))).resolves.toBeUndefined()
+  test('accepts a successful response without a body', async () => {
+    await expect(unwrap(response(undefined, undefined, 204))).resolves.toBeUndefined()
   })
 
-  test('throws the code of the problem the API answered', async () => {
+  test('throws the code of the problem the API returned', async () => {
     const problem = { code: 'DATABASE_UNAVAILABLE', status: 503 }
 
-    await expect(unwrap(answer(undefined, problem, 503))).rejects.toMatchObject({
+    await expect(unwrap(response(undefined, problem, 503))).rejects.toMatchObject({
       code: 'DATABASE_UNAVAILABLE',
     })
   })
 
-  test('says that the server refused the request when it answers an unknown code', async () => {
+  test('says that the server refused the request when it returns an unknown code', async () => {
     const problem = { code: 'A_CODE_OF_A_NEWER_API', status: 409 }
 
-    const error = await unwrap(answer(undefined, problem, 409)).catch((thrown: unknown) => thrown)
+    const error = await unwrap(response(undefined, problem, 409)).catch((thrown: unknown) => thrown)
 
     expect(error).toMatchObject({ code: null, label: REFUSED_LABEL })
   })
 
-  test('throws an error without code when the answer is not a problem', async () => {
-    await expect(unwrap(answer(undefined, 'Bad Gateway', 502))).rejects.toMatchObject({
+  test('throws an error without code when the response is not a problem', async () => {
+    await expect(unwrap(response(undefined, 'Bad Gateway', 502))).rejects.toMatchObject({
       code: null,
     })
   })
