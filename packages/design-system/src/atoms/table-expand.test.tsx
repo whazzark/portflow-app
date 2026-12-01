@@ -87,6 +87,10 @@ test('the expand button is a ghost button of 24px with the focus ring of a contr
   const button = screen.getByRole('button', { name: 'Weighings of Hold 1' })
   expect(button).toHaveAttribute('type', 'button')
   expect(button).toHaveClass('size-6', 'focus-visible:ring-3', 'focus-visible:ring-ring')
+  // The row it sits in is muted when open or hovered, the fill of a hovered ghost button:
+  // a hovered expand button darkens to border, as a hovered secondary button does.
+  expect(button).toHaveClass('hover:bg-border')
+  expect(button).not.toHaveClass('hover:bg-accent')
   expect(button).not.toHaveClass('size-control')
 })
 
