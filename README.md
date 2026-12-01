@@ -125,7 +125,7 @@ gate is that only you click "Merge" (see `docs/workflow.md`).
 A feature:
 
 ```
-/discover          vision, story map, roadmap, issues     gate: product
+/discover          vision, story map, MVP line, issues    gate: product
 /spec <issue>      spec pull request                      gate 1: spec
 /design <issue>    mock-up pull request (UI features)     gate 2: design
 /develop <issue>   plan, code, unit and integration tests on the work branch
@@ -170,7 +170,7 @@ checks, so review it closely.
 
    The workspaces, the toolchains, the local PostgreSQL and the CI workflow for the
    code come first, in their own issue (#9).
-3. The features of the first release, created by `/discover`.
+3. The features above the MVP line, created by `/discover backlog`.
 
 ## Checks
 

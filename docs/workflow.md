@@ -97,7 +97,7 @@ set up, and the skills do not read or move cards yet.
 
 | Gate | What the human validates | How it is recorded | How it is enforced |
 |---|---|---|---|
-| Product | What to build and in which order | Discovery PR merged | Issues are created only after the merge |
+| Product | What to build: the story map and its MVP line. The order is the human's, in the map and in each epic | Discovery PR merged | Issues are created only after the merge |
 | 1. Spec | User stories, requirements and acceptance scenarios | Spec on `main` | `conventions.py spec-approved`, run by the skills and in CI; `conventions.py paths` keeps a code pull request from editing the spec |
 | 2. Design | Screens and states | Mock-up export in `design/` on `main` (`brief.md` alone is not enough) | `conventions.py design-approved`, run by the skills and in CI |
 | 3. Review | The code | PR merged | Branch protection; agents cannot merge |
