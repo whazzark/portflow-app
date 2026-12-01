@@ -109,3 +109,13 @@ test('the logo is one image named Portflow, read once, whatever the theme', () =
   expect(main.querySelectorAll('img, picture, svg')).toHaveLength(0)
   expect(main.children).toHaveLength(2)
 })
+
+test('the logo never grows wider than its container, so that a 320px window does not scroll sideways', () => {
+  render(
+    <AccessLayout>
+      <AccessLayoutProduct />
+    </AccessLayout>,
+  )
+
+  expect(screen.getByRole('img', { name: 'Portflow' })).toHaveClass('max-w-full')
+})
