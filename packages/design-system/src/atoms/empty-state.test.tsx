@@ -108,3 +108,20 @@ test('the title and description of an empty state break a word longer than their
   expect(screen.getByRole('heading', { name: 'No vessel matches' })).toHaveClass('wrap-anywhere')
   expect(screen.getByText('Nothing found for this search.')).toHaveClass('wrap-anywhere')
 })
+
+// Inside a section that has its own h2, the title of an empty state is an h3.
+test('the title of an empty state renders the heading a caller gives it', () => {
+  render(
+    <EmptyState>
+      <EmptyStateTitle asChild>
+        <h3>No vessel yet</h3>
+      </EmptyStateTitle>
+    </EmptyState>,
+  )
+
+  const title = screen.getByRole('heading', { level: 3, name: 'No vessel yet' })
+
+  expect(title).toHaveClass('text-section-title', 'wrap-anywhere')
+  expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'No vessel yet' })).toBeVisible()
+})
