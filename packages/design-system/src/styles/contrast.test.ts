@@ -24,6 +24,9 @@ const PAIRS: [string, string, number][] = [
   ['text-muted', 'background', TEXT],
   ['text-muted', 'surface', TEXT],
   ['text-muted', 'surface-muted', TEXT],
+  // A tooltip is inverted: the page colour as its text on a text fill. Its edge against the
+  // page and a surface is the text pair above.
+  ['background', 'text', TEXT],
   ['primary', 'background', TEXT],
   ['primary', 'surface', TEXT],
   ['primary-text', 'primary', TEXT],
