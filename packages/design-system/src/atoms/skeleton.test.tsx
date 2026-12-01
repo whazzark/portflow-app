@@ -9,11 +9,11 @@ function renderSkeleton() {
   return container.querySelector('[data-slot=skeleton]')
 }
 
-test('a skeleton takes the radius of a control and the quiet fill, by their roles', () => {
+test('a skeleton takes the radius of a control and its own fill, by their roles', () => {
   const skeleton = renderSkeleton()
 
-  expect(skeleton).toHaveClass('rounded-control', 'bg-surface-muted')
-  expect(skeleton).not.toHaveClass('rounded-md', 'bg-accent')
+  expect(skeleton).toHaveClass('rounded-control', 'bg-skeleton')
+  expect(skeleton).not.toHaveClass('rounded-md', 'bg-accent', 'bg-surface-muted')
 })
 
 test('a skeleton stays still when the user asks for reduced motion', () => {
