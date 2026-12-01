@@ -40,3 +40,16 @@ test('the error state takes the radius of a card, its message the body type role
   expect(alert).not.toHaveClass('rounded-lg')
   expect(message).toHaveClass('text-body', 'text-text')
 })
+
+// An identifier in a message can be one long word: it wraps inside the error state
+// instead of running out of it at a phone width. `anywhere`, not `break-word`: the parts
+// are sized to their content (`items-start`), and only `anywhere` lowers that size.
+test('the message of an error state breaks a word longer than its width', () => {
+  render(
+    <ErrorState>
+      <ErrorStateMessage>The rotation cannot be read.</ErrorStateMessage>
+    </ErrorState>,
+  )
+
+  expect(screen.getByText('The rotation cannot be read.')).toHaveClass('wrap-anywhere')
+})
