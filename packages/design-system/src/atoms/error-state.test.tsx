@@ -155,3 +155,44 @@ test('an error state is a box bordered in danger on the page by default', () => 
   expect(alert).toHaveAttribute('data-variant', 'default')
   expect(alert).toHaveClass('rounded-card', 'border', 'border-danger', 'bg-surface')
 })
+
+// Less padding at a phone width, where the width is short; the full one from 640px.
+test('an error state pads less at a phone width', () => {
+  render(
+    <>
+      <ErrorState>
+        <ErrorStateTitle>The vessels cannot be read</ErrorStateTitle>
+      </ErrorState>
+      <ErrorState variant="plain">
+        <ErrorStateTitle>The rotations cannot be read</ErrorStateTitle>
+      </ErrorState>
+    </>,
+  )
+
+  for (const name of ['The vessels cannot be read', 'The rotations cannot be read']) {
+    const alert = screen.getByRole('alert', { name })
+
+    expect(alert).toHaveClass('p-4', 'sm:p-6')
+    expect(alert).not.toHaveClass('p-6')
+  }
+})
+
+// 8px between the title and its message; the actions stand 8px further apart.
+test('an error state keeps its title close to its message and its actions apart', () => {
+  render(
+    <ErrorState>
+      <ErrorStateTitle>The vessels cannot be read</ErrorStateTitle>
+      <ErrorStateMessage>The service cannot be reached.</ErrorStateMessage>
+      <ErrorStateActions>
+        <Button>Try again</Button>
+      </ErrorStateActions>
+    </ErrorState>,
+  )
+
+  const alert = screen.getByRole('alert', { name: 'The vessels cannot be read' })
+  const actions = screen.getByRole('button', { name: 'Try again' }).parentElement
+
+  expect(alert).toHaveClass('gap-2')
+  expect(alert).not.toHaveClass('gap-3')
+  expect(actions).toHaveClass('mt-2')
+})
