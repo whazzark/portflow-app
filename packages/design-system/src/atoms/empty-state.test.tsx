@@ -152,3 +152,24 @@ test('an empty state is a dashed box on the page by default', () => {
   expect(region).toHaveAttribute('data-variant', 'default')
   expect(region).toHaveClass('rounded-card', 'border', 'border-dashed', 'border-border-strong')
 })
+
+// Less padding at a phone width, where the width is short; the full one from 640px.
+test('an empty state pads less at a phone width', () => {
+  render(
+    <>
+      <EmptyState>
+        <EmptyStateTitle>No vessel yet</EmptyStateTitle>
+      </EmptyState>
+      <EmptyState variant="plain">
+        <EmptyStateTitle>No rotation yet</EmptyStateTitle>
+      </EmptyState>
+    </>,
+  )
+
+  for (const name of ['No vessel yet', 'No rotation yet']) {
+    const region = screen.getByRole('region', { name })
+
+    expect(region).toHaveClass('p-4', 'sm:p-6')
+    expect(region).not.toHaveClass('p-6')
+  }
+})
