@@ -9,10 +9,10 @@ import {
   FieldGroup,
   FieldLabel,
   FieldLegend,
-  FieldSeparator,
   FieldSet,
   FieldTitle,
 } from '@portflow/design-system/atoms/field'
+import { FieldDivider } from '@portflow/design-system/atoms/field-divider'
 import { FieldLiveError } from '@portflow/design-system/atoms/field-error'
 import { Input } from '@portflow/design-system/atoms/input'
 import { RadioGroup, RadioGroupItem } from '@portflow/design-system/atoms/radio-group'
@@ -188,7 +188,7 @@ function AllStates() {
           <Sample label="Hold (disabled field)" value="Hold 3" disabled />
         </FieldGroup>
       </FieldSet>
-      <FieldSeparator />
+      <FieldDivider />
       <FieldSet>
         <FieldLegend variant="label">Orientations (a legend of the label type)</FieldLegend>
         <FieldGroup>
@@ -206,7 +206,7 @@ function AllStates() {
           <CheckSample title="Hold swept" description="Checked." checked />
         </FieldGroup>
       </FieldSet>
-      <FieldSeparator>Or</FieldSeparator>
+      <FieldDivider>Or</FieldDivider>
       <FieldGroup>
         <ChoiceCard title="Grab discharge" description="A choice in a card, checked." checked />
         <ChoiceCard title="Conveyor discharge" description="A choice in a card, unchecked." />
@@ -242,8 +242,8 @@ function AllStates() {
  * its legend (a section title, or the type of a label), a group, a field in each state
  * (empty, filled, described, with one error, a long one, several, disabled), the three
  * orientations, a checkbox beside its content, choice cards (checkboxes, and radios in a
- * radio group), the separators (plain, and
- * with a text) and a disabled set. Fields stack 16px apart; the parts of a field sit 8px
+ * radio group), the dividers (plain, and
+ * with a text between two lines, on no fill) and a disabled set. Fields stack 16px apart; the parts of a field sit 8px
  * apart. An empty error takes no room but stays in the accessibility tree, as a live
  * region. A responsive field turns horizontal once its group is `md` wide.
  */
