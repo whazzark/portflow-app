@@ -275,6 +275,20 @@ test('the description of a neutral toast is muted, that of a coloured one is not
   expect(description.closest('[data-sonner-toast]')).not.toHaveAttribute('data-type')
 })
 
+test('the description of a loading toast is muted, as that of a neutral one', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    toast.loading('Exporting the discharges', { description: 'Hold 3 of the vessel' })
+  })
+
+  // A loading toast stays on the surface, as a neutral one: its description takes the
+  // secondary text.
+  const description = await screen.findByText('Hold 3 of the vessel')
+  expect(description).toHaveClass('in-data-[type=loading]:text-text-muted!')
+  expect(description.closest('[data-sonner-toast]')).toHaveAttribute('data-type', 'loading')
+})
+
 test('the action of a neutral toast darkens on hover, as a primary button', async () => {
   render(<Toaster />)
 
