@@ -289,14 +289,19 @@ parts, never configured through props.
   whose children assemble \`field.Field\`, \`field.Label\`, \`field.TextInput\` or
   \`field.NumberInput\` (the decimal keyboard) and \`field.Error\`; then
   \`form.SubmitButton\`, a \`PendingButton\` while the form is sent.
+- The fields stack 16px apart, the label, the input and the error of a field 8px apart.
+  The form takes the width the screen gives it; the submit button keeps the width of its
+  label at the start of the form (\`self-stretch\` spreads it across).
 - \`disabled\` on \`field.Field\` disables its input and dims its label (the label sits
   before the input, so only the field can tell it). An input can also be disabled by
   itself; a disabled field wins over it.
 - The schema of the form (Zod) goes in \`validators.onDynamic\`. A field is checked when
   it loses the focus and when the form is submitted, then at each change once it shows
   an error.
-- An error shows under its field, in words. An error that no field can show, and a
-  success, show in a toast.
+- An error shows under its field, in words, in \`text-body\` and \`danger\`; its input
+  takes the \`danger\` border and names the error as its description, and a screen reader
+  reads it out when it appears. An error that no field can show, and a success, show in
+  a toast.
 `,
     `h(function WeighingForm() {
       var form = P.useAppForm({
@@ -319,7 +324,7 @@ parts, never configured through props.
           h(form.Form, { 'aria-label': 'Weighing', className: 'max-w-sm' },
             field('truck', 'Truck', 'TextInput'),
             field('tonnage', 'Gross weight (t)', 'NumberInput'),
-            h(form.SubmitButton, { className: 'self-start' }, 'Record'))))
+            h(form.SubmitButton, null, 'Record'))))
     })`,
   ),
   card(
