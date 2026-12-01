@@ -399,23 +399,37 @@ result of an action, or a piece of information, without stopping the user.
   card(
     'Tabs',
     'Navigation',
-    120,
+    200,
     `# Tabs
 
 Views of the same subject, one shown at a time.
 
 - Parts: \`Tabs\`, \`TabsList\`, \`TabsTrigger\`, \`TabsContent\`. Arrow keys move between
-  tabs.
+  tabs; Tab moves to the panel.
+- \`TabsList\` takes \`variant\`: \`default\`, a quiet track where the active tab is a raised
+  surface edged like a control; \`line\`, no track, a 2px line in the text colour under the
+  active tab. \`orientation="vertical"\` on \`Tabs\` stacks the tabs beside the panel.
+- An inactive tab is muted and takes the text colour on hover; the active tab takes the
+  text colour. \`disabled\` on a \`TabsTrigger\` dims it and the arrow keys skip it. An icon
+  sits before the label, 16px.
+- A list longer than its container scrolls inside itself, never the page.
 - When the view must survive a reload or be shared, keep it in the URL.
 `,
-    `h(P.Tabs, { defaultValue: 'holds' },
-      h(P.TabsList, null,
-        h(P.TabsTrigger, { value: 'holds' }, 'Holds'),
-        h(P.TabsTrigger, { value: 'weighings' }, 'Weighings'),
-        h(P.TabsTrigger, { value: 'stops' }, 'Stops')),
-      h(P.TabsContent, { value: 'holds' }, 'Three holds.'),
-      h(P.TabsContent, { value: 'weighings' }, 'Twelve weighings.'),
-      h(P.TabsContent, { value: 'stops' }, 'No stop.'))`,
+    `h('div', { className: 'flex flex-col gap-4' },
+      h(P.Tabs, { defaultValue: 'holds' },
+        h(P.TabsList, null,
+          h(P.TabsTrigger, { value: 'holds' }, 'Holds'),
+          h(P.TabsTrigger, { value: 'weighings' }, 'Weighings'),
+          h(P.TabsTrigger, { value: 'stops', disabled: true }, 'Stops')),
+        h(P.TabsContent, { value: 'holds' }, 'Three holds.'),
+        h(P.TabsContent, { value: 'weighings' }, 'Twelve weighings.'),
+        h(P.TabsContent, { value: 'stops' }, 'No stop.')),
+      h(P.Tabs, { defaultValue: 'weighings' },
+        h(P.TabsList, { variant: 'line' },
+          h(P.TabsTrigger, { value: 'holds' }, 'Holds'),
+          h(P.TabsTrigger, { value: 'weighings' }, 'Weighings')),
+        h(P.TabsContent, { value: 'holds' }, 'Three holds.'),
+        h(P.TabsContent, { value: 'weighings' }, 'Twelve weighings.')))`,
   ),
   card(
     'Table',
