@@ -13,8 +13,9 @@ decided: use them as they are. Many entries also state a rule ("cannot", "at mos
 one", "requires a comment"). Those rules come from an earlier version of the product
 and are notes, not decisions: a rule applies only once an approved spec states it as
 a functional requirement. Until then it is the default to propose to the human, never
-something to implement or test on the strength of this file. A spec pull request may
-shorten an entry to its definition once the spec carries the rule.
+something to implement or test on the strength of this file. The spec pull request
+that states a rule removes it from its entry, so that in the end each entry holds only
+its definition and its `_Avoid_` line.
 
 ### Organization, users and roles
 

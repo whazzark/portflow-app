@@ -28,6 +28,8 @@ You run in an interactive session: ask the human instead of guessing a business 
   spec is approved. If a `spec/<NNN>-*` branch exists, switch to it and resume from the
   first step that is not done.
 - Read `CONTEXT.md`, `docs/product/` and the specs in `specs/` that touch the same concepts.
+  The issue may list, under "CONTEXT.md entries", the entries whose rules this spec
+  decides.
 
 ## 2. Challenge the issue
 
@@ -47,6 +49,8 @@ the spec at step 4. Rules:
 - A rule that `CONTEXT.md` mentions is not decided. When the issue needs it, ask the
   human, with the wording of `CONTEXT.md` as the proposed default, and write the answer
   as a functional requirement. A rule the issue does not need stays out of the spec.
+  Every rule of an entry the issue lists under "CONTEXT.md entries" is asked, or
+  explicitly left to another feature by the human.
 - If the answers show that the issue covers several user actions, propose a split
   and stop.
 
@@ -74,6 +78,10 @@ Continue until no open point remains.
 - When `infra_impact` is yes, `## Infrastructure` says what must change outside the code.
 - Each edge case is a statement that names the scenario or requirement covering it.
 - A new term goes into `CONTEXT.md` in the same branch.
+- In the same branch, remove from `CONTEXT.md` each rule this spec now states as a
+  functional requirement, whatever the human answered: an entry keeps its definition
+  and its `_Avoid_` line, and a rule left to another feature stays in it. Never change a
+  definition to match a rule.
 
 ## 5. Security review
 
