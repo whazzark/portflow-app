@@ -245,3 +245,25 @@ test('a horizontal field nudges only its own checkbox or radio onto the first li
     '@md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],&>[role=radio]]:mt-0.5',
   )
 })
+
+test('a free choice card has the edge of a control, which darkens on hover', () => {
+  render(
+    <FieldLabel htmlFor="conveyor" data-testid="card">
+      <Field orientation="horizontal">
+        <Checkbox id="conveyor" />
+        <FieldContent>
+          <FieldTitle>Conveyor discharge</FieldTitle>
+        </FieldContent>
+      </Field>
+    </FieldLabel>,
+  )
+
+  const card = screen.getByTestId('card')
+  // The border of a control (`input`, as the trigger of a select), not the hairline: only
+  // while unchecked, so that it never competes with the primary of a checked card.
+  expect(card).toHaveClass(
+    'has-[>[data-slot=field]]:not-has-data-[state=checked]:border-input',
+    'hover:has-[>[data-slot=field]]:not-has-data-[state=checked]:not-has-disabled:border-text',
+    'has-data-[state=checked]:border-primary',
+  )
+})
