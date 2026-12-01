@@ -20,13 +20,21 @@ type UndoToast = {
   onUndo: () => void
 }
 
+// How long the undo toast offers its action: twice the 4 seconds of the other toasts, the
+// time to read what was done, then to reach its action.
+const UNDO_DURATION_MS = 8_000
+
 /**
- * Tells that an action was done and offers to undo it for a few seconds: a visible
- * correction path rather than a confirmation dialog. Needs the `Toaster`, rendered once
- * near the root.
+ * Tells that an action was done and offers to undo it for 8 seconds, twice as long as the
+ * other toasts stay: a visible correction path rather than a confirmation dialog. Its time
+ * stops while the pointer or the focus is on the toasts. Needs the `Toaster`, rendered
+ * once near the root.
  */
 export function showUndoToast({ message, undoLabel, onUndo }: UndoToast) {
-  return toast(message, { action: { label: undoLabel, onClick: onUndo } })
+  return toast(message, {
+    action: { label: undoLabel, onClick: onUndo },
+    duration: UNDO_DURATION_MS,
+  })
 }
 
 /**
