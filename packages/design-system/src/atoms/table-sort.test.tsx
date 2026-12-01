@@ -114,3 +114,11 @@ test('the button of a sortable header keeps its ring clear of the edge when scro
 
   expect(screen.getByRole('button', { name: 'Tonnage' })).toHaveClass('scroll-mx-2')
 })
+
+test('the label and the icon of a sort button stand 6px apart', () => {
+  render(<TonnageHeader sort="ascending" />)
+
+  const button = screen.getByRole('button', { name: 'Tonnage' })
+  expect(button).toHaveClass('gap-1.5')
+  expect(button).not.toHaveClass('gap-1')
+})
