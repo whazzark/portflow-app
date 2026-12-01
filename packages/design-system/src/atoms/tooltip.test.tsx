@@ -101,3 +101,12 @@ test('the arrow of a tooltip is a plain triangle in its fill, painted when force
   expect(arrow).toHaveClass('fill-text', 'forced-colors:fill-[CanvasText]')
   expect(arrow?.getAttribute('class')).not.toMatch(/translate-|rotate-|bg-/)
 })
+
+// A long hint wraps, balanced, within 320px (narrower than a phone), and a long word
+// breaks rather than overflow.
+test('a long tooltip wraps within a maximum width', async () => {
+  render(<OpenExportTooltip />)
+
+  const content = await findContent()
+  expect(content).toHaveClass('max-w-xs', 'text-balance', 'wrap-break-word')
+})
