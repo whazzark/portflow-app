@@ -200,12 +200,11 @@ for (const theme of ['light', 'dark'] as const) {
   test(`every element of every story shows the keyboard focus, ${theme} theme`, async ({
     page,
   }) => {
+    test.setTimeout(120_000)
     const index = await (await page.request.get(`${STORYBOOK_URL}/index.json`)).json()
     const stories = Object.values(index.entries as Record<string, { id: string; type: string }>)
       .filter((entry) => entry.type === 'story')
       .map((entry) => entry.id)
-    // Each story is visited and tabbed through: the budget grows with their number.
-    test.setTimeout(Math.max(120_000, stories.length * 6_000))
 
     let measured = 0
     const unseen: string[] = []
