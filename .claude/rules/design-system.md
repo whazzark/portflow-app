@@ -23,7 +23,7 @@ src/
   atoms/      the shadcn/ui primitives, and every component built on one primitive or none
   molecules/  generic composites of several atoms, with no domain vocabulary
   templates/  page layouts with slots, no data
-  lib/        cn
+  lib/        cn; hooks/use-mobile (the phone width, below `md`)
   storybook/  theme-matrix.tsx: ThemeMatrix and ThemeMatrixSurface, the helper of the
               Variants stories; Storybook only, not in the exports of the package
 scripts/claude-design/   what the sync with Claude Design builds and publishes
@@ -154,9 +154,9 @@ would blend below 3:1.
 
 | Level | Files |
 |---|---|
-| Atoms | `button`, `pending-button`, `input`, `label`, `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `loading-state`, `empty-state`, `error-state` |
+| Atoms | `button`, `pending-button`, `input`, `label`, `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
 | Molecules | `form/` (`use-app-form`: `useAppForm` and its field family, ADR 0021), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
-| Templates | `page-layout`, `app-layout` (the layout of the app once the user is signed in; `office-layout` is its deprecated alias, re-exporting each part under its old name) |
+| Templates | `page-layout`, `app-layout` (the layout of the app once the user is signed in, on the `sidebar`; `office-layout` is its deprecated alias, re-exporting each part under its old name) |
 
 **Button.** A filled button, `default` and `destructive`, draws its focus ring with a
 `background` halo (`ring-offset-2 ring-offset-background`): the ring is the colour of the
@@ -166,6 +166,17 @@ merge with the fill. The other variants draw it with no halo. Every variant take
 its room is truncated (`max-w-full`, its text in a `truncate` span; with `asChild` the
 child truncates its own text): an atom imports no other atom, so the screen wraps such a
 button in a `Tooltip` that gives the whole label.
+
+**Sidebar.** The shadcn/ui sidebar, on the tokens: its `sidebar-*` colours are bound in
+`theme.css` to `surface-muted`, `text`, `primary`, `secondary` (a hovered or current link),
+`border` and `ring`, with no colour of its own. A link and the trigger take the height of
+a control, so the column of icons is a control plus `p-2` on each side. From `md` it is a
+column that collapses (`collapsible="icon"`); below `md` (`useIsMobile`, a media query) a
+sheet named by `mobileTitle`, which gives the focus back to the trigger when it closes.
+The trigger says `aria-expanded`. Ctrl+B (Cmd+B) toggles it, and its state is written to
+the `sidebar_state` cookie, as shadcn/ui ships it. `AppLayout` builds the navigation of
+the app on it: `AppLayoutNavLink` is filled when `current` (`aria-current="page"`), shows
+its name in a tooltip collapsed, and closes the sheet on a phone.
 
 **Checkbox.** `checked="indeterminate"` is partly checked: a dash on the fill of a
 checked box, for a box that selects every row of a table when only some are.
