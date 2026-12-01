@@ -115,3 +115,15 @@ test('the names of the weekdays take the caption type, muted', () => {
   const weekday = document.querySelector('.rdp-weekday')
   expect(weekday).toHaveClass('text-caption', 'text-text-muted')
 })
+
+// Forced colours drop the fill of the selected day: it takes the colours of a selection of
+// the system, so that it stays seen.
+test('a selected day keeps its fill in forced colours', () => {
+  render(<December />)
+
+  const day = screen.getByRole('button', { name: /December 9th/ })
+  expect(day).toHaveClass(
+    'forced-colors:data-[selected-single=true]:bg-[Highlight]',
+    'forced-colors:data-[selected-single=true]:text-[HighlightText]',
+  )
+})

@@ -910,3 +910,19 @@ test('the date looks like the other controls of a form', () => {
   )
   expect(date).not.toHaveClass('text-label', 'hover:bg-accent')
 })
+
+// A click outside closes the calendar without giving the focus back to the date: the
+// field has been left, and shows its error.
+test('the date shows its error once a click outside closes its calendar elsewhere', async () => {
+  const user = userEvent.setup()
+  render(<MomentForm />)
+  const { date, time } = moment()
+
+  await user.click(date)
+  await screen.findByRole('dialog', { name: 'Date' })
+  await user.click(time)
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(time).toHaveFocus()
+  await vi.waitFor(() => expect(date).toHaveAccessibleDescription('Choose a date'))
+})
