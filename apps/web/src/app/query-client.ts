@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 
-import { isTransient } from '@/shared/api/problem'
+import { isTransient } from '@/shared/api/errors/is-transient'
 
 /**
  * The cache of the server data of the app (ADR 0017). A failed read is tried once more,

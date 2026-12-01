@@ -1,4 +1,4 @@
-import type { ApiError } from '@/shared/api/problem'
+import type { ApiError } from '@/shared/api/errors/api-error'
 
 /**
  * The field of a form a JSON Pointer of the request body names, or `undefined` when it

@@ -15,7 +15,7 @@ import {
 } from '@portflow/design-system/atoms/loading-state'
 import { PageLayout, PageLayoutTitle } from '@portflow/design-system/templates/page-layout'
 
-import { ApiError } from '@/shared/api/problem'
+import { ApiError } from '@/shared/api/errors/api-error'
 import { PAGE_LABELS } from '@/shared/lib/constants'
 
 /** What a route shows while its loader waits for the data of the page. */

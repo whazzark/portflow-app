@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import { unwrap } from './client'
 import { REFUSED_LABEL } from './constants'
-import { ApiError } from './problem'
+import { ApiError } from './errors/api-error'
 
 function response<Data>(data: Data | undefined, error: unknown, status: number) {
   return Promise.resolve({ data, error, response: new Response(null, { status }) })
