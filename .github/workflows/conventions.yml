@@ -67,6 +67,9 @@ jobs:
       - name: ADR status
         run: python3 "$CHECKS/scripts/conventions.py" adrs
 
+      - name: Version of the manifests, and the changelog of a release
+        run: python3 "$CHECKS/scripts/release.py" check --base origin/main
+
       - name: Gate - spec approved on main
         if: startsWith(github.head_ref, 'feat/') || startsWith(github.head_ref, 'design/')
         run: python3 "$CHECKS/scripts/conventions.py" spec-approved --branch "$BRANCH" --ref origin/main
