@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react'
 
 import { Input } from '@portflow/design-system/atoms/input'
+import { cn } from '@portflow/design-system/lib/utils'
 
 import { useFieldContext } from './contexts'
 import { clearServerError, useControlState } from './control'
@@ -36,9 +37,18 @@ export function TextInput(props: FieldInputProps) {
 }
 
 /**
- * An input of a number, with the decimal keyboard on a touch screen. Its value stays
- * the text the user types: the schema of the form reads the number from it.
+ * An input of a number, with the decimal keyboard on a touch screen, its figures in
+ * columns (`tabular-nums`), aligned left as any input. Its value stays the text the user
+ * types: the schema of the form reads the number from it.
  */
-export function NumberInput(props: FieldInputProps) {
-  return <FieldInput type="text" inputMode="decimal" autoComplete="off" {...props} />
+export function NumberInput({ className, ...props }: FieldInputProps) {
+  return (
+    <FieldInput
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      className={cn('tabular-nums', className)}
+      {...props}
+    />
+  )
 }
