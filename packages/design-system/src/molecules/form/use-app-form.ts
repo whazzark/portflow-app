@@ -4,9 +4,9 @@ import {
   FieldContent,
   FieldGroup,
   FieldLegend,
-  FieldSeparator,
   FieldTitle,
 } from '@portflow/design-system/atoms/field'
+import { FieldDivider } from '@portflow/design-system/atoms/field-divider'
 
 import { fieldContext, formContext } from './contexts'
 import { Field } from './field'
@@ -51,7 +51,7 @@ const { useAppForm: useBaseAppForm } = createFormHook({
     Legend: FieldLegend,
     Description: FieldSetDescription,
     Group: FieldGroup,
-    Separator: FieldSeparator,
+    Separator: FieldDivider,
     SubmitButton,
   },
 })
