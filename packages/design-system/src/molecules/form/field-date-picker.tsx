@@ -124,7 +124,7 @@ type FieldDatePickerCalendarProps = Omit<
  */
 export function FieldDatePickerCalendar({ container, ...props }: FieldDatePickerCalendarProps) {
   const field = useFieldContext<string>()
-  const { label } = useFieldIds()
+  const { input, label } = useFieldIds()
   const { setOpen } = useDatePicker('DatePickerCalendar')
   const selected = dateOfValue(field.state.value)
 
@@ -142,6 +142,15 @@ export function FieldDatePickerCalendar({ container, ...props }: FieldDatePicker
         if (target instanceof HTMLElement) {
           target.querySelector<HTMLElement>('[role=grid] button[tabindex="0"]')?.focus()
         }
+      }}
+      onCloseAutoFocus={() => {
+        // Closed by a click or a focus outside, the focus does not come back to the trigger:
+        // the field has been left. Radix moves it back after this call, when it does.
+        setTimeout(() => {
+          if (document.activeElement?.id !== input) {
+            field.handleBlur()
+          }
+        })
       }}
     >
       <Calendar

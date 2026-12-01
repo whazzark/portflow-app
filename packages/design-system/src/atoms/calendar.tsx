@@ -196,6 +196,9 @@ function CalendarDayButton({
       data-range-middle={modifiers.range_middle}
       className={cn(
         'flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 text-control leading-none tabular-nums data-[range-end=true]:rounded-control data-[range-end=true]:rounded-r-control data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground data-[range-start=true]:rounded-control data-[range-start=true]:rounded-l-control data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-accent-foreground',
+        // Forced colours drop the fill: a selected day takes the colours of a selection of
+        // the system.
+        'forced-colors:data-[selected-single=true]:bg-[Highlight] forced-colors:data-[selected-single=true]:text-[HighlightText]',
         // The day the keyboard is on: the ring of every control, with a halo of the page
         // colour that keeps it apart from a selected fill, which has its colour.
         'group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-focus group-data-[focused=true]/day:ring-ring group-data-[focused=true]/day:ring-offset-2 group-data-[focused=true]/day:ring-offset-background group-data-[focused=true]/day:outline-hidden',
