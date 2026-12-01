@@ -1,7 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useId } from 'react'
 
-import { Field, FieldError, FieldGroup, FieldLabel } from '@portflow/design-system/atoms/field'
+import { Checkbox } from '@portflow/design-system/atoms/checkbox'
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+  FieldTitle,
+} from '@portflow/design-system/atoms/field'
 import { Input } from '@portflow/design-system/atoms/input'
 import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'
 
@@ -20,52 +32,157 @@ type Story = StoryObj<typeof meta>
 type SampleProps = Readonly<{
   label: string
   value?: string
+  description?: string
   error?: string
+  errors?: ReadonlyArray<{ message: string }>
   disabled?: boolean
+  orientation?: 'vertical' | 'horizontal' | 'responsive'
 }>
 
-/** One field: its label, its input and its error, tied by their ids. */
-function Sample({ label, value, error, disabled = false }: SampleProps) {
+/** One field: its label, its input, its description and its error, tied by their ids. */
+function Sample({
+  label,
+  value,
+  description,
+  error,
+  errors,
+  disabled = false,
+  orientation,
+}: SampleProps) {
   const id = useId()
-  const errorId = `${id}-error`
+  const invalid = error !== undefined || errors !== undefined
+  const describedBy = [
+    description === undefined ? undefined : `${id}-description`,
+    invalid ? `${id}-error` : undefined,
+  ].filter((part) => part !== undefined)
 
   return (
-    <Field data-disabled={disabled ? 'true' : undefined}>
+    <Field orientation={orientation} data-disabled={disabled ? 'true' : undefined}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
         id={id}
         defaultValue={value}
         disabled={disabled}
-        aria-invalid={error === undefined ? undefined : true}
-        aria-describedby={error === undefined ? undefined : errorId}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy.length === 0 ? undefined : describedBy.join(' ')}
       />
-      <FieldError id={errorId}>{error}</FieldError>
+      {description === undefined ? null : (
+        <FieldDescription id={`${id}-description`}>{description}</FieldDescription>
+      )}
+      <FieldError id={`${id}-error`} errors={errors}>
+        {error}
+      </FieldError>
     </Field>
   )
 }
 
-/** Every state of a field, stacked by a group of fields. */
+type CheckSampleProps = Readonly<{ title: string; description: string; checked?: boolean }>
+
+/** A checkbox beside its title and description, in a horizontal field. */
+function CheckSample({ title, description, checked = false }: CheckSampleProps) {
+  const id = useId()
+
+  return (
+    <Field orientation="horizontal">
+      <Checkbox id={id} defaultChecked={checked} aria-describedby={`${id}-description`} />
+      <FieldContent>
+        <FieldLabel htmlFor={id}>{title}</FieldLabel>
+        <FieldDescription id={`${id}-description`}>{description}</FieldDescription>
+      </FieldContent>
+    </Field>
+  )
+}
+
+/** A checkbox in a card: the label wraps the whole field and takes the primary once checked. */
+function ChoiceCard({ title, description, checked = false }: CheckSampleProps) {
+  const id = useId()
+
+  return (
+    <FieldLabel htmlFor={id}>
+      <Field orientation="horizontal">
+        <Checkbox id={id} defaultChecked={checked} />
+        <FieldContent>
+          <FieldTitle>{title}</FieldTitle>
+          <FieldDescription>{description}</FieldDescription>
+        </FieldContent>
+      </Field>
+    </FieldLabel>
+  )
+}
+
+/** Every part and state of a field. */
 function AllStates() {
   return (
-    <FieldGroup className="max-w-sm">
-      <Sample label="Truck" />
-      <Sample label="Truck (filled)" value="XY-000-ZZ" />
-      <Sample label="Gross weight (t)" value="abc" error="Enter a number" />
-      <Sample
-        label="Gross weight (t), a long error"
-        value="9999"
-        error="This weight is above the maximum the weighbridge records. Weigh the truck again."
-      />
-      <Sample label="Hold (disabled)" value="Hold 3" disabled />
-    </FieldGroup>
+    <div className="flex max-w-md flex-col gap-8">
+      <FieldSet>
+        <FieldLegend>Truck</FieldLegend>
+        <FieldDescription>
+          A legend names a set of fields; a description follows it.
+        </FieldDescription>
+        <FieldGroup>
+          <Sample label="Plate" />
+          <Sample label="Plate (filled)" value="XY-000-ZZ" />
+          <Sample
+            label="Gross weight (t)"
+            value="28.4"
+            description="The weight shown by the weighbridge."
+          />
+          <Sample label="Gross weight (t), invalid" value="abc" error="Enter a number" />
+          <Sample
+            label="Gross weight (t), a long error"
+            value="9999"
+            error="This weight is above the maximum the weighbridge records. Weigh the truck again."
+          />
+          <Sample
+            label="Gross weight (t), several errors"
+            value="-abc"
+            errors={[{ message: 'Enter a number' }, { message: 'Enter a weight above zero' }]}
+          />
+          <Sample label="Hold (disabled field)" value="Hold 3" disabled />
+        </FieldGroup>
+      </FieldSet>
+      <FieldSeparator />
+      <FieldSet>
+        <FieldLegend variant="label">Orientations (a legend of the label type)</FieldLegend>
+        <FieldGroup>
+          <Sample label="Vertical" value="XY-000-ZZ" />
+          <Sample label="Horizontal" value="XY-000-ZZ" orientation="horizontal" />
+          <Sample
+            label="Responsive: beside from a wide group"
+            value="XY-000-ZZ"
+            orientation="responsive"
+          />
+          <CheckSample
+            title="Hatches sealed"
+            description="A checkbox beside its label and its description."
+          />
+          <CheckSample title="Hold swept" description="Checked." checked />
+        </FieldGroup>
+      </FieldSet>
+      <FieldSeparator>Or</FieldSeparator>
+      <FieldGroup>
+        <ChoiceCard title="Grab discharge" description="A choice in a card, checked." checked />
+        <ChoiceCard title="Conveyor discharge" description="A choice in a card, unchecked." />
+      </FieldGroup>
+      <FieldSet disabled>
+        <FieldLegend>A disabled set of fields</FieldLegend>
+        <FieldGroup>
+          <Sample label="Plate" value="XY-000-ZZ" />
+          <CheckSample title="Hatches sealed" description="Disabled with its set." checked />
+        </FieldGroup>
+      </FieldSet>
+    </div>
   )
 }
 
 /**
- * Every state of a field in each theme, on the page and on a surface: empty, filled, with
- * an error (a short one, a long one that wraps), and disabled (its label dims). The fields
- * stack 16px apart; a label, its input and its error sit 8px apart. An empty error takes no
- * room but stays in the accessibility tree, as a live region.
+ * Every part of a field in each theme, on the page and on a surface: a set of fields and
+ * its legend (a section title, or the type of a label), a group, a field in each state
+ * (empty, filled, described, with one error, a long one, several, disabled), the three
+ * orientations, a checkbox beside its content, choice cards, the separators (plain, and
+ * with a text) and a disabled set. Fields stack 16px apart; the parts of a field sit 8px
+ * apart. An empty error takes no room but stays in the accessibility tree, as a live
+ * region. A responsive field turns horizontal once its group is `md` wide.
  */
 export const Variants: Story = {
   render: () => (
