@@ -315,8 +315,11 @@ test('a set of fields is a group named by its legend, apart from the next one', 
   expect(within(truck).queryByRole('textbox', { name: 'Tonnage' })).not.toBeInTheDocument()
   const weighing = screen.getByRole('group', { name: 'Weighing' })
   expect(within(weighing).getByRole('textbox', { name: 'Tonnage' })).toBeInTheDocument()
-  // The separator between them is decorative: nothing to read out.
+  // The separator between them is decorative: nothing to read out. It is the field
+  // divider, with no fill behind a text, not the separator of shadcn/ui.
   expect(screen.queryByRole('separator')).not.toBeInTheDocument()
+  expect(document.querySelector('[data-slot=field-divider]')).toBeInTheDocument()
+  expect(document.querySelector('[data-slot=field-separator]')).not.toBeInTheDocument()
 })
 
 test('a field takes an orientation', () => {
