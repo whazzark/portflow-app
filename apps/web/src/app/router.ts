@@ -31,6 +31,12 @@ export function createAppRouter(queryClient: QueryClient) {
 }
 
 declare module '@tanstack/react-router' {
+  // The title of a route, in the breadcrumb of the layout: the `h1` of its screen.
+  // oxlint-disable-next-line typescript/consistent-type-definitions
+  interface StaticDataRouteOption {
+    title?: string
+  }
+
   // Module augmentation merges declarations, which only an interface does.
   // oxlint-disable-next-line typescript/consistent-type-definitions
   interface Register {

@@ -7,13 +7,6 @@ import {
   ErrorStateActions,
   ErrorStateMessage,
 } from '@portflow/design-system/atoms/error-state'
-import {
-  AppLayout,
-  AppLayoutBreadcrumb,
-  AppLayoutBreadcrumbPage,
-  AppLayoutContent,
-  AppLayoutHeader,
-} from '@portflow/design-system/templates/app-layout'
 
 import { ApiError } from '@/shared/api/errors/api-error'
 import { PAGE_LABELS } from '@/shared/lib/constants'
@@ -35,22 +28,13 @@ export function RouteError({ error }: ErrorComponentProps) {
   const message = error instanceof ApiError ? error.label : PAGE_LABELS.unexpectedError
 
   return (
-    <AppLayout>
-      <AppLayoutContent>
-        <AppLayoutHeader>
-          <AppLayoutBreadcrumb>
-            <AppLayoutBreadcrumbPage>{message}</AppLayoutBreadcrumbPage>
-          </AppLayoutBreadcrumb>
-        </AppLayoutHeader>
-        <ErrorState>
-          <ErrorStateMessage>{message}</ErrorStateMessage>
-          <ErrorStateActions>
-            <Button variant="outline" onClick={retry}>
-              {PAGE_LABELS.retry}
-            </Button>
-          </ErrorStateActions>
-        </ErrorState>
-      </AppLayoutContent>
-    </AppLayout>
+    <ErrorState>
+      <ErrorStateMessage>{message}</ErrorStateMessage>
+      <ErrorStateActions>
+        <Button variant="outline" onClick={retry}>
+          {PAGE_LABELS.retry}
+        </Button>
+      </ErrorStateActions>
+    </ErrorState>
   )
 }
