@@ -3,8 +3,13 @@ import * as React from 'react'
 
 import { cn } from '@portflow/design-system/lib/utils'
 
+/**
+ * Once, near the root. On hover a tooltip waits 300ms, so that a pointer crossing a
+ * toolbar does not flash every hint; then the next one opens at once (Radix's skip delay).
+ * On keyboard focus it shows at once.
+ */
 function TooltipProvider({
-  delayDuration = 0,
+  delayDuration = 300,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
   return (
