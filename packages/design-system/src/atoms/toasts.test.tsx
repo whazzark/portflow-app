@@ -44,12 +44,12 @@ test('an info toast gives a piece of information', async () => {
   render(<Toaster />)
 
   act(() => {
-    showInfoToast('The weighbridge restarts at 14:00.')
+    showInfoToast('Weighing area 2 is unavailable from 14:00.')
   })
 
-  expect(await screen.findByText('The weighbridge restarts at 14:00.')).toBeVisible()
+  expect(await screen.findByText('Weighing area 2 is unavailable from 14:00.')).toBeVisible()
   expect(
-    screen.getByText('The weighbridge restarts at 14:00.').closest('[data-sonner-toast]'),
+    screen.getByText('Weighing area 2 is unavailable from 14:00.').closest('[data-sonner-toast]'),
   ).toHaveAttribute('data-type', 'info')
 })
 
