@@ -131,7 +131,8 @@ function undo() {
  * list: 16px from the corner of the page. `showNeutralToast` and `showUndoToast` stay on the
  * surface, edged with `border-strong`, the action of the undo toast in `primary`;
  * `showSuccessToast`, `showInfoToast`, `showWarningToast` and `showErrorToast` are filled with
- * the colour of their state. Tab to a toast or to its action to see its focus ring. Below
+ * the colour of their state. Each has a close button on its corner, in its colours. Tab to
+ * a toast, to its close button or to its action to see its focus ring. Below
  * 600px Sonner widens a toast to the page. How long each stays: `OnThePage`.
  */
 export const Variants: Story = {
@@ -156,9 +157,10 @@ export const Variants: Story = {
 
 /**
  * The real toaster, in the theme of the toolbar, with the time each toast stays: a success
- * and an error stay the same time, Sonner's default (ADR 0021), as do the other helpers;
- * the undo toast offers its action for that time too. Hovering the list stops the time;
- * Alt+T moves the focus to it.
+ * and an error stay the same time, Sonner's default of 4 seconds (ADR 0021), as do the
+ * neutral, information and warning toasts; the undo toast offers its action for 8 seconds.
+ * The time stops while the pointer is on the list or the focus is in it; Alt+T moves the
+ * focus to it. The close button on the corner of a toast closes it before its time.
  */
 export const OnThePage: Story = {
   render: () => (
