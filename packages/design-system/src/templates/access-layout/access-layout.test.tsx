@@ -57,3 +57,17 @@ test('the column holds content with no title and no description', () => {
   expect(screen.getByRole('main')).toContainElement(screen.getByText('Your link has expired.'))
   expect(screen.queryByRole('heading')).toBeNull()
 })
+
+test('the column breaks a long unbroken word instead of overflowing on a phone', () => {
+  render(
+    <AccessLayout>
+      <AccessLayoutColumn data-testid="column">
+        <AccessLayoutDescription>
+          We sent a link to a.very.long.address.of.a.mailbox@example.org
+        </AccessLayoutDescription>
+      </AccessLayoutColumn>
+    </AccessLayout>,
+  )
+
+  expect(screen.getByTestId('column')).toHaveClass('wrap-anywhere')
+})
