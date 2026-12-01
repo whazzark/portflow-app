@@ -1284,6 +1284,30 @@ A page of one centred column: technical pages and the states of a route.
       h('p', null, 'One column, centred.'))`,
   ),
   card(
+    'AccessLayout',
+    'Templates',
+    300,
+    `# AccessLayout
+
+The frame of the screens a user sees before the app layout, when they log in or get their
+access back (login, invitation, password reset and renewal). A frame only: the content of
+each screen, its labels and its messages are the screen's.
+
+- Parts: \`AccessLayout\` (the \`main\` of the page, one column centred on the window),
+  \`AccessLayoutProduct\` (the product name above the column, a paragraph),
+  \`AccessLayoutColumn\` (a surface that holds the rest), \`AccessLayoutTitle\` (the
+  \`h1\`) and \`AccessLayoutDescription\`, both optional.
+- Always one \`main\` and, with a title, one \`h1\`: the product name is not a heading.
+- The column is as wide as the room, up to 28rem (\`max-w-md\`), from a phone to a desktop.
+`,
+    `h(P.AccessLayout, { className: 'min-h-0 p-0 md:p-0' },
+      h(P.AccessLayoutProduct, null, 'Portflow'),
+      h(P.AccessLayoutColumn, null,
+        h(P.AccessLayoutTitle, null, 'Title of the screen'),
+        h(P.AccessLayoutDescription, null, 'A short description of the screen.'),
+        h(P.Button, null, 'Action')))`,
+  ),
+  card(
     'AppLayout',
     'Templates',
     360,
