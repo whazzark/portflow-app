@@ -319,6 +319,23 @@ test('a tooltip keeps clear of the edge of the window', async ({ page }) => {
   expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width - 8)
 })
 
+// Zoomed in (a phone at 200%), the window is narrower than the 320px of a tooltip: it wraps
+// within the window rather than run off its edge.
+test('a tooltip wraps within a window narrower than its width', async ({ page }) => {
+  await page.setViewportSize({ width: 200, height: 600 })
+  await gotoStory(page, 'atoms-tooltip--on-hover-and-focus')
+  await page.getByRole('button', { name: 'Export' }).focus()
+  const content = page.locator('[data-slot=tooltip-content]')
+  await expect(content).toBeVisible()
+  await content.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)),
+  )
+
+  const box = await content.boundingBox()
+  expect(box?.x).toBeGreaterThanOrEqual(8)
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(200 - 8)
+})
+
 test('the action of a toast takes the height of a control', async ({ page }) => {
   await gotoStory(page, 'atoms-toasts--undo')
   await page.getByRole('button', { name: 'Delete the weighing' }).click()
