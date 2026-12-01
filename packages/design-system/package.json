@@ -7,6 +7,8 @@
     "./atoms/*": "./src/atoms/*.tsx",
     "./molecules/form/use-app-form": "./src/molecules/form/use-app-form.ts",
     "./molecules/form/*": null,
+    "./molecules/data-table/use-data-table": "./src/molecules/data-table/use-data-table.ts",
+    "./molecules/data-table/*": null,
     "./molecules/*": "./src/molecules/*.tsx",
     "./templates/*": "./src/templates/*.tsx",
     "./lib/*": "./src/lib/*.ts",
@@ -24,6 +26,7 @@
   },
   "dependencies": {
     "@tanstack/react-form": "1.33.5",
+    "@tanstack/react-table": "9.3.1",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.71.0",
