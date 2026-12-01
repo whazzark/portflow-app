@@ -59,6 +59,10 @@ function AlertDialogContent({ className, container, ...props }: AlertDialogConte
         className={cn(
           'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100%-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-card border bg-surface p-6 text-text shadow-dialog duration-200 outline-none sm:max-w-lg dark:border-border-strong',
           'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:data-[state=closed]:zoom-out-100 motion-reduce:data-[state=open]:zoom-in-100',
+          // When it scrolls, the browser makes it a tab stop: the ring of every control, on
+          // keyboard focus only, inside its box. `outline-hidden`: a transparent outline,
+          // which forced colours paint where they drop the ring, drawn inside as the ring.
+          'focus-visible:ring-focus focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-hidden forced-colors:focus-visible:-outline-offset-2',
           className,
         )}
         {...props}
