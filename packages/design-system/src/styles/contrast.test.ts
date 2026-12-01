@@ -211,6 +211,60 @@ describe.each(THEMES)('the %s theme, hovered', (theme) => {
 })
 
 /*
+ * A checked choice card (`FieldLabel` around a `Field`, `atoms/field.tsx`) is filled with
+ * `bg-primary/NN` over the ground it sits on: 5% in light, 10% in dark, half that when it is
+ * disabled. Its title (text), its description (text-muted) and the border of its unchecked
+ * control (border-strong) are drawn on that fill. Every alpha is read from the atom.
+ */
+const FIELD = new URL('../atoms/field.tsx', import.meta.url)
+
+const CARD_FILL = /(?<![\w-])(dark:)?has-[^\s'"`]*:bg-primary\/([\d.]+)/g
+
+const CARD_FILL_ALPHAS = [...readFileSync(FIELD, 'utf8').matchAll(CARD_FILL)].map(
+  ([, dark, percent = '']) => ({ theme: dark ? 'dark' : 'light', percent: Number(percent) }),
+) satisfies { theme: Theme; percent: number }[]
+
+/** [foreground, ground under the fill, minimum ratio], in the theme of the fill. */
+const CARD_PAIRS: [string, string, number][] = [
+  ['text', 'background', TEXT],
+  ['text', 'surface', TEXT],
+  ['text-muted', 'background', TEXT],
+  ['text-muted', 'surface', TEXT],
+  ['border-strong', 'background', NON_TEXT],
+  ['border-strong', 'surface', NON_TEXT],
+]
+
+test('the atoms fill a checked choice card with bg-primary, in each theme', () => {
+  expect(CARD_FILL_ALPHAS.map(({ theme, percent }) => `${theme} ${percent}`).toSorted()).toEqual([
+    'dark 10',
+    'dark 5',
+    'light 2.5',
+    'light 5',
+  ])
+})
+
+describe.each(CARD_FILL_ALPHAS)(
+  'the $theme theme, a choice card filled with bg-primary/$percent',
+  ({ theme, percent }) => {
+    const values = colours(theme)
+
+    test.each(CARD_PAIRS)('%s on the fill over %s reaches %s:1', (foreground, ground, minimum) => {
+      const fg = values.get(foreground)
+      const fill = values.get('primary')
+      const under = values.get(ground)
+      expect(fg, `--${foreground} in ${theme}`).toBeDefined()
+      expect(fill, `--primary in ${theme}`).toBeDefined()
+      expect(under, `--${ground} in ${theme}`).toBeDefined()
+      const ratio = contrast(fg ?? '', blend(fill ?? '', percent / 100, under ?? ''))
+      console.info(
+        `${theme}\t${foreground} on primary/${percent} over ${ground}\t${ratio.toFixed(2)}:1`,
+      )
+      expect(ratio).toBeGreaterThanOrEqual(minimum)
+    })
+  },
+)
+
+/*
  * The ratios above hold only for the tokens they name, drawn opaque. Every focus
  * indicator of the components and of the web app is drawn with those tokens: a ring or
  * an outline in `ring` (or `destructive` on an invalid control), a focused option on
