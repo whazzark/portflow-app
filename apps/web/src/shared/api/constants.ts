@@ -28,10 +28,10 @@ export const FIELD_ERROR_LABELS: Record<FieldErrorCode, string> = {
 export const UNKNOWN_FIELD_ERROR_LABEL = 'This value is not valid.'
 
 /**
- * The label shown when the API answers a problem whose code this build does not know:
+ * The label shown when the API returns a problem whose code this build does not know:
  * a newer API, which a reload of the page catches up with.
  */
 export const REFUSED_LABEL = 'The server refused the request. Reload the page and try again.'
 
-/** The label shown when the API cannot be reached or answers something else than a problem. */
+/** The label shown when the API cannot be reached or returns something else than a problem. */
 export const UNREACHABLE_LABEL = 'The service cannot be reached. Try again in a moment.'
