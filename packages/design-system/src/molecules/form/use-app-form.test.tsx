@@ -218,3 +218,27 @@ test('the error of a field stays in the accessibility tree while empty, so that 
   expect(region).toHaveClass('empty:sr-only')
   expect(region).not.toHaveClass('empty:hidden')
 })
+
+/** A form whose screen stretches its submit button across the form. */
+function StretchedSubmitForm() {
+  const form = useAppForm({ defaultValues: {} })
+
+  return (
+    <form.AppForm>
+      <form.Form aria-label="Stretched">
+        <form.SubmitButton className="self-stretch">Send</form.SubmitButton>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+test('the submit button keeps the width of its label, unless the screen stretches it', () => {
+  const { save } = renderForm()
+
+  expect(save).toHaveClass('self-start')
+
+  render(<StretchedSubmitForm />)
+  const stretched = screen.getByRole('button', { name: 'Send' })
+  expect(stretched).toHaveClass('self-stretch')
+  expect(stretched).not.toHaveClass('self-start')
+})
