@@ -9,7 +9,7 @@ human (the product gate). They are written by `/discover`.
 | `story-map.md` | User activities in order, and the user actions under each | `/discover map` |
 | `roadmap.md` | Releases as slices of the map: Now, Next, Later. No dates | `/discover release` |
 
-These files do not exist yet: the first run of `/discover` creates them.
+The first run of `/discover` created them, for authentication (issue #157).
 
 In GitHub: an epic per activity, a milestone per release, a feature per action.
 Only the release being built is broken down into issues. Later releases stay as
