@@ -118,10 +118,13 @@ function AllStates() {
 }
 
 /**
- * Every part and state of the table in each theme, on the page and on a surface. Hover a
- * row of the body to tint it, as the row whose disclosure is open is; the selected row
- * takes the muted fill. The header and the total do not tint. Narrower than its columns
- * (a phone), the table scrolls inside itself, never the page.
+ * Every part and state of the table in each theme, on the page and on a surface. Its
+ * caption sits above it, at its start. Hover a row of the body to tint it in muted, as the
+ * row whose disclosure is open is; the selected row takes the secondary fill, hovered or
+ * not. The header and the total do not tint. Narrower than its columns (the last table, or
+ * any at a phone width), the table scrolls inside itself, never the page: the edge where
+ * columns are hidden fades, and Tab reaches the table, named by its caption, to scroll it
+ * with the arrows.
  */
 export const Variants: Story = {
   render: () => (
@@ -130,6 +133,9 @@ export const Variants: Story = {
       <ThemeMatrixSurface>
         <AllStates />
       </ThemeMatrixSurface>
+      <div className="max-w-64">
+        <AllStates />
+      </div>
     </ThemeMatrix>
   ),
 }
