@@ -22,6 +22,7 @@ import { FieldCheckbox, FieldCheckboxCard } from './field-checkbox'
 import { FieldDescription } from './field-description'
 import { FieldError } from './field-error'
 import { NumberInput, TextInput } from './field-input'
+import { FieldInputGroup, FieldUnit } from './field-input-group'
 import { FieldLabel } from './field-label'
 import { FieldRadio, FieldRadioCard, FieldRadioGroup, FieldRadioItem } from './field-radio'
 import { FieldSelect, FieldSelectTrigger } from './field-select'
@@ -44,6 +45,8 @@ const { useAppForm: useBaseAppForm } = createFormHook({
     Description: FieldDescription,
     TextInput,
     NumberInput,
+    InputGroup: FieldInputGroup,
+    Unit: FieldUnit,
     Checkbox: FieldCheckbox,
     CheckboxCard: FieldCheckboxCard,
     Select: FieldSelect,
@@ -75,7 +78,7 @@ const { useAppForm: useBaseAppForm } = createFormHook({
 /**
  * The form of a screen: `form.AppForm`, `form.Form`, `form.AppField` with the field
  * family (`Field`, `Label`, `Content`, `Title`, `Description`, `TextInput`,
- * `NumberInput`, `Checkbox` and its `CheckboxCard`, `Select` with its `SelectTrigger`,
+ * `NumberInput`, `InputGroup` around an input and its `Unit`, `Checkbox` and its `CheckboxCard`, `Select` with its `SelectTrigger`,
  * `SelectValue`, `SelectContent`, `SelectGroup`, `SelectLabel`, `SelectItem` and
  * `SelectSeparator`, `RadioGroup` with its `Radio` or `RadioCard` choices and their
  * `RadioItem`, `Error`), the layout of the
