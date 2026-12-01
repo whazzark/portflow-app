@@ -222,7 +222,7 @@ for (const theme of ['light', 'dark'] as const) {
     unseen.push(...dialog.unseen)
 
     await page.goto(
-      `${STORYBOOK_URL}/iframe.html?id=atoms-toast--kinds&viewMode=story&globals=theme:${theme}`,
+      `${STORYBOOK_URL}/iframe.html?id=atoms-toast--on-the-page&viewMode=story&globals=theme:${theme}`,
     )
     await page.getByRole('button', { name: 'Success' }).click()
     await expect(page.locator('[data-sonner-toast]')).toBeVisible()

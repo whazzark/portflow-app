@@ -5,7 +5,7 @@ import {
   OctagonXIcon,
   TriangleAlertIcon,
 } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, FocusEvent } from 'react'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 
 import { cn } from '@portflow/design-system/lib/utils'
@@ -53,37 +53,71 @@ const STATE_TEXT_STYLE = {
 const FOCUS_RING =
   'focus-visible:ring-focus! focus-visible:ring-ring! focus-visible:outline-hidden!'
 const LIST_FOCUS_RING = 'focus:ring-focus! focus:ring-ring! focus:outline-hidden!'
+// Sonner sets a stack of system fonts of its own on its list: it takes the typeface of the
+// design system instead.
+const LIST_TYPEFACE = 'font-sans!'
+// Sonner stops the motion of its toasts under reduced motion, not the lift of its list.
+const LIST_MOTION = 'motion-reduce:transition-none!'
 // A button inside a toast sits on its fill, which can be the colour of a state: a halo of
 // the page colour sets the ring apart from that fill.
 const INNER_FOCUS_RING = `${FOCUS_RING} focus-visible:ring-offset-2! focus-visible:ring-offset-background!`
 // On a coloured toast the action swaps the two colours of the state, so that it stands
 // out from the fill as much as the text does.
+// It has no hover: at rest the success and warning pairs barely pass 4.5:1 in light, and
+// any visible darkening of its fill falls below (4.36:1 at 95%).
 const COLOURED_ACTION = [
   'in-data-[type=success]:bg-success-foreground! in-data-[type=success]:text-success!',
   'in-data-[type=error]:bg-danger-foreground! in-data-[type=error]:text-danger!',
   'in-data-[type=warning]:bg-warning-foreground! in-data-[type=warning]:text-warning!',
   'in-data-[type=info]:bg-info-foreground! in-data-[type=info]:text-info!',
 ].join(' ')
+// The action of a neutral toast, which has no type, darkens on hover as a primary button.
+const NEUTRAL_ACTION_HOVER = 'hover:not-in-data-[type]:bg-primary/90!'
 const CLASS_NAMES = {
   toast: `text-body! shadow-overlay! ${FOCUS_RING}`,
-  actionButton: `h-control! rounded-control! bg-primary! px-control-x! text-label! text-primary-foreground! ${COLOURED_ACTION} ${INNER_FOCUS_RING}`,
+  // Sonner sets line heights of its own (1.5 and 1.4): the roles carry 20px. The title
+  // keeps the weight sonner gives it, that of a label.
+  title: 'text-label!',
+  // A neutral toast, the undo toast among them, has no type: its description takes the
+  // secondary text, as that of a loading toast, which stays on the surface too. A coloured
+  // toast keeps the `-text` colour of its state.
+  description:
+    'text-body! not-in-data-[type]:text-text-muted! in-data-[type=loading]:text-text-muted!',
+  actionButton: `h-control! rounded-control! bg-primary! px-control-x! text-label! text-primary-foreground! ${NEUTRAL_ACTION_HOVER} ${COLOURED_ACTION} ${INNER_FOCUS_RING}`,
   // Sonner turns the close button light grey on hover, whatever the colour of its text:
   // it keeps the colours of its toast instead.
-  closeButton: `hover:bg-inherit! hover:border-inherit! ${INNER_FOCUS_RING}`,
+  // Sonner draws it 20px wide: 24px is the smallest target of WCAG 2.2 (2.5.8). It keeps
+  // sonner's place on the corner, a translation by a share of its size.
+  closeButton: `size-6! rounded-pill! hover:bg-inherit! hover:border-inherit! ${INNER_FOCUS_RING}`,
+}
+
+// When the focus leaves its list, sonner gives it back to the element focused before it
+// entered: Tab out of a toast came back to that element, then into the list again, a loop
+// while the toast stays. Sonner notes that element when the focus enters its list; kept
+// from seeing that focus, it gives nothing back, and Tab moves on in the order of the page.
+// Alt+T and Escape are keys sonner listens to on the document: they still work.
+function keepFocusMovingOn(event: FocusEvent<HTMLDivElement>) {
+  event.stopPropagation()
 }
 
 /** Where the toasts of the app appear: rendered once, near the root. */
 export function Toaster({ className, style, toastOptions, ...props }: ToasterProps) {
   return (
-    <div data-toaster-tokens className="contents" style={STATE_TEXT_STYLE}>
+    <div
+      data-toaster-tokens
+      className="contents"
+      style={STATE_TEXT_STYLE}
+      onFocusCapture={keepFocusMovingOn}
+    >
       <Sonner
-        className={cn('toaster group', LIST_FOCUS_RING, className)}
+        className={cn('toaster group', LIST_TYPEFACE, LIST_MOTION, LIST_FOCUS_RING, className)}
         icons={{
           success: <CircleCheckIcon className="size-4" />,
           info: <InfoIcon className="size-4" />,
           warning: <TriangleAlertIcon className="size-4" />,
           error: <OctagonXIcon className="size-4" />,
-          loading: <Loader2Icon className="size-4 animate-spin" />,
+          // Under reduced motion the icon stands still: the text says that it is working.
+          loading: <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" />,
         }}
         richColors
         style={{ ...TOKEN_STYLE, ...style }}
@@ -92,6 +126,8 @@ export function Toaster({ className, style, toastOptions, ...props }: ToasterPro
           classNames: {
             ...toastOptions?.classNames,
             toast: cn(CLASS_NAMES.toast, toastOptions?.classNames?.toast),
+            title: cn(CLASS_NAMES.title, toastOptions?.classNames?.title),
+            description: cn(CLASS_NAMES.description, toastOptions?.classNames?.description),
             actionButton: cn(CLASS_NAMES.actionButton, toastOptions?.classNames?.actionButton),
             closeButton: cn(CLASS_NAMES.closeButton, toastOptions?.classNames?.closeButton),
           },
