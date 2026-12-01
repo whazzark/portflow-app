@@ -7,6 +7,7 @@ import {
   ErrorState,
   ErrorStateActions,
   ErrorStateMessage,
+  ErrorStateTitle,
 } from '@portflow/design-system/atoms/error-state'
 
 test('the error state is an alert whose retry is reached with the keyboard', async () => {
@@ -52,4 +53,78 @@ test('the message of an error state breaks a word longer than its width', () => 
   )
 
   expect(screen.getByText('The rotation cannot be read.')).toHaveClass('wrap-anywhere')
+})
+
+test('an error state with a title is an alert named by its title', () => {
+  render(
+    <ErrorState>
+      <ErrorStateTitle>The vessels cannot be read</ErrorStateTitle>
+      <ErrorStateMessage>The service cannot be reached.</ErrorStateMessage>
+    </ErrorState>,
+  )
+
+  const alert = screen.getByRole('alert', { name: 'The vessels cannot be read' })
+  const title = screen.getByRole('heading', { level: 2, name: 'The vessels cannot be read' })
+
+  expect(alert).toHaveAttribute('aria-labelledby', title.id)
+  expect(title).toHaveClass('text-section-title', 'wrap-anywhere')
+})
+
+// The error of a route shows a message and a retry, with no title: the alert stays
+// unnamed, its text read out as it appears.
+test('an error state without a title points to no missing name', () => {
+  render(
+    <ErrorState>
+      <ErrorStateMessage>The service cannot be reached.</ErrorStateMessage>
+    </ErrorState>,
+  )
+
+  expect(screen.getByRole('alert')).not.toHaveAttribute('aria-labelledby')
+})
+
+test('a title with its own id names the error state by that id', () => {
+  render(
+    <ErrorState>
+      <ErrorStateTitle id="vessels-error-title">The vessels cannot be read</ErrorStateTitle>
+    </ErrorState>,
+  )
+
+  expect(screen.getByRole('alert', { name: 'The vessels cannot be read' })).toHaveAttribute(
+    'aria-labelledby',
+    'vessels-error-title',
+  )
+})
+
+test('the name a caller gives an error state wins over its title', () => {
+  render(
+    <>
+      <h2 id="vessels-heading">Vessels</h2>
+      <ErrorState aria-labelledby="vessels-heading">
+        <ErrorStateTitle>The vessels cannot be read</ErrorStateTitle>
+      </ErrorState>
+    </>,
+  )
+
+  expect(screen.getByRole('alert', { name: 'Vessels' })).toBeVisible()
+})
+
+// Inside a section that has its own h2, the title of an error state is an h3.
+test('the title of an error state renders the heading a caller gives it', () => {
+  render(
+    <ErrorState>
+      <ErrorStateTitle asChild>
+        <h3 id="shift-error-title">The downtimes cannot be read</h3>
+      </ErrorStateTitle>
+    </ErrorState>,
+  )
+
+  const title = screen.getByRole('heading', { level: 3, name: 'The downtimes cannot be read' })
+
+  expect(title).toHaveClass('text-section-title', 'wrap-anywhere')
+  expect(title).toHaveAttribute('id', 'shift-error-title')
+  expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
+  expect(screen.getByRole('alert', { name: 'The downtimes cannot be read' })).toHaveAttribute(
+    'aria-labelledby',
+    'shift-error-title',
+  )
 })
