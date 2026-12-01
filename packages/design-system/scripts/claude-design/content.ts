@@ -436,7 +436,8 @@ Views of the same subject, one shown at a time.
     240,
     `# Table
 
-A table of data, named by its caption. Its rows take the padding of a cell.
+A table of data, named by its caption, which sits above it, at its start. Its rows take
+the padding of a cell.
 
 - Parts: \`Table\`, \`TableCaption\`, \`TableHeader\`, \`TableBody\`, \`TableFooter\`,
   \`TableRow\`, \`TableHead\`, \`TableCell\`. A header of a row is a \`TableHead\` with
@@ -446,11 +447,15 @@ A table of data, named by its caption. Its rows take the padding of a cell.
   quantities is aligned right, its header too.
 - Heights: the header row is as tall as a control (36px); a row of the body takes the
   padding of a cell, with a row header or without.
-- States: a row of the body tints on hover, and while a control in it is open
-  (\`aria-expanded\`); a selected row (\`data-state="selected"\`) takes the muted fill
-  and says so by a checked box too. The header and the total never tint.
-- A table wider than the screen scrolls inside itself, never the page. A dense table
-  with many columns uses \`ResponsiveTable\` instead.
+- States: a row of the body takes the \`surface-muted\` fill on hover, and while a
+  control in it is open (\`aria-expanded\`); a selected row (\`data-state="selected"\`)
+  takes the \`secondary\` fill, hovered or not, and says so by a checked box too. The
+  header and the total never tint. In a selected row, keep text in \`text\`:
+  \`text-muted\` falls below 4.5:1 on \`secondary\` in the dark theme.
+- A table wider than its room scrolls inside itself, never the page. The edge where
+  columns are hidden fades, on any ground; the table then becomes a region named by its
+  caption, which Tab reaches to scroll it with the arrows. A table that fits is no stop
+  of the keyboard. A dense table with many columns uses \`ResponsiveTable\` instead.
 `,
     `h(P.Table, null,
       h(P.TableCaption, null, 'Holds of the vessel'),
