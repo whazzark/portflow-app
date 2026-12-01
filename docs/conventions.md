@@ -77,7 +77,7 @@ On every branch but `chore/`, the frame is read-only (`paths`, from the list in
 
 - `.claude/hooks/`, `.claude/settings.json`, `.claude/settings.local.json`
 - `.githooks/`, `scripts/`
-- `.github/workflows/conventions.yml`, `.github/CODEOWNERS`,
+- `.github/workflows/conventions.yml`, `.github/workflows/release.yml`, `.github/CODEOWNERS`,
   `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/`
 - `specs/_TEMPLATE/`
 
@@ -165,6 +165,24 @@ is a table with at least one line per functional requirement of the spec:
 `not testable` means not testable end to end: the line names the lower-level test
 that covers the requirement (not checked), and `fr-coverage` still requires one.
 
+## Releases
+
+How a release is cut is in `docs/workflow.md` ("Releases"), and why in ADR 0025.
+
+- Every `package.json`, every crate's `Cargo.toml` and the crates of `Cargo.lock` carry
+  the same version, the one at the top of `CHANGELOG.md` once it exists
+  (`release.py check`, in CI on every pull request).
+- The release commit is `chore(release): <version>`, on a `chore/` branch, and is
+  written by `release.py prepare` (not checked).
+- A section of `CHANGELOG.md` is `## <version>`, newest first. It lists the `feat` and
+  `fix` commits merged on `main` since the previous tag, under `### Features` and
+  `### Fixes`, as `- **<scope>**: <description> ([#<pr>](<link>))`, and ends with the
+  link that compares the two tags. When `CHANGELOG.md` changes, its top section must
+  be exactly what `release.py prepare` writes from `origin/main` (`release.py check`).
+- The version is above the last tag, and its tag does not exist yet (`release.py check`).
+- A release tag is `v<version>`, published by the human on the merged release commit
+  (not checked).
+
 ## ADRs
 
 Every ADR in `docs/adr/` carries the status line `Status: accepted (YYYY-MM-DD)`
@@ -211,6 +229,9 @@ python3 scripts/conventions.py fr-coverage --issue <n>
 python3 scripts/conventions.py test-report --issue <n>
 python3 scripts/conventions.py paths
 python3 scripts/conventions.py setup [--fix]
+python3 scripts/release.py prepare [--version X.Y.Z]
+python3 scripts/release.py check
+python3 scripts/release.py notes --tag vX.Y.Z
 ```
 
 `spec-approved`, `design-approved`, `fr-coverage` and `test-report` take either
