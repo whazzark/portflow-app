@@ -27,26 +27,36 @@ function escape(text: string): string {
   return text.replaceAll(/[.*+?^${}()|[\]\\/]/g, String.raw`\$&`)
 }
 
+type Entry = { find: RegExp; replacement: string | null }
+
 /**
- * One alias per entry of `exports`, the most specific first, as Node chooses: a name
- * with no `*`, then the patterns, the longest first. An entry set to `null` is hidden
- * from the other packages: the files of its folder import each other with `./`. The
- * folders that are not exported (`storybook/`, `test/`) resolve to their sources.
+ * The entries of `exports`, the most specific first, as Node chooses: a name with no
+ * `*`, then the patterns, the longest first. An entry set to `null` hides what it
+ * matches from the other packages: the files of a folder import each other with `./`.
  */
-export function selfAlias(): Alias[] {
-  const entries = Object.entries(readExports()).filter(
-    (entry): entry is [string, string] => entry[1] !== null,
-  )
-  const exact = entries.filter(([key]) => !key.includes('*'))
-  const patterns = entries
+function entries(): Entry[] {
+  const all = Object.entries(readExports())
+  const exact = all.filter(([key]) => !key.includes('*'))
+  const patterns = all
     .filter(([key]) => key.includes('*'))
     .toSorted(([a], [b]) => b.length - a.length)
-  const aliases = [...exact, ...patterns].map(([key, target]) => {
+
+  return [...exact, ...patterns].map(([key, target]) => {
     const name = `${NAME}${key.slice(1)}`
     const find = new RegExp(`^${escape(name).replace(String.raw`\*`, '(.+)')}$`)
+    const replacement =
+      target === null ? null : `${PACKAGE}${target.slice(2).replaceAll('*', '$1')}`
 
-    return { find, replacement: `${PACKAGE}${target.slice(2).replaceAll('*', '$1')}` }
+    return { find, replacement }
   })
+}
+
+/**
+ * One alias per entry of `exports` that names a file. The folders that are not exported
+ * (`storybook/`, `test/`) resolve to their sources.
+ */
+export function selfAlias(): Alias[] {
+  const aliases = entries().filter((entry): entry is Alias => entry.replacement !== null)
 
   return [
     ...aliases,
@@ -59,9 +69,7 @@ export function selfAlias(): Alias[] {
 
 /** The source file a public name resolves to, or undefined when it is not exported. */
 export function resolveExport(name: string): string | undefined {
-  for (const { find, replacement } of selfAlias()) {
-    if (find.test(name)) return name.replace(find, replacement)
-  }
+  const entry = entries().find(({ find }) => find.test(name))
 
-  return undefined
+  return entry?.replacement == null ? undefined : name.replace(entry.find, entry.replacement)
 }
