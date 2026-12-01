@@ -98,3 +98,38 @@ test('the undo toast says what was done and is undone with the keyboard', async 
   await userEvent.keyboard('{Enter}')
   expect(onUndo).toHaveBeenCalledOnce()
 })
+
+// ADR 0021: a success and an error stay the same time, the default of sonner.
+test('a success and an error toast leave after the same time', async () => {
+  vi.useFakeTimers()
+  try {
+    render(<Toaster />)
+
+    act(() => {
+      showSuccessToast('Vessel berthed')
+      showErrorToast('The service cannot be reached again.')
+    })
+    // Sonner hands a toast to its list on the next tick.
+    act(() => {
+      vi.advanceTimersByTime(0)
+    })
+
+    expect(screen.getByText('Vessel berthed')).toBeInTheDocument()
+    expect(screen.getByText('The service cannot be reached again.')).toBeInTheDocument()
+
+    // Sonner's default time is 4s, then the toast leaves with a short animation.
+    act(() => {
+      vi.advanceTimersByTime(3_900)
+    })
+    expect(screen.getByText('Vessel berthed')).toBeInTheDocument()
+    expect(screen.getByText('The service cannot be reached again.')).toBeInTheDocument()
+
+    act(() => {
+      vi.advanceTimersByTime(1_000)
+    })
+    expect(screen.queryByText('Vessel berthed')).not.toBeInTheDocument()
+    expect(screen.queryByText('The service cannot be reached again.')).not.toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
+})
