@@ -249,3 +249,17 @@ test('the description of a neutral toast is muted, that of a coloured one is not
   expect(description).toHaveClass('not-in-data-[type]:text-text-muted!')
   expect(description.closest('[data-sonner-toast]')).not.toHaveAttribute('data-type')
 })
+
+test('the action of a neutral toast darkens on hover, as a primary button', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    showUndoToast({ message: 'Hold emptied', undoLabel: 'Undo', onUndo: () => {} })
+  })
+
+  // Only on a neutral toast, which has no type: the pair is `contrast.test.ts`'s
+  // primary-text on primary at 90% over the surface.
+  expect(await screen.findByRole('button', { name: 'Undo' })).toHaveClass(
+    'hover:not-in-data-[type]:bg-primary/90!',
+  )
+})
