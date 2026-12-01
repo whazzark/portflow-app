@@ -2,6 +2,9 @@
 
 Status: accepted (2026-11-26)
 
+Completed by ADR 0024: the schema reads the raw value of each control (the text of an
+input, the boolean of a checkbox, the option chosen in a select or a radio group).
+
 Completes ADR 0004 (the web app), ADR 0015 (problem details): a problem can now name
 the fields of the request it refuses, and ADR 0020, which parses the responses with
 Zod: the forms use the same Zod. Changes ADR 0012 and 0019 (the design system) on what

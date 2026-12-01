@@ -6,42 +6,37 @@ import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybo
 const meta = {
   title: 'Atoms/Separator',
   component: Separator,
+  // The story shows both orientations itself: no control would change it.
+  parameters: { controls: { disable: true } },
 } satisfies Meta<typeof Separator>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A horizontal separator between two blocks, and vertical ones between items of a row. */
-function AllOrientations() {
+function AllVariants() {
   return (
-    <div className="flex max-w-sm flex-col gap-3 text-body">
-      <p>Hold 1: discharged.</p>
+    <div className="flex flex-col gap-3 text-body">
+      <p>Hold 3</p>
       <Separator />
-      <p>Hold 2: discharging.</p>
-      <Separator decorative={false} />
-      <p>Hold 3: waiting (above, a separator read out as one).</p>
+      <p className="text-text-muted">Discharge in progress, 12 weighings.</p>
       <div className="flex h-5 items-center gap-3">
-        <span>North quay</span>
+        <span>Vessels</span>
         <Separator orientation="vertical" />
-        <span>Berth 4</span>
+        <span>Discharges</span>
         <Separator orientation="vertical" />
-        <span>Shift 2</span>
+        <span>Weighings</span>
       </div>
     </div>
   )
 }
 
-/**
- * Each orientation in each theme, on the page and on a surface: a 1px hairline in the
- * `border` colour. Decorative by default (a screen reader skips it); `decorative={false}`
- * makes it a `separator`.
- */
+/** Horizontal and vertical, in each theme, on the page and on a surface. */
 export const Variants: Story = {
   render: () => (
     <ThemeMatrix>
-      <AllOrientations />
+      <AllVariants />
       <ThemeMatrixSurface>
-        <AllOrientations />
+        <AllVariants />
       </ThemeMatrixSurface>
     </ThemeMatrix>
   ),
