@@ -76,6 +76,24 @@ and templates. It has no spec and no mock-up: the issue and
 2. The human reviews the result in Storybook and merges, or asks for changes and runs
    `/style <issue>` again.
 
+## Releases
+
+A release is cut when the human wants one, from what is merged on `main`: there is
+no planned release (ADR 0025).
+
+1. Create a chore issue, then a branch `chore/<NNN>-release-<version>` from an
+   up-to-date `origin/main` (`git fetch origin`).
+2. `python3 scripts/release.py prepare` adds the section of the version at the top of
+   `CHANGELOG.md` and sets it in every manifest. `--version` overrides the computed one.
+3. Commit `chore(release): <version>`, open the pull request (`Closes #<issue>`). If
+   `main` moves before the merge, merge `origin/main` into the branch and run
+   `prepare --version <version>` again: it replaces the section it wrote. CI refuses a
+   section that no longer matches the commits.
+4. The human merges it, then publishes the release `v<version>` in GitHub on the merge
+   commit. The workflow `release.yml` writes the section into the notes of the release.
+
+A release does not deploy: deployment stays a human action.
+
 ## Chores
 
 Chores have no skill: they are done on a `chore/` branch, by hand or on request. It is
@@ -101,6 +119,7 @@ set up, and the skills do not read or move cards yet.
 | 1. Spec | User stories, requirements and acceptance scenarios | Spec on `main` | `conventions.py spec-approved`, run by the skills and in CI; `conventions.py paths` keeps a code pull request from editing the spec |
 | 2. Design | Screens and states | Mock-up export in `design/` on `main` (`brief.md` alone is not enough) | `conventions.py design-approved`, run by the skills and in CI |
 | 3. Review | The code | PR merged | Branch protection; agents cannot merge |
+| Release | A version, its changelog and its tag | Release commit merged, then the release published in GitHub | `release.py check` in CI; only the human publishes a release (not checked) |
 | Deploy | Going to production | Manual trigger | No agent has production access |
 
 ## Where the state lives
