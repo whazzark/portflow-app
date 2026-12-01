@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { useIsMobile } from '@portflow/design-system/lib/hooks/use-mobile'
+import { useIsMobile } from '@portflow/design-system/lib/hooks/use-is-mobile'
 import { stubWindowWidth } from '@portflow/design-system/test/match-media'
 
 afterEach(() => {

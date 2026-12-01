@@ -19,7 +19,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@portflow/design-system/atoms/tooltip'
-import { useIsMobile } from '@portflow/design-system/lib/hooks/use-mobile'
+import { useIsMobile } from '@portflow/design-system/lib/hooks/use-is-mobile'
 import { cn } from '@portflow/design-system/lib/utils'
 
 /*
