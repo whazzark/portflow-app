@@ -110,3 +110,18 @@ test('a long tooltip wraps within a maximum width', async () => {
   const content = await findContent()
   expect(content).toHaveClass('max-w-xs', 'text-balance', 'wrap-break-word')
 })
+
+// Reduced motion: the tooltip still fades, but neither zooms nor slides from its trigger.
+test('a tooltip fades without zooming or sliding when the user asks for reduced motion', async () => {
+  render(<OpenExportTooltip />)
+
+  const content = await findContent()
+  expect(content).toHaveClass(
+    'motion-reduce:zoom-in-100',
+    'motion-reduce:data-[state=closed]:zoom-out-100',
+    'motion-reduce:data-[side=bottom]:slide-in-from-top-0',
+    'motion-reduce:data-[side=left]:slide-in-from-right-0',
+    'motion-reduce:data-[side=right]:slide-in-from-left-0',
+    'motion-reduce:data-[side=top]:slide-in-from-bottom-0',
+  )
+})
