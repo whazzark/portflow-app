@@ -106,3 +106,11 @@ test('the button of a sortable header keeps the header row as tall as a control'
 
   expect(screen.getByRole('button', { name: 'Tonnage' })).toHaveClass('h-6', 'align-middle')
 })
+
+// Scrolled into view by the focus in a table that overflows, a button in a middle column
+// stops at the edge of the container, which cut its ring: it keeps 8px clear of the edge.
+test('the button of a sortable header keeps its ring clear of the edge when scrolled to', () => {
+  render(<TonnageHeader sort="none" />)
+
+  expect(screen.getByRole('button', { name: 'Tonnage' })).toHaveClass('scroll-mx-2')
+})
