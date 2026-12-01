@@ -26,7 +26,6 @@ function FieldGroup({ className, ...props }: ComponentProps<'div'>) {
 function Field({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
-      role="group"
       data-slot="field"
       data-orientation="vertical"
       className={cn('group/field flex w-full flex-col gap-2', className)}
