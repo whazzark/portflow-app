@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { z } from 'zod'
@@ -241,4 +241,95 @@ test('the submit button keeps the width of its label, unless the screen stretche
   const stretched = screen.getByRole('button', { name: 'Send' })
   expect(stretched).toHaveClass('self-stretch')
   expect(stretched).not.toHaveClass('self-start')
+})
+
+type LaidOutFormProps = Readonly<{ truckDisabled?: boolean }>
+
+/** A form laid out in sets of fields, with a description and a separator. */
+function LaidOutForm({ truckDisabled = false }: LaidOutFormProps) {
+  const form = useAppForm({
+    defaultValues: { name: '', tonnage: '' } satisfies Values,
+    validators: { onDynamic: schema },
+  })
+
+  return (
+    <form.AppForm>
+      <form.Form aria-label="Laid out">
+        <form.FieldSet disabled={truckDisabled}>
+          <form.Legend>Truck</form.Legend>
+          <form.Group>
+            <form.AppField name="name">
+              {(field) => (
+                <field.Field orientation="horizontal">
+                  <field.Content>
+                    <field.Label>Name</field.Label>
+                    <field.Description>As on the registration.</field.Description>
+                  </field.Content>
+                  <field.TextInput />
+                  <field.Error />
+                </field.Field>
+              )}
+            </form.AppField>
+          </form.Group>
+        </form.FieldSet>
+        <form.Separator />
+        <form.FieldSet>
+          <form.Legend>Weighing</form.Legend>
+          <form.AppField name="tonnage">
+            {(field) => (
+              <field.Field>
+                <field.Label>Tonnage</field.Label>
+                <field.NumberInput />
+                <field.Error />
+              </field.Field>
+            )}
+          </form.AppField>
+        </form.FieldSet>
+        <form.SubmitButton>Save</form.SubmitButton>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+test('a description describes its input, before its error', async () => {
+  const user = userEvent.setup()
+  render(<LaidOutForm />)
+  const name = screen.getByRole('textbox', { name: 'Name' })
+  const tonnage = screen.getByRole('textbox', { name: 'Tonnage' })
+
+  await vi.waitFor(() => expect(name).toHaveAccessibleDescription('As on the registration.'))
+  // A field with no description is described by nothing until it shows an error.
+  expect(tonnage).not.toHaveAccessibleDescription()
+
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(name).toHaveAccessibleDescription('As on the registration. Enter a name')
+})
+
+test('a set of fields is a group named by its legend, apart from the next one', () => {
+  render(<LaidOutForm />)
+
+  const truck = screen.getByRole('group', { name: 'Truck' })
+  expect(within(truck).getByRole('textbox', { name: 'Name' })).toBeInTheDocument()
+  expect(within(truck).queryByRole('textbox', { name: 'Tonnage' })).not.toBeInTheDocument()
+  const weighing = screen.getByRole('group', { name: 'Weighing' })
+  expect(within(weighing).getByRole('textbox', { name: 'Tonnage' })).toBeInTheDocument()
+  // The separator between them is decorative: nothing to read out.
+  expect(screen.queryByRole('separator')).not.toBeInTheDocument()
+})
+
+test('a field takes an orientation', () => {
+  render(<LaidOutForm />)
+
+  const name = screen.getByRole('textbox', { name: 'Name' })
+  expect(name.closest('[data-slot=field]')).toHaveAttribute('data-orientation', 'horizontal')
+  const tonnage = screen.getByRole('textbox', { name: 'Tonnage' })
+  expect(tonnage.closest('[data-slot=field]')).toHaveAttribute('data-orientation', 'vertical')
+})
+
+test('a disabled set of fields disables its inputs and dims their labels', () => {
+  render(<LaidOutForm truckDisabled />)
+
+  expect(screen.getByRole('textbox', { name: 'Name' })).toBeDisabled()
+  expect(screen.getByText('Name')).toHaveClass('in-[fieldset:disabled]:text-text-muted')
+  expect(screen.getByRole('textbox', { name: 'Tonnage' })).toBeEnabled()
 })
