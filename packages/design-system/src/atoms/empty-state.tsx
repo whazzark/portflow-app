@@ -17,14 +17,14 @@ export function EmptyState({ className, ...props }: ComponentProps<'section'>) {
 
 export function EmptyStateTitle({ className, children, ...props }: ComponentProps<'h2'>) {
   return (
-    <h2 className={cn('text-section-title wrap-break-word', className)} {...props}>
+    <h2 className={cn('text-section-title wrap-anywhere', className)} {...props}>
       {children}
     </h2>
   )
 }
 
 export function EmptyStateDescription({ className, ...props }: ComponentProps<'p'>) {
-  return <p className={cn('text-body wrap-break-word text-text-muted', className)} {...props} />
+  return <p className={cn('text-body wrap-anywhere text-text-muted', className)} {...props} />
 }
 
 /** The action that fills the empty state: create the first item, change the filters. */
