@@ -193,3 +193,15 @@ test('an empty state keeps its title close to its description and its actions ap
   expect(region).not.toHaveClass('gap-3')
   expect(actions).toHaveClass('mt-2')
 })
+
+// On a wide screen, a line of the description stays short enough to read.
+test('the description of an empty state keeps a readable line length', () => {
+  render(
+    <EmptyState>
+      <EmptyStateTitle>No vessel yet</EmptyStateTitle>
+      <EmptyStateDescription>Vessels appear here once announced.</EmptyStateDescription>
+    </EmptyState>,
+  )
+
+  expect(screen.getByText('Vessels appear here once announced.')).toHaveClass('max-w-prose')
+})
