@@ -172,3 +172,13 @@ test('a tooltip renders into the container it is given', async () => {
   expect(container).toContainElement(content)
   container.remove()
 })
+
+// A balanced text leaves its box at the maximum width, with an empty band on the right;
+// `text-pretty` fills the lines and only avoids a last word alone.
+test('a long tooltip fills its lines, with no empty band on the right', async () => {
+  render(<OpenExportTooltip />)
+
+  const content = await findContent()
+  expect(content).toHaveClass('text-pretty')
+  expect(content).not.toHaveClass('text-balance')
+})
