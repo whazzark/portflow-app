@@ -147,3 +147,25 @@ test('a tooltip waits a moment before it shows on hover', async () => {
     'Export the weighings as a spreadsheet',
   )
 })
+
+// The portal renders into the body, which takes the theme of the document; a container
+// renders it inside an element of another theme (a panel of the Variants story).
+test('a tooltip renders into the container it is given', async () => {
+  const container = document.createElement('div')
+  container.dataset.theme = 'dark'
+  document.body.append(container)
+  render(
+    <TooltipProvider>
+      <Tooltip open>
+        <TooltipTrigger asChild>
+          <Button>Export</Button>
+        </TooltipTrigger>
+        <TooltipContent container={container}>Export the weighings as a spreadsheet</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>,
+  )
+
+  const content = await findContent()
+  expect(container).toContainElement(content)
+  container.remove()
+})
