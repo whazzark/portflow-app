@@ -45,11 +45,11 @@ function AllErrorStates({ variant }: AllErrorStatesProps) {
       <ErrorState variant={variant}>
         <ErrorStateTitle>The shifts cannot be read</ErrorStateTitle>
         <ErrorStateMessage>
-          Your session has ended. Sign in again, or try again if you are still signed in.
+          The service cannot be reached. Try again, or go back to the discharge.
         </ErrorStateMessage>
         <ErrorStateActions>
           <Button variant="outline">Try again</Button>
-          <Button variant="ghost">Sign in again</Button>
+          <Button variant="ghost">Back to the discharge</Button>
         </ErrorStateActions>
       </ErrorState>
       <ErrorState variant={variant}>
@@ -58,9 +58,8 @@ function AllErrorStates({ variant }: AllErrorStatesProps) {
           be read
         </ErrorStateTitle>
         <ErrorStateMessage>
-          The weighing area did not answer in time. Weighings are kept on the weighing area until
-          they are read: none is lost. Try again in a moment, or check that the weighing area is
-          connected.
+          The weighing area did not answer in time. Try again in a moment, or check that the
+          weighing area is connected.
         </ErrorStateMessage>
         <ErrorStateActions>
           <Button variant="outline">Try again</Button>
