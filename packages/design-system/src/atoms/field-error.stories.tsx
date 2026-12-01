@@ -38,7 +38,7 @@ function Sample({ caption, message, errors }: SampleProps) {
 function AllStates() {
   return (
     <div className="flex max-w-sm flex-col gap-4">
-      <Sample caption="Empty: no room taken, still a live region" />
+      <Sample caption="Empty: takes no room, still a live region" />
       <Sample caption="One message" message="Enter a number" />
       <Sample
         caption="Several messages, each once"
