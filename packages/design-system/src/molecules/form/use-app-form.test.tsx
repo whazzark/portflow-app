@@ -207,3 +207,14 @@ test('the error of a field is a text of the body role, in the danger colour', as
   expect(error).toHaveClass('text-body', 'text-danger')
   expect(error).not.toHaveClass('text-sm')
 })
+
+test('the error of a field stays in the accessibility tree while empty, so that it is read out when it appears', () => {
+  renderForm()
+
+  // A live region removed from the tree (`display: none`) is not watched by every screen
+  // reader: one shown and filled at once is not always read out.
+  const region = document.querySelector('[aria-live="polite"]')
+  expect(region).toBeEmptyDOMElement()
+  expect(region).toHaveClass('empty:sr-only')
+  expect(region).not.toHaveClass('empty:hidden')
+})
