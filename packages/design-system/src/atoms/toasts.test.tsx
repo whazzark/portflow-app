@@ -201,4 +201,5 @@ test.each([
   await user.keyboard('{Enter}')
 
   await waitForElementToBeRemoved(() => screen.queryByText(message))
+  expect(screen.queryByText(message)).not.toBeInTheDocument()
 })
