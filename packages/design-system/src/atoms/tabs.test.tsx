@@ -209,16 +209,21 @@ test('a vertical tab keeps the height of a control', () => {
 })
 
 // Forced colours paint every fill, border and line of a tab in the same system colours:
-// the active tab could not be told apart. It takes the colours of a selected item, as an
-// important rule: in a default list, the surface fill of the active tab won over it.
+// the active tab could not be told apart. There, it takes the line of a line list and its
+// border in Highlight, in both lists. Not a Highlight fill: forced colours draw a Canvas
+// backplate behind its text, which hid the label. The border is important: in a default
+// list, the border of the active tab, a group variant, would win.
 test.each(['default', 'line'] as const)(
   'the active tab stands out in forced colours, in a %s list',
   (variant) => {
     render(<HoldTabs variant={variant} />)
 
-    expect(screen.getByRole('tab', { name: 'Holds', selected: true })).toHaveClass(
-      'forced-colors:data-[state=active]:bg-[Highlight]!',
-      'forced-colors:data-[state=active]:text-[HighlightText]!',
+    const tab = screen.getByRole('tab', { name: 'Holds', selected: true })
+    expect(tab).toHaveClass(
+      'forced-colors:after:bg-[Highlight]',
+      'forced-colors:data-[state=active]:after:opacity-100',
+      'forced-colors:data-[state=active]:border-[Highlight]!',
     )
+    expect(tab.className).not.toMatch(/forced-colors:[^\s]*bg-\[Highlight\]!|HighlightText/)
   },
 )
