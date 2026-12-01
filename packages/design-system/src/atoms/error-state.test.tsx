@@ -25,3 +25,18 @@ test('the error state is an alert whose retry is reached with the keyboard', asy
   await userEvent.keyboard('{Enter}')
   expect(retry).toHaveBeenCalledOnce()
 })
+
+test('the error state takes the radius of a card, its message the body type role', () => {
+  render(
+    <ErrorState>
+      <ErrorStateMessage>The vessels cannot be read.</ErrorStateMessage>
+    </ErrorState>,
+  )
+
+  const alert = screen.getByRole('alert')
+  const message = screen.getByText('The vessels cannot be read.')
+
+  expect(alert).toHaveClass('rounded-card', 'border', 'border-danger', 'bg-surface')
+  expect(alert).not.toHaveClass('rounded-lg')
+  expect(message).toHaveClass('text-body', 'text-text')
+})
