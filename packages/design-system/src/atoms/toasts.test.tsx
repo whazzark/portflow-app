@@ -91,8 +91,11 @@ test('the undo toast says what was done and is undone with the keyboard', async 
   })
 
   expect(await screen.findByText('Weighing deleted')).toBeVisible()
-  // The first Tab reaches the toast itself, the second its action.
+  // The first Tab reaches the toast itself, the second its close button on its corner,
+  // the third its action.
   await userEvent.tab()
+  await userEvent.tab()
+  expect(screen.getByRole('button', { name: 'Close toast' })).toHaveFocus()
   await userEvent.tab()
   expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus()
   await userEvent.keyboard('{Enter}')
