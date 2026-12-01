@@ -31,7 +31,7 @@ export function TableExpandButton({
       size="icon"
       data-slot="table-expand-button"
       className={cn(
-        'size-6 align-middle aria-expanded:[&>svg]:rotate-90 [&>svg]:transition-transform motion-reduce:[&>svg]:transition-none',
+        'size-6 align-middle hover:bg-border aria-expanded:[&>svg]:rotate-90 [&>svg]:transition-transform motion-reduce:[&>svg]:transition-none',
         className,
       )}
       {...props}
