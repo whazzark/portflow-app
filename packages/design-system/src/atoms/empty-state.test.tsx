@@ -173,3 +173,23 @@ test('an empty state pads less at a phone width', () => {
     expect(region).not.toHaveClass('p-6')
   }
 })
+
+// 8px between the title and its description; the actions stand 8px further apart.
+test('an empty state keeps its title close to its description and its actions apart', () => {
+  render(
+    <EmptyState>
+      <EmptyStateTitle>No vessel yet</EmptyStateTitle>
+      <EmptyStateDescription>Vessels appear here once announced.</EmptyStateDescription>
+      <EmptyStateActions>
+        <Button>Announce a vessel</Button>
+      </EmptyStateActions>
+    </EmptyState>,
+  )
+
+  const region = screen.getByRole('region', { name: 'No vessel yet' })
+  const actions = screen.getByRole('button', { name: 'Announce a vessel' }).parentElement
+
+  expect(region).toHaveClass('gap-2')
+  expect(region).not.toHaveClass('gap-3')
+  expect(actions).toHaveClass('mt-2')
+})
