@@ -45,7 +45,8 @@ const PAIRS: [string, string, number][] = [
   // The navigation of the office layout is surface-muted: the links and controls it holds.
   ['primary', 'surface-muted', TEXT],
   ['border-strong', 'surface-muted', NON_TEXT],
-  // The border of an invalid control, and the error text under a field of a form.
+  // The border of an invalid control and of an error state, and the error text under a
+  // field of a form.
   ['danger', 'background', TEXT],
   ['danger', 'surface', TEXT],
   // Information drawn as text on the page: a status (`text-info`). An info toast is filled
