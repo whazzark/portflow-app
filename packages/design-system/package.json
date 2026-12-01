@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./atoms/button-variants": "./src/atoms/button-variants.ts",
+    "./atoms/button": "./src/atoms/button/button.tsx",
+    "./atoms/button-variants": "./src/atoms/button/button-variants.ts",
     "./atoms/sidebar-context": "./src/atoms/sidebar-context.ts",
     "./atoms/toasts": "./src/atoms/toasts.ts",
     "./atoms/*": "./src/atoms/*.tsx",
