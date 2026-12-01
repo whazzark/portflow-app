@@ -127,7 +127,6 @@ function GroupedApp({ onLogOut }: GroupedAppProps) {
       <AppLayoutNav aria-label="Sections">
         <AppLayoutNavHeader>
           <AppLayoutNavLogo data-testid="logo" />
-          <AppLayoutNavTitle>Port office</AppLayoutNavTitle>
         </AppLayoutNavHeader>
         <AppLayoutNavContent>
           <AppLayoutNavGroup label="Operations">
@@ -192,14 +191,15 @@ test('the line between the sections of the collapsed navigation stays seen in fo
   )
 })
 
-test('the logo of the app layout comes first in the navigation, before its title', () => {
+test('the logo of the app layout comes first in the navigation, alone in its header: no title repeats the name', () => {
   stubWindowWidth(1280)
   render(<GroupedApp />)
 
   const logo = screen.getByTestId('logo')
-  const title = screen.getByText('Port office')
-  expect(screen.getByRole('navigation', { name: 'Sections' })).toContainElement(logo)
-  expect(logo.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  const navigation = screen.getByRole('navigation', { name: 'Sections' })
+  expect(navigation).toContainElement(logo)
+  expect(logo.parentElement).toHaveTextContent('')
+  expect(logo.compareDocumentPosition(screen.getByText('Operations')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
 test('the logo of the app layout is one image named Portflow, read once, with no heading', () => {
@@ -215,11 +215,49 @@ test('the logo of the app layout is one image named Portflow, read once, with no
   expect(within(navigation).queryAllByRole('heading')).toHaveLength(0)
 })
 
-test('the logo of the app layout follows the theme: its picture is the token', () => {
+test('expanded, the logo of the app layout is the full logo, which follows the theme', () => {
   stubWindowWidth(1280)
   render(<GroupedApp />)
+  expect(navigationColumn()).toHaveAttribute('data-state', 'expanded')
 
-  expect(screen.getByTestId('logo').className).toContain('bg-(image:--app-logo-image)')
+  const classes = screen.getByTestId('logo').className
+  expect(classes).toContain('bg-(image:--access-logo-image)')
+  expect(classes).toContain('aspect-[544/160]')
+  expect(classes).toContain('w-full')
+  expect(classes).toContain('group-data-[collapsible=icon]:bg-(image:--app-logo-image)')
+})
+
+test('collapsed, the logo of the app layout stays a square at the height of a control, named once', async () => {
+  stubWindowWidth(1280)
+  render(<GroupedApp />)
+  await userEvent.keyboard('{Control>}b{/Control}')
+  expect(navigationColumn()).toHaveAttribute('data-state', 'collapsed')
+  expect(navigationColumn()).toHaveAttribute('data-collapsible', 'icon')
+
+  const logo = screen.getByRole('img', { name: 'Portflow' })
+  expect(screen.getAllByRole('img', { name: 'Portflow' })).toHaveLength(1)
+  expect(logo).toBe(screen.getByTestId('logo'))
+  // The swap is one element: the classes of the collapsed state answer to the column.
+  expect(navigationColumn()).toContainElement(logo)
+  expect(logo.className).toContain('group-data-[collapsible=icon]:size-control')
+  expect(logo.className).toContain('shrink-0')
+  expect(logo.className).not.toContain('sr-only')
+  expect(logo.className).not.toContain('hidden')
+})
+
+test('on a phone, the sheet shows the full logo, named once, with no heading', async () => {
+  stubWindowWidth(390)
+  render(<GroupedApp />)
+  await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+
+  const sheet = screen.getByRole('dialog', { name: 'Sections' })
+  // No column around it sets `data-collapsible`: only the expanded classes apply.
+  expect(sheet.closest('[data-collapsible]')).toBeNull()
+  expect(within(sheet).getAllByRole('img', { name: 'Portflow' })).toHaveLength(1)
+  expect(within(sheet).getByRole('img', { name: 'Portflow' }).className).toContain(
+    'bg-(image:--access-logo-image)',
+  )
+  expect(within(sheet).queryByRole('heading', { name: 'Portflow' })).toBeNull()
 })
 
 test('collapsed, the logo of the app layout stays a square at the height of a control, named once', async () => {
@@ -234,9 +272,6 @@ test('collapsed, the logo of the app layout stays a square at the height of a co
   expect(logo.className).toContain('size-control')
   expect(logo.className).toContain('shrink-0')
   expect(logo.className).not.toContain('sr-only')
-  expect(screen.getByText('Port office').className).toContain(
-    'group-data-[collapsible=icon]:sr-only',
-  )
 })
 
 test('the footer of the app layout shows the user signed in, by name and role', () => {
