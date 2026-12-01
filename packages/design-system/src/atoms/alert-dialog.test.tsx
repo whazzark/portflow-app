@@ -99,7 +99,7 @@ test('a click outside does not close it', async () => {
 })
 
 test('the cancel action closes it without confirming', async () => {
-  const onConfirm = vi.fn()
+  const onConfirm = vi.fn<() => void>()
   render(<DeleteDraftDialog onConfirm={onConfirm} />)
 
   await openDialog()
@@ -110,7 +110,7 @@ test('the cancel action closes it without confirming', async () => {
 })
 
 test('the confirm action confirms and closes it', async () => {
-  const onConfirm = vi.fn()
+  const onConfirm = vi.fn<() => void>()
   render(<DeleteDraftDialog onConfirm={onConfirm} />)
 
   await openDialog()
