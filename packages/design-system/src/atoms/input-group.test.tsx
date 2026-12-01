@@ -172,3 +172,12 @@ test('the text of an addon takes the type of a control in the muted colour', () 
   expect(text.parentElement).toHaveAttribute('data-align', 'inline-end')
   expect(text.parentElement).toHaveClass('pe-control-x')
 })
+
+// The control keeps the height of one line: a text of several words in an addon stays on
+// one line at a narrow width, and the input gives up its room first.
+test('the text of an addon stays on one line', () => {
+  render(<Weight />)
+
+  expect(screen.getByText('t')).toHaveClass('whitespace-nowrap')
+  expect(screen.getByRole('textbox', { name: 'Gross weight' })).toHaveClass('min-w-0', 'flex-1')
+})
