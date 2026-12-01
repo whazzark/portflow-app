@@ -129,7 +129,7 @@ test('the headers and cells are those the screen gives, in a table with its role
   expect(screen.getByRole('cell', { name: '30' })).toHaveClass('text-right')
 })
 
-test('a sortable column sorts up, then down, and only that column says how', async () => {
+test('a sortable column sorts up, then down, then not, and only that column says how', async () => {
   const user = userEvent.setup()
   render(<ItemTable />)
   expect(nameHeader()).not.toHaveAttribute('aria-sort')
@@ -143,9 +143,10 @@ test('a sortable column sorts up, then down, and only that column says how', asy
   expect(quantityHeader()).toHaveAttribute('aria-sort', 'descending')
   expect(rowNames()).toEqual(['Alpha', 'Beta', 'Gamma'])
 
-  // A third click keeps an order: a sorted column is never unsorted by a click.
+  // A third click unsorts the column: the rows come back in the order of the data.
   await user.click(screen.getByRole('button', { name: 'Quantity' }))
-  expect(quantityHeader()).toHaveAttribute('aria-sort', 'ascending')
+  expect(quantityHeader()).not.toHaveAttribute('aria-sort')
+  expect(rowNames()).toEqual(['Beta', 'Alpha', 'Gamma'])
 
   // Sorting by another column moves aria-sort to it, up first.
   await user.click(screen.getByRole('button', { name: 'Name' }))
