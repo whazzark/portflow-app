@@ -1,4 +1,4 @@
-import { type ComponentProps, createContext, use, useEffect } from 'react'
+import { type ComponentProps, useEffect } from 'react'
 
 import {
   InputGroup,
@@ -8,13 +8,7 @@ import {
 
 import { useFieldIds } from './field-ids-context'
 import { useFieldUnit } from './field-unit-context'
-
-const InInputGroupContext = createContext(false)
-
-/** Whether the input that calls it sits in a `field.InputGroup`, which draws its control. */
-export function useInInputGroup(): boolean {
-  return use(InInputGroupContext)
-}
+import { InInputGroupContext, useInInputGroup } from './in-input-group-context'
 
 type FieldInputGroupProps = ComponentProps<typeof InputGroup>
 

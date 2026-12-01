@@ -6,7 +6,7 @@ import { cn } from '@portflow/design-system/lib/utils'
 
 import { useFieldContext } from './contexts'
 import { clearServerError, useControlState } from './control'
-import { useInInputGroup } from './field-input-group'
+import { useInInputGroup } from './in-input-group-context'
 
 type FieldInputProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'onBlur'>
 
