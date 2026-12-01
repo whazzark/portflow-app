@@ -1,5 +1,5 @@
 //! The extractors of the handlers. Each one wraps the extractor of Axum with the same
-//! behaviour, except that a rejected body or parameter is answered as a problem
+//! behaviour, except that a rejected body or parameter is returned as a problem
 //! (ADR 0015) instead of the plain text of Axum.
 //!
 //! A handler takes `JsonBody`, `PathParams` and `QueryParams`, never `axum::Json`,
@@ -80,7 +80,7 @@ mod tests {
             .route("/trucks/{id}", get(get_truck))
     }
 
-    /// Calls the router, checks that the answer is a problem, and returns it.
+    /// Calls the router, checks that the response is a problem, and returns it.
     async fn problem_of(request: Request<Body>) -> (StatusCode, Value) {
         let response = router().oneshot(request).await.unwrap();
 

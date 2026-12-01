@@ -8,7 +8,7 @@ use axum::http::{Request, StatusCode, header};
 use infrastructure::database::PgPool;
 use serde_json::Value;
 
-use crate::support::{Answer, call};
+use crate::support::{ApiResponse, call};
 
 const REQUEST_ID: &str = "x-request-id";
 
@@ -64,12 +64,12 @@ fn captured_logs() -> &'static Captured {
     })
 }
 
-fn request_id(answer: &Answer) -> String {
-    answer.headers[REQUEST_ID].to_str().unwrap().to_owned()
+fn request_id(response: &ApiResponse) -> String {
+    response.headers[REQUEST_ID].to_str().unwrap().to_owned()
 }
 
 #[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
-async fn every_answer_carries_a_request_identifier(pool: PgPool) {
+async fn every_response_carries_a_request_identifier(pool: PgPool) {
     let health = Request::get("/api/health").body(Body::empty()).unwrap();
     let unknown = Request::get("/api/nope").body(Body::empty()).unwrap();
 
@@ -88,9 +88,9 @@ async fn the_request_identifier_of_the_client_is_replaced(pool: PgPool) {
         .body(Body::empty())
         .unwrap();
 
-    let answer = call(pool, request).await;
+    let response = call(pool, request).await;
 
-    assert_ne!(request_id(&answer), "chosen-by-the-client");
+    assert_ne!(request_id(&response), "chosen-by-the-client");
 }
 
 #[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
@@ -100,9 +100,9 @@ async fn a_request_is_logged_once_with_its_method_path_status_duration_and_ident
     let logs = captured_logs();
     let request = Request::get("/api/health").body(Body::empty()).unwrap();
 
-    let answer = call(pool, request).await;
+    let response = call(pool, request).await;
 
-    let events = logs.events_of(&request_id(&answer), "request completed");
+    let events = logs.events_of(&request_id(&response), "request completed");
     assert_eq!(events.len(), 1, "logged: {}", logs.text());
     let event = &events[0];
     assert_eq!(event["level"], "INFO");
@@ -122,10 +122,10 @@ async fn no_credential_cookie_query_or_body_is_logged(pool: PgPool) {
         .body(Body::from("secret-in-the-body"))
         .unwrap();
 
-    let answer = call(pool, request).await;
+    let response = call(pool, request).await;
 
-    assert_eq!(answer.status, StatusCode::OK);
-    let events = logs.events_of(&request_id(&answer), "request completed");
+    assert_eq!(response.status, StatusCode::OK);
+    let events = logs.events_of(&request_id(&response), "request completed");
     assert_eq!(events.len(), 1, "logged: {}", logs.text());
     assert_eq!(events[0]["span"]["path"], "/api/health");
     // Only this test sends these values: none may be anywhere in the logs.
@@ -138,10 +138,10 @@ async fn a_database_error_is_logged_once_with_the_identifier_of_its_request(pool
     pool.close().await;
     let request = Request::get("/api/health").body(Body::empty()).unwrap();
 
-    let answer = call(pool, request).await;
+    let response = call(pool, request).await;
 
-    assert_eq!(answer.status, StatusCode::SERVICE_UNAVAILABLE);
-    let errors = logs.events_of(&request_id(&answer), "database ping failed");
+    assert_eq!(response.status, StatusCode::SERVICE_UNAVAILABLE);
+    let errors = logs.events_of(&request_id(&response), "database ping failed");
     assert_eq!(errors.len(), 1, "logged: {}", logs.text());
     assert_eq!(errors[0]["level"], "ERROR");
     assert!(errors[0]["error"].is_string());
@@ -153,9 +153,9 @@ async fn a_server_error_is_logged_at_the_error_level(pool: PgPool) {
     pool.close().await;
     let request = Request::get("/api/health").body(Body::empty()).unwrap();
 
-    let answer = call(pool, request).await;
+    let response = call(pool, request).await;
 
-    let events = logs.events_of(&request_id(&answer), "request completed");
+    let events = logs.events_of(&request_id(&response), "request completed");
     assert_eq!(events.len(), 1, "logged: {}", logs.text());
     assert_eq!(events[0]["level"], "ERROR");
     assert_eq!(events[0]["status"], 503);

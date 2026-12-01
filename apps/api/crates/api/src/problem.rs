@@ -200,7 +200,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_problem_answers_its_status_code_as_problem_json() {
+    async fn a_problem_returns_its_status_code_as_problem_json() {
         let response = Problem::database_unavailable().into_response();
 
         assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);

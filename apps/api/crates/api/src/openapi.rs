@@ -91,7 +91,7 @@ mod tests {
                     ));
                 } else if !has_an_example_of_its_problem(status, response) {
                     violations.push(format!(
-                        "{operation}: the {status} has no example of the problem it answers"
+                        "{operation}: the {status} has no example of the problem it returns"
                     ));
                 }
             }
@@ -127,7 +127,7 @@ mod tests {
         }
     }
 
-    /// Whether the response shows the problem it answers: an example with its own
+    /// Whether the response shows the problem it returns: an example with its own
     /// status code and a `code`, not the values a tool invents from the schema.
     fn has_an_example_of_its_problem(status: &str, response: &Value) -> bool {
         let example = &response["content"][PROBLEM_CONTENT_TYPE]["example"];
@@ -200,7 +200,7 @@ mod tests {
             json!({ "200": success(), "404": example_of_another_error, "500": problem(500) }),
         );
 
-        let expected = ["GET /trucks: the 404 has no example of the problem it answers"];
+        let expected = ["GET /trucks: the 404 has no example of the problem it returns"];
         assert_eq!(violations(&missing), expected);
         assert_eq!(violations(&wrong), expected);
     }

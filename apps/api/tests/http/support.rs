@@ -1,10 +1,10 @@
 //! The one way an HTTP test calls the API. `call` sends the request to the whole
-//! router and checks the answer against the OpenAPI document (ADR 0015): a test fails
-//! when a route answers a status code that its operation does not declare, or an
+//! router and checks the response against the OpenAPI document (ADR 0015): a test fails
+//! when a route returns a status code that its operation does not declare, or an
 //! error that is not a problem.
 //!
 //! The page of `/api/docs` is the one part of the API outside the document: `call`
-//! accepts its answers, which are not JSON, and still requires its errors to be problems.
+//! accepts its responses, which are not JSON, and still requires its errors to be problems.
 
 use api::problem::PROBLEM_CONTENT_TYPE;
 use api::state::AppState;
@@ -15,17 +15,17 @@ use infrastructure::database::PgPool;
 use serde_json::Value;
 use tower::ServiceExt;
 
-/// What the API answered: the status code, the headers and the JSON body (`Null` when
+/// What the API returned: the status code, the headers and the JSON body (`Null` when
 /// the body is empty or is not JSON).
-pub struct Answer {
+pub struct ApiResponse {
     pub status: StatusCode,
     pub headers: HeaderMap,
     pub body: Value,
 }
 
-/// Calls the whole router, as the binary serves it, and checks the answer against
+/// Calls the whole router, as the binary serves it, and checks the response against
 /// the OpenAPI document.
-pub async fn call(pool: PgPool, request: Request<Body>) -> Answer {
+pub async fn call(pool: PgPool, request: Request<Body>) -> ApiResponse {
     let method = request.method().as_str().to_lowercase();
     let path = request.uri().path().to_owned();
 
@@ -53,16 +53,16 @@ pub async fn call(pool: PgPool, request: Request<Body>) -> Answer {
     match declared_statuses(&document, &method, &path) {
         Some(declared) => assert!(
             declared.contains(&status.as_u16().to_string()),
-            "{method} {path} answered {status}, which its operation does not declare \
+            "{method} {path} returned {status}, which its operation does not declare \
              (declared: {declared:?}): add the response to its `#[utoipa::path]`"
         ),
-        // No operation: only the answers of an unknown route or of a wrong method,
+        // No operation: only the responses of an unknown route or of a wrong method,
         // and what the docs page serves.
         None => assert!(
             status == StatusCode::NOT_FOUND
                 || status == StatusCode::METHOD_NOT_ALLOWED
                 || (is_the_docs_page(&path) && !is_an_error(status)),
-            "{method} {path} is not in the OpenAPI document and answered {status}"
+            "{method} {path} is not in the OpenAPI document and returned {status}"
         ),
     }
 
@@ -70,18 +70,18 @@ pub async fn call(pool: PgPool, request: Request<Body>) -> Answer {
         assert_eq!(
             content_type.as_deref(),
             Some(PROBLEM_CONTENT_TYPE),
-            "{method} {path} answered {status} with a body that is not a problem"
+            "{method} {path} returned {status} with a body that is not a problem"
         );
         assert_eq!(body["status"], status.as_u16());
         for member in ["type", "title", "detail", "code"] {
             assert!(
                 body[member].is_string(),
-                "{method} {path} answered a problem without `{member}`"
+                "{method} {path} returned a problem without `{member}`"
             );
         }
     }
 
-    Answer {
+    ApiResponse {
         status,
         headers,
         body,
