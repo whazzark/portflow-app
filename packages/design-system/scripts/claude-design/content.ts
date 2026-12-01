@@ -219,7 +219,7 @@ The name of a control, read by assistive technologies and clickable to focus it.
   card(
     'Checkbox',
     'Forms',
-    104,
+    132,
     `# Checkbox
 
 An option that is on or off, inside its \`Label\` so that the whole label is the target.
@@ -229,10 +229,13 @@ An option that is on or off, inside its \`Label\` so that the whole label is the
   focus ring stands 2px off the box, so that it shows on a checked one.
 - \`disabled\` dims it and takes it out of the tab order; \`aria-invalid\` draws its border
   in \`danger\`.
+- \`checked="indeterminate"\`: partly checked, a dash on the fill of a checked box, for a
+  box that selects every row of a table when only some are (\`DataTable\`).
 `,
     `h('div', { className: 'flex flex-col gap-3' },
       h(P.Label, null, h(P.Checkbox, null), 'Night shift'),
       h(P.Label, null, h(P.Checkbox, { defaultChecked: true }), 'Rain stop'),
+      h(P.Label, null, h(P.Checkbox, { checked: 'indeterminate' }), 'Every hold'),
       h(P.Label, null, h(P.Checkbox, { disabled: true }), 'Closed hold'),
       h(P.Label, null, h(P.Checkbox, { 'aria-invalid': true }), 'Hatches inspected'))`,
   ),
@@ -525,6 +528,70 @@ the padding of a cell.
         })),
       h(P.TableFooter, null, h(P.TableRow, null,
         h(P.TableHead, { scope: 'row' }, 'Total'), h(P.TableCell, null), h(P.TableCell, { className: 'text-right' }, '12,195 t'), h(P.TableCell, null))))`,
+  ),
+  card(
+    'DataTable',
+    'Data',
+    300,
+    `# DataTable
+
+A table of data whose rows the user sorts, opens on a detail and selects: the \`Table\`
+atoms bound to TanStack Table by \`useDataTable\`, assembled from small parts, never
+configured through props. It carries no data and no label: the screen gives the columns,
+the rows, the content of a detail and every name.
+
+- \`createDataTableColumnHelper()\` builds the columns. Each column renders its header
+  and its cells with the \`Table\` atoms: \`TableHead\`, \`TableCell\`, or a \`TableHead\`
+  with \`scope="row"\` that heads the row.
+- A column the user sorts: \`header.SortHead\` around \`header.SortButton\`, named by its
+  label. One column sorts at a time, up first, then down; \`aria-sort\` on that column
+  only. The sort is local, or kept in the URL by the screen (\`state.sorting\` and
+  \`onSortingChange\`). A list the API sorts takes \`manualSorting\`: the rows keep the
+  order the API gave.
+- Selecting: \`header.SelectAllCheckbox\` in a \`TableHead\`, partly checked (a dash)
+  while only some rows are selected; \`cell.SelectRowCheckbox\` in a \`TableCell\`. Both
+  take an \`aria-label\` from the screen. A selected row says so
+  (\`data-state="selected"\`) with the \`border\` fill.
+- A detail: \`cell.ExpandButton\` (an \`aria-label\` from the screen) opens the
+  \`table.DetailRow\` the screen renders below the row.
+- \`table.AppTable\` around a \`Table\`; in it \`table.Header\` and \`table.Body\`, whose
+  rows are \`table.Row\` and \`table.DetailRow\`.
+`,
+    `h(function SamplesTable() {
+      var c = P.createDataTableColumnHelper()
+      var columns = React.useMemo(function () { return c.columns([
+        c.display({ id: 'select',
+          header: function (p) { return h(P.TableHead, { className: 'w-0' }, h(p.header.SelectAllCheckbox, { 'aria-label': 'Select every row' })) },
+          cell: function (p) { return h(P.TableCell, { className: 'w-0' }, h(p.cell.SelectRowCheckbox, { 'aria-label': 'Select ' + p.row.original.name })) } }),
+        c.accessor('name', {
+          header: function (p) { return h(p.header.SortHead, null, h(p.header.SortButton, null, 'Name')) },
+          cell: function (p) { return h(P.TableHead, { scope: 'row' }, p.getValue()) } }),
+        c.accessor('quantity', {
+          header: function (p) { return h(p.header.SortHead, { className: 'text-right' }, h(p.header.SortButton, null, 'Quantity')) },
+          cell: function (p) { return h(P.TableCell, { className: 'text-right' }, p.getValue().toLocaleString('en-GB')) } }),
+        c.display({ id: 'detail',
+          header: function () { return h(P.TableHead, null, h('span', { className: 'sr-only' }, 'Detail')) },
+          cell: function (p) { return h(P.TableCell, { className: 'w-0' }, h(p.cell.ExpandButton, { 'aria-label': 'Detail of ' + p.row.original.name })) } }),
+      ]) }, [])
+      var data = React.useMemo(function () { return [
+        { id: 's1', name: 'Sample 1', quantity: 4210 },
+        { id: 's2', name: 'Sample 2', quantity: 3980 },
+        { id: 's3', name: 'Sample 3', quantity: 4005 },
+      ] }, [])
+      var table = P.useDataTable({
+        data: data, columns: columns, getRowId: function (r) { return r.id },
+        initialState: { sorting: [{ id: 'quantity', desc: true }], rowSelection: { s2: true }, expanded: { s2: true } },
+      })
+      return h(table.AppTable, null,
+        h(P.Table, null,
+          h(P.TableCaption, null, 'Placeholder caption'),
+          h(table.Header),
+          h(table.Body, null, table.getRowModel().rows.map(function (row) {
+            return h(React.Fragment, { key: row.id },
+              h(table.Row, { row: row }),
+              h(table.DetailRow, { row: row }, 'Placeholder detail of ' + row.original.name + '.'))
+          }))))
+    })`,
   ),
   card(
     'ResponsiveTable',
