@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { Checkbox } from '@portflow/design-system/atoms/checkbox'
 import {
   Table,
   TableBody,
@@ -251,14 +252,14 @@ test('a checkbox in a head cell and in a body cell keeps a scroll margin for its
       <TableHeader>
         <TableRow>
           <TableHead>
-            <input type="checkbox" role="checkbox" aria-label="Select all" />
+            <Checkbox aria-label="Select all" />
           </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         <TableRow>
           <TableCell>
-            <input type="checkbox" role="checkbox" aria-label="Select Hold 1" />
+            <Checkbox aria-label="Select Hold 1" />
           </TableCell>
         </TableRow>
       </TableBody>
