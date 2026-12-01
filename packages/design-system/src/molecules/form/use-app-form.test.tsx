@@ -196,3 +196,14 @@ test('an input disabled by itself is disabled, and its field does not dim its la
   expect(screen.getByRole('textbox', { name: 'Tonnage' })).toBeDisabled()
   expect(screen.getByText('Tonnage')).not.toHaveAttribute('data-disabled')
 })
+
+test('the error of a field is a text of the body role, in the danger colour', async () => {
+  const user = userEvent.setup()
+  const { save } = renderForm()
+
+  await user.click(save)
+
+  const error = screen.getByText('Enter a name')
+  expect(error).toHaveClass('text-body', 'text-danger')
+  expect(error).not.toHaveClass('text-sm')
+})
