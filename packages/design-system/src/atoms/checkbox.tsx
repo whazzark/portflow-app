@@ -19,7 +19,8 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
         'focus-visible:border-ring focus-visible:ring-focus focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background focus-visible:outline-hidden',
         // Hovered, the box or the text of its label, an unchecked box darkens its border.
         'hover:enabled:data-[state=unchecked]:not-aria-invalid:border-text in-[label:hover]:enabled:data-[state=unchecked]:not-aria-invalid:border-text',
-        'aria-invalid:border-destructive aria-invalid:ring-destructive',
+        // Invalid, its border in danger; on focus, the ordinary ring, as every control.
+        'aria-invalid:border-destructive',
         className,
       )}
       {...props}
