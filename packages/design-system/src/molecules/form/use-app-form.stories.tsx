@@ -27,7 +27,12 @@ type SubmitHandler = (submitted: {
 }) => Promise<void> | void
 
 type WeighingFormProps = Readonly<{
-  /** The name of the form, read by assistive technologies. */
+  /**
+   * The name of the form, read by assistive technologies: a named form is a landmark. The
+   * samples of `Variants` have none, as each is drawn four times (two themes, on the page
+   * and on a surface) and landmarks of one page need distinct names; their caption names
+   * them.
+   */
   label?: string
   values?: WeighingValues
   /** Disables the truck field: its input, and its label dims. */
@@ -61,7 +66,7 @@ const refusedByServer: SubmitHandler = ({ formApi }) => {
 }
 
 function WeighingForm({
-  label = 'Weighing',
+  label,
   values = EMPTY,
   truckDisabled = false,
   onSubmit = nothing,
@@ -123,39 +128,27 @@ function State({ caption, ...props }: StateProps) {
 function AllStates() {
   return (
     <div className="flex flex-col gap-8">
-      <State caption="Empty" label="Weighing, empty" />
-      <State
-        caption="Filled"
-        label="Weighing, filled"
-        values={{ truck: 'XY-000-ZZ', tonnage: '28.4' }}
-      />
-      <State
-        caption="Submitted empty: each field shows its error"
-        label="Weighing, with errors"
-        submitted
-      />
+      <State caption="Empty" />
+      <State caption="Filled" values={{ truck: 'XY-000-ZZ', tonnage: '28.4' }} />
+      <State caption="Submitted empty: each field shows its error" submitted />
       <State
         caption="Submitted with one invalid field"
-        label="Weighing, with one error"
         values={{ truck: 'XY-000-ZZ', tonnage: 'abc' }}
         submitted
       />
       <State
         caption="Refused by the server: a long error wraps under its field"
-        label="Weighing, refused"
         values={{ truck: 'XY-000-ZZ', tonnage: '9999' }}
         onSubmit={refusedByServer}
         submitted
       />
       <State
         caption="A disabled field: its input is disabled, its label dims"
-        label="Weighing, with a disabled field"
         values={{ truck: 'XY-000-ZZ', tonnage: '' }}
         truckDisabled
       />
       <State
         caption="Sent: the button is busy until the response"
-        label="Weighing, sent"
         values={{ truck: 'XY-000-ZZ', tonnage: '28.4' }}
         onSubmit={neverSent}
         submitted
@@ -206,7 +199,7 @@ export const SubmitFlow: Story = {
   render: () => (
     <>
       <Toaster />
-      <WeighingForm onSubmit={recordWeighing} />
+      <WeighingForm label="Weighing" onSubmit={recordWeighing} />
     </>
   ),
 }
