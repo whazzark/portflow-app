@@ -29,8 +29,11 @@ const { useAppTable, createAppColumnHelper } = createTableHook({
   enableMultiSort: false,
   enableSortingRemoval: false,
   sortDescFirst: false,
-  // A row opens on a detail the screen gives, not on rows of its own.
+  // A row opens on a detail the screen gives, not on rows of its own. An open detail stays
+  // open when the rows come again (the API sorted them): sorting is the same action
+  // wherever the rows are sorted.
   getRowCanExpand: () => true,
+  autoResetExpanded: false,
   tableComponents: {
     Header: DataTableHeader,
     Body: DataTableBody,
