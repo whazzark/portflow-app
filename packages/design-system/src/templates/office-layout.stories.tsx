@@ -5,14 +5,14 @@ import { buttonVariants } from '@portflow/design-system/atoms/button'
 import { Input } from '@portflow/design-system/atoms/input'
 import { Label } from '@portflow/design-system/atoms/label'
 import {
-  ResponsiveTable,
-  ResponsiveTableBody,
-  ResponsiveTableCaption,
-  ResponsiveTableCell,
-  ResponsiveTableHead,
-  ResponsiveTableHeader,
-  ResponsiveTableRow,
-} from '@portflow/design-system/atoms/responsive-table'
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@portflow/design-system/atoms/table'
 import {
   OfficeLayout,
   OfficeLayoutContent,
@@ -66,27 +66,27 @@ export const Default: Story = {
           <Label htmlFor="search">Search</Label>
           <Input id="search" placeholder="Name of the vessel" />
         </div>
-        <ResponsiveTable>
-          <ResponsiveTableCaption>Vessels of the week</ResponsiveTableCaption>
-          <ResponsiveTableHeader>
-            <ResponsiveTableRow>
-              <ResponsiveTableHead>Vessel</ResponsiveTableHead>
-              <ResponsiveTableHead>Berth</ResponsiveTableHead>
-              <ResponsiveTableHead>Status</ResponsiveTableHead>
-            </ResponsiveTableRow>
-          </ResponsiveTableHeader>
-          <ResponsiveTableBody>
+        <Table>
+          <TableCaption>Vessels of the week</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Vessel</TableHead>
+              <TableHead>Berth</TableHead>
+              <TableHead>Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {VESSELS.map((vessel) => (
-              <ResponsiveTableRow key={vessel.name}>
-                <ResponsiveTableCell label="Vessel">{vessel.name}</ResponsiveTableCell>
-                <ResponsiveTableCell label="Berth">{vessel.berth}</ResponsiveTableCell>
-                <ResponsiveTableCell label="Status">
+              <TableRow key={vessel.name}>
+                <TableCell>{vessel.name}</TableCell>
+                <TableCell>{vessel.berth}</TableCell>
+                <TableCell>
                   <Badge variant="secondary">{vessel.status}</Badge>
-                </ResponsiveTableCell>
-              </ResponsiveTableRow>
+                </TableCell>
+              </TableRow>
             ))}
-          </ResponsiveTableBody>
-        </ResponsiveTable>
+          </TableBody>
+        </Table>
       </OfficeLayoutContent>
     </OfficeLayout>
   ),

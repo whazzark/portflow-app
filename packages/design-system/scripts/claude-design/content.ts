@@ -506,7 +506,7 @@ the padding of a cell.
 - A table wider than its room scrolls inside itself, never the page. The edge where
   columns are hidden fades, on any ground; the table then becomes a region named by its
   caption, which Tab reaches to scroll it with the arrows. A table that fits is no stop
-  of the keyboard. A dense table with many columns uses \`ResponsiveTable\` instead.
+  of the keyboard.
 `,
     `h(P.Table, null,
       h(P.TableCaption, null, 'Holds of the vessel'),
@@ -593,35 +593,6 @@ the rows, the content of a detail and every name.
               h(table.DetailRow, { row: row }, 'Placeholder detail of ' + row.original.name + '.'))
           }))))
     })`,
-  ),
-  card(
-    'ResponsiveTable',
-    'Data',
-    240,
-    `# ResponsiveTable
-
-A dense table that becomes one card per row below 768px: the same elements at every
-width, only the CSS changes.
-
-- Parts: \`ResponsiveTable\`, \`ResponsiveTableCaption\`, \`ResponsiveTableHeader\`,
-  \`ResponsiveTableBody\`, \`ResponsiveTableRow\`, \`ResponsiveTableHead\`,
-  \`ResponsiveTableCell\`.
-- Each \`ResponsiveTableCell\` takes the name of its column as \`label\`: a card shows it
-  before the value. No datum and no action is hidden on a narrow screen.
-`,
-    `(function () {
-      var columns = ['Truck', 'Hold', 'Gross', 'Net']
-      var rows = [['AB-123-CD', 'Hold 1', '41.2 t', '28.4 t'], ['EF-456-GH', 'Hold 2', '40.7 t', '27.6 t']]
-      return h(P.ResponsiveTable, null,
-        h(P.ResponsiveTableCaption, null, 'Weighings of the day'),
-        h(P.ResponsiveTableHeader, null, h(P.ResponsiveTableRow, null,
-          columns.map(function (c) { return h(P.ResponsiveTableHead, { key: c }, c) }))),
-        h(P.ResponsiveTableBody, null, rows.map(function (row) {
-          return h(P.ResponsiveTableRow, { key: row[0] }, row.map(function (value, i) {
-            return h(P.ResponsiveTableCell, { key: columns[i], label: columns[i] }, value)
-          }))
-        })))
-    })()`,
   ),
   card(
     'Skeleton',
