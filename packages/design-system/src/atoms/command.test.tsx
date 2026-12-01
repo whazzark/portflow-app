@@ -20,7 +20,7 @@ function DoorCommand({ onSelect = () => {} }: DoorCommandProps) {
   return (
     <Command label="Search a door">
       <CommandInput placeholder="Search a door" />
-      <CommandList aria-label="Doors">
+      <CommandList label="Doors">
         <CommandEmpty>No door found.</CommandEmpty>
         <CommandGroup heading="North shed">
           <CommandItem onSelect={onSelect}>Door 1</CommandItem>
@@ -61,7 +61,7 @@ test('typing narrows the options, and says so when none is left', async () => {
   expect(screen.getByRole('option', { name: /Door 7/ })).toBeInTheDocument()
   expect(screen.queryByText('No door found.')).not.toBeInTheDocument()
 
-  await user.type(screen.getByRole('combobox', { name: 'Search a door' }), '7')
+  await user.type(screen.getByRole('combobox', { name: 'Search a door' }), 'x')
 
   expect(screen.queryAllByRole('option')).toHaveLength(0)
   expect(screen.getByText('No door found.')).toHaveClass('text-body', 'text-text-muted')
