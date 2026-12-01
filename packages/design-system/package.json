@@ -11,6 +11,7 @@
     "./molecules/data-table/*": null,
     "./molecules/*": "./src/molecules/*.tsx",
     "./templates/*": "./src/templates/*.tsx",
+    "./lib/hooks/use-mobile": "./src/lib/hooks/use-mobile.ts",
     "./lib/*": "./src/lib/*.ts",
     "./styles/constants": "./src/styles/constants.ts",
     "./styles/*": "./src/styles/*"
