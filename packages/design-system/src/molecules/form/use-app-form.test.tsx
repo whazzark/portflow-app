@@ -683,3 +683,90 @@ test('a checkbox in a card is named by its title and description, its error unde
   expect(sealed).toBeChecked()
   expect(sealed).not.toHaveAccessibleDescription()
 })
+
+// A field with a unit: the screen gives the unit, here an example.
+type UnitFormProps = {
+  described?: boolean
+  disabled?: boolean
+  withUnit?: boolean
+}
+
+function UnitForm({ described = false, disabled = false, withUnit = true }: UnitFormProps) {
+  const form = useAppForm({
+    defaultValues: { name: '', tonnage: '' } satisfies Values,
+    validators: { onDynamic: schema },
+    onSubmit: () => {},
+  })
+
+  return (
+    <form.AppForm>
+      <form.Form aria-label="Weighing">
+        <form.AppField name="tonnage">
+          {(field) => (
+            <field.Field disabled={disabled}>
+              <field.Label>Tonnage</field.Label>
+              <field.InputGroup>
+                <field.NumberInput />
+                {withUnit ? <field.Unit>t</field.Unit> : null}
+              </field.InputGroup>
+              {described ? <field.Description>As weighed.</field.Description> : null}
+              <field.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+        <form.SubmitButton>Save</form.SubmitButton>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+test('a number input with a unit is named by its label and described by its unit', async () => {
+  render(<UnitForm />)
+
+  const tonnage = screen.getByRole('textbox', { name: 'Tonnage' })
+  await vi.waitFor(() => expect(tonnage).toHaveAccessibleDescription('t'))
+  expect(tonnage).toHaveAttribute('inputmode', 'decimal')
+  expect(tonnage).toHaveClass('tabular-nums')
+})
+
+test('the unit describes its input first, then the description, then the error', async () => {
+  const user = userEvent.setup()
+  render(<UnitForm described />)
+  const tonnage = screen.getByRole('textbox', { name: 'Tonnage' })
+
+  await vi.waitFor(() => expect(tonnage).toHaveAccessibleDescription('t As weighed.'))
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(tonnage).toBeInvalid()
+  expect(tonnage).toHaveAccessibleDescription('t As weighed. Enter a tonnage')
+})
+
+test('a group with no unit describes its input by nothing until it shows an error', () => {
+  render(<UnitForm withUnit={false} />)
+
+  expect(screen.getByRole('textbox', { name: 'Tonnage' })).not.toHaveAccessibleDescription()
+})
+
+test('a number input with a unit is typed into, and a click on its unit focuses it', async () => {
+  const user = userEvent.setup()
+  render(<UnitForm />)
+  const tonnage = screen.getByRole('textbox', { name: 'Tonnage' })
+
+  await user.click(screen.getByText('t'))
+  expect(tonnage).toHaveFocus()
+  await user.keyboard('12.5')
+  expect(tonnage).toHaveValue('12.5')
+  // The input draws no control of its own: the group draws it.
+  expect(tonnage).toHaveAttribute('data-slot', 'input-group-control')
+})
+
+test('a disabled field disables the input of its group and dims its label', async () => {
+  const user = userEvent.setup()
+  render(<UnitForm disabled />)
+  const tonnage = screen.getByRole('textbox', { name: 'Tonnage' })
+
+  expect(tonnage).toBeDisabled()
+  await user.tab()
+  expect(tonnage).not.toHaveFocus()
+  expect(screen.getByText('Tonnage')).toHaveAttribute('data-disabled')
+})
