@@ -13,10 +13,10 @@ import {
 import { cn } from '@portflow/design-system/lib/utils'
 
 /** The id a title takes when it has none, and how it tells the empty state its id. */
-type EmptyStateTitleIds = {
+type EmptyStateTitleIds = Readonly<{
   fallbackId: string
   setTitleId: (id: string | undefined) => void
-}
+}>
 
 const EmptyStateTitleContext = createContext<EmptyStateTitleIds | null>(null)
 
