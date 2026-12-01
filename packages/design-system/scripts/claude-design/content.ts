@@ -510,6 +510,34 @@ A short hint on a control, shown on hover and on keyboard focus.
           h(P.TooltipContent, null, 'Export the weighings as a spreadsheet'))))`,
   ),
   card(
+    'Popover',
+    'Overlays',
+    240,
+    `# Popover
+
+A small panel a button opens next to it: a calendar, a few filters. Not a menu (use the
+dropdown menu), not a hint (use the tooltip), not a task to finish (use the dialog).
+
+- Parts: \`Popover\`, \`PopoverTrigger\`, \`PopoverContent\` (\`align\`, \`side\`), and for its
+  text \`PopoverHeader\`, \`PopoverTitle\`, \`PopoverDescription\`; \`PopoverAnchor\` places it
+  against another element than its trigger.
+- On the \`surface\`, with the \`border-strong\` border, \`rounded-overlay\` and
+  \`shadow-overlay\` of what floats, 4px off its trigger; 288px wide by default, 16px of
+  padding. Near the edge of the window it keeps 8px from it.
+- A dialog: it takes the focus when it opens; Escape or a click outside closes it, and the
+  focus comes back to the trigger. Name it (\`aria-label\` or \`aria-labelledby\`).
+- It fades and zooms in; under reduced motion it only fades.
+`,
+    `h(P.Popover, { defaultOpen: true },
+      h(P.PopoverTrigger, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Filters')),
+      h(P.PopoverContent, { 'aria-label': 'Filters', align: 'start' },
+        h('div', { className: 'flex flex-col gap-4' },
+          h(P.PopoverHeader, null,
+            h(P.PopoverTitle, null, 'Filters'),
+            h(P.PopoverDescription, null, 'Narrow the list of rotations.')),
+          h(P.Button, { className: 'self-start' }, 'Apply'))))`,
+  ),
+  card(
     'Sheet',
     'Overlays',
     320,
