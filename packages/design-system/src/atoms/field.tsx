@@ -113,6 +113,9 @@ function FieldLabel({ className, ...props }: ComponentProps<typeof Label>) {
       className={cn(
         'group/field-label peer/field-label flex w-fit gap-2 group-data-[disabled=true]/field:text-text-muted forced-colors:group-data-[disabled=true]/field:text-[GrayText]',
         'has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-control has-[>[data-slot=field]]:border [&>*]:data-[slot=field]:p-4',
+        // Unchecked, the edge of a control (`input`, as the trigger of a select), which darkens
+        // on hover while its control is enabled, as a checkbox or a select does.
+        'has-[>[data-slot=field]]:not-has-data-[state=checked]:border-input hover:has-[>[data-slot=field]]:not-has-data-[state=checked]:not-has-disabled:border-text',
         'has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10',
         // Disabled, a checked card dims its primary as its label dims: half its strength.
         'has-[[data-state=checked]:disabled]:border-primary/50 has-[[data-state=checked]:disabled]:bg-primary/2.5 dark:has-[[data-state=checked]:disabled]:bg-primary/5',
