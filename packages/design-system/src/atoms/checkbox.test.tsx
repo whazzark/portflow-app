@@ -120,3 +120,36 @@ test('an unchecked checkbox darkens its border when the box or its label is hove
     'in-[label:hover]:enabled:data-[state=unchecked]:not-aria-invalid:border-text',
   )
 })
+
+// A box that selects every row of a table is partly checked when only some are: it shows a
+// dash, never the check of a box that is checked, on the fill of a checked box.
+test('a partly checked checkbox shows a dash on the fill of a checked one', () => {
+  render(
+    <Label>
+      <Checkbox checked="indeterminate" /> Every row
+    </Label>,
+  )
+
+  const checkbox = screen.getByRole('checkbox', { name: 'Every row' })
+  expect(checkbox).toBePartiallyChecked()
+  expect(checkbox).toHaveClass(
+    'data-[state=indeterminate]:border-primary',
+    'data-[state=indeterminate]:bg-primary',
+    'data-[state=indeterminate]:text-primary-foreground',
+    'dark:data-[state=indeterminate]:bg-primary',
+  )
+  expect(checkbox.querySelector('.lucide-minus')).toBeInTheDocument()
+  expect(checkbox.querySelector('.lucide-check')).not.toBeInTheDocument()
+})
+
+test('a checked checkbox shows a check, not a dash', () => {
+  render(
+    <Label>
+      <Checkbox defaultChecked /> Every row
+    </Label>,
+  )
+
+  const checkbox = screen.getByRole('checkbox', { name: 'Every row' })
+  expect(checkbox.querySelector('.lucide-check')).toBeInTheDocument()
+  expect(checkbox.querySelector('.lucide-minus')).not.toBeInTheDocument()
+})
