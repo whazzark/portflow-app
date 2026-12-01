@@ -36,8 +36,9 @@ const SORT_ICONS = {
 
 /**
  * The button that sorts a column, in its `TableSortHead`: its label, and an icon for the
- * order. It reaches 4px past the label on each side, inside the padding of the header, so
- * that its hover fill and focus ring stay within the table.
+ * order. The whole of it is the target, but only its icon answers the hover. It reaches
+ * 4px past the label on each side, inside the padding of the header, so that its focus
+ * ring stays within the table.
  */
 export function TableSortButton({
   className,
@@ -54,9 +55,10 @@ export function TableSortButton({
       data-slot="table-sort-button"
       data-sort={sort}
       className={cn(
+        'group/sort',
         // In a column aligned right (quantities), the label ends at the edge of the numbers:
         // the icon goes before it.
-        '-mx-1 inline-flex h-6 scroll-mx-2 items-center align-middle gap-1.5 rounded-item px-1 text-label whitespace-nowrap text-text transition-colors in-[.text-right]:flex-row-reverse hover:bg-muted',
+        '-mx-1 inline-flex h-6 scroll-mx-2 items-center align-middle gap-1.5 rounded-item px-1 text-label whitespace-nowrap text-text in-[.text-right]:flex-row-reverse',
         // Forced colours drop the ring, a shadow: a transparent outline is what they paint.
         'outline-none focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring',
         className,
@@ -64,7 +66,20 @@ export function TableSortButton({
       {...props}
     >
       {children}
-      <Icon aria-hidden className={cn('size-3.5 shrink-0', sort === 'none' && 'text-text-muted')} />
+      {/* Only the icon answers the hover: a muted box, which its negative margin keeps
+          from widening the 6px between the label and the icon. */}
+      <span
+        data-slot="table-sort-icon"
+        className="-mx-0.5 inline-flex shrink-0 rounded-item p-0.5 transition-colors group-hover/sort:bg-muted"
+      >
+        <Icon
+          aria-hidden
+          className={cn(
+            'size-3.5',
+            sort === 'none' && 'text-text-muted transition-colors group-hover/sort:text-text',
+          )}
+        />
+      </span>
     </button>
   )
 }
