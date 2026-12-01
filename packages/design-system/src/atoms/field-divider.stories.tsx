@@ -11,7 +11,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A divider between two placeholder blocks, plain, with a text, with a long text. */
+/** A divider between placeholder blocks: plain, with a text, with a long text, wrapped. */
 function AllStates() {
   return (
     <div className="flex max-w-sm flex-col gap-4 text-body">
@@ -22,6 +22,10 @@ function AllStates() {
       <p>Hold 3: waiting.</p>
       <FieldDivider>Then the weighing of the truck</FieldDivider>
       <p>Hold 4: closed.</p>
+      <div className="flex max-w-40 flex-col gap-4">
+        <FieldDivider>Then the weighing of the truck</FieldDivider>
+        <p>Hold 5: in a narrow column.</p>
+      </div>
     </div>
   )
 }
@@ -29,7 +33,8 @@ function AllStates() {
 /**
  * Every state of the divider in each theme, on the page and on a surface: one hairline,
  * and a text between two lines with no fill behind it, so that it is right on either
- * ground. Decorative: a screen reader reads its text only.
+ * ground. A text too long for its column wraps, centred, and the divider grows with it.
+ * Decorative: a screen reader reads its text only.
  */
 export const Variants: Story = {
   render: () => (
