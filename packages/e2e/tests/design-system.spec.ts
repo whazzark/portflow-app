@@ -42,7 +42,9 @@ type Focus = { name: string; visible: boolean; reason: string; guard?: boolean }
  * whose colour, once its transition is over, made opaque by the opacity of the element and
  * its ancestors, reaches 3:1 against what is behind it (the first ancestor with an opaque
  * background: a panel of `ThemeMatrix`, a surface, the page), and that no scrolling
- * ancestor cuts off.
+ * ancestor cuts off. A ring may be inset (the scrollable body of a dialog, which reaches
+ * the edges of the dialog): drawn inside the box, on the element's own background when it
+ * has one, and cut off only when the box itself is.
  */
 async function measureFocus(page: Page): Promise<Focus | undefined> {
   return page.evaluate(async () => {
@@ -99,28 +101,40 @@ async function measureFocus(page: Page): Promise<Focus | undefined> {
       opacity *= Number(getComputedStyle(node).opacity)
     }
     // What is behind the element: the first ancestor whose background is opaque, up to the
-    // page. A theme set on a panel gives it its own background.
-    let behind = rgba(getComputedStyle(document.documentElement).backgroundColor)
-    for (let node = element.parentElement; node; node = node.parentElement) {
-      const background = rgba(getComputedStyle(node).backgroundColor)
-      if (background[3] === 255) {
-        behind = background
-        break
+    // page. A theme set on a panel gives it its own background. An inset ring is drawn on
+    // the element's own background, when it has one.
+    const backgroundBehind = (from: HTMLElement | null) => {
+      for (let node = from; node; node = node.parentElement) {
+        const background = rgba(getComputedStyle(node).backgroundColor)
+        if (background[3] === 255) return background
       }
+      return rgba(getComputedStyle(document.documentElement).backgroundColor)
     }
+    const behindOutside = backgroundBehind(element.parentElement)
+    const behindInside = backgroundBehind(element)
     const style = getComputedStyle(element)
 
-    const drawn: { colour: string; width: number }[] = []
+    // `width` is how far the indicator reaches outside the box: none for an inset ring.
+    const drawn: { colour: string; width: number; behind: number[] }[] = []
     if (style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) >= 1) {
       drawn.push({
         colour: style.outlineColor,
         width: Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset),
+        behind: behindOutside,
       })
     }
     for (const shadow of style.boxShadow.split(/,(?![^(]*\))/)) {
       const lengths = (shadow.match(/-?[\d.]+px/g) ?? []).map(Number.parseFloat)
-      if ((lengths[3] ?? 0) >= 1 && (lengths[2] ?? 0) === 0 && !shadow.includes('inset')) {
-        drawn.push({ colour: shadow.replace(/\s+-?[\d.]+px.*$/, '').trim(), width: lengths[3]! })
+      if ((lengths[3] ?? 0) >= 1 && (lengths[2] ?? 0) === 0) {
+        const inset = shadow.includes('inset')
+        drawn.push({
+          colour: shadow
+            .replace(/\s*inset\s*/, ' ')
+            .replace(/\s+-?[\d.]+px.*$/, '')
+            .trim(),
+          width: inset ? 0 : lengths[3]!,
+          behind: inset ? behindInside : behindOutside,
+        })
       }
     }
 
@@ -151,7 +165,7 @@ async function measureFocus(page: Page): Promise<Focus | undefined> {
     }
 
     const name = `${element.tagName.toLowerCase()} "${(element.textContent ?? element.getAttribute('aria-label') ?? '').trim().slice(0, 30)}"`
-    const reasons = drawn.map(({ colour, width }) => {
+    const reasons = drawn.map(({ colour, width, behind }) => {
       const [red = 0, green = 0, blue = 0, alpha = 0] = rgba(colour)
       if ((alpha / 255) * opacity < 1) return `${colour} is not opaque`
       if (ratio([red, green, blue], behind) < 3) return `${colour} is below 3:1`
@@ -284,6 +298,48 @@ test('a tab panel that has the focus shows it', async ({ page }) => {
     return { shadow: computed.boxShadow, outline: computed.outlineStyle }
   })
   expect(style.shadow !== 'none' || style.outline !== 'none').toBe(true)
+})
+
+test('a dialog body that scrolls shows the focus ring of every control, uncut', async ({
+  page,
+}) => {
+  await gotoStory(page, 'atoms-dialog--variants')
+  // The third dialog of the first panel: its body scrolls, so the browser makes it a tab
+  // stop, after the close button of the second dialog.
+  await page.getByRole('button', { name: 'Remove' }).first().focus()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+
+  const body = page.locator('[data-slot=dialog-body]').first()
+  await expect(body).toBeFocused()
+  const style = await body.evaluate((element) => {
+    const computed = getComputedStyle(element)
+    return {
+      shadow: computed.boxShadow,
+      outline: computed.outlineStyle,
+      width: computed.getPropertyValue('--focus-ring-width').trim(),
+    }
+  })
+  // The ring of the design system, at the width of the token, inside the box; not the
+  // browser's own outline.
+  expect(style.outline).not.toBe('auto')
+  expect(style.shadow).toContain('inset')
+  expect(style.shadow).toMatch(new RegExp(`0px 0px 0px ${style.width}`))
+  // Seen by the measure every story goes through: opaque, 3:1, not cut by the dialog.
+  expect(await measureFocus(page)).toMatchObject({ visible: true })
+
+  // Forced colours drop the ring and paint the outline: it is drawn inside the box too,
+  // where the dialog cannot cut it.
+  await page.emulateMedia({ forcedColors: 'active' })
+  const outline = await body.evaluate((element) => {
+    const computed = getComputedStyle(element)
+    return {
+      style: computed.outlineStyle,
+      reach: Number.parseFloat(computed.outlineWidth) + Number.parseFloat(computed.outlineOffset),
+    }
+  })
+  expect(outline.style).toBe('solid')
+  expect(outline.reach).toBeLessThanOrEqual(0)
 })
 
 test('the action of a toast takes the height of a control', async ({ page }) => {
