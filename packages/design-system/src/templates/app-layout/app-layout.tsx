@@ -76,7 +76,7 @@ export function AppLayoutNavHeader({ className, ...props }: ComponentProps<'div'
  * The Portflow logo, one image named "Portflow" (a `span` with the role `img`, its picture
  * a CSS background that follows the theme, so the name is written once and read once). Not
  * a heading. Expanded, and in the sheet of a phone, it is the full logo (mark, name and
- * tagline, the one of the access screens) at the width of the column, alone in the header;
+ * tagline, the one of the access screens) 48px high, alone in the header;
  * collapsed to icons, the same element becomes the square mark at the height of a control,
  * in line with the icons of the links. It takes no content. Put no title beside it: it
  * would repeat the name the logo gives.
@@ -93,8 +93,8 @@ export function AppLayoutNavLogo({
       role="img"
       aria-label="Portflow"
       className={cn(
-        'block aspect-[544/160] h-auto w-full min-w-0 bg-(image:--access-logo-image) bg-contain bg-center bg-no-repeat',
-        'group-data-[collapsible=icon]:aspect-auto group-data-[collapsible=icon]:size-control group-data-[collapsible=icon]:shrink-0 group-data-[collapsible=icon]:bg-(image:--app-logo-image)',
+        'block aspect-[544/160] h-12 max-w-full min-w-0 bg-(image:--access-logo-image) bg-contain bg-center bg-no-repeat',
+        'group-data-[collapsible=icon]:aspect-auto group-data-[collapsible=icon]:h-control group-data-[collapsible=icon]:size-control group-data-[collapsible=icon]:shrink-0 group-data-[collapsible=icon]:bg-(image:--app-logo-image)',
         className,
       )}
       {...props}
