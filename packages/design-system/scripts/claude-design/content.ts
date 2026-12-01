@@ -620,16 +620,27 @@ that fills it.
   card(
     'ErrorState',
     'Feedback',
-    136,
+    176,
     `# ErrorState
 
 What a page or a section shows when its data could not be read: an alert, read out when
 it appears, with what went wrong and a way to try again.
 
-- Parts: \`ErrorState\` (role \`alert\`), \`ErrorStateMessage\` (in the words of the user,
-  never a technical code), \`ErrorStateActions\` (usually "Try again").
+- Parts: \`ErrorState\` (role \`alert\`), \`ErrorStateTitle\` (optional),
+  \`ErrorStateMessage\` (in the words of the user, never a technical code),
+  \`ErrorStateActions\` (usually "Try again").
+- With a title, the alert is named by it: no \`aria-labelledby\` to write. A title with
+  its own \`id\`, or an \`asChild\` heading with one, names it by that id; an
+  \`aria-labelledby\` given to \`ErrorState\` wins. Without a title, the alert has no
+  name: its message is read out as it appears.
+- The title is an \`h2\`. Inside a section that has its own \`h2\`, give it the heading
+  of the right level with \`asChild\`: \`ErrorStateTitle asChild\` around an \`h3\`.
+- \`variant\`: \`default\`, a box bordered in danger, for an error state on the page;
+  \`plain\`, no border and no box, inside a surface that is already the box (a card, a
+  table).
 `,
     `h(P.ErrorState, null,
+      h(P.ErrorStateTitle, null, 'The vessels cannot be read'),
       h(P.ErrorStateMessage, null, 'The service cannot be reached. Try again in a moment.'),
       h(P.ErrorStateActions, null, h(P.Button, { variant: 'outline' }, 'Try again')))`,
   ),
