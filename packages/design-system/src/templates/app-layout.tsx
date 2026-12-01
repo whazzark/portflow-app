@@ -239,8 +239,12 @@ export function AppLayoutHeader({ className, ...props }: ComponentProps<'header'
 }
 
 /** The title of the page, its `h1`, beside the trigger. */
-export function AppLayoutTitle({ className, ...props }: ComponentProps<'h1'>) {
-  return <h1 className={cn('min-w-0 truncate text-page-title', className)} {...props} />
+export function AppLayoutTitle({ className, children, ...props }: ComponentProps<'h1'>) {
+  return (
+    <h1 className={cn('min-w-0 truncate text-page-title', className)} {...props}>
+      {children}
+    </h1>
+  )
 }
 
 /** The content of the page: the `main`. */
