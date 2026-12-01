@@ -207,9 +207,11 @@ function AllStates({ initialOrder }: AllStatesProps) {
  *   secondary fill, hovered or not. The header and the total do not tint.
  * - Sorting: the first two tables are sorted by tonnage, down (the arrow before the label,
  *   in a column aligned right), the last by hold, up; the other headers show the unsorted
- *   arrows. Click a header, or Tab to it and press Enter or Space, to sort by it.
- * - Detail: Hold 2 (selected) and Hold 4 are open, their detail joined below them; the
- *   chevron opens and closes the others.
+ *   arrows. Hover a header: only its icon answers, in a muted box. Click it, or Tab to it
+ *   and press Enter or Space, to sort by it.
+ * - Detail: Hold 2 (selected) and Hold 4 are open, their detail joined below them. Click a
+ *   chevron to open or close a detail: it grows and shrinks in 200ms as the chevron turns,
+ *   at once under reduced motion.
  * - Overflow: narrower than its columns (the last table, or any at a phone width), the
  *   table scrolls inside itself, never the page: the edge where columns are hidden fades,
  *   and Tab reaches the table, named by its caption, to scroll it with the arrows.
