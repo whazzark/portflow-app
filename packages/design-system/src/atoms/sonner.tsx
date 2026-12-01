@@ -55,6 +55,8 @@ const LIST_FOCUS_RING = 'focus:ring-3! focus:ring-ring! focus:outline-hidden!'
 // Sonner sets a stack of system fonts of its own on its list: it takes the typeface of the
 // design system instead.
 const LIST_TYPEFACE = 'font-sans!'
+// Sonner stops the motion of its toasts under reduced motion, not the lift of its list.
+const LIST_MOTION = 'motion-reduce:transition-none!'
 // A button inside a toast sits on its fill, which can be the colour of a state: a halo of
 // the page colour sets the ring apart from that fill.
 const INNER_FOCUS_RING = `${FOCUS_RING} focus-visible:ring-offset-2! focus-visible:ring-offset-background!`
@@ -83,7 +85,7 @@ export function Toaster({ className, style, toastOptions, ...props }: ToasterPro
   return (
     <div data-toaster-tokens className="contents" style={STATE_TEXT_STYLE}>
       <Sonner
-        className={cn('toaster group', LIST_TYPEFACE, LIST_FOCUS_RING, className)}
+        className={cn('toaster group', LIST_TYPEFACE, LIST_MOTION, LIST_FOCUS_RING, className)}
         icons={{
           success: <CircleCheckIcon className="size-4" />,
           info: <InfoIcon className="size-4" />,
