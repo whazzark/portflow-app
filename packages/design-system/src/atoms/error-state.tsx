@@ -11,7 +11,7 @@ export function ErrorState({ className, ...props }: ComponentProps<'div'>) {
     <div
       role="alert"
       className={cn(
-        'flex w-full flex-col items-start gap-3 rounded-lg border border-danger bg-surface p-4',
+        'flex w-full flex-col items-start gap-3 rounded-card border border-danger bg-surface p-4',
         className,
       )}
       {...props}
@@ -21,7 +21,7 @@ export function ErrorState({ className, ...props }: ComponentProps<'div'>) {
 
 /** What went wrong, in the words of the user. */
 export function ErrorStateMessage({ className, ...props }: ComponentProps<'p'>) {
-  return <p className={cn('text-text', className)} {...props} />
+  return <p className={cn('text-body text-text', className)} {...props} />
 }
 
 /** The way out of the error: usually a button that tries again. */
