@@ -9,7 +9,7 @@ import { cn } from '@portflow/design-system/lib/utils'
 import { useFieldContext } from './contexts'
 import { clearServerError, useControlState } from './control'
 import { dateOfValue, formatDate, valueOfDate } from './date-value'
-import { useFieldIds } from './field'
+import { useFieldIds } from './field-ids-context'
 
 /** Whether the calendar is open, and the id of the text that shows the date on the trigger. */
 type DatePickerState = { open: boolean; setOpen: (open: boolean) => void; valueId: string }

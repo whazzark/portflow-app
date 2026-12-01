@@ -21,7 +21,7 @@ import { cn } from '@portflow/design-system/lib/utils'
 
 import { useFieldContext } from './contexts'
 import { clearServerError, useControlState } from './control'
-import { useFieldIds } from './field'
+import { useFieldIds } from './field-ids-context'
 
 /**
  * What the parts of one combobox share: whether its list is open, whether it takes several

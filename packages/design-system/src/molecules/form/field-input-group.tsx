@@ -6,7 +6,8 @@ import {
   InputGroupText,
 } from '@portflow/design-system/atoms/input-group'
 
-import { useFieldIds, useFieldUnit } from './field'
+import { useFieldIds } from './field-ids-context'
+import { useFieldUnit } from './field-unit-context'
 
 const InInputGroupContext = createContext(false)
 

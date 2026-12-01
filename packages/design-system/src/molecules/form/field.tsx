@@ -1,56 +1,12 @@
-import { type ComponentProps, createContext, use, useId, useState } from 'react'
+import { type ComponentProps, useId, useState } from 'react'
 
 import { Field as FieldAtom } from '@portflow/design-system/atoms/field'
 
+import { FieldDescriptionContext } from './field-description-context'
+import { FieldDisabledContext } from './field-disabled-context'
+import { FieldIdsContext } from './field-ids-context'
 import { useFieldSetDisabled } from './field-set'
-
-/**
- * The ids that tie the label, the input, the unit, the description and the error of one
- * field together.
- */
-type FieldIds = { input: string; label: string; unit: string; description: string; error: string }
-
-const FieldIdsContext = createContext<FieldIds | null>(null)
-
-/** The ids of the field around the part that calls it. */
-export function useFieldIds(): FieldIds {
-  const ids = use(FieldIdsContext)
-  if (ids === null) {
-    throw new Error('A part of a field is rendered outside its <field.Field>')
-  }
-
-  return ids
-}
-
-const FieldDisabledContext = createContext(false)
-
-/** Whether the field around the part that calls it is disabled. */
-export function useFieldDisabled(): boolean {
-  return use(FieldDisabledContext)
-}
-
-/** Whether the field shows a description, which its input then names as described by. */
-type FieldDescription = { shown: boolean; setShown: (shown: boolean) => void }
-
-const FieldDescriptionContext = createContext<FieldDescription>({
-  shown: false,
-  setShown: () => {},
-})
-
-/** Whether the field around the part that calls it shows a description, and its setter. */
-export function useFieldDescription(): FieldDescription {
-  return use(FieldDescriptionContext)
-}
-
-/** Whether the field shows a unit beside its value, which its input then names as described by. */
-type FieldUnit = { shown: boolean; setShown: (shown: boolean) => void }
-
-const FieldUnitContext = createContext<FieldUnit>({ shown: false, setShown: () => {} })
-
-/** Whether the field around the part that calls it shows a unit, and its setter. */
-export function useFieldUnit(): FieldUnit {
-  return use(FieldUnitContext)
-}
+import { FieldUnitContext } from './field-unit-context'
 
 type FieldProps = ComponentProps<typeof FieldAtom> & {
   /** Disables the input of the field and dims its label. */

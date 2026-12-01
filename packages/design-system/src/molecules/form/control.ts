@@ -1,6 +1,9 @@
 import type { AnyFieldApi } from '@tanstack/react-form'
 
-import { useFieldDescription, useFieldDisabled, useFieldIds, useFieldUnit } from './field'
+import { useFieldDescription } from './field-description-context'
+import { useFieldDisabled } from './field-disabled-context'
+import { useFieldIds } from './field-ids-context'
+import { useFieldUnit } from './field-unit-context'
 import { useShownError } from './shown-error'
 
 /**

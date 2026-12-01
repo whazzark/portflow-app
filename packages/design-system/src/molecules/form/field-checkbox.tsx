@@ -8,7 +8,7 @@ import {
 
 import { useFieldContext } from './contexts'
 import { clearServerError, useControlState } from './control'
-import { useFieldIds } from './field'
+import { useFieldIds } from './field-ids-context'
 import { OptionContext } from './option'
 
 type FieldCheckboxProps = Omit<
