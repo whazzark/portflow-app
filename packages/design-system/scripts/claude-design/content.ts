@@ -1295,14 +1295,15 @@ each screen, its labels and its messages are the screen's.
 
 - Parts: \`AccessLayout\` (the \`main\` of the page, one column centred on the window, on a
   decorative port map that follows the theme, light or dark: a background, no image, no name),
-  \`AccessLayoutProduct\` (the product name above the column, a paragraph),
+  \`AccessLayoutProduct\` (the Portflow logo above the column, navy or white outlined
+  by theme: one image named "Portflow", no content, no heading),
   \`AccessLayoutColumn\` (a surface that holds the rest), \`AccessLayoutTitle\` (the
   \`h1\`) and \`AccessLayoutDescription\`, both optional.
-- Always one \`main\` and, with a title, one \`h1\`: the product name is not a heading.
+- Always one \`main\` and, with a title, one \`h1\`: the logo is not a heading.
 - The column is as wide as the room, up to 28rem (\`max-w-md\`), from a phone to a desktop.
 `,
     `h(P.AccessLayout, { className: 'min-h-0 p-0 md:p-0' },
-      h(P.AccessLayoutProduct, null, 'Portflow'),
+      h(P.AccessLayoutProduct),
       h(P.AccessLayoutColumn, null,
         h(P.AccessLayoutTitle, null, 'Title of the screen'),
         h(P.AccessLayoutDescription, null, 'A short description of the screen.'),

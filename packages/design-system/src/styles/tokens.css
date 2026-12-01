@@ -43,6 +43,9 @@
   /* The picture behind the access screens: a pale port map. Decorative, WebP, 1672x941
      (`bg-access`, which dims it toward the page colour). */
   --access-background-image: url('./access-background-light.webp');
+  /* The Portflow logo of the access screens, navy for this theme (WebP with alpha, 544x160,
+     twice its size on screen). The dark theme sets the white outlined one. */
+  --access-logo-image: url('./access-logo-light.webp');
 }
 
 [data-theme='dark'] {
@@ -72,6 +75,7 @@
   --overlay: #10151ab3;
   --shadow-color: rgb(0 0 0 / 0.5);
   --access-background-image: url('./access-background-dark.webp');
+  --access-logo-image: url('./access-logo-dark.webp');
 }
 
 :root {

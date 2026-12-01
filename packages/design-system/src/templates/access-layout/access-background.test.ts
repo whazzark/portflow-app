@@ -36,7 +36,9 @@ test.each(THEMES)(
 )
 
 test('the two themes use two different logo files', () => {
-  const files = THEMES.map((theme) => /--access-logo-image:[^;]*url\('\.\/([\w-]+\.webp)'\)/.exec(block(theme))?.[1])
+  const files = THEMES.map(
+    (theme) => /--access-logo-image:[^;]*url\('\.\/([\w-]+\.webp)'\)/.exec(block(theme))?.[1],
+  )
 
   expect(new Set(files).size).toBe(THEMES.length)
 })

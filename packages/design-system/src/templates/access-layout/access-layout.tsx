@@ -4,7 +4,7 @@ import { cn } from '@portflow/design-system/lib/utils'
 
 /**
  * The frame of the screens a user sees before the app layout: the `main` of the page,
- * its content centred on a decorative picture (a CSS background: no image, no name). Slots only: the screen puts the product name and the column inside.
+ * its content centred on a decorative picture (a CSS background: no image, no name). Slots only: the screen puts the logo and the column inside.
  */
 export function AccessLayout({ className, ...props }: ComponentProps<'main'>) {
   return (
@@ -18,11 +18,26 @@ export function AccessLayout({ className, ...props }: ComponentProps<'main'>) {
   )
 }
 
-/** The product name above the column: a paragraph, so that the title stays the only `h1`. */
-export function AccessLayoutProduct({ className, ...props }: ComponentProps<'p'>) {
+/**
+ * The Portflow logo above the column: one image named "Portflow" (a `span` with the role
+ * `img`, its picture a CSS background that follows the theme, so the name is written once
+ * and read once). Not a heading: the title stays the only `h1`. It takes no content.
+ */
+export function AccessLayoutProduct({
+  className,
+  ...props
+}: Omit<ComponentProps<'span'>, 'children' | 'role' | 'aria-label'>) {
   return (
-    <p
-      className={cn('w-full max-w-md text-center text-section-title text-text', className)}
+    // An `img` takes one file in `src`, not one per theme: the picture is a token, so the
+    // name is written once here and the theme stays in the stylesheet.
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+    <span
+      role="img"
+      aria-label="Portflow"
+      className={cn(
+        'block aspect-[1138/335] h-20 bg-(image:--access-logo-image) bg-contain bg-center bg-no-repeat',
+        className,
+      )}
       {...props}
     />
   )

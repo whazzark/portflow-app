@@ -31,7 +31,7 @@ function Sample({ withText = true }: SampleProps) {
 
   return (
     <AccessLayout className="min-h-0 py-8">
-      <AccessLayoutProduct>Portflow</AccessLayoutProduct>
+      <AccessLayoutProduct />
       <AccessLayoutColumn>
         {withText ? (
           <>
@@ -68,7 +68,7 @@ export const Variants: Story = {
 export const OnThePage: Story = {
   render: () => (
     <AccessLayout>
-      <AccessLayoutProduct>Portflow</AccessLayoutProduct>
+      <AccessLayoutProduct />
       <AccessLayoutColumn>
         <AccessLayoutTitle>Title of the screen</AccessLayoutTitle>
         <AccessLayoutDescription>A short description of the screen.</AccessLayoutDescription>

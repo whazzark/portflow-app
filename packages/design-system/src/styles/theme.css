@@ -162,7 +162,7 @@
 }
 
 /* The picture behind the access screens, dimmed by 30% toward the page colour so that text
-   set straight on it (the product name) keeps its contrast. */
+   set straight on it (the logo) keeps its contrast. */
 @utility bg-access {
   background-image:
     linear-gradient(
