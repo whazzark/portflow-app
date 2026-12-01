@@ -130,3 +130,13 @@ test('the caption takes the type of body text, in the muted colour', () => {
   expect(caption).toHaveClass('text-body', 'text-text-muted')
   expect(caption).not.toHaveClass('text-sm', 'text-muted-foreground')
 })
+
+// The caption names the table: it comes before it, at its start, at every width.
+test('the caption sits above the table, at its start', () => {
+  render(<HoldsTable />)
+
+  expect(screen.getByRole('table', { name: 'Holds' })).toHaveClass('caption-top')
+  const caption = screen.getByText('Holds')
+  expect(caption).toHaveClass('text-left', 'mb-4')
+  expect(caption).not.toHaveClass('mt-4')
+})
