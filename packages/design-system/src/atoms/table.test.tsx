@@ -241,3 +241,32 @@ test('a table renders and follows its scroll without ResizeObserver', () => {
   expect(region).not.toHaveAttribute('data-fade-end')
   vi.unstubAllGlobals()
 })
+
+// The browser scrolls a focused checkbox flush with the edge of the scrolling container:
+// a scroll margin keeps its whole focus ring in view, as the sort buttons do.
+test('a checkbox in a head cell and in a body cell keeps a scroll margin for its focus ring', () => {
+  render(
+    <Table>
+      <TableCaption>Holds</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>
+            <input type="checkbox" role="checkbox" aria-label="Select all" />
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>
+            <input type="checkbox" role="checkbox" aria-label="Select Hold 1" />
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  )
+
+  const head = screen.getByRole('columnheader')
+  const cell = screen.getByRole('cell')
+  expect(head).toHaveClass('[&>[role=checkbox]]:scroll-mx-2')
+  expect(cell).toHaveClass('[&>[role=checkbox]]:scroll-mx-2')
+})
