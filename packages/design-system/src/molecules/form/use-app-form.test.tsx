@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { z } from 'zod'
 
+import { SelectItem } from '@portflow/design-system/atoms/select'
 import { useAppForm } from '@portflow/design-system/molecules/form/use-app-form'
 
 // A form of the tests: its labels are examples, not labels of the product.
@@ -345,4 +346,241 @@ test('a description under a legend describes its set of fields', async () => {
   )
   // A set with no description is described by nothing.
   expect(screen.getByRole('group', { name: 'Weighing' })).not.toHaveAccessibleDescription()
+})
+
+// A form of choices: a checkbox holds a boolean, a select and a radio group the value of
+// the option taken (empty while none is).
+const choicesSchema = z.object({
+  sealed: z.boolean().refine((sealed) => sealed, 'Confirm the hatches are sealed'),
+  berth: z.string().min(1, 'Choose a berth'),
+  discharge: z.string().min(1, 'Choose a discharge'),
+})
+
+type ChoicesValues = z.input<typeof choicesSchema>
+
+type ChoicesFormProps = Readonly<{
+  onSubmit?: SubmitHandler
+  disabled?: boolean
+  setDisabled?: boolean
+  values?: ChoicesValues
+}>
+
+const NO_CHOICES: ChoicesValues = { sealed: false, berth: '', discharge: '' }
+
+function ChoicesForm({
+  onSubmit = () => {},
+  disabled = false,
+  setDisabled = false,
+  values = NO_CHOICES,
+}: ChoicesFormProps) {
+  const form = useAppForm({
+    defaultValues: values,
+    validators: { onDynamic: choicesSchema },
+    onSubmit: (submitted) => onSubmit(submitted as unknown as SubmittedForm),
+  })
+
+  return (
+    <form.AppForm>
+      <form.Form aria-label="Choices">
+        <form.FieldSet disabled={setDisabled}>
+          <form.Legend>Hold</form.Legend>
+          <form.AppField name="sealed">
+            {(field) => (
+              <field.Field orientation="horizontal" disabled={disabled}>
+                <field.Checkbox />
+                <field.Content>
+                  <field.Label>Hatches sealed</field.Label>
+                  <field.Description>Before the first grab.</field.Description>
+                  <field.Error />
+                </field.Content>
+              </field.Field>
+            )}
+          </form.AppField>
+          <form.AppField name="berth">
+            {(field) => (
+              <field.Field disabled={disabled}>
+                <field.Label>Berth</field.Label>
+                <field.Select placeholder="Choose a berth">
+                  <SelectItem value="north">North quay</SelectItem>
+                  <SelectItem value="south">South quay</SelectItem>
+                </field.Select>
+                <field.Error />
+              </field.Field>
+            )}
+          </form.AppField>
+          <form.AppField name="discharge">
+            {(field) => (
+              <field.Field disabled={disabled}>
+                <field.Label>Discharge</field.Label>
+                <field.RadioGroup>
+                  <field.Radio value="grab">Grab</field.Radio>
+                  <field.RadioCard value="conveyor">
+                    <field.Title>Conveyor</field.Title>
+                    <field.Description>Belt to the shed.</field.Description>
+                  </field.RadioCard>
+                </field.RadioGroup>
+                <field.Error />
+              </field.Field>
+            )}
+          </form.AppField>
+        </form.FieldSet>
+        <form.SubmitButton>Save</form.SubmitButton>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+function choices() {
+  return {
+    sealed: screen.getByRole('checkbox', { name: 'Hatches sealed' }),
+    berth: screen.getByRole('combobox', { name: 'Berth' }),
+    discharge: screen.getByRole('radiogroup', { name: 'Discharge' }),
+    save: screen.getByRole('button', { name: 'Save' }),
+  }
+}
+
+test('a checkbox, a select and a radio group are named by their labels', () => {
+  render(<ChoicesForm />)
+
+  const { berth } = choices()
+  expect(berth).toHaveTextContent('Choose a berth')
+  expect(screen.getByRole('radio', { name: 'Grab' })).toBeInTheDocument()
+  // A choice in a card is named by its title and its description.
+  expect(screen.getByRole('radio', { name: 'Conveyor Belt to the shed.' })).toBeInTheDocument()
+})
+
+test('submitting shows the error of each choice under it, described and invalid', async () => {
+  const user = userEvent.setup()
+  const onSubmit = vi.fn<SubmitHandler>()
+  render(<ChoicesForm onSubmit={onSubmit} />)
+  const { sealed, berth, discharge, save } = choices()
+
+  await user.click(save)
+
+  await vi.waitFor(() =>
+    expect(sealed).toHaveAccessibleDescription(
+      'Before the first grab. Confirm the hatches are sealed',
+    ),
+  )
+  expect(sealed).toHaveAttribute('aria-invalid', 'true')
+  expect(berth).toHaveAccessibleDescription('Choose a berth')
+  expect(berth).toHaveAttribute('aria-invalid', 'true')
+  expect(discharge).toHaveAccessibleDescription('Choose a discharge')
+  expect(discharge).toHaveAttribute('aria-invalid', 'true')
+  // The description of a card is part of its name, not of the description of the group.
+  expect(discharge).not.toHaveAccessibleDescription(/Belt to the shed/)
+  expect(onSubmit).not.toHaveBeenCalled()
+})
+
+test('each choice clears its error as soon as it is made, and the values are sent', async () => {
+  const user = userEvent.setup()
+  const onSubmit = vi.fn<SubmitHandler>()
+  render(<ChoicesForm onSubmit={onSubmit} />)
+  const { sealed, berth, discharge, save } = choices()
+  await user.click(save)
+
+  await user.click(sealed)
+  expect(sealed).toBeChecked()
+  expect(sealed).toHaveAccessibleDescription('Before the first grab.')
+  expect(sealed).not.toHaveAttribute('aria-invalid')
+
+  berth.focus()
+  await user.keyboard('{Enter}')
+  await user.keyboard('{ArrowDown}{Enter}')
+  expect(berth).toHaveTextContent('South quay')
+  expect(berth).not.toHaveAccessibleDescription()
+
+  await user.click(screen.getByRole('radio', { name: 'Grab' }))
+  expect(discharge).not.toHaveAccessibleDescription()
+  expect(discharge).not.toHaveAttribute('aria-invalid')
+
+  await user.click(save)
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
+  expect(onSubmit.mock.calls[0]?.[0].value).toEqual({
+    sealed: true,
+    berth: 'south',
+    discharge: 'grab',
+  })
+})
+
+test('a choice shows its error once it loses the focus, not while the list is open', async () => {
+  const user = userEvent.setup()
+  render(<ChoicesForm />)
+  const { sealed, berth, discharge } = choices()
+
+  await user.tab()
+  expect(sealed).toHaveFocus()
+  await user.tab()
+  expect(berth).toHaveFocus()
+  await vi.waitFor(() =>
+    expect(sealed).toHaveAccessibleDescription(
+      'Before the first grab. Confirm the hatches are sealed',
+    ),
+  )
+
+  // Opening the list moves the focus into it: the select shows no error yet.
+  await user.keyboard('{Enter}')
+  expect(screen.getByRole('listbox')).toBeVisible()
+  expect(berth).not.toHaveAccessibleDescription()
+  await user.keyboard('{Escape}')
+  expect(berth).toHaveFocus()
+  await user.tab()
+  expect(berth).toHaveAccessibleDescription('Choose a berth')
+
+  // Moving between the radios of a group is not leaving it.
+  const grab = screen.getByRole('radio', { name: 'Grab' })
+  expect(grab).toHaveFocus()
+  await user.keyboard('{ArrowDown}')
+  expect(discharge).not.toHaveAccessibleDescription()
+  await user.tab()
+  expect(discharge).toHaveAccessibleDescription('Choose a discharge')
+})
+
+test('an error of the server on a choice goes away when the choice changes', async () => {
+  const user = userEvent.setup()
+  render(
+    <ChoicesForm
+      values={{ sealed: true, berth: 'north', discharge: 'grab' }}
+      onSubmit={({ formApi }) => {
+        formApi.setErrorMap({
+          onServer: { fields: { berth: 'This berth is closed.', discharge: 'Not here.' } },
+        })
+      }}
+    />,
+  )
+  const { berth, discharge, save } = choices()
+
+  await user.click(save)
+  expect(berth).toHaveAccessibleDescription('This berth is closed.')
+  expect(discharge).toHaveAccessibleDescription('Not here.')
+
+  berth.focus()
+  await user.keyboard('{Enter}')
+  await user.keyboard('{ArrowDown}{Enter}')
+  expect(berth).not.toHaveAccessibleDescription()
+  await user.click(screen.getByRole('radio', { name: /Conveyor/ }))
+  expect(discharge).not.toHaveAccessibleDescription()
+})
+
+test('a disabled field disables its choice and dims its label', () => {
+  render(<ChoicesForm disabled />)
+  const { sealed, berth } = choices()
+
+  expect(sealed).toBeDisabled()
+  expect(berth).toBeDisabled()
+  for (const radio of screen.getAllByRole('radio')) {
+    expect(radio).toBeDisabled()
+  }
+  expect(screen.getByText('Berth')).toHaveAttribute('data-disabled', '')
+})
+
+test('a disabled set of fields disables every choice inside', () => {
+  render(<ChoicesForm setDisabled />)
+  const { sealed, berth } = choices()
+
+  expect(sealed).toBeDisabled()
+  expect(berth).toBeDisabled()
+  for (const radio of screen.getAllByRole('radio')) {
+    expect(radio).toBeDisabled()
+  }
 })
