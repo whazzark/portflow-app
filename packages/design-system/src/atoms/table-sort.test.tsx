@@ -98,7 +98,7 @@ test('the button of a sortable header takes the type, hover and focus ring of a 
     'rounded-item',
     'outline-none',
     'focus-visible:outline-hidden',
-    'focus-visible:ring-3',
+    'focus-visible:ring-focus',
     'focus-visible:ring-ring',
   )
 })

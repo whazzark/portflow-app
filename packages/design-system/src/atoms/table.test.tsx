@@ -205,7 +205,7 @@ test('the region of a table that scrolls shows the focus ring of a control', () 
   expect(region).toHaveClass(
     'outline-none',
     'focus-visible:outline-hidden',
-    'focus-visible:ring-3',
+    'focus-visible:ring-focus',
     'focus-visible:ring-ring',
   )
 })
