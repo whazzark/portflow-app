@@ -1,0 +1,165 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, test } from 'vitest'
+
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '@portflow/design-system/atoms/input-group'
+import { Label } from '@portflow/design-system/atoms/label'
+
+// The labels and the unit are examples: a screen gives its own.
+function Weight(props: Readonly<{ disabled?: boolean; readOnly?: boolean; invalid?: boolean }>) {
+  return (
+    <>
+      <Label htmlFor="weight">Gross weight</Label>
+      <InputGroup>
+        <InputGroupInput
+          id="weight"
+          aria-describedby="weight-unit"
+          aria-invalid={props.invalid}
+          disabled={props.disabled}
+          readOnly={props.readOnly}
+          defaultValue={props.readOnly === true ? '28.4' : undefined}
+        />
+        <InputGroupAddon align="inline-end">
+          <InputGroupText id="weight-unit">t</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+    </>
+  )
+}
+
+function group(): HTMLElement {
+  return screen.getByRole('group')
+}
+
+test('an input in a group is named by its label, described by its addon, and typed into', async () => {
+  render(<Weight />)
+
+  const input = screen.getByRole('textbox', { name: 'Gross weight' })
+  expect(input).toHaveAccessibleDescription('t')
+  await userEvent.click(screen.getByText('Gross weight'))
+  await userEvent.keyboard('28.4')
+  expect(input).toHaveValue('28.4')
+})
+
+test('clicking an addon moves the focus to the input', async () => {
+  render(<Weight />)
+
+  await userEvent.click(screen.getByText('t'))
+
+  expect(screen.getByRole('textbox', { name: 'Gross weight' })).toHaveFocus()
+})
+
+// The addon is a text beside the value: it is not reached with Tab, and it is no group of
+// its own, which a screen reader would announce with no name.
+test('an addon is not reached with Tab and is no group of its own', async () => {
+  render(<Weight />)
+
+  await userEvent.tab()
+  expect(screen.getByRole('textbox', { name: 'Gross weight' })).toHaveFocus()
+  await userEvent.tab()
+  expect(document.body).toHaveFocus()
+  expect(screen.getAllByRole('group')).toHaveLength(1)
+})
+
+// The group draws the control an input draws: its height, its border, its corners, its
+// shadow and its fill in light and dark. Hovered, an editable one darkens its border.
+test('a group takes the look of an input, and its input draws none of its own', () => {
+  render(<Weight />)
+
+  expect(group()).toHaveClass(
+    'h-control',
+    'rounded-control',
+    'border',
+    'border-input',
+    'bg-surface',
+    'dark:bg-input/30',
+    'shadow-control',
+    'transition-colors',
+    'hover:not-has-[[data-slot=input-group-control][readonly]]:border-text',
+  )
+  expect(group()).not.toHaveClass('rounded-md', 'shadow-xs', 'h-9')
+  const input = screen.getByRole('textbox', { name: 'Gross weight' })
+  expect(input).toHaveClass(
+    'border-0',
+    'bg-transparent',
+    'dark:bg-transparent',
+    'shadow-none',
+    'h-full',
+    'focus-visible:ring-0',
+  )
+  expect(input).not.toHaveClass('h-control', 'bg-surface', 'shadow-control')
+})
+
+// The focus of the input draws the ring of an input around the whole group, at the width
+// of the token and in `ring`, at once: only the colours fade. In forced colours, the
+// input keeps its transparent outline, which they paint.
+test('a group draws the focus ring of an input when its input has the focus', () => {
+  render(<Weight />)
+
+  expect(group()).toHaveClass(
+    'has-[[data-slot=input-group-control]:focus-visible]:border-ring',
+    'has-[[data-slot=input-group-control]:focus-visible]:ring-focus',
+    'has-[[data-slot=input-group-control]:focus-visible]:ring-ring',
+  )
+  expect(group().className).not.toMatch(/ring-\[|ring-ring\/|ring-\d|transition-\[/)
+  expect(screen.getByRole('textbox', { name: 'Gross weight' })).toHaveClass(
+    'focus-visible:outline-hidden',
+  )
+})
+
+// An invalid input turns the border of the group to danger, with no ring at rest: focused,
+// it draws the ordinary ring, as an input.
+test('an invalid input draws the danger border on its group', () => {
+  render(<Weight invalid />)
+
+  expect(screen.getByRole('textbox', { name: 'Gross weight' })).toBeInvalid()
+  expect(group()).toHaveClass(
+    'has-[[data-slot=input-group-control][aria-invalid=true]]:border-destructive',
+  )
+  expect(group().className).not.toMatch(/ring-destructive/)
+})
+
+// A disabled input dims the whole group once, its addon with it: the input does not dim
+// itself a second time inside.
+test('a disabled input dims its group once and is skipped by the keyboard', async () => {
+  render(<Weight disabled />)
+
+  const input = screen.getByRole('textbox', { name: 'Gross weight' })
+  expect(input).toBeDisabled()
+  await userEvent.tab()
+  expect(input).not.toHaveFocus()
+  expect(group()).toHaveClass('has-[[data-slot=input-group-control]:disabled]:opacity-50')
+  expect(input).toHaveClass('disabled:opacity-100')
+  expect(input).not.toHaveClass('disabled:opacity-50')
+})
+
+// A read-only input fills its group with the muted fill, as a read-only input: its value
+// is shown, not edited.
+test('a read-only input fills its group with the muted fill and is reached with Tab', async () => {
+  render(<Weight readOnly />)
+
+  const input = screen.getByRole('textbox', { name: 'Gross weight' })
+  await userEvent.tab()
+  expect(input).toHaveFocus()
+  await userEvent.keyboard('9')
+  expect(input).toHaveValue('28.4')
+  expect(group()).toHaveClass('has-[[data-slot=input-group-control][readonly]]:bg-surface-muted')
+  expect(input).toHaveClass('[&[readonly]]:bg-transparent')
+})
+
+// The text of an addon is set like the value of the control, in the muted colour of a
+// placeholder, which reaches 4.5:1 on every fill of an input (`contrast.test.ts`).
+test('the text of an addon takes the type of a control in the muted colour', () => {
+  render(<Weight />)
+
+  const text = screen.getByText('t')
+  expect(text).toHaveClass('text-control', 'text-muted-foreground')
+  expect(text).not.toHaveClass('text-sm', 'font-medium')
+  expect(text.parentElement).toHaveAttribute('data-align', 'inline-end')
+  expect(text.parentElement).toHaveClass('pe-control-x')
+})
