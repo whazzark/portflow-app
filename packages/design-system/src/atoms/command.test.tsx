@@ -132,6 +132,22 @@ test('the search takes the height and the type of a control', () => {
   expect(search).not.toHaveClass('h-10', 'text-sm')
 })
 
+// The search keeps the focus while the list is open: its ring is drawn inside it, which the
+// popover would cut off outside; forced colours paint its outline, inside too.
+test('the search draws the focus ring inside its box', () => {
+  render(<DoorCommand />)
+
+  const search = screen.getByRole('combobox', { name: 'Search a door' })
+  expect(search).toHaveClass(
+    'outline-none',
+    'focus-visible:ring-focus',
+    'focus-visible:ring-ring',
+    'focus-visible:ring-inset',
+    'focus-visible:outline-hidden',
+    'forced-colors:focus-visible:-outline-offset-2',
+  )
+})
+
 test('a group heading and a shortcut take the caption type in the muted colour', () => {
   render(<DoorCommand />)
 
