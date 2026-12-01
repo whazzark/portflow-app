@@ -154,7 +154,7 @@ would blend below 3:1.
 
 | Level | Files |
 |---|---|
-| Atoms | `button`, `pending-button`, `input`, `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `dialog`, `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
+| Atoms | `button`, `pending-button`, `input`, `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `dialog`, `alert-dialog` (the confirmation of an action that cannot be undone), `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-mobile`), `loading-state`, `empty-state`, `error-state` |
 | Molecules | `form/` (`use-app-form`: `useAppForm`, its field family (text and number inputs, a checkbox, a select, a radio group, with every part a screen composes inside `form.AppForm`, so that it imports no atom for its form) and its layout parts on the `field` atom, ADR 0021, ADR 0024), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
 | Templates | `page-layout`, `app-layout` (the layout of the app once the user is signed in, on the `sidebar`; `office-layout` is its deprecated alias, re-exporting each part under its old name) |
 
@@ -185,6 +185,15 @@ as the title of the page (`AppLayoutHeader`, `AppLayoutBreadcrumb`, its last ste
 `AppLayoutBreadcrumbPage` the `h1`), and `AppLayoutNavLink`, filled and marked
 by a bar of `primary` (Highlight in forced colours) when `current` (`aria-current="page"`),
 which shows its name in a tooltip collapsed and closes the sheet on a phone.
+
+**Alert dialog.** Radix `AlertDialog`, with the look of `dialog` (its tokens, its
+reduced motion) and no close button in its corner. Always modal: role `alertdialog`, the
+focus on `AlertDialogCancel` (an outlined button, the least destructive action) when it
+opens, closed by Escape or an action and never by a click outside. `AlertDialogAction` is a
+primary button, or `variant="destructive"` when it destroys; preventing the default of its
+click keeps it open, for an action that waits for the server. It holds no scrolling body:
+it scrolls as a whole when taller than the window. Since it is always modal, its `Variants`
+story opens each sample from a trigger into the page of its panel, one at a time.
 
 **Checkbox.** `checked="indeterminate"` is partly checked: a dash on the fill of a
 checked box, for a box that selects every row of a table when only some are.
