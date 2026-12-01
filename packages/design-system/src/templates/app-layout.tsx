@@ -135,13 +135,14 @@ type AppLayoutNavGroupProps = ComponentProps<'ul'> & {
 
 /**
  * A section of the navigation: its title, then its links (`AppLayoutNavItem`), a list that
- * the title names. Collapsed, the titles hide and a line sets the sections apart.
+ * the title names. Collapsed, the titles hide and a line sets the sections apart, in the
+ * colour of the text in forced colours, which paint a fill as the page.
  */
 export function AppLayoutNavGroup({ label, className, ...props }: AppLayoutNavGroupProps) {
   const labelId = useId()
 
   return (
-    <SidebarGroup className="relative group-data-[collapsible=icon]:not-first:before:absolute group-data-[collapsible=icon]:not-first:before:inset-x-2 group-data-[collapsible=icon]:not-first:before:top-0 group-data-[collapsible=icon]:not-first:before:h-px group-data-[collapsible=icon]:not-first:before:bg-sidebar-border">
+    <SidebarGroup className="relative group-data-[collapsible=icon]:not-first:before:absolute group-data-[collapsible=icon]:not-first:before:inset-x-2 group-data-[collapsible=icon]:not-first:before:top-0 group-data-[collapsible=icon]:not-first:before:h-px group-data-[collapsible=icon]:not-first:before:bg-sidebar-border forced-colors:group-data-[collapsible=icon]:not-first:before:bg-[CanvasText]">
       <SidebarGroupLabel id={labelId}>{label}</SidebarGroupLabel>
       <SidebarMenu aria-labelledby={labelId} className={className} {...props} />
     </SidebarGroup>
