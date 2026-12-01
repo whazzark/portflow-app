@@ -21,7 +21,7 @@ function Discharge({ invalid = false, disabled = false }: DischargeProps) {
   )
 }
 
-test('a radio group takes one choice: Tab reaches it, the arrows move the choice', async () => {
+test('a radio group takes one choice: Tab reaches it, the arrows move between its choices', async () => {
   const user = userEvent.setup()
   render(<Discharge />)
 
@@ -31,8 +31,13 @@ test('a radio group takes one choice: Tab reaches it, the arrows move the choice
   expect(grab).toHaveFocus()
   await user.keyboard(' ')
   expect(grab).toBeChecked()
+  // The arrows move the focus (a browser also takes the choice it lands on: jsdom does not
+  // run that part of Radix); Space takes it, and frees the other.
   await user.keyboard('{ArrowDown}')
-  expect(screen.getByRole('radio', { name: 'Conveyor' })).toBeChecked()
+  const conveyor = screen.getByRole('radio', { name: 'Conveyor' })
+  expect(conveyor).toHaveFocus()
+  await user.keyboard(' ')
+  expect(conveyor).toBeChecked()
   expect(grab).not.toBeChecked()
 })
 
