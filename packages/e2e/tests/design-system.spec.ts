@@ -286,6 +286,39 @@ test('a tab panel that has the focus shows it', async ({ page }) => {
   expect(style.shadow !== 'none' || style.outline !== 'none').toBe(true)
 })
 
+// The tip of the arrow stays 4px off its trigger, as the list of a select does.
+test('a tooltip keeps a gap between its arrow and its trigger', async ({ page }) => {
+  await gotoStory(page, 'atoms-tooltip--variants')
+  const content = page.locator('[data-slot=tooltip-content][data-side=top]').first()
+  await expect(content).toBeVisible()
+
+  const gap = await content.evaluate(async (element) => {
+    // Once it has zoomed in: the gap is measured at its final size.
+    await Promise.all(element.getAnimations().map((animation) => animation.finished))
+    const trigger = element.closest('figure')?.querySelector('[data-slot=tooltip-trigger]')
+    const arrow = element.querySelector('svg')
+    if (!trigger || !arrow) return undefined
+    return trigger.getBoundingClientRect().top - arrow.getBoundingClientRect().bottom
+  })
+  expect(gap).toBeCloseTo(4, 0)
+})
+
+// A tooltip wider than the room beside its trigger keeps 8px from the edge of the window.
+test('a tooltip keeps clear of the edge of the window', async ({ page }) => {
+  await gotoStory(page, 'atoms-tooltip--on-hover-and-focus')
+  await page.getByRole('button', { name: 'Export' }).focus()
+  const content = page.locator('[data-slot=tooltip-content]')
+  await expect(content).toBeVisible()
+  await content.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)),
+  )
+
+  const box = await content.boundingBox()
+  const width = page.viewportSize()?.width ?? 0
+  expect(box?.x).toBeGreaterThanOrEqual(8)
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width - 8)
+})
+
 test('the action of a toast takes the height of a control', async ({ page }) => {
   await gotoStory(page, 'atoms-toasts--undo')
   await page.getByRole('button', { name: 'Delete the weighing' }).click()
