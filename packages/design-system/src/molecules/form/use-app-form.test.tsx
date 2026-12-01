@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { z } from 'zod'
 
-import { SelectContent, SelectItem, SelectValue } from '@portflow/design-system/atoms/select'
 import { useAppForm } from '@portflow/design-system/molecules/form/use-app-form'
 
 // A form of the tests: its labels are examples, not labels of the product.
@@ -405,12 +404,17 @@ function ChoicesForm({
                 <field.Label>Berth</field.Label>
                 <field.Select>
                   <field.SelectTrigger>
-                    <SelectValue placeholder="Choose a berth" />
+                    <field.SelectValue placeholder="Choose a berth" />
                   </field.SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="north">North quay</SelectItem>
-                    <SelectItem value="south">South quay</SelectItem>
-                  </SelectContent>
+                  <field.SelectContent>
+                    <field.SelectGroup>
+                      <field.SelectLabel>Quays</field.SelectLabel>
+                      <field.SelectItem value="north">North quay</field.SelectItem>
+                      <field.SelectItem value="south">South quay</field.SelectItem>
+                    </field.SelectGroup>
+                    <field.SelectSeparator />
+                    <field.SelectItem value="anchorage">Anchorage</field.SelectItem>
+                  </field.SelectContent>
                 </field.Select>
                 <field.Error />
               </field.Field>
@@ -600,4 +604,66 @@ test('a disabled set of fields disables every choice inside', () => {
   for (const radio of screen.getAllByRole('radio')) {
     expect(radio).toBeDisabled()
   }
+})
+
+/** A form whose only parts are those of the form family: no atom is imported for it. */
+function CardForm() {
+  const form = useAppForm({
+    defaultValues: { sealed: false },
+    validators: {
+      onDynamic: z.object({
+        sealed: z.boolean().refine((sealed) => sealed, 'Confirm the hatches are sealed'),
+      }),
+    },
+  })
+
+  return (
+    <form.AppForm>
+      <form.Form aria-label="Card">
+        <form.AppField name="sealed">
+          {(field) => (
+            <field.Field>
+              <field.CheckboxCard>
+                <field.Checkbox />
+                <field.Content>
+                  <field.Title>Hatches sealed</field.Title>
+                  <field.Description>Before the first grab.</field.Description>
+                </field.Content>
+              </field.CheckboxCard>
+              <field.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+        <form.SubmitButton>Save</form.SubmitButton>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+test('a select composed only of the parts of the field shows its groups and its options', async () => {
+  const user = userEvent.setup()
+  render(<ChoicesForm />)
+  const { berth } = choices()
+
+  berth.focus()
+  await user.keyboard('{Enter}')
+  expect(screen.getByRole('group', { name: 'Quays' })).toBeInTheDocument()
+  expect(screen.getByRole('option', { name: 'Anchorage' })).toBeInTheDocument()
+  await user.keyboard('{ArrowUp}{Enter}')
+  expect(berth).toHaveTextContent('Anchorage')
+})
+
+test('a checkbox in a card is named by its title and description, its error under the card', async () => {
+  const user = userEvent.setup()
+  render(<CardForm />)
+
+  const sealed = screen.getByRole('checkbox', { name: 'Hatches sealed Before the first grab.' })
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(sealed).toHaveAccessibleDescription('Confirm the hatches are sealed')
+  expect(sealed).toHaveAttribute('aria-invalid', 'true')
+
+  // A click anywhere on the card checks the box and clears the error.
+  await user.click(screen.getByText('Before the first grab.'))
+  expect(sealed).toBeChecked()
+  expect(sealed).not.toHaveAccessibleDescription()
 })
