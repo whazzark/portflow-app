@@ -10,7 +10,11 @@ import {
   TableHead,
   TableRow,
 } from '@portflow/design-system/atoms/table'
-import { TableDetailRow, TableExpandButton } from '@portflow/design-system/atoms/table-expand'
+import {
+  TableDetailCell,
+  TableDetailRow,
+  TableExpandButton,
+} from '@portflow/design-system/atoms/table-expand'
 
 /** One hold, whose weighings show in a detail row below it. */
 function HoldWithWeighings() {
@@ -31,8 +35,8 @@ function HoldWithWeighings() {
             />
           </TableCell>
         </TableRow>
-        <TableDetailRow id="hold-1-weighings" hidden={!open}>
-          <TableCell colSpan={3}>12 trucks weighed</TableCell>
+        <TableDetailRow id="hold-1-weighings" open={open}>
+          <TableDetailCell colSpan={3}>12 trucks weighed</TableDetailCell>
         </TableDetailRow>
       </TableBody>
     </Table>
@@ -43,15 +47,51 @@ test('the expand button opens and closes the detail of a row with the keyboard',
   render(<HoldWithWeighings />)
 
   const button = screen.getByRole('button', { name: 'Weighings of Hold 1' })
+  const detail = () => screen.getByText('12 trucks weighed').closest('tr')
   expect(button).toHaveAttribute('aria-expanded', 'false')
-  expect(screen.queryByText('12 trucks weighed')).not.toBeVisible()
+  expect(detail()).toHaveAttribute('data-state', 'closed')
   await userEvent.tab()
   expect(button).toHaveFocus()
   await userEvent.keyboard('{Enter}')
   expect(button).toHaveAttribute('aria-expanded', 'true')
-  expect(screen.getByText('12 trucks weighed')).toBeVisible()
+  expect(detail()).toHaveAttribute('data-state', 'open')
   await userEvent.keyboard(' ')
   expect(button).toHaveAttribute('aria-expanded', 'false')
+  expect(detail()).toHaveAttribute('data-state', 'closed')
+})
+
+// Closed, the detail stays in the table to shrink, but out of the tab order and hidden
+// from assistive technologies; open, it is read and reached.
+test('a closed detail is out of the tab order and hidden from assistive technologies', async () => {
+  render(<HoldWithWeighings />)
+
+  const detail = screen.getByText('12 trucks weighed').closest('tr')
+  expect(detail).toHaveAttribute('inert')
+  expect(detail).toHaveAttribute('aria-hidden', 'true')
+  await userEvent.click(screen.getByRole('button', { name: 'Weighings of Hold 1' }))
+  expect(detail).not.toHaveAttribute('inert')
+  expect(detail).not.toHaveAttribute('aria-hidden')
+})
+
+// A row cannot animate its height: a grid in its cell grows from 0fr to 1fr, in the 200ms
+// of a dialog, with the easing of every transition of the package; at once if the user
+// asks for reduced motion.
+test('the detail grows and shrinks like an accordion, at once if motion is reduced', () => {
+  render(<HoldWithWeighings />)
+
+  const content = screen.getByText('12 trucks weighed')
+  const clip = content.parentElement
+  const grid = clip?.parentElement
+  expect(clip).toHaveClass('min-h-0', 'overflow-hidden')
+  expect(grid).toHaveClass(
+    'grid',
+    'grid-rows-[0fr]',
+    'group-data-[state=open]/detail-row:grid-rows-[1fr]',
+    'transition-[grid-template-rows]',
+    'duration-200',
+    'motion-reduce:transition-none',
+  )
+  expect(grid?.parentElement).toHaveClass('p-0')
 })
 
 test('the expand button controls the detail row, a row of the table', async () => {
@@ -74,6 +114,7 @@ test('the chevron of the expand button turns when open, without motion if reduce
   expect(button).toHaveClass(
     'aria-expanded:[&>svg]:rotate-90',
     '[&>svg]:transition-transform',
+    '[&>svg]:duration-200',
     'motion-reduce:[&>svg]:transition-none',
   )
   const chevron = button.querySelector('svg')
@@ -95,14 +136,16 @@ test('the expand button is a ghost button of 24px with the focus ring of a contr
 })
 
 // The detail belongs to its row: it shares the fill of the open row, with no line between
-// them, does not tint on hover as a row of its own, and wraps its text.
+// them, does not tint on hover as a row of its own, and wraps its text. Its fill and its
+// line are drawn inside the part that shrinks: closed, nothing of them shows.
 test('the detail row joins the open row above it and does not tint on hover', async () => {
   render(<HoldWithWeighings />)
 
   await userEvent.click(screen.getByRole('button', { name: 'Weighings of Hold 1' }))
   const row = screen.getByRole('row', { name: /Hold 1/ })
   expect(row).toHaveClass('has-aria-expanded:bg-muted', 'has-aria-expanded:border-b-0')
-  const detail = screen.getByText('12 trucks weighed').closest('tr')
-  expect(detail).toHaveClass('border-b', 'bg-muted', '[&>td]:whitespace-normal')
-  expect(detail?.className).not.toMatch(/hover:/)
+  const content = screen.getByText('12 trucks weighed')
+  expect(content).toHaveClass('border-b', 'bg-muted', 'px-2', 'py-cell', 'whitespace-normal')
+  const detail = content.closest('tr')
+  expect(detail?.className).not.toMatch(/(^|\s)(hover:|border|bg-)/)
 })
