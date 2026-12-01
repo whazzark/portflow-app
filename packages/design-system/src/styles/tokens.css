@@ -35,6 +35,8 @@
   --warning-text: #ffffff;
   --info: #1b7b92;
   --info-text: #ffffff;
+  /* The fill of a skeleton (issue #50): the value of the border, tuned apart. */
+  --skeleton: #d3dbe2;
   --overlay: #18242d99;
   /* The colour of the shadows. The dark theme darkens it: this one would not show there. */
   --shadow-color: rgb(0 0 0 / 0.1);
@@ -62,6 +64,8 @@
   --warning-text: #10151a;
   --info: #6797a4;
   --info-text: #10151a;
+  /* The fill of a skeleton (issue #50): the value of the border, tuned apart. */
+  --skeleton: #2b333b;
   --overlay: #10151ab3;
   --shadow-color: rgb(0 0 0 / 0.5);
 }

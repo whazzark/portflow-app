@@ -28,6 +28,7 @@
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-skeleton: var(--skeleton);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-border: var(--border);
