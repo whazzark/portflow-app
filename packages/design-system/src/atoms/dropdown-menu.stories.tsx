@@ -63,29 +63,3 @@ export const Variants: Story = {
     </ThemeMatrix>
   ),
 }
-
-/** The menu open, in the theme of the toolbar: what `Variants` shows only on a click. */
-export const Open: Story = {
-  render: () => (
-    <div className="h-72">
-      <DropdownMenu defaultOpen modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline">Account</Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start">
-          <DropdownMenuLabel>Camille Martin</DropdownMenuLabel>
-          <DropdownMenuItem>
-            <UserIcon aria-hidden />
-            Profile
-          </DropdownMenuItem>
-          <DropdownMenuItem disabled>Preferences (soon)</DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>
-            <LogOutIcon aria-hidden />
-            Log out
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  ),
-}
