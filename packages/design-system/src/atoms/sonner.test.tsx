@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { act } from 'react'
 import { toast } from 'sonner'
 import { expect, test } from 'vitest'
@@ -193,4 +194,159 @@ test('a toast, its buttons and its list keep a focus outline in forced colours',
     'focus-visible:outline-hidden!',
   )
   expect(item?.closest('[data-sonner-toaster]')).toHaveClass('focus:outline-hidden!')
+})
+
+test('the title and the description of a toast take the type roles', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    toast('Hold closed', { description: 'No more weighings can be recorded on it.' })
+  })
+
+  // Sonner gives the title a line height of 1.5 and the description one of 1.4: the roles
+  // carry 20px. The title keeps the weight sonner gives it, that of a label.
+  expect(await screen.findByText('Hold closed')).toHaveClass('text-label!')
+  expect(screen.getByText('No more weighings can be recorded on it.')).toHaveClass('text-body!')
+})
+
+test('the list of toasts takes the typeface of the design system', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    toast('Hold opened')
+  })
+
+  // Sonner sets its own stack of system fonts on its list, in place of `--font-sans`.
+  expect((await screen.findByText('Hold opened')).closest('[data-sonner-toaster]')).toHaveClass(
+    'font-sans!',
+  )
+})
+
+test('the spinner of a loading toast stands still under reduced motion', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    toast.loading('Exporting the weighings')
+  })
+
+  // The text says that it is working: under reduced motion the icon stops turning.
+  const item = (await screen.findByText('Exporting the weighings')).closest('[data-sonner-toast]')
+  expect(item?.querySelector('[data-icon] svg')).toHaveClass('motion-reduce:animate-none')
+})
+
+test('the list of toasts does not move under reduced motion', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    toast('Hold sealed')
+  })
+
+  // Sonner stops the motion of its toasts under reduced motion, not that of its list.
+  expect((await screen.findByText('Hold sealed')).closest('[data-sonner-toaster]')).toHaveClass(
+    'motion-reduce:transition-none!',
+  )
+})
+
+test('the close button of a toast is a 24px circle, in the radius of its role', async () => {
+  render(<Toaster closeButton />)
+
+  act(() => {
+    toast('Hold weighed')
+  })
+
+  // Sonner draws it 20px wide: 24px is the smallest target of WCAG 2.2 (2.5.8).
+  const item = (await screen.findByText('Hold weighed')).closest<HTMLElement>('[data-sonner-toast]')
+  const close = within(item ?? document.body).getByRole('button', { name: 'Close toast' })
+  expect(close).toHaveClass('size-6!')
+  expect(close).toHaveClass('rounded-pill!')
+})
+
+test('the description of a neutral toast is muted, that of a coloured one is not', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    toast('Vessel announced', { description: 'Hold 3 of the vessel' })
+  })
+
+  // A neutral toast has no type: its description takes the secondary text. A coloured
+  // toast keeps the `-text` colour of its state on its whole text.
+  const description = await screen.findByText('Hold 3 of the vessel')
+  expect(description).toHaveClass('not-in-data-[type]:text-text-muted!')
+  expect(description.closest('[data-sonner-toast]')).not.toHaveAttribute('data-type')
+})
+
+test('the description of a loading toast is muted, as that of a neutral one', async () => {
+  // A toaster of its own: sonner keeps the toasts of earlier tests in its global store.
+  render(<Toaster id="loading-description" />)
+
+  act(() => {
+    toast.loading('Exporting the discharges', {
+      description: 'Weighings of hold 2',
+      toasterId: 'loading-description',
+    })
+  })
+
+  // A loading toast stays on the surface, as a neutral one: its description takes the
+  // secondary text.
+  const description = await screen.findByText('Weighings of hold 2')
+  expect(description).toHaveClass('in-data-[type=loading]:text-text-muted!')
+  expect(description.closest('[data-sonner-toast]')).toHaveAttribute('data-type', 'loading')
+})
+
+test('the action of a neutral toast darkens on hover, as a primary button', async () => {
+  render(<Toaster />)
+
+  act(() => {
+    showUndoToast({ message: 'Hold emptied', undoLabel: 'Undo', onUndo: () => {} })
+  })
+
+  // Only on a neutral toast, which has no type: the pair is `contrast.test.ts`'s
+  // primary-text on primary at 90% over the surface.
+  expect(await screen.findByRole('button', { name: 'Undo' })).toHaveClass(
+    'hover:not-in-data-[type]:bg-primary/90!',
+  )
+})
+
+test('Tab out of the list of toasts moves on, not back to where the focus came from', async () => {
+  const user = userEvent.setup()
+  render(
+    <>
+      <button type="button">Before</button>
+      <Toaster id="tab-out" />
+      <button type="button">After</button>
+    </>,
+  )
+
+  act(() => {
+    // A toaster of its own: the toasts of the other tests stay in sonner's store.
+    toast('Weighing deleted', {
+      action: { label: 'Undo', onClick: () => {} },
+      toasterId: 'tab-out',
+    })
+  })
+  const undo = await screen.findByRole('button', { name: 'Undo' })
+  screen.getByRole('button', { name: 'Before' }).focus()
+
+  await user.tab()
+  expect(undo.closest('[data-sonner-toast]')).toHaveFocus()
+  await user.tab()
+  expect(undo).toHaveFocus()
+  await user.tab()
+
+  // Sonner gives the focus back to the element before the list: Tab would loop on it.
+  expect(screen.getByRole('button', { name: 'After' })).toHaveFocus()
+})
+
+test('Alt+T still moves the focus to the list of toasts', async () => {
+  const user = userEvent.setup()
+  render(<Toaster id="hotkey" />)
+
+  act(() => {
+    toast('Weighing restored', { toasterId: 'hotkey' })
+  })
+  const item = (await screen.findByText('Weighing restored')).closest('[data-sonner-toast]')
+
+  await user.keyboard('{Alt>}t{/Alt}')
+
+  expect(item?.closest('[data-sonner-toaster]')).toHaveFocus()
 })

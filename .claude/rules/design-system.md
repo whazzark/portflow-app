@@ -60,8 +60,9 @@ scripts/claude-design/   what the sync with Claude Design builds and publishes
   `import { ThemeMatrix, ThemeMatrixSurface } from '@portflow/design-system/storybook/theme-matrix'`:
   it renders its children once per theme of `THEMES`, each panel with its own
   `data-theme`, page and text, so that it renders the same whatever the toolbar chose.
-  What a component opens in a portal (dialog, select, tooltip, toast) leaves the panel and
-  takes the theme of the toolbar: show such a state with the toolbar.
+  What a component opens in a portal (dialog, select, tooltip) leaves the panel and takes
+  the theme of the toolbar: show such a state with the toolbar. Toasts are shown in each
+  panel, one toaster per sample (`id` on the `Toaster`, `toasterId` on the toast).
 
 ## Tokens
 
@@ -169,15 +170,21 @@ button in a `Tooltip` that gives the whole label.
 **Toasts.** The `Toaster` turns on Sonner's rich colours and binds them to the tokens:
 a success, an error, a warning and an information are filled with `success`, `danger`,
 `warning` or `info`, their text and icon in its `-text` token, and their action swaps the
-two; a neutral toast and the undo toast stay on `surface`, their action in `primary`.
-Sonner names its own `--success-text`, `--warning-text` and `--info-text` on its list:
+two, with no hover (a darker fill would fall below 4.5:1 in light); a neutral toast and the undo toast stay on `surface`, their description in
+`text-muted` (as that of a loading toast), their action in `primary`, `primary/90` on hover. Sonner names its own
+`--success-text`, `--warning-text` and `--info-text` on its list:
 the `Toaster` reads our tokens on a wrapper under `--toaster-<state>-text` and gives them
 back to the list. A button inside a toast draws its ring with a `background` halo
 (`ring-offset-background`), so that the ring stands apart from a coloured fill. A toast
-takes `text-body`, `shadow-overlay` and `rounded-overlay`, its action `text-label` and
-`rounded-control`, in place of Sonner's fixed sizes and shadow; its focus ring adds to the
-shadow. A toast, its buttons and its list also take `outline-hidden` on focus: a
-transparent outline that forced colours paint, where they drop the ring.
+takes `text-body`, `shadow-overlay` and `rounded-overlay`, its title `text-label`, its
+description `text-body`, its action `text-label` and `rounded-control`, and its list
+`font-sans`, in place of Sonner's fixed sizes, line heights, typeface and shadow; its focus
+ring adds to the shadow. Its close button is a 24px circle (`rounded-pill`) on its corner.
+A toast, its buttons and its list also take `outline-hidden` on focus: a transparent
+outline that forced colours paint, where they drop the ring. Under reduced motion the
+spinner of a loading toast stands still and the list does not move. Sonner gives the focus
+back to where it came from when it leaves the list: the `Toaster` keeps it from noting
+that place, so that Tab moves on out of the list; Alt+T still moves the focus to it.
 
 ## Adding or changing an atom
 
