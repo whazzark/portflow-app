@@ -133,3 +133,31 @@ test('a success and an error toast leave after the same time', async () => {
     vi.useRealTimers()
   }
 })
+
+// The undo toast offers its action twice as long as a success or an error stays.
+test('the undo toast stays 8 seconds', async () => {
+  vi.useFakeTimers()
+  try {
+    render(<Toaster />)
+
+    act(() => {
+      showUndoToast({ message: 'Weighing removed', undoLabel: 'Undo', onUndo: () => {} })
+    })
+    act(() => {
+      vi.advanceTimersByTime(0)
+    })
+
+    act(() => {
+      vi.advanceTimersByTime(7_900)
+    })
+    expect(screen.getByText('Weighing removed')).toBeInTheDocument()
+
+    // Then it leaves with a short animation.
+    act(() => {
+      vi.advanceTimersByTime(1_000)
+    })
+    expect(screen.queryByText('Weighing removed')).not.toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
+})
