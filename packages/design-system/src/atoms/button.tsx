@@ -8,9 +8,10 @@ import { cn } from '@portflow/design-system/lib/utils'
 // outline they paint, on keyboard focus only (`outline-none` at rest), so that the focused
 // button is the only one outlined there. The ring is drawn in `ring`, the colour of the primary fill
 // (`destructive` on a destructive button): on those two fills, a halo of the page colour
-// sets it apart.
+// sets it apart. Invalid, only the border turns danger: the ring stays in `ring`, as on every
+// control.
 const buttonVariants = cva(
-  "inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-control text-label whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-focus focus-visible:ring-ring focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-control text-label whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-focus focus-visible:ring-ring focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
