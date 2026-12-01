@@ -54,8 +54,7 @@ const refusedByServer: SubmitHandler = ({ formApi }) => {
   formApi.setErrorMap({
     onServer: {
       fields: {
-        tonnage:
-          'This weight is above the maximum the weighbridge records. Weigh the truck again.',
+        tonnage: 'This weight is above the maximum the weighbridge records. Weigh the truck again.',
       },
     },
   })
