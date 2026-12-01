@@ -397,7 +397,7 @@ result of an action, or a piece of information, without stopping the user.
   \`showErrorToast(label)\` when it failed for a reason no field can show. Both stay the
   same time.
 - A neutral piece of information, neither the result of an action nor a failure:
-  \`showInfoToast('The weighbridge restarts at 14:00.')\`.
+  \`showInfoToast('Weighing area 2 is unavailable from 14:00.')\`.
 - Something that needs attention without having failed:
   \`showWarningToast('Hold 2 is almost full.')\`.
 - Something with no state and nothing to do: \`showNeutralToast('Export started')\`.
@@ -421,7 +421,7 @@ result of an action, or a piece of information, without stopping the user.
     `(function () {
       setTimeout(function () {
         P.showSuccessToast('Weighing recorded')
-        P.showInfoToast('The weighbridge restarts at 14:00.')
+        P.showInfoToast('Weighing area 2 is unavailable from 14:00.')
         P.showWarningToast('Hold 2 is almost full.')
         P.showUndoToast({ message: 'Weighing deleted', undoLabel: 'Undo', onUndo: function () {} })
       }, 50)

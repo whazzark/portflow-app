@@ -393,7 +393,7 @@ test('a dialog body that scrolls shows the focus ring of every control, uncut', 
 })
 
 test('the action of a toast takes the height of a control', async ({ page }) => {
-  await gotoStory(page, 'atoms-toasts--undo')
+  await gotoStory(page, 'atoms-toasts--on-the-page')
   await page.getByRole('button', { name: 'Delete the weighing' }).click()
   await expect(page.getByRole('button', { name: 'Undo' })).toHaveCSS('height', '36px')
 })
