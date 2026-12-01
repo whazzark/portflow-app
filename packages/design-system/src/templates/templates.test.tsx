@@ -8,6 +8,8 @@ import {
   AppLayoutContent,
   AppLayoutNav,
   AppLayoutNavContent,
+  AppLayoutHeader,
+  AppLayoutNavFooter,
   AppLayoutNavGroup,
   AppLayoutNavHeader,
   AppLayoutNavItem,
@@ -15,6 +17,8 @@ import {
   AppLayoutNavList,
   AppLayoutNavLogo,
   AppLayoutNavTitle,
+  AppLayoutNavUser,
+  AppLayoutTitle,
   AppLayoutTrigger,
 } from '@portflow/design-system/templates/app-layout'
 import { OfficeLayout } from '@portflow/design-system/templates/office-layout'
@@ -138,8 +142,17 @@ function GroupedApp() {
             </AppLayoutNavItem>
           </AppLayoutNavGroup>
         </AppLayoutNavContent>
+        <AppLayoutNavFooter>
+          <AppLayoutNavUser name="Camille Martin" detail="Operations lead" />
+        </AppLayoutNavFooter>
       </AppLayoutNav>
-      <AppLayoutContent>Content</AppLayoutContent>
+      <AppLayoutContent>
+        <AppLayoutHeader>
+          <AppLayoutTrigger />
+          <AppLayoutTitle>Vessels</AppLayoutTitle>
+        </AppLayoutHeader>
+        Content
+      </AppLayoutContent>
     </AppLayout>
   )
 }
@@ -165,6 +178,27 @@ test('the logo of the app layout comes first in the navigation, before its title
   expect(screen.getByRole('navigation', { name: 'Sections' })).toContainElement(logo)
   expect(logo).toHaveAttribute('aria-hidden', 'true')
   expect(logo.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+test('the footer of the app layout shows the user signed in, by name and role', () => {
+  stubWindowWidth(1280)
+  render(<GroupedApp />)
+
+  const navigation = screen.getByRole('navigation', { name: 'Sections' })
+  expect(navigation).toHaveTextContent('Camille Martin')
+  expect(navigation).toHaveTextContent('Operations lead')
+  expect(screen.getByText('CM')).toHaveAttribute('aria-hidden', 'true')
+})
+
+test('the title of the page is the heading of the content, beside the trigger', () => {
+  stubWindowWidth(1280)
+  render(<GroupedApp />)
+
+  const trigger = screen.getByRole('button', { name: 'Toggle sidebar' })
+  const title = screen.getByRole('heading', { level: 1, name: 'Vessels' })
+  expect(title.parentElement).toBe(trigger.parentElement)
+  expect(screen.getByRole('main')).toContainElement(title)
+  expect(trigger.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
 test('the office layout is the former name of the app layout', () => {
