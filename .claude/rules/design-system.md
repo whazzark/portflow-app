@@ -162,7 +162,8 @@ would blend below 3:1.
 `background` halo (`ring-offset-2 ring-offset-background`): the ring is the colour of the
 primary fill, and `destructive` on a destructive button, so without it the ring would
 merge with the fill. The other variants draw it with no halo. Every variant takes
-`outline-hidden`, which forced colours paint where they drop the ring. A label longer than
+`outline-hidden` on keyboard focus (`outline-none` at rest): forced colours paint it where
+they drop the ring, on the focused button only. A label longer than
 its room is truncated (`max-w-full`, its text in a `truncate` span; with `asChild` the
 child truncates its own text): an atom imports no other atom, so the screen wraps such a
 button in a `Tooltip` that gives the whole label.
@@ -198,12 +199,16 @@ back to the list. A button inside a toast draws its ring with a `background` hal
 takes `text-body`, `shadow-overlay` and `rounded-overlay`, its title `text-label`, its
 description `text-body`, its action `text-label` and `rounded-control`, and its list
 `font-sans`, in place of Sonner's fixed sizes, line heights, typeface and shadow; its focus
-ring adds to the shadow. Its close button is a 24px circle (`rounded-pill`) on its corner.
+ring adds to the shadow. Every helper shows a close button (`closeButton` per toast), a
+24px circle (`rounded-pill`) on its corner. The undo toast stays 8 seconds, the others
+Sonner's 4 (ADR 0021).
 A toast, its buttons and its list also take `outline-hidden` on focus: a transparent
 outline that forced colours paint, where they drop the ring. Under reduced motion the
 spinner of a loading toast stands still and the list does not move. Sonner gives the focus
 back to where it came from when it leaves the list: the `Toaster` keeps it from noting
 that place, so that Tab moves on out of the list; Alt+T still moves the focus to it.
+Sonner stops the time of its toasts while their list is expanded (on hover): the `Toaster`
+also expands it while the focus is in it, so that no toast leaves under the focus.
 
 ## Adding or changing an atom
 

@@ -353,6 +353,7 @@ One choice in a short list, named by a \`Label\`.
 - The trigger is a control: hovering it darkens its border, its focus ring is drawn in
   \`ring\`, and its border keeps that colour while its list is open. A value longer than
   the trigger ends with an ellipsis.
+- Its list fades and zooms in; under reduced motion it only fades.
 - \`disabled\` on \`Select\` dims it and takes it out of the tab order; \`aria-invalid\`
   on \`SelectTrigger\` draws its border in \`danger\`, and on focus the ordinary \`ring\`,
   as an input.
@@ -533,15 +534,16 @@ result of an action, or a piece of information, without stopping the user.
 
 - After a form or an action: \`showSuccessToast('Vessel announced')\` when it went well,
   \`showErrorToast(label)\` when it failed for a reason no field can show. Both stay the
-  same time.
+  same time, 4 seconds, as the neutral, information and warning toasts.
 - A neutral piece of information, neither the result of an action nor a failure:
   \`showInfoToast('Weighing area 2 is unavailable from 14:00.')\`.
 - Something that needs attention without having failed:
   \`showWarningToast('Hold 2 is almost full.')\`.
 - Something with no state and nothing to do: \`showNeutralToast('Export started')\`.
 - **Undo toast**: \`showUndoToast({ message, undoLabel, onUndo })\` says what was just
-  done and offers to undo it for a few seconds: the correction path to prefer over a
+  done and offers to undo it for 8 seconds: the correction path to prefer over a
   confirmation dialog.
+- **Time**: it stops while the pointer is on the toasts or the focus is in them.
 - **Colours**: a success, an error, a warning and an information are filled with the
   colour of their state (\`success\`, \`danger\`, \`warning\`, \`info\`), their text in its
   \`-text\` token; their action swaps the two. A neutral toast and the undo toast stay
@@ -550,7 +552,7 @@ result of an action, or a piece of information, without stopping the user.
   darker on hover. The colour never says the message alone: the icon and the text do too.
 - **Shape**: a toast floats (\`rounded-overlay\`, \`shadow-overlay\`); its title and its
   action are \`text-label\`, its description \`text-body\`, in the typeface of the
-  system. Its close button is a 24px circle on its corner.
+  system. Every toast has a close button, a 24px circle on its corner, in its colours.
 - **Motion**: under reduced motion the toasts and their list do not move, and the
   spinner of a loading toast stands still: its text says that it is working.
 - **Keyboard**: Alt+T moves the focus to the toasts; Tab moves through them, then on to

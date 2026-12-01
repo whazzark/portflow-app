@@ -5,7 +5,7 @@ import {
   OctagonXIcon,
   TriangleAlertIcon,
 } from 'lucide-react'
-import type { CSSProperties, FocusEvent } from 'react'
+import { type CSSProperties, type FocusEvent, type RefObject, useEffect, useRef } from 'react'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 
 import { cn } from '@portflow/design-system/lib/utils'
@@ -100,15 +100,79 @@ function keepFocusMovingOn(event: FocusEvent<HTMLDivElement>) {
   event.stopPropagation()
 }
 
+const LIST = '[data-sonner-toaster]'
+
+type PausedList = RefObject<Element | null>
+
+// Sonner stops the time of its toasts while their list is expanded, which it does on hover
+// and on Alt+T, not when Tab brings the focus in: the time of an undo toast ran out under
+// the focus of its action. The list is expanded while the focus is in it, through the
+// event sonner expands it on (a mouse move), and folded again when the focus leaves,
+// through the one it folds it on (the end of a drag), unless the pointer is over it.
+// Expanded, the list also spreads its toasts, as on hover: the toast with the focus shows.
+function pause(element: Element | null, pausedList: PausedList) {
+  const list = element?.closest(LIST) ?? null
+  list?.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }))
+  pausedList.current = list
+}
+
+function resume(pausedList: PausedList) {
+  const list = pausedList.current
+  pausedList.current = null
+  if (!list || list.matches(':hover')) {
+    return
+  }
+
+  list.dispatchEvent(new Event('dragend', { bubbles: true }))
+}
+
+function usePauseWhileFocused() {
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  // The list expanded for the focus, to fold once the focus has left it.
+  const pausedList = useRef<Element | null>(null)
+
+  // A toast removed under the focus takes the focus away with no event: once it is gone,
+  // the other toasts take their time back.
+  useEffect(() => {
+    const wrapper = wrapperRef.current
+    if (!wrapper) {
+      return
+    }
+
+    const observer = new MutationObserver(() => {
+      if (pausedList.current && !wrapper.contains(document.activeElement)) {
+        resume(pausedList)
+      }
+    })
+    observer.observe(wrapper, { childList: true, subtree: true })
+
+    return () => observer.disconnect()
+  }, [])
+
+  return {
+    ref: wrapperRef,
+    onFocusCapture: (event: FocusEvent<HTMLDivElement>) => {
+      keepFocusMovingOn(event)
+      pause(event.target, pausedList)
+    },
+    onBlurCapture: (event: FocusEvent<HTMLDivElement>) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) {
+        resume(pausedList)
+      }
+    },
+    // Sonner folds the list when the pointer leaves it: it stays expanded for the focus.
+    onMouseLeave: () => {
+      pause(pausedList.current, pausedList)
+    },
+  }
+}
+
 /** Where the toasts of the app appear: rendered once, near the root. */
 export function Toaster({ className, style, toastOptions, ...props }: ToasterProps) {
+  const pauseWhileFocused = usePauseWhileFocused()
+
   return (
-    <div
-      data-toaster-tokens
-      className="contents"
-      style={STATE_TEXT_STYLE}
-      onFocusCapture={keepFocusMovingOn}
-    >
+    <div data-toaster-tokens className="contents" style={STATE_TEXT_STYLE} {...pauseWhileFocused}>
       <Sonner
         className={cn('toaster group', LIST_TYPEFACE, LIST_MOTION, LIST_FOCUS_RING, className)}
         icons={{

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitForElementToBeRemoved, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { act } from 'react'
 import { expect, test, vi } from 'vitest'
@@ -90,11 +90,16 @@ test('the undo toast says what was done and is undone with the keyboard', async 
     showUndoToast({ message: 'Weighing deleted', undoLabel: 'Undo', onUndo })
   })
 
-  expect(await screen.findByText('Weighing deleted')).toBeVisible()
-  // The first Tab reaches the toast itself, the second its action.
+  const message = await screen.findByText('Weighing deleted')
+  expect(message).toBeVisible()
+  const item = within(message.closest<HTMLElement>('[data-sonner-toast]') ?? document.body)
+  // The first Tab reaches the toast itself, the second its close button on its corner,
+  // the third its action.
   await userEvent.tab()
   await userEvent.tab()
-  expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus()
+  expect(item.getByRole('button', { name: 'Close toast' })).toHaveFocus()
+  await userEvent.tab()
+  expect(item.getByRole('button', { name: 'Undo' })).toHaveFocus()
   await userEvent.keyboard('{Enter}')
   expect(onUndo).toHaveBeenCalledOnce()
 })
@@ -132,4 +137,69 @@ test('a success and an error toast leave after the same time', async () => {
   } finally {
     vi.useRealTimers()
   }
+})
+
+// The undo toast offers its action twice as long as a success or an error stays.
+test('the undo toast stays 8 seconds', async () => {
+  vi.useFakeTimers()
+  try {
+    render(<Toaster />)
+
+    act(() => {
+      showUndoToast({ message: 'Weighing removed', undoLabel: 'Undo', onUndo: () => {} })
+    })
+    act(() => {
+      vi.advanceTimersByTime(0)
+    })
+
+    act(() => {
+      vi.advanceTimersByTime(7_900)
+    })
+    expect(screen.getByText('Weighing removed')).toBeInTheDocument()
+
+    // Then it leaves with a short animation.
+    act(() => {
+      vi.advanceTimersByTime(1_000)
+    })
+    expect(screen.queryByText('Weighing removed')).not.toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+// Every toast can be closed before its time, with the pointer or the keyboard.
+test.each([
+  ['showNeutralToast', () => showNeutralToast('Export started'), 'Export started'],
+  [
+    'showUndoToast',
+    () => showUndoToast({ message: 'Weighing deleted', undoLabel: 'Undo', onUndo: () => {} }),
+    'Weighing deleted',
+  ],
+  ['showSuccessToast', () => showSuccessToast('Vessel announced'), 'Vessel announced'],
+  [
+    'showErrorToast',
+    () => showErrorToast('The service cannot be reached.'),
+    'The service cannot be reached.',
+  ],
+  [
+    'showInfoToast',
+    () => showInfoToast('Weighing area 2 is unavailable from 14:00.'),
+    'Weighing area 2 is unavailable from 14:00.',
+  ],
+  ['showWarningToast', () => showWarningToast('Hold 2 is almost full.'), 'Hold 2 is almost full.'],
+])('the toast of %s closes with its close button', async (_helper, show, message) => {
+  const user = userEvent.setup()
+  render(<Toaster />)
+
+  act(() => {
+    show()
+  })
+
+  const item = (await screen.findByText(message)).closest<HTMLElement>('[data-sonner-toast]')
+  const close = within(item ?? document.body).getByRole('button', { name: 'Close toast' })
+  close.focus()
+  await user.keyboard('{Enter}')
+
+  await waitForElementToBeRemoved(() => screen.queryByText(message))
+  expect(screen.queryByText(message)).not.toBeInTheDocument()
 })
