@@ -68,7 +68,7 @@ function declarations(css: string): { selector: string; values: Map<string, stri
 const COLOUR_USAGE: Record<string, string> = {
   background: 'The page behind everything.',
   surface: 'Cards, dialogs, menus, toasts, table rows: what sits on the page.',
-  'surface-muted': 'A quiet area: the navigation of the office layout, hovered rows, skeletons.',
+  'surface-muted': 'A quiet area: the navigation of the office layout, hovered rows.',
   text: 'Body text and headings, on background, surface and surface-muted.',
   'text-muted': 'Secondary text: captions, descriptions, placeholders, column names of a card.',
   border:
@@ -94,6 +94,7 @@ const COLOUR_USAGE: Record<string, string> = {
   'info-text':
     'Text and icons on info; the fill of the action of an info toast, its label in info.',
   overlay: 'The veil behind a dialog.',
+  skeleton: 'The fill of a skeleton: decoration, never read, so no contrast is required.',
   'shadow-color':
     'The colour of every shadow: darker in the dark theme, so that a shadow shows on a dark page. shadow-control takes half of it.',
 }

@@ -80,6 +80,19 @@ describe('the semantic utilities', () => {
   ])('%s draws the info colour', (utility, declaration) => {
     expect(rule(utility)).toMatch(declaration)
   })
+
+  test('bg-skeleton fills a skeleton with its own colour', () => {
+    expect(rule('bg-skeleton')).toMatch(/background-color: var\(--skeleton\)/)
+  })
+
+  // The fill of a skeleton, decided in issue #50: the values of the border, in a token
+  // of its own so that it can be tuned apart.
+  test.each([
+    ['light', '#d3dbe2'],
+    ['dark', '#2b333b'],
+  ])('the %s theme declares the fill of a skeleton', (theme, value) => {
+    expect(block(`[data-theme='${theme}']`).get('skeleton')).toBe(value)
+  })
 })
 
 /**

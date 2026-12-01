@@ -491,6 +491,9 @@ width, only the CSS changes.
 
 A grey shape standing for content that loads. Used by \`LoadingState\`; on its own, hide
 it from assistive technologies and give the section a status.
+
+- It pulses, and stays still when the user asks for reduced motion.
+- Give it the size of what it stands for: \`h-control\` for a line, a width in fractions.
 `,
     `h('div', { className: 'flex max-w-sm flex-col gap-2' },
       h(P.Skeleton, { className: 'h-control w-full' }),
