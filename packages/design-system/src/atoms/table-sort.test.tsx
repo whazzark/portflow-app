@@ -92,7 +92,6 @@ test('the button of a sortable header takes the type, hover and focus ring of a 
   expect(button).toHaveClass(
     'text-label',
     'rounded-item',
-    'hover:bg-muted',
     'outline-none',
     'focus-visible:outline-hidden',
     'focus-visible:ring-3',
@@ -130,4 +129,20 @@ test('the icon of a sort button is 14px', () => {
   const icon = screen.getByRole('button', { name: 'Tonnage' }).querySelector('svg')
   expect(icon).toHaveClass('size-3.5')
   expect(icon).not.toHaveClass('size-4')
+})
+
+// The whole header stays the target, but only its icon answers the hover: a muted box
+// around it, the unsorted arrows darkening from text-muted to text.
+test('only the icon of a sort button answers the hover', () => {
+  const { rerender } = render(<TonnageHeader sort="none" />)
+
+  const button = screen.getByRole('button', { name: 'Tonnage' })
+  expect(button).toHaveClass('group/sort')
+  expect(button.className).not.toMatch(/(^|\s)hover:/)
+  const box = button.querySelector('[data-slot=table-sort-icon]')
+  expect(box).toHaveClass('rounded-item', 'group-hover/sort:bg-muted')
+  expect(box?.querySelector('svg')).toHaveClass('text-text-muted', 'group-hover/sort:text-text')
+
+  rerender(<TonnageHeader sort="ascending" />)
+  expect(box?.querySelector('svg')).not.toHaveClass('text-text-muted')
 })
