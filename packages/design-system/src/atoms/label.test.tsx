@@ -118,8 +118,9 @@ test('a label shows the pointer over an enabled checkbox inside it, not over a d
   expect(screen.getByText('Night shift')).toHaveClass(
     'has-[[data-slot=checkbox]:enabled]:cursor-pointer',
     'has-disabled:cursor-not-allowed',
-    // The box is a button, which does not inherit the cursor of its label: it takes it too.
-    '*:data-[slot=checkbox]:enabled:cursor-pointer',
+    // The box is a button, which does not inherit the cursor of its label: it takes it too,
+    // a child or deeper (a choice card).
+    '**:data-[slot=checkbox]:enabled:cursor-pointer',
   )
 })
 
@@ -147,6 +148,6 @@ test('a label shows the pointer over an enabled radio inside it, as over a check
 
   expect(screen.getByText('Grab')).toHaveClass(
     'has-[[data-slot=radio-group-item]:enabled]:cursor-pointer',
-    '*:data-[slot=radio-group-item]:enabled:cursor-pointer',
+    '**:data-[slot=radio-group-item]:enabled:cursor-pointer',
   )
 })
