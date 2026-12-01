@@ -6,7 +6,10 @@
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "types": ["vite/client", "node", "@testing-library/jest-dom/vitest"],
-    "paths": { "@portflow/design-system/*": ["./src/*"] },
+    "paths": {
+      "@portflow/design-system/storybook/*": ["./src/storybook/*"],
+      "@portflow/design-system/test/*": ["./src/test/*"]
+    },
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
