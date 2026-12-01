@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./atoms/badge-variants": "./src/atoms/badge-variants.ts",
+    "./atoms/button-variants": "./src/atoms/button-variants.ts",
     "./atoms/sidebar-context": "./src/atoms/sidebar-context.ts",
     "./atoms/tabs-list-variants": "./src/atoms/tabs-list-variants.ts",
     "./atoms/toasts": "./src/atoms/toasts.ts",
