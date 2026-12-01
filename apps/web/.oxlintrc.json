@@ -7,7 +7,7 @@
   },
   "ignorePatterns": ["dist/**", "src/routeTree.gen.ts"],
   "rules": {
-    "import/no-cycle": "error",
+    "import/no-cycle": ["error", { "ignoreTypes": false }],
     "react/react-in-jsx-scope": "off",
     "no-restricted-imports": [
       "error",
