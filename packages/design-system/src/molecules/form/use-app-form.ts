@@ -1,5 +1,6 @@
 import { createFormHook } from '@tanstack/react-form'
 
+import { CommandEmpty, CommandGroup, CommandSeparator } from '@portflow/design-system/atoms/command'
 import {
   FieldContent,
   FieldGroup,
@@ -19,6 +20,16 @@ import {
 import { fieldContext, formContext } from './contexts'
 import { Field } from './field'
 import { FieldCheckbox, FieldCheckboxCard } from './field-checkbox'
+import {
+  FieldCombobox,
+  FieldComboboxContent,
+  FieldComboboxInput,
+  FieldComboboxItem,
+  FieldComboboxList,
+  FieldComboboxTrigger,
+  FieldComboboxValue,
+  FieldMultiCombobox,
+} from './field-combobox'
 import {
   FieldDatePicker,
   FieldDatePickerCalendar,
@@ -64,6 +75,18 @@ const { useAppForm: useBaseAppForm } = createFormHook({
     SelectLabel,
     SelectItem,
     SelectSeparator,
+    Combobox: FieldCombobox,
+    MultiCombobox: FieldMultiCombobox,
+    ComboboxTrigger: FieldComboboxTrigger,
+    ComboboxValue: FieldComboboxValue,
+    ComboboxContent: FieldComboboxContent,
+    ComboboxInput: FieldComboboxInput,
+    ComboboxList: FieldComboboxList,
+    ComboboxItem: FieldComboboxItem,
+    // The parts of the command atom that need no binding, so that a screen imports no atom.
+    ComboboxEmpty: CommandEmpty,
+    ComboboxGroup: CommandGroup,
+    ComboboxSeparator: CommandSeparator,
     RadioGroup: FieldRadioGroup,
     Radio: FieldRadio,
     RadioCard: FieldRadioCard,
@@ -87,8 +110,10 @@ const { useAppForm: useBaseAppForm } = createFormHook({
  * `NumberInput`, `DatePicker` with its `DatePickerTrigger` and `DatePickerCalendar`,
  * `TimeInput`, `Checkbox` and its `CheckboxCard`, `Select` with its `SelectTrigger`,
  * `SelectValue`, `SelectContent`, `SelectGroup`, `SelectLabel`, `SelectItem` and
- * `SelectSeparator`, `RadioGroup` with its `Radio` or `RadioCard` choices and their
- * `RadioItem`, `Error`), the layout of the
+ * `SelectSeparator`, `Combobox` (one value) or `MultiCombobox` (several) with its
+ * `ComboboxTrigger`, `ComboboxValue`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`,
+ * `ComboboxEmpty`, `ComboboxGroup`, `ComboboxItem` and `ComboboxSeparator`, `RadioGroup`
+ * with its `Radio` or `RadioCard` choices and their `RadioItem`, `Error`), the layout of the
  * form (`form.FieldSet`, `form.Legend`, `form.Description`, `form.Group`,
  * `form.Separator`), `form.SubmitButton`. Each part composes its atom: a select or a
  * choice takes the parts of its atom inside, all from this family: a screen imports no
