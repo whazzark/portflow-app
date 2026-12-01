@@ -35,11 +35,12 @@ type TooltipContentProps = React.ComponentProps<typeof TooltipPrimitive.Content>
 
 /**
  * The hint, in a portal over the page. `container` is the element the portal renders
- * into: the body by default, which takes the theme of the document.
+ * into: the body by default, which takes the theme of the document. The tip of its arrow
+ * stays 4px off the trigger, as the list of a select does.
  */
 function TooltipContent({
   className,
-  sideOffset = 0,
+  sideOffset = 4,
   children,
   container,
   ...props
