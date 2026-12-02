@@ -44,6 +44,10 @@ _Avoid_: operator
 A user who can consult discharge information and report snapshots without changing operational data.
 _Avoid_: reader
 
+**User Email**:
+The email address that identifies a user across Portflow, whatever their operating organization, and that they present to log in. It is unique regardless of case and is held in lowercase, without surrounding spaces.
+_Avoid_: username, login, account email
+
 **User Invitation**:
 The action of granting a person the possibility to activate their own user access before they can log in.
 _Avoid_: user creation, account creation
@@ -111,6 +115,14 @@ Bounded context: `auth`.
 **Login**:
 The action by which an active user establishes an authenticated session by presenting valid credentials. Every non-active access status is rejected with the same outcome as invalid credentials, so the response never reveals which reason applied.
 _Avoid_: sign in, authentication
+
+**Authenticated Session**:
+The period during which a browser acts as a logged-in user. It is opened by a login and ended by logout, closing the browser, expiry or revocation.
+_Avoid_: connection, token
+
+**Login Throttling**:
+The temporary refusal of login attempts after repeated failures, without any change to the user's access status.
+_Avoid_: account lock, lockout, blocked user
 
 **Temporary Session**:
 An authenticated session that ends when the user closes their browser. It is distinct from a remembered connection, which may restore access across browser restarts.
