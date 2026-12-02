@@ -26,25 +26,26 @@ impl UserRepository for PgUserRepository {
         )
         .fetch_optional(&self.pool)
         .await
-        .map_err(|error| UserRepositoryError(error.to_string()))?;
+        .map_err(read_failed)?;
 
         let Some(row) = row else {
             return Ok(None);
         };
         let user = User {
             id: UserId::new(row.id),
-            email: UserEmail::parse(&row.email)
-                .map_err(|error| UserRepositoryError(error.to_string()))?,
+            email: UserEmail::parse(&row.email).map_err(read_failed)?,
             first_name: row.first_name,
             last_name: row.last_name,
-            role: columns::role(&row.role)
-                .map_err(|error| UserRepositoryError(error.to_string()))?,
-            access_status: columns::access_status(&row.access_status)
-                .map_err(|error| UserRepositoryError(error.to_string()))?,
+            role: columns::role(&row.role).map_err(read_failed)?,
+            access_status: columns::access_status(&row.access_status).map_err(read_failed)?,
         };
 
         Ok(Some(user))
     }
+}
+
+fn read_failed(error: impl std::error::Error) -> UserRepositoryError {
+    UserRepositoryError(error.to_string())
 }
 
 #[cfg(test)]
