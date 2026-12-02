@@ -50,6 +50,7 @@ mod tests {
     use domain::auth::Session;
     use domain::shared::UserId;
     use domain::users::{Role, User, UserAccessStatus, UserEmail};
+    use time::macros::datetime;
     use uuid::Uuid;
 
     use super::*;
@@ -77,9 +78,8 @@ mod tests {
 
     /// Opens a session for the user with this identifier.
     async fn open(sessions: &InMemorySessions, user_id: u128) -> SessionIdentifier {
-        let session = Session {
-            user_id: UserId::new(Uuid::from_u128(user_id)),
-        };
+        let user_id = UserId::new(Uuid::from_u128(user_id));
+        let session = Session::open(user_id, datetime!(2026-12-02 08:00:00 UTC));
 
         sessions.open(&session).await.unwrap()
     }

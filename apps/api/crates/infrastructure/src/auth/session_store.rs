@@ -27,9 +27,12 @@ impl SessionStore for PgSessionStore {
         let identifier = random_identifier()?;
 
         sqlx::query!(
-            "INSERT INTO sessions (identifier_hash, user_id) VALUES ($1, $2)",
+            "INSERT INTO sessions (identifier_hash, user_id, logged_in_at, last_activity_at)
+             VALUES ($1, $2, $3, $4)",
             &hash_of(&identifier),
-            session.user_id.value()
+            session.user_id.value(),
+            session.logged_in_at,
+            session.last_activity_at
         )
         .execute(&self.pool)
         .await
@@ -40,7 +43,9 @@ impl SessionStore for PgSessionStore {
 
     async fn find(&self, identifier: &SessionIdentifier) -> Result<Option<Session>, AuthPortError> {
         let row = sqlx::query!(
-            "SELECT user_id FROM sessions WHERE identifier_hash = $1",
+            "SELECT user_id, logged_in_at, last_activity_at
+             FROM sessions
+             WHERE identifier_hash = $1",
             &hash_of(identifier)
         )
         .fetch_optional(&self.pool)
@@ -49,6 +54,8 @@ impl SessionStore for PgSessionStore {
 
         Ok(row.map(|row| Session {
             user_id: UserId::new(row.user_id),
+            logged_in_at: row.logged_in_at,
+            last_activity_at: row.last_activity_at,
         }))
     }
 }

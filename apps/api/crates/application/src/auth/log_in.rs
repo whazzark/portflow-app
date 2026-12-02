@@ -1,6 +1,6 @@
 use domain::auth::{
-    AuthPortError, CredentialsRepository, Password, PasswordError, PasswordVerifier, Session,
-    SessionIdentifier, SessionStore,
+    AuthPortError, Clock, CredentialsRepository, Password, PasswordError, PasswordVerifier,
+    Session, SessionIdentifier, SessionStore,
 };
 use domain::shared::UserId;
 use domain::users::{UserAccessStatus, UserEmail, UserEmailError};
@@ -8,10 +8,11 @@ use domain::users::{UserAccessStatus, UserEmail, UserEmailError};
 /// A login: an active user presents their user email and their password, and gets an
 /// authenticated session.
 #[derive(Debug, Clone)]
-pub struct LogIn<C, P, S> {
+pub struct LogIn<C, P, S, K> {
     credentials: C,
     passwords: P,
     sessions: S,
+    clock: K,
 }
 
 /// A login that succeeded. The identifier opens the session: it goes to the browser only.
@@ -52,17 +53,19 @@ pub enum FailedLogin {
     UserNotActive(UserId),
 }
 
-impl<C, P, S> LogIn<C, P, S>
+impl<C, P, S, K> LogIn<C, P, S, K>
 where
     C: CredentialsRepository,
     P: PasswordVerifier,
     S: SessionStore,
+    K: Clock,
 {
-    pub fn new(credentials: C, passwords: P, sessions: S) -> Self {
+    pub fn new(credentials: C, passwords: P, sessions: S, clock: K) -> Self {
         Self {
             credentials,
             passwords,
             sessions,
+            clock,
         }
     }
 
@@ -73,7 +76,8 @@ where
         let (email, password) = read_credentials(email, password)?;
 
         let user_id = self.check(&email, &password).await?;
-        let session_identifier = self.sessions.open(&Session { user_id }).await?;
+        let session = Session::open(user_id, self.clock.now());
+        let session_identifier = self.sessions.open(&session).await?;
 
         Ok(LoggedIn {
             user_id,

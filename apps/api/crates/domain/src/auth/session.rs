@@ -1,11 +1,26 @@
 use std::fmt;
 
+use time::OffsetDateTime;
+
 use crate::shared::UserId;
 
 /// An authenticated session: a browser acts as this user.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Session {
     pub user_id: UserId,
+    pub logged_in_at: OffsetDateTime,
+    pub last_activity_at: OffsetDateTime,
+}
+
+impl Session {
+    /// The session of a user who logs in now. The login is its first activity.
+    pub fn open(user_id: UserId, now: OffsetDateTime) -> Self {
+        Self {
+            user_id,
+            logged_in_at: now,
+            last_activity_at: now,
+        }
+    }
 }
 
 /// The secret that stands for a session: whoever presents it acts as its user. It exists
