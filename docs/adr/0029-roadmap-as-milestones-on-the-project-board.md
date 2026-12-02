@@ -4,6 +4,7 @@ Status: accepted (2026-12-02)
 
 Completed by ADR 0030: the columns of the board. The text below is kept as it was
 decided.
+Completed by ADR 0035: the design system has an epic and a milestone of its own.
 
 Completes ADR 0010: the project board also shows the roadmap. Completes ADR 0028: the
 roadmap written by hand is mirrored in GitHub by milestones. Leaves open what ADR 0025
