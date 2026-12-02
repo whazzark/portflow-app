@@ -26,7 +26,7 @@ function loadUmd(pkg: string, file: string) {
   ;(0, eval)(readFileSync(join(folder, file), 'utf8'))
 }
 
-const page = globalThis as PageGlobals
+const page = globalThis as unknown as PageGlobals
 
 let React: typeof ReactModule
 let ReactDOM: PageReactDom
@@ -80,12 +80,14 @@ describe('withReact19Bridges, on the React 18 of a page', () => {
       return React.createElement('span', null, React.useContext(Theme))
     }
 
+    // The child of a consumer is a function, which the types of `createElement` refuse.
+    const showValue = ((value: string) => `/${value}`) as unknown as ReactModule.ReactNode
     const container = render(
       React.createElement(
         Theme.Provider,
         { value: 'dark' },
         React.createElement(Label),
-        React.createElement(Theme.Consumer, null, (value: string) => `/${value}`),
+        React.createElement(Theme.Consumer, null, showValue),
       ),
     )
 
