@@ -20,13 +20,13 @@ settles every value, label and pattern, as for any proposal of the designer.
 
 | Command | Target | Reference |
 |---|---|---|
-| `critique` | A mock-up: the export in `design/<NNN>-<slug>/mockup/` and its brief | [reference/critique.md](reference/critique.md), scored with [reference/critique-rubric.md](reference/critique-rubric.md) |
+| `critique` | A mock-up: its screens, saved outside the repository, and its brief | [reference/critique.md](reference/critique.md), scored with [reference/critique-rubric.md](reference/critique-rubric.md) |
 | `audit` | A component or template of `packages/design-system` | [reference/audit.md](reference/audit.md) |
 | `polish` | A component or template of `packages/design-system`, on its style branch | [reference/polish.md](reference/polish.md) |
 
 Read the reference of the command, then [reference/craft-floor.md](reference/craft-floor.md):
-its "Refuse" list is the list of anti-patterns to look for, by reading the source and the
-export, since the detector of Impeccable is not installed. Any other command is not
+its "Refuse" list is the list of anti-patterns to look for, by reading the source of
+the screens, since the detector of Impeccable is not installed. Any other command is not
 available: do not improvise it from what the references mention.
 
 ## What changes in Portflow

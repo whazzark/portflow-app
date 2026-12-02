@@ -1,7 +1,7 @@
 ---
 name: accessibility-review
 description: Run a WCAG 2.1 AA accessibility review of a Portflow component of the design system and report findings. Used by the designer agent only, on a component during a style issue.
-argument-hint: "<component, mock-up export or description>"
+argument-hint: "<component, screens of a mock-up or description>"
 ---
 
 # /accessibility-review

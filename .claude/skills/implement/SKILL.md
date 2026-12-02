@@ -44,6 +44,7 @@ modified.
 Launch the agent of the label with:
 
 - the ticket number, its parent spec issue when there is one, and the branch;
+- when its Mock-up section is not `None`, the path of the brief and the folder of the screens;
 - on a later run, the gaps or blockers to fix, in your own words, with the failing
   tests;
 - for a `fix` ticket, the failing regression test;

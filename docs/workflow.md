@@ -118,7 +118,7 @@ A bug, a chore, a style or documentation change is a ticket without a parent.
 |---|---|---|---|
 | Product | What to build and in which order | The roadmap in `docs/product/`, merged by a `docs/` pull request (ADR 0028) | Milestones and feature issues are created after the merge (ADR 0029) |
 | Spec | Stories, acceptance scenarios, what is out of scope | The spec issue, label `spec`, published after the human's yes | `/shape` publishes only after the yes; `/deliver` refuses a ticket whose parent has no label `spec` |
-| Design | Screens and states | The mock-up export in `design/<NNN>-<slug>/` on `main` (`brief.md` alone is not enough) | `conventions.py design-approved`, run by `/shape`; `/deliver` refuses a ticket whose mock-up is not on `main`; `conventions.py paths` keeps every other branch out of `design/` |
+| Design | Screens and states | The brief `design/<NNN>-<slug>/brief.md` on `main`, with the version chosen and the link of the mock-up (ADR 0034) | `conventions.py design-approved`, run by `/shape`; `/deliver` refuses a ticket whose brief is not on `main`; `conventions.py paths` keeps every other branch out of `design/` |
 | Breakdown | The tickets and their order | The tickets, sub-issues of the spec, published after the human's yes | `/shape` publishes only after the yes |
 | Review | Code, tests and documentation of a ticket | Pull request merged | Branch protection; agents cannot merge |
 | Deploy | Going to production | Manual trigger | No agent has production access |
@@ -148,6 +148,8 @@ The `designer` agent draws the mock-up in Claude Design, from the Portflow desig
 system, which is generated from `packages/design-system` (ADR 0019). It draws versions for
 the highest role, at one width (ADR 0033), then the one the human chose in full: every
 state, desktop and phone, and the other roles only where the screen changes (ADR 0032).
+The screens stay in Claude Design, one canvas per domain; the repository keeps the brief
+(ADR 0034).
 
 ## Status
 

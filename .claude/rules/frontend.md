@@ -307,8 +307,9 @@ The test form of `shared/form/test-form.test.tsx` shows the whole path, through 
 
 ## Mock-up
 
-- The approved mock-up in `design/<NNN>-<slug>/` is the reference for screens,
-  states and labels. Build what it shows; do not add a screen or a state it lacks.
+- The approved mock-up is the reference: its brief, `design/<NNN>-<slug>/brief.md`, for the
+  states and the labels, and the page it links in Claude Design for what they look like
+  (`docs/conventions.md`, Mock-ups). Build what it shows; do not add a screen or a state it lacks.
 - If the mock-up cannot be built as drawn, or contradicts the spec, stop and report:
   the answer goes through the human: the spec issue, or a design pull request.
 

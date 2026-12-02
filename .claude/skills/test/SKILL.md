@@ -34,8 +34,9 @@ not from the code. `qa-engineer` runs in its own context and never sees the work
 
 ## 2. Write and run the tests
 
-Launch `qa-engineer` with the ticket number, its parent spec issue, the paths of the
-mock-up its Mock-up section links to, and `packages/contracts/openapi.json`. Do not
+Launch `qa-engineer` with the ticket number, its parent spec issue, the brief of the
+mock-up and the folder of the screens its Mock-up section names, and
+`packages/contracts/openapi.json`. Do not
 give it the handovers of `/implement`, the commits of the branch, or anything you know
 about the implementation.
 

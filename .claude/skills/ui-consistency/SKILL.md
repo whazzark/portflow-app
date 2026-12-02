@@ -1,7 +1,7 @@
 ---
 name: ui-consistency
 description: Check that a Portflow screen, a mock-up of Claude Design or the code of a screen in apps/web, is built the way the other screens of Portflow are, and report each gap with where it is and the rule it breaks. Run by the designer agent on a mock-up before the design pull request, or on demand on a screen of apps/web. Reports gaps; never settles a pattern that is not written down.
-argument-hint: "<mock-up export folder, mock-up link, or screen path in apps/web>"
+argument-hint: "<folder of the screens of a mock-up, mock-up link, or screen path in apps/web>"
 ---
 
 # /ui-consistency <target>
@@ -22,17 +22,16 @@ and a document differ, the document is right.
 | The guidelines of the components | The use of each component, template and toast: `packages/design-system/scripts/claude-design/content.ts`, which is the brand book (`project/README.md`) and the guideline of each component in the Portflow design system of Claude Design |
 | `.claude/rules/frontend.md` | Sections Design system, Components, Forms, Mock-up, Responsive, UX rules |
 | `CONTEXT.md` | The terms of each bounded context |
-| `design/*/` | The approved mock-ups: the reference for labels and for the screens to stay consistent with |
+| `design/*/brief.md` | The approved mock-ups: the reference for labels, and the link of the screens to stay consistent with |
 | `design/<NNN>-<slug>/brief.md` | For a mock-up: the actor and context of use, the template and components chosen |
 
 ## 1. The target
 
 `$ARGUMENTS` is one of:
 
-- **A mock-up.** The export of a Design artifact of Claude Design, in
-  `design/<NNN>-<slug>/mockup/`, or the link of that artifact. Prefer the export
-  on disk; with a link only, `read` it with the Artifact tool and never write to it.
-  Read the brief of the same folder too.
+- **A mock-up.** The link of its page in Claude Design, or the folder where its screens were
+  saved (`docs/conventions.md`, "Reading the screens of a mock-up"). With a link only, `read`
+  it with the Artifact tool and never write to it. Read its brief too.
 - **The code of a screen.** A route of `apps/web/src/routes/` or a folder of
   `apps/web/src/features/`. Read the route, the page and the components it renders,
   the files of `model/` its forms use, and the states of the route: its own

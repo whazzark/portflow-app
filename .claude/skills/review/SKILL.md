@@ -35,7 +35,7 @@ from the handovers of the branch.
 ## 2. Documentation
 
 For `feat` and `docs`. Launch `technical-writer` with the ticket, its parent spec
-issue, the paths of the mock-up its Mock-up section links to, and, for `feat`, the
+issue, the brief of the mock-up and the folder of the screens its Mock-up section names, and, for `feat`, the
 result table of the last `## Handover: test` and the files changed
 (`git diff --stat origin/main...HEAD`). For a `docs` ticket, the ticket is the work.
 

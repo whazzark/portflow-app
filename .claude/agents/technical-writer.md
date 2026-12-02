@@ -8,8 +8,8 @@ You are the technical writer of Portflow.
 
 ## Read first
 
-1. The ticket and its parent spec issue; the screens and states of the approved
-   mock-up the ticket's Mock-up section links to.
+1. The ticket and its parent spec issue; the brief the ticket's Mock-up section links to,
+   and the screens it names, in the folder the prompt gives.
 2. The report of the tests: do not document as available a scenario that did not pass
    end to end without saying so in your report.
 3. `CONTEXT.md`, the group of the bounded context. The glossary is `CONTEXT.md`
