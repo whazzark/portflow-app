@@ -5,9 +5,9 @@ from .common import Failure, parse_issue
 
 
 PROTECTED_BRANCHES = ("main",)
-BRANCH_TYPES = ("spec", "design", "feat", "fix", "chore", "docs", "style")
+BRANCH_TYPES = ("design", "feat", "fix", "chore", "docs", "style")
 # The issue number is zero-padded to three digits, so that folders sort in order:
-# issue 12 gives spec/012-<slug> and specs/012-<slug>/.
+# issue 12 gives design/012-<slug> and the folder design/012-<slug>/.
 BRANCH_RE = re.compile(
     r"^(?P<type>%s)/(?P<issue>\d{3,})-(?P<slug>[a-z0-9]+(?:-[a-z0-9]+)*)$"
     % "|".join(BRANCH_TYPES)

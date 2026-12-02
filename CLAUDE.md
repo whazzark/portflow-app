@@ -23,8 +23,9 @@ their own steps, and the documents below are read when the task calls for them.
    `main`, or bypass a hook. If a gate or a guard blocks you, stop and report: do not
    look for another way to run the command.
 2. **No code without an approved spec.** On a `feat/` branch, nothing under `apps/` or
-   `packages/e2e/` changes before `spec-approved` passes, and `design-approved` too for
-   front-end work when the spec has `ui_impact: yes`.
+   `packages/e2e/` changes before the parent of the ticket is a published spec issue
+   (label `spec`) and, when the ticket links a mock-up, before `design-approved` passes
+   on that spec issue: the mock-up is on `main`.
 3. **One source of truth.** Behaviour lives in the spec, decisions in ADRs, names in
    `CONTEXT.md`, user-facing labels in the approved mock-ups, the API in
    `packages/contracts/openapi.json`. Do not duplicate them, and never settle a business

@@ -1,18 +1,18 @@
 ## Issue
 
-<!-- "Refs #N" for spec and design PRs. "Closes #N" on the code PR. -->
+<!-- "Refs #N" for a design PR, N the spec issue. "Closes #N" on the PR of a ticket. -->
 
 ## Spec
 
-<!-- Path of the spec folder: specs/<NNN>-<slug>/. N/A for fix, chore and docs PRs without a spec. -->
+<!-- The spec issue: "#N", the parent of the ticket, or the issue of the mock-up for a design PR. N/A for a ticket without a parent. -->
 
 ## Summary
 
-<!-- What changes and why, in a few lines. For code PRs: the approach and decisions of plan.md, and the documentation changed. -->
+<!-- What changes and why, in a few lines. For code PRs: the approach, the decisions, the documentation changed, and the steps of the route left out with their reason. -->
 
 ## Requirements covered
 
-<!-- One line per functional requirement: "12/FR-001: <test file>::<test name>". N/A when the PR has no spec. -->
+<!-- One line per acceptance criterion of the ticket, with the test that covers it. N/A when the PR changes no behaviour. -->
 
 ## Tests
 
@@ -20,7 +20,7 @@
 
 ## QA report
 
-<!-- The Gaps and Not tested sections of test-report.md, or N/A. -->
+<!-- The result table of qa-engineer and what was not tested, or N/A with the reason. -->
 
 ## Rust notes
 

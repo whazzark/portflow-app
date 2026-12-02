@@ -8,8 +8,8 @@ disable-model-invocation: true
 # /design <issue>
 
 The spec is the spec issue (label `spec`), published by `/shape` (ADR 0025). The
-deliverables are, on `design/<NNN>-<slug>`: `specs/<NNN>-<slug>/design/brief.md`,
-the mock-up exported into `specs/<NNN>-<slug>/design/mockup/`, and the design pull
+deliverables are, on `design/<NNN>-<slug>`: `design/<NNN>-<slug>/brief.md`,
+the mock-up exported into `design/<NNN>-<slug>/mockup/`, and the design pull
 request. The `designer` agent writes the brief and draws the mock-up in Claude Design
 with the components of the Portflow design system only (ADR 0019). The human reviews
 it, in Claude Design and in the pull request, and merges: that is gate 2. `<NNN>` is
@@ -58,7 +58,7 @@ requests, and the agent never sees anything else.
 ## 2. Sync the design system
 
 Run `python3 scripts/conventions.py paths` first: the branch must change nothing
-outside the spec folder before anything is published.
+outside its mock-up folder before anything is published.
 
 The mock-up is drawn from the Portflow design system in Claude Design, which must match
 `packages/design-system` on `main`. Its link and how to sync it are in
@@ -77,7 +77,7 @@ the link of the Portflow design system and, on a later run, the link of the mock
 the changes asked. It
 commits on the branch:
 
-- `specs/<NNN>-<slug>/design/brief.md`, which holds:
+- `design/<NNN>-<slug>/brief.md`, which holds:
   - the screens and, for each, every state the acceptance scenarios require: nominal,
     empty, loading, error, refused action;
   - a table: acceptance scenario visible on screen, screen, state;
@@ -85,13 +85,13 @@ commits on the branch:
     dense table;
   - the actor and the context of use, which decides the template;
   - the labels, in English, in the terms of `CONTEXT.md`: those of the mock-ups already
-    approved in `specs/` are reused, a new term gets a proposed label listed for the
+    approved in `design/` are reused, a new term gets a proposed label listed for the
     human to confirm (once merged, the mock-up is the reference for labels);
   - the components and the template of the design system to use, and the screens to
     stay consistent with;
   - the UX rules of `.claude/rules/frontend.md` that apply.
 - the mock-up, a Design artifact in Claude Design, exported into
-  `specs/<NNN>-<slug>/design/mockup/`.
+  `design/<NNN>-<slug>/mockup/`.
 - the review of the mock-up, before it is delivered: `ui-consistency`, `impeccable
   critique` and `ux-copy` on the export (`.claude/agents/designer.md`, "UX review
   skills"). The agent changes the mock-up for what needs no decision and reports the
@@ -104,11 +104,11 @@ Run these yourself; do not rely on the report of the agent:
 
 - Coverage: for each line of the table of the brief, the artboard of the export that
   shows it. List the scenarios with no matching state.
-- `git ls-tree -r --name-only HEAD -- specs/<NNN>-<slug>/design/mockup/` lists the
+- `git ls-tree -r --name-only HEAD -- design/<NNN>-<slug>/mockup/` lists the
   export. On this branch it only proves the export is committed: the gate itself is
   the merge.
 - `python3 scripts/conventions.py paths`.
-- No commit of this run touches anything outside `specs/<NNN>-<slug>/`.
+- No commit of this run touches anything outside `design/<NNN>-<slug>/`.
 - Review: the report of the agent gives the findings of `ui-consistency`, of
   `impeccable critique` and of `ux-copy` on the latest export, those it fixed and those
   left to the human. If the review did not run, or ran before the last export, send the
@@ -127,7 +127,8 @@ replacing the one a previous run wrote. Commit `design(<context>): link the mock
 ## 5. Pull request
 
 - Push. Title `design(<context>): <screen name>`, without any number, body from
-  `.github/pull_request_template.md` with `Refs #$ARGUMENTS`. The summary gives the link
+  `.github/pull_request_template.md` with `Refs #$ARGUMENTS` in Issue and `#$ARGUMENTS`
+  in Spec. The summary gives the link
   of the mock-up, the labels to confirm, the gaps of the design system and the
   findings of the review and the questions of `ui-consistency` left to the human. Sections
   that do not apply contain `N/A`. In the checklist, the two items about tests are

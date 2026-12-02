@@ -25,7 +25,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - name: Fetch main (gates and ranges are always read from main)
+      - name: Fetch main (ranges are always read from main)
         run: git fetch origin main:refs/remotes/origin/main
 
       # The checks that judge a pull request are the ones of main, not the ones the
@@ -61,24 +61,5 @@ jobs:
       - name: Commit messages
         run: python3 "$CHECKS/scripts/conventions.py" commits origin/main..HEAD
 
-      - name: Spec structure and test reports
-        run: python3 "$CHECKS/scripts/conventions.py" specs
-
       - name: ADR status
         run: python3 "$CHECKS/scripts/conventions.py" adrs
-
-      - name: Gate - spec approved on main
-        if: startsWith(github.head_ref, 'feat/') || startsWith(github.head_ref, 'design/')
-        run: python3 "$CHECKS/scripts/conventions.py" spec-approved --branch "$BRANCH" --ref origin/main
-
-      - name: Gate - design approved on main
-        if: startsWith(github.head_ref, 'feat/')
-        run: python3 "$CHECKS/scripts/conventions.py" design-approved --branch "$BRANCH" --ref origin/main
-
-      - name: Functional requirement coverage
-        if: startsWith(github.head_ref, 'feat/')
-        run: python3 "$CHECKS/scripts/conventions.py" fr-coverage --branch "$BRANCH"
-
-      - name: Test report
-        if: startsWith(github.head_ref, 'feat/')
-        run: python3 "$CHECKS/scripts/conventions.py" test-report --branch "$BRANCH"

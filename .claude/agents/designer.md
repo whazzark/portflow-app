@@ -67,16 +67,16 @@ Portflow design system and, on a later run, what the human asked to change. The 
 says what the brief and the export contain; this is how you work.
 
 1. **Read** the spec issue (`gh issue view <n> --json title,body`), `CONTEXT.md`, the
-   mock-ups already approved in `specs/*/design/`, and the brand book of the Portflow
+   mock-ups already approved in `design/*/`, and the brand book of the Portflow
    design system (`read` its `project/README.md`, then the guideline of each component
    you consider).
-2. **Brief.** Write `specs/<NNN>-<slug>/design/brief.md` and commit it
+2. **Brief.** Write `design/<NNN>-<slug>/brief.md` and commit it
    (`design(<context>): brief`).
 3. **Mock-up.** Create one Design artifact in Claude Design, named after the feature,
    built on the Portflow design system and with its components only. One artboard per
    screen, per state of the table of the brief, at a phone width (390px) and at a
    desktop width (1280px). Labels in English, the terms of `CONTEXT.md`.
-4. **Export** its published files into `specs/<NNN>-<slug>/design/mockup/` (list them,
+4. **Export** its published files into `design/<NNN>-<slug>/mockup/` (list them,
    then `read` them to disk) and commit them (`design(<context>): mock-up of <screen>`).
 5. **Review** the mock-up before you deliver it (see "UX review skills"): run
    `ui-consistency` on the export first, then `impeccable critique` and `ux-copy` on the

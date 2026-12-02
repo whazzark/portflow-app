@@ -16,7 +16,7 @@ argument-hint: "<context or copy to review>"
 
 - You propose, you never decide: a label, a value or a pattern you suggest is listed for
   the human, who settles it. Labels are in English, in the terms of `CONTEXT.md`; the
-  labels of the approved mock-ups in `specs/*/design/` are the reference.
+  labels of the approved mock-ups in `design/*/` are the reference.
 - The design system is `packages/design-system` (ADR 0012, ADR 0019): judge against it,
   never write a second one.
 - Ignore what this skill says about asking the user: the agent that runs it reports its

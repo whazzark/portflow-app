@@ -20,7 +20,7 @@ settles every value, label and pattern, as for any proposal of the designer.
 
 | Command | Target | Reference |
 |---|---|---|
-| `critique` | A mock-up: the export in `specs/<NNN>-<slug>/design/mockup/` and its brief | [reference/critique.md](reference/critique.md), scored with [reference/critique-rubric.md](reference/critique-rubric.md) |
+| `critique` | A mock-up: the export in `design/<NNN>-<slug>/mockup/` and its brief | [reference/critique.md](reference/critique.md), scored with [reference/critique-rubric.md](reference/critique-rubric.md) |
 | `audit` | A component or template of `packages/design-system` | [reference/audit.md](reference/audit.md) |
 | `polish` | A component or template of `packages/design-system`, on its style branch | [reference/polish.md](reference/polish.md) |
 

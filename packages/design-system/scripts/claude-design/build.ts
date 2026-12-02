@@ -459,15 +459,15 @@ if (args.index) {
     throw new Error('origin/main is not the main of GitHub: git fetch origin, then sync')
   }
   // The bundle inlines the dependencies, and an install reads every manifest and the pnpm
-  // config of the repository: the whole checkout must be main's, specs aside (the design
-  // branch adds its spec folder), with nothing uncommitted or untracked.
+  // config of the repository: the whole checkout must be main's, mock-ups aside (the design
+  // branch adds its folder under design/), with nothing uncommitted or untracked.
   if (git('status', '--porcelain', '--untracked-files=all', '--', ':/') !== '') {
     throw new Error('the checkout has changes or untracked files: sync from a clean main')
   }
   try {
-    git('diff', '--quiet', 'origin/main', '--', ':/', ':(exclude,top)specs')
+    git('diff', '--quiet', 'origin/main', '--', ':/', ':(exclude,top)design')
   } catch {
-    throw new Error('the checkout differs from origin/main outside specs/: sync from main')
+    throw new Error('the checkout differs from origin/main outside design/: sync from main')
   }
   // Installed from main's lockfile, with no lifecycle script: no project needs one.
   execFileSync('pnpm', ['install', '--frozen-lockfile', '--ignore-scripts'], {

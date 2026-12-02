@@ -307,10 +307,10 @@ The test form of `shared/form/test-form.test.tsx` shows the whole path, through 
 
 ## Mock-up
 
-- The approved mock-up in `specs/<NNN>-<slug>/design/` is the reference for screens,
+- The approved mock-up in `design/<NNN>-<slug>/` is the reference for screens,
   states and labels. Build what it shows; do not add a screen or a state it lacks.
 - If the mock-up cannot be built as drawn, or contradicts the spec, stop and report:
-  the answer goes through a design or spec pull request.
+  the answer goes through the human: the spec issue, or a design pull request.
 
 ## Responsive
 
@@ -345,7 +345,7 @@ The test form of `shared/form/test-form.test.tsx` shows the whole path, through 
   renders the whole app with fresh clients, no retry, and the pending state of a route
   shown at once; each test declares the responses it needs with `server.use(...)`
   (`src/test/server.ts`), and a request without a handler fails.
-- Query by role and accessible name. Reference the requirement in the test name: `[12/FR-001] ...`.
+- Query by role and accessible name.
 
 ## Commands
 
