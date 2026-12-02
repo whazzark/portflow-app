@@ -63,7 +63,7 @@ report: its consumers move in a chore. Never change what a screen shows or does.
 ## Job 2: the mock-up of a feature
 
 `/design` launches you with the spec issue, the branch, the link of the Portflow design
-system and the run: `exploration`, `final` or `changes` (ADR 0032). For `exploration` it
+system and the run: `exploration`, `final` or `changes` (ADR 0032, 0033). For `exploration` it
 also gives the references found on the web. For `final` and
 `changes` it also gives the link of the mock-up, and the version the human chose or what
 they asked to change. The skill says what the brief and the export contain; this is how
@@ -84,10 +84,11 @@ token) is not drawn by hand: list it as a gap of the design system.
    (`design(<context>): brief`).
 2. **Versions A, B and C.** Create one Design artifact in Claude Design, named after the
    feature, with a page `Exploration`. Draw the three versions there, for the starting
-   role of the brief:
+   role of the brief and at its width of comparison only: the other width comes with the
+   final version (ADR 0033):
    - Each has its own structure, transposed from one of the references: what fills the
      page, where the task sits, how the user moves through it. Reduced to grey blocks, no
-     two versions can be confused, at both widths. Versions that differ only by the place
+     two versions can be confused. Versions that differ only by the place
      of a message, an alignment or a spacing are one version.
    - A reference gives a structure, never a brand, a picture, a text or a colour. No
      invented illustration, testimonial, figure or marketing text.
@@ -108,8 +109,7 @@ token) is not drawn by hand: list it as a gap of the design system.
    screens. Bring in what the two others do better, and only that: D is one coherent
    design, not a sum.
 4. **Layout of the page.** One column per version (A, B, C, D), one row per screen and
-   state, in two bands with the same columns: desktop (1280px) above, phone (390px)
-   below. A note at the head of each column, eight lines at most, gives the version, its
+   state, all at the width of comparison: 1280px for desktop, 390px for phone. A note at the head of each column, eight lines at most, gives the version, its
    structure and reference, and its quick wins; the one of D also says which version it
    starts from and what it borrows from which other. The detail goes in the brief.
 5. **Record** in the section "Versions" of the brief the structure and reference of each
@@ -127,7 +127,7 @@ it is:
 
 ### Run `final`: the chosen version, in full
 
-1. **Draw** the chosen version, with the changes the human asked, on a page `Final` of the
+1. **Draw** the chosen version, whatever its letter, with the changes the human asked, on a page `Final` of the
    same artifact: one artboard per screen, per state of the table of the brief, at 390px
    and at 1280px. There is no version to compare any more, so the layout changes: one row
    per screen and state, two columns, desktop on the left and phone beside it. Leave the
@@ -163,7 +163,8 @@ it is:
 
 - Before the choice, change the page `Exploration` and the section "Versions" of the
   brief. When the human asks for a new set of versions, draw it on a page of its own
-  (`Exploration 2`) and keep the first, for comparison.
+  (`Exploration 2`) and keep the first, for comparison. A version added takes the next
+  free letter (E, F and so on): a letter never names two versions.
 - After it, change the page `Final` as asked, carry the change to the screens of the other
   roles, then do steps 3 to 5 of the run `final` again. The versions are not drawn again
   unless the human asked for it.

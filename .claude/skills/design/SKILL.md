@@ -104,6 +104,8 @@ the versions A, B, C and D on the page `Exploration` of a Design artifact, and c
 - a table: acceptance scenario visible on screen, screen, state;
 - each screen at a phone width and at a desktop width, and the narrow form of each
   dense table;
+- the width of comparison, at which the versions are drawn, and why: desktop, or phone when
+  the spec says the screen is used mostly on a phone (ADR 0033);
 - the actor and the context of use, which decides the template, and the main user: the
   role that uses the screen the most;
 - the starting role, the highest one to which the spec gives access to the screen, and a
@@ -136,7 +138,7 @@ Give the human the link of the mock-up and, in a few lines: the structure of eac
 with its strength, its weakness and the template it would need, what D starts from and
 borrows, and why the agent proposes it. Then ask, each with a proposed default:
 
-1. **The version**: D by default, or A, B or C, with the changes to make. When it leaves a
+1. **The version**: D by default, or any other one drawn, with the changes to make. When it leaves a
    template, propose the `style` issue that adds or changes it: created after their yes,
    it blocks the tickets that need it. A new set of versions is a possible answer too.
 2. **The quick wins of behaviour** that the spec does not have: which ones to keep. One
@@ -146,9 +148,10 @@ borrows, and why the agent proposes it. Then ask, each with a proposed default:
 
 Wait for the answers: never choose for the human, and never draw the final version
 before they chose. When they ask to see changes first, launch the agent with the run
-`changes`, and ask again.
+`changes`, and ask again: a version added then (E, F and so on) can be chosen like the
+first four.
 
-After the choice, add the line `Version chosen: <A, B, C or D>` to the section "Versions"
+After the choice, add the line `Version chosen: <letter>` to the section "Versions"
 of `brief.md`, with the changes asked, update its tables for what entered the spec, and
 commit `design(<context>): choose the version`.
 
