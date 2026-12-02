@@ -44,6 +44,10 @@ _Avoid_: operator
 A user who can consult discharge information and report snapshots without changing operational data.
 _Avoid_: reader
 
+**User Email**:
+The email address that identifies a user across Portflow, whatever their operating organization, and that they present to log in. It is unique regardless of case and is held in lowercase, without surrounding spaces.
+_Avoid_: username, login, account email
+
 **User Invitation**:
 The action of granting a person the possibility to activate their own user access before they can log in.
 _Avoid_: user creation, account creation
