@@ -1,143 +1,160 @@
 # Delivery workflow
 
-One issue goes through up to three pull requests. A human merges each of them.
-The human also starts each stage, one skill per session; inside a stage, the agents
-work without waiting, and stop only on a question that is the human's to answer.
+A feature goes from an idea to tickets with the human present, then each ticket goes
+to a pull request without them (ADR 0025). The human starts two commands, answers the
+questions, and merges every pull request.
 
 ```
-issue
-  |  spec, security review of the spec
-  v
-spec PR        spec/<NNN>-<slug>        -- gate 1: human merges -->  spec approved
-  |  /design (only if ui_impact: yes): brief and mock-up by the designer agent
-  v
-design PR      design/<NNN>-<slug>      -- gate 2: human merges -->  design approved
-  |  development, tests, documentation, review
-  v
-code PR        feat/<NNN>-<slug>        -- gate 3: human reviews and merges
+feature issue (label feat, written by the maintainer)
+  |  /shape: interview, spec, mock-up, breakdown         -- human present
   |
-  v
+  |-- docs PR        docs/<NNN>-<slug>     CONTEXT.md and ADRs of the interview
+  |-- spec issue     label spec            -- gate: the human's yes in the session
+  |-- design PR      design/<NNN>-<slug>   -- gate: the human merges the mock-up
+  '-- tickets        sub-issues of the spec -- gate: the human's yes in the session
+        |
+        |  /deliver <ticket>: implement, test, review     -- human absent
+        v
+      code PR        <label>/<NNN>-<slug>  -- gate: the human reviews and merges
+        |
+        v
 production deployment: started by a human
 ```
 
-## Stages
+`<NNN>` is an issue number padded to three digits: the spec issue for the docs and
+design branches, the ticket for a code branch.
 
-| Stage | Skill | Agents | Deliverable | Ends with |
-|---|---|---|---|---|
-| Shape | `/shape <issue>` | `product-owner`, `security-reviewer`, `designer` (through `/design`), `tech-lead` | The spec issue, the mock-up, the tickets | Spec and tickets published after the human's yes in the session; design PR merged by the human |
-| Design | `/design <issue>` | `designer` | `brief.md`, the mock-up in Claude Design and its export in `design/` | Design PR, merged by the human |
-| Deliver | `/deliver <ticket>`, which chains the three steps below by the route of the label | All of theirs | The pull request of the ticket | Code PR, merged by the human |
-| Implement | `/implement <ticket>` | `fullstack-developer`, then `code-review` in a new session; `designer` for a `style` ticket | Code, unit and integration tests | Branch pushed |
-| Test | `/test <ticket>` | `qa-engineer` | End-to-end and regression tests | Branch pushed, or back to `/implement` |
-| Review | `/review <ticket>` | `technical-writer`, `security-reviewer` | `apps/docs/`, the security report | Code PR opened |
+## Commands
 
-`/deliver` runs without the human and stops at the open pull request or at a question
-only the human can settle. Its routes are in `.claude/skills/deliver/SKILL.md`
-(ADR 0025): `feat` goes through every step, `fix` starts with its failing regression
-test, `chore` is implemented and reviewed for code, `style` goes to `designer`, `docs`
-to `technical-writer`. A step the route leaves out is named in the pull request.
+| Command | Human | Steps | Ends with |
+|---|---|---|---|
+| `/shape <issue>` or `/shape <idea>` | Present | Interview, spec, mock-up when there is a screen, breakdown | Tickets published |
+| `/deliver <ticket>` | Absent | `/implement`, `/test`, `/review`, by the route of the label | Pull request of the ticket open |
 
-Each skill ends with a handover comment on the issue, whose first line is
-`## Handover: <stage>`: what was done, what was not verified, what the next stage must
-know. Run each stage in a fresh session.
+`/shape` and `/deliver` resume from what they read in GitHub, so either can be run
+again after a stop. The steps can also be run one by one: `/design <issue>` for the
+mock-up, `/implement`, `/test` and `/review <ticket>` for a ticket. Their steps are in
+`.claude/skills/<name>/SKILL.md`.
 
-The skills that open a pull request turn Auto-fix on when the session offers it: the
-session is then woken on a CI failure, a merge conflict or a review comment. It lifts
-no rule.
+### `/shape`
 
-A work branch never rebases: each stage merges `origin/main` into it when `main` has
-moved, for example after the design pull request.
+| Step | Led by | Method | Gate |
+|---|---|---|---|
+| 1. Interview | The main session, with `product-owner` for the facts | `grill-with-docs` | The human's answers; `CONTEXT.md` and the ADRs in a docs pull request |
+| 2. Spec | The main session, then `product-owner` and `security-reviewer` | `to-spec` | The human's yes in the session; the issue is relabelled `spec` and its body becomes the spec |
+| 3. Mock-up, when the spec says `Mock-up: yes` | `designer` | `/design` | The design pull request, merged by the human |
+| 4. Breakdown | `tech-lead` | `to-tickets` | The human's yes in the session; the tickets are published as sub-issues |
+
+The interview, the spec and the validation of the breakdown stay in the main session:
+an agent cannot ask the human a question, nor launch another agent.
+
+### `/deliver`
+
+The label of the ticket picks the route (ADR 0025):
+
+| Label | Route | Steps |
+|---|---|---|
+| `feat` | `fullstack-developer`, code review, `qa-engineer`, `technical-writer`, `security-reviewer` | `/implement`, `/test`, `/review` |
+| `fix` | `qa-engineer` writes the failing regression test, `fullstack-developer`, code review, `security-reviewer` | `/test`, `/implement`, `/review` |
+| `style` | `designer` | `/implement`, `/review` |
+| `chore` | `fullstack-developer`, code review | `/implement`, `/review` |
+| `docs` | `technical-writer` | `/review` |
+
+`/deliver` runs without the human and stops at the open pull request, or at a question
+only the human can settle. A step the route leaves out is named in the pull request,
+with the reason. `security-reviewer` always runs on `feat` and `fix`.
+
+It refuses a ticket that is not shaped (sections Parent, What to build, Mock-up,
+Acceptance criteria, Blocked by, none empty), whose blockers are open, or whose
+mock-up is not on `main`.
+
+## Handovers
+
+Each step ends with a comment on its issue whose first line is `## Handover: <step>`
+and second line `Result: <result>`: what was done, what was not verified, what the
+next step must know. Only the comments of the owner in `.github/CODEOWNERS` are read.
+
+Between two gates, the progress of an issue is in its handovers and on its work
+branch. No session keeps state the next one needs.
+
+A work branch never rebases: each step merges `origin/main` into it when `main` has
+moved. The skills that open a pull request turn Auto-fix on when the session offers
+it: the session is then woken on a CI failure, a merge conflict or a review comment.
+It lifts no rule.
 
 ## Going back
 
 | When | What happens |
 |---|---|
 | `code-review` finds a fault | `/implement` sends it back to `fullstack-developer` and reviews again, three rounds at most |
-| `/test` finds a gap | `/implement` fixes the application, never the test, then `/test` runs again. `/deliver` does it by itself |
-| `security-reviewer` finds a blocker | No pull request is opened. `/implement` fixes it, then the steps after it run again. `/deliver` does it by itself |
-| The spec is ambiguous or wrong | The human answers; the change goes through a spec pull request, and the work branch merges it. A code pull request cannot edit `spec.md` or `design/`: CI refuses it |
-| A ticket links a mock-up not merged yet | `/deliver` refuses the ticket until the design pull request is merged |
+| `/test` finds a gap | `/implement` fixes the application, never the test, then `/test` runs again. `/deliver` does it by itself, three returns at most |
+| `security-reviewer` finds a blocker | No pull request is opened. `/implement` fixes it, then the steps after it run again |
+| The spec is ambiguous or wrong | The ticket is blocked; the human answers and edits the spec issue, or asks for it in a `/shape` session |
+| The mock-up must change | `/design <issue>` again, and a new design pull request. A code pull request cannot change `design/`: CI refuses it |
+| A ticket is too large | `tech-lead` cuts it again; the scope does not change |
 
-## Bugs
+## Issues the human writes by hand
 
-A bug (label `fix`) has no spec of its own. Its branch is `fix/<NNN>-<slug>`.
-`/deliver <ticket>` runs its route:
+A bug, a chore, a style or documentation change is a ticket without a parent.
+`tech-lead` gives it its structure and its label (job 3), then `/deliver` takes it.
 
-1. `/test` creates the branch and commits the regression test that reproduces the
-   bug. It must fail.
-2. `/implement` has `fullstack-developer` write a failing unit test at the level of
-   the fault, then the fix, and the code review; the regression test passes.
-3. `/review` has `security-reviewer` review the diff, then opens the pull request; the
-   human reviews and merges.
-
-## Style
-
-A style ticket (label `style`) changes the visual layer of the design system: its
-tokens and themes, and the look of its atoms, molecules and templates. It has no spec
-and no mock-up: the ticket and `.claude/rules/design-system.md` are its reference. Its
-branch is `style/<NNN>-<slug>`.
-
-1. `/deliver <ticket>` runs `/implement`, which launches `designer`, which works the
-   ticket test first, and checks the package; then `/review` opens the pull request
-   (`style(...)`, `Closes #<ticket>`).
-2. The human reviews the result in Storybook and merges, or asks for changes.
-
-## Chores
-
-A chore (label `chore`) is delivered by `/deliver`, on a `chore/` branch, unless it
-changes the frame: that one is done with the human, by hand or on request. `chore/` is
-the only kind of branch that may change the frame (listed in `docs/conventions.md`),
-and the only one whose own checks run in CI: review it accordingly.
-
-## Status
-
-The stages are driven by Claude Code skills, run in an interactive session.
-
-| Skill | State |
-|---|---|
-| `/shape`, `/design`, `/deliver`, `/implement`, `/test`, `/review` | Written, never run |
-
-A GitHub Project board shows the roadmap, one milestone per slice (ADR 0029). Its
-columns, one per stage in ADR 0010 and 0011, are to be decided again (ADR 0025): the
-skills do not read or move cards yet.
+- **Bug** (`fix`): `/test` commits the regression test that reproduces it, which must
+  fail; `/implement` writes a failing unit test at the level of the fault, then the
+  fix; `/review` has `security-reviewer` review the diff and opens the pull request.
+- **Style** (`style`): the visual layer of the design system, its tokens and themes,
+  and the look of its atoms, molecules and templates. No spec and no mock-up: the
+  ticket and `.claude/rules/design-system.md` are its reference. `designer` works it
+  test first; the human reviews it in Storybook.
+- **Chore** (`chore`): delivered by `/deliver`, unless it changes the frame (listed in
+  `docs/conventions.md`): that one is done with the human, by hand or on request.
+  `chore/` is the only kind of branch that may change the frame, and the only one
+  whose own checks run in CI: review it accordingly.
+- **Documentation** (`docs`): `technical-writer` does the work; `/review` opens the
+  pull request.
 
 ## Gates
 
 | Gate | What the human validates | How it is recorded | How it is enforced |
 |---|---|---|---|
-| Product | What to build and in which order | Roadmap merged into `docs/product/` by a `docs/` PR | Milestones and issues are created only after the merge |
-| 1. Spec | User stories, requirements and acceptance scenarios | Spec on `main` | `conventions.py spec-approved`, run by the skills and in CI; `conventions.py paths` keeps a code pull request from editing the spec |
-| 2. Design | Screens and states | Mock-up export in `design/` on `main` (`brief.md` alone is not enough) | `conventions.py design-approved`, run by the skills and in CI |
-| 3. Review | The code | PR merged | Branch protection; agents cannot merge |
+| Product | What to build and in which order | The roadmap in `docs/product/`, merged by a `docs/` pull request (ADR 0028) | Milestones and feature issues are created after the merge (ADR 0029) |
+| Spec | Stories, acceptance scenarios, what is out of scope | The spec issue, label `spec`, published after the human's yes | `/shape` publishes only after the yes; `/deliver` refuses a ticket whose parent has no label `spec` |
+| Design | Screens and states | The mock-up export in `design/<NNN>-<slug>/` on `main` (`brief.md` alone is not enough) | `conventions.py design-approved`, run by `/shape`; `/deliver` refuses a ticket whose mock-up is not on `main`; `conventions.py paths` keeps every other branch out of `design/` |
+| Breakdown | The tickets and their order | The tickets, sub-issues of the spec, published after the human's yes | `/shape` publishes only after the yes |
+| Review | Code, tests and documentation of a ticket | Pull request merged | Branch protection; agents cannot merge |
 | Deploy | Going to production | Manual trigger | No agent has production access |
 
-## Where the state lives
+The spec and the breakdown are approved in a conversation: no file proves them, and CI
+does not check them. The gates on the mock-up and on the code are merged pull
+requests.
 
-The gates live in git: a feature is "spec approved" because its spec is on `main`.
-Between two gates, the progress of an issue is in its handover comments and on its
-work branch. No session keeps state the next one needs.
-
-## Roles
+## Agents
 
 | Agent | When | Access |
 |---|---|---|
-| `product-owner` | Interview and spec | Read-only |
-| `security-reviewer` | Spec review, then review of the code pull request | Read-only |
-| `designer` | Design stage, and style tickets (`/implement`) | Writes `packages/design-system/` and its end-to-end test, and the brief and the mock-up export in `specs/<NNN>-<slug>/design/` |
-| `fullstack-developer` | Development, unit and integration tests first | Writes code and the tests under `apps/`; uses the design system, never edits it |
-| `qa-engineer` | End-to-end and regression tests, from the spec and the mock-up | Writes under `packages/e2e/` only, does not read the implementation first |
-| `technical-writer` | Documentation, once the tests are green | Writes documentation |
-| `tech-lead` | Breakdown of a spec into tickets (ADR 0025), and the structure of a ticket | Reads the code; writes issues, no file |
+| `product-owner` | `/shape`: the facts of the interview, then the acceptance scenarios of the spec | Read-only |
+| `security-reviewer` | `/shape`: the Security Considerations of the spec; `/review`: the diff of a ticket | Read-only |
+| `designer` | `/design`: the brief and the mock-up; `/implement`: a `style` ticket | Writes `packages/design-system/` and its end-to-end test, and `design/<NNN>-<slug>/` |
+| `tech-lead` | `/shape`: the breakdown into tickets; a hand-written issue; a ticket too large | Reads the code; writes issues, no file |
+| `fullstack-developer` | `/implement`: code, unit and integration tests first | Writes code and its tests under `apps/`; uses the design system, never edits it |
+| `qa-engineer` | `/test`: end-to-end and regression tests, by hand, from the spec and the mock-up (ADR 0027) | Writes under `packages/e2e/` only; does not read the implementation first |
+| `technical-writer` | `/review`: the user documentation, once the tests pass | Writes `apps/docs/`, `README.md` and `docs/architecture.md` |
+
+`code-review` is a skill, not an agent: two reviewers in a new session, one on the
+standards of the repository and one on the spec. The skills imported from another
+repository carry an `ORIGIN.md` and are never edited; a rule of Portflow prevails over
+them (ADR 0025).
 
 The `designer` agent draws the mock-up in Claude Design, from the Portflow design
-system, which is generated from `packages/design-system` (ADR 0019). The human reviews
-it, asks for changes or makes them, and merges the design pull request: gate 2 is theirs.
+system, which is generated from `packages/design-system` (ADR 0019).
 
-## Pull requests of an issue
+## Status
 
-Up to three: spec, design, code. The code is one branch and one pull request, back
-end and front end together, never split: the skills find the work branch from the
-issue number. What each pull request must contain is in `docs/conventions.md`.
+| Command | State |
+|---|---|
+| `/shape`, `/design`, `/deliver`, `/implement`, `/test`, `/review` | Written, never run |
+
+A GitHub Project board shows the roadmap, one milestone per slice (ADR 0029). Its
+columns are to be decided again (ADR 0025): the skills do not read or move cards.
 
 ## Limits
 
