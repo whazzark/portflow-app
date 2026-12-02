@@ -49,6 +49,7 @@ decision, they draft a new ADR and stop for the human.
 | 0030 | The columns of the project board for /shape and /deliver |
 | 0031 | The skills move the cards of the project board |
 | 0032 | The mock-up chosen among versions |
+| 0033 | The versions of a mock-up compared at one width |
 
 Domain decisions taken in the previous repository (immutable report snapshots,
 activity log scope, rotation corrections, capacity compliance, and others) are not

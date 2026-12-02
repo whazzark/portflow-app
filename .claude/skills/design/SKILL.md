@@ -104,11 +104,14 @@ the versions A, B, C and D on the page `Exploration` of a Design artifact, and c
 - a table: acceptance scenario visible on screen, screen, state;
 - each screen at a phone width and at a desktop width, and the narrow form of each
   dense table;
+- the width of comparison, at which the versions are drawn, and why: desktop, or phone when
+  the spec says the screen is used mostly on a phone (ADR 0033);
 - the actor and the context of use, which decides the template, and the main user: the
   role that uses the screen the most;
 - the starting role, the highest one to which the spec gives access to the screen, and a
   table of the roles: role, element of the screen, what the spec says (shown, hidden,
   read-only, no access), with each point the spec does not settle marked as a question;
+  or one line that says the screen does not change with the role, and why;
 - the labels, in English, in the terms of `CONTEXT.md`: those of the mock-ups already
   approved in `design/` are reused, a new term gets a proposed label listed for the
   human to confirm (once merged, the mock-up is the reference for labels);
@@ -135,7 +138,7 @@ Give the human the link of the mock-up and, in a few lines: the structure of eac
 with its strength, its weakness and the template it would need, what D starts from and
 borrows, and why the agent proposes it. Then ask, each with a proposed default:
 
-1. **The version**: D by default, or A, B or C, with the changes to make. When it leaves a
+1. **The version**: D by default, or any other one drawn, with the changes to make. When it leaves a
    template, propose the `style` issue that adds or changes it: created after their yes,
    it blocks the tickets that need it. A new set of versions is a possible answer too.
 2. **The quick wins of behaviour** that the spec does not have: which ones to keep. One
@@ -145,9 +148,10 @@ borrows, and why the agent proposes it. Then ask, each with a proposed default:
 
 Wait for the answers: never choose for the human, and never draw the final version
 before they chose. When they ask to see changes first, launch the agent with the run
-`changes`, and ask again.
+`changes`, and ask again: a version added then (E, F and so on) can be chosen like the
+first four.
 
-After the choice, add the line `Version chosen: <A, B, C or D>` to the section "Versions"
+After the choice, add the line `Version chosen: <letter>` to the section "Versions"
 of `brief.md`, with the changes asked, update its tables for what entered the spec, and
 commit `design(<context>): choose the version`.
 
@@ -158,8 +162,9 @@ branch, the link of the Portflow design system, the link of the mock-up, the ver
 chosen and the changes asked. On a later run, launch it with the run `changes` and the
 list of changes instead. It delivers:
 
-- the page `Final`: every state of the brief at both widths, then the screens of the
-  other roles where they differ;
+- the page `Final`: one row per screen and state of the brief, desktop and phone side by
+  side, then the screens of the other roles, only when the screen changes with the role
+  (an action, a section, a field or an access, never a mere piece of data);
 - its export, committed in `design/<NNN>-<slug>/mockup/`. The exploration is not exported:
   the export is the reference for the labels, the code and the tests;
 - the review of the final version, before it is delivered: `ui-consistency`, `impeccable
@@ -174,9 +179,10 @@ Run these yourself; do not rely on the report of the agent:
 
 - Coverage: for each line of the table of states of the brief, the artboard of the export
   that shows it. List the scenarios with no matching state.
-- Roles: for each line of the table of roles that differs from the starting role, the
-  artboard of the export that shows it; a role with no access to the screen has none. No
-  line is still a question.
+- Roles: for each line of the table of roles that changes the screen of the starting role,
+  the artboard of the export that shows it; a role with no access to the screen has none,
+  and a screen that does not change with the role has no artboard per role. No line is
+  still a question.
 - The export holds no artboard of the exploration.
 - `git ls-tree -r --name-only HEAD -- design/<NNN>-<slug>/mockup/` lists the
   export. On this branch it only proves the export is committed: the gate itself is
