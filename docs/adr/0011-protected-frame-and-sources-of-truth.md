@@ -3,8 +3,11 @@
 Status: accepted (2026-11-24)
 
 Completed by ADR 0016: the API is in `packages/contracts/openapi.json`. Completed by
-ADR 0018: the labels shown to the user are in English. The text below is kept as it was
-decided.
+ADR 0018: the labels shown to the user are in English. Superseded in part by ADR 0025:
+the behaviour of the product is decided in a spec issue, not in a spec file; the
+mock-ups are in `design/<NNN>-<slug>/`; the `spec/` branch and the paths under `specs/`
+no longer exist; `specs/_TEMPLATE/` and the issue forms leave the frame. The text below
+is kept as it was decided.
 
 Completes ADR 0008 (human gates) and ADR 0010 (delivery stages and board).
 Supersedes nothing.

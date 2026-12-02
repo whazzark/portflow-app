@@ -2,6 +2,12 @@
 
 Status: accepted (2026-11-24)
 
+Superseded by ADR 0025: a spec is a GitHub issue, so the format of `spec.md`, the
+`specs/<NNN>-<slug>/` folders, the `spec/` branch and the traceability by functional
+requirement no longer apply, and a spec gives one pull request per ticket instead of
+one code pull request. What stays: Spec Kit is not used, and a branch is numbered
+after its issue, padded to three digits. The text below is kept as it was decided.
+
 Supersedes two points of ADR 0008: the sentence that defers Spec Kit ("Spec Kit may
 replace the orchestration later"), and the split of the code in a back-end and a
 front-end pull request. The rest of ADR 0008 stands.
