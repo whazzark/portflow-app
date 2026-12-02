@@ -109,128 +109,13 @@ side by side. The file that the screens share, `LoginPage`, is not a screen: it 
 its own, `Components`. The code has no such component: the page is built with the access
 template (#214) and the form.
 
-The versions compared below are in a canvas of their own, `Portflow - Log in #202
-(exploration)`: https://claude.ai/artifact/4dKrRLcnr7gKTDt4J4pZrW. What follows tells how
-version F was chosen. Where it differs from the rest of this brief, the rest of the brief
-is right.
+**Structure of F.** The dark port on the left (47% of the width, decorative, no text on it),
+the form on `surface` on the right, under the mark, the title and one line, with no card. The
+picture is the dark one in the light theme too. The fields are those of the design system.
 
-### Third set, page `Exploration 3`
-
-The second set was set aside by the human: not plain enough, B above all, and its failed
-login was not in a toast. The reference is now the login blocks of shadcn/ui
-(https://ui.shadcn.com/blocks/login). Decided by the human: the failed login is an error
-toast (ADR 0021), in every version. This set draws the login page alone, empty and failed,
-on a desktop; the phone and the other states come with the version chosen.
-
-| | A. Plain page | B. Card | C. Two halves | D. Proposed |
-|---|---|---|---|---|
-| Reference | `login-05` | `login-03` | `login-02` | `login-04` |
-| Structure | Logo, title and form centred on `surface`, no card, no picture | Logo above a card, on `background` | Logo in the corner, form centred on the left half, port on the right half | One card on `background`: logo, title and form on its left, port on its right |
-
-D takes the calm background and the card from B, the port from C, the logo close to the
-title from A. Each needs a style issue on the access template: the picture leaves the
-whole background, and the logo is drawn at 56px instead of 96px.
-
-**E, asked by the human**, starts from B: the port picture fills the whole page, as
-`AccessLayout` does today; the logo stands 56px above the card; a line under the title
-("Enter your email and password to continue.", a proposal); a smaller card (360px instead
-of 448px) with more room inside (40px and 32px of padding, 32px under the heading, 24px
-between the fields). It keeps the structure of the template: only its sizes and its
-spacing change, in a style issue.
-
-**F, asked by the human** from a picture they gave: the dark port on the left (47% of the
-width, decorative, no text on it), the form on `surface` on the right, under the logo, the
-title and one line. Its fields are those of the design system. It shows a control to show
-the password, drawn by hand in the mock-up: it needs an `InputGroupButton` (see "Gaps of
-the design system"). The picture is the dark one in the light theme
-too, decided by the human.
-
-E and F show the Portflow mark alone (`--app-logo-image`, 56px), without the name and the
-tagline, asked by the human. The access template has the full logo only: a style issue,
-with a larger file of the mark (it is 72px wide today, made for 36px).
-
-### Second set, page `Exploration 2`
-
-The first set was set aside: one centred card everywhere, its versions looked too much
-alike. This set may leave the `AccessLayout` template. It keeps the tokens, the controls,
-the logo and the port picture of the design system, and transposes structures seen on the
-web, never a brand, a picture or a text.
-
-| | A. Split screen | B. Typography | C. Immersive | D. Proposed |
-|---|---|---|---|---|
-| Axis | Two halves: the form on a plain surface, the port beside it | No picture and no card: a large title, a marine rule, a grid | The port fills the window, in the dark theme; the form is in a docked panel | The whole login on one line at the top, the port below |
-| References | NWORX, Coda, Wise, Frontend AI | OptiFlow, Tines | Rive, Adobe Creative Cloud, HBO Max, Ricochet360 | The three others |
-| Login, desktop | Form on the left, picture and logo on the right | Title on the left of the grid, form on the right | Full-height panel on the right | Title, email, password and button side by side |
-| Login, phone | Picture as a band at the top, the form under it | One column, aligned left, no picture | Logo on the picture, a panel that rises from the bottom | Form at the top, the picture under it |
-| Dashboard, desktop | Welcome on the left half, picture on the right half | Large welcome under a marine rule | Welcome centred on the picture, on a surface, in the dark theme | Welcome on a line, the picture under it |
-| Dashboard, phone | Picture, then the welcome | The same, smaller | The same | Welcome, then the picture |
-
-D borrows the plain surface under the form from A, the grid and the alignment from B, the
-docked form and the wide picture from C. It is proposed because the login reads from left
-to right in one line, and on a phone the keyboard covers the picture, not the form. Its
-limit: a line holds two or three fields, so the longer access forms to come (user
-invitation acceptance, password renewal) would stack their fields.
-
-In every version the title is "Log in to Portflow", the failure is one lasting
-line (`FieldError`) above the fields, and the user at the foot of the navigation is
-`AppLayoutNavUser`, so that only the structure is compared. None of these settles the
-undecided points.
-
-Quick wins of composition: nothing of the form sits on the picture (A); the title and the
-first field start on one line (B); on a phone, the form is under the thumb (C); one line
-to read, and the form above the keyboard (D). Quick wins of behaviour, now in the spec:
-the focus on the email when the page opens, and on the empty password after a failed or
-throttled login.
-
-What each needs from the design system, a style issue if it is chosen:
-
-- A, B, C, D: a new or changed access template, for the structure of the login page.
-- A, C, D: a part of the app layout for a picture in the content area. On the dashboard
-  the picture holds the place of the data of slice 8, and leaves when they arrive.
-- B: a type role larger than `text-page-title` (24px). It is drawn at 48px, 36px on a
-  phone, a multiple of that token.
-- C: access screens that are always dark, or the dark theme only when the user has it: to
-  decide. In the light theme the same structure is drawn with the light picture.
-
-### First set, page `Exploration`
-
-The page `Exploration` compares four versions, with the
-same data and the same labels but the title of the login page, which is undecided. It
-draws the key states only: the empty form, the failed login, the operations dashboard
-and, on a phone, its navigation open.
-
-| | A. The form comes first | B. The answer comes first | C. Everything in one block | D. Proposed |
-|---|---|---|---|---|
-| Axis | The form is all there is, and nothing ever moves it | What Portflow has to say comes before what it asks, in a box of its own | The logo, the form and the answer share the card; the title and the welcome message share one line | A, with the best of B and C |
-| Logo | Above the card | Above the card | In the card | Above the card |
-| Title of the login page | Log in to Portflow | Log in to Portflow | Log in | Log in |
-| Failed login | Error toast (ADR 0021), 4 seconds | `ErrorState` between the logo and the card, lasting | `FieldError` under the button, lasting | `FieldError` between the title and the form, lasting |
-| Focus after a failure | Not moved | To the password | Not moved | To the password |
-| Welcome message | First line of the page | Title of an `EmptyState` | In the header, at the end of the line | First line of the page |
-| User in the navigation | `AppLayoutNavUser`, a button with no menu | `AppLayoutNavUser`, a button with no menu | Two lines of text | Two lines of text |
-
-**D starts from A**: the shortest way to log in, with the two templates used as they are
-documented, and a welcome message where the first data will come.
-
-- From B, the message lasts and is read before the fields: a toast can leave before it is
-  read, and the failure is what the user needs to try again.
-- From C, the message is one line inside the card, not a second box; the title is short,
-  as the logo above already names Portflow; the user is plain text, since the spec has no
-  user menu to open.
-
-Quick wins of composition, part of the versions:
-
-- A: one column, the button as wide as the fields.
-- B: the message is as wide as the form, on the way to the fields.
-- C: the answer is next to the action that caused it.
-- D: the message sits between the title and the fields, in the reading order.
-
-Quick wins of behaviour. The first two are now in the spec; the third left with the lasting
-message, as the failure is in a toast.
-
-- The email field has the focus when the login page opens (A, D).
-- After a failed or throttled login, the focus goes to the empty password (B, D).
-- The message leaves as soon as the user types again (C).
+**Why F.** Asked by the human from a picture they gave, after versions judged too much alike,
+then not plain enough. The form is on a plain surface, nothing is read on the picture, and the
+port says what Portflow is about.
 
 ## Widths
 
@@ -240,8 +125,7 @@ is one column on a phone, centred, with no picture, and two sides from `md`
 `md` (768px) and a sheet below. The dashboard has no table, so no narrow form of a table.
 
 Width of comparison (ADR 0033): desktop. The users are at a computer, indoors (ADR 0022).
-The version chosen comes from the third set, drawn on a desktop only; its phone width was
-drawn once it was chosen. The first two sets, older than ADR 0033, were drawn at both.
+The phone width was drawn once the version was chosen.
 
 ## Scenario, screen and state
 
