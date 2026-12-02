@@ -273,7 +273,7 @@ async fn no_login_writes_a_credential_or_a_submitted_email_in_the_logs(pool: PgP
     log_in(&pool, "confidential-unknown@example.com", "any").await;
     let unreadable = json!({ "email": "ada@example.com", "password": ["confidential"] });
     call(pool.clone(), login_request(&unreadable)).await;
-    let read = Request::get("/api/session")
+    let read = Request::get("/api/auth/me")
         .header(header::COOKIE, &cookie)
         .body(Body::empty())
         .unwrap();

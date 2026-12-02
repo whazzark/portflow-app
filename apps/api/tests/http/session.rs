@@ -18,7 +18,7 @@ pub fn login_request(body: &Value) -> Request<Body> {
 
 /// A login whose body may not be JSON.
 fn login_request_with_text(body: String) -> Request<Body> {
-    Request::post("/api/session")
+    Request::post("/api/auth/login")
         .header(CONTENT_TYPE, "application/json")
         .header(FETCH_SITE, "same-origin")
         .body(Body::from(body))
@@ -33,7 +33,7 @@ pub async fn log_in(pool: &PgPool, email: &str, password: &str) -> ApiResponse {
 
 /// Reads the session representation with the cookies of a browser.
 async fn read_session(pool: &PgPool, cookie: &str) -> ApiResponse {
-    let request = Request::get("/api/session")
+    let request = Request::get("/api/auth/me")
         .header(COOKIE, cookie)
         .body(Body::empty())
         .unwrap();
@@ -115,7 +115,7 @@ async fn the_session_representation_names_each_role(pool: PgPool) {
 
 #[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
 async fn without_a_session_the_session_representation_is_refused(pool: PgPool) {
-    let request = Request::get("/api/session").body(Body::empty()).unwrap();
+    let request = Request::get("/api/auth/me").body(Body::empty()).unwrap();
 
     let response = call(pool, request).await;
 
@@ -221,15 +221,17 @@ async fn no_refusal_of_the_session_operations_may_be_stored(pool: PgPool) {
         .insert(FETCH_SITE, "cross-site".parse().unwrap());
     let mut not_sent_as_json = login(credentials.clone());
     not_sent_as_json.headers_mut().remove(CONTENT_TYPE);
-    let without_a_session = Request::get("/api/session").body(Body::empty()).unwrap();
-    let wrong_method = Request::delete("/api/session").body(Body::empty()).unwrap();
+    let without_a_session = Request::get("/api/auth/me").body(Body::empty()).unwrap();
+    let login_with_get = Request::get("/api/auth/login").body(Body::empty()).unwrap();
+    let me_with_post = Request::post("/api/auth/me").body(Body::empty()).unwrap();
 
     for (request, status) in [
         (login("{not json".to_owned()), StatusCode::BAD_REQUEST),
         (login(credentials.clone()), StatusCode::UNAUTHORIZED),
         (without_a_session, StatusCode::UNAUTHORIZED),
         (from_another_origin, StatusCode::FORBIDDEN),
-        (wrong_method, StatusCode::METHOD_NOT_ALLOWED),
+        (login_with_get, StatusCode::METHOD_NOT_ALLOWED),
+        (me_with_post, StatusCode::METHOD_NOT_ALLOWED),
         (login("a".repeat(17 * 1024)), StatusCode::PAYLOAD_TOO_LARGE),
         (not_sent_as_json, StatusCode::UNSUPPORTED_MEDIA_TYPE),
         (login("{}".to_owned()), StatusCode::UNPROCESSABLE_ENTITY),
