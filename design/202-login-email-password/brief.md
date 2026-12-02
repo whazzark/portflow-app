@@ -77,15 +77,16 @@ action (nothing can fill it in this slice), no success toast after login, no use
 
 - **Redirect to the login page** (a protected page, a deep link, an expired session, an
   unknown path, `/docs`): the user sees the login page, the same artboards as above.
-  Nothing tells them why (no "your session has expired" message): the spec asks for
-  none, see "Questions on the spec".
+  Nothing tells them why (no "your session has expired" message): decided by the human
+  (spec, S8).
 - **A logged-in user who opens the login page**: sent on; nothing new shows.
 - **The not-found page after login**: the existing route state (`RouteNotFound`, its
   title "This page does not exist" and its link "Go to the home page"), now inside the
   same app layout as the operations dashboard (navigation with the user at its foot).
   No new label, so no artboard.
 - **The loading and error states of a route** (`RoutePending`, `RouteError`): the
-  existing ones, inside the app layout.
+  existing ones, inside the app layout. One exception: on the first open, until Portflow knows
+  whether a session exists, the loading state shows alone, with no layout (spec, S8).
 
 ## Roles
 
@@ -130,6 +131,7 @@ documentation contents) are checked through the API and change nothing that is d
 | S8 A protected page leads to the login page | Login page | Empty | `202-login-empty-desktop`, `202-login-empty-phone` |
 | S8 A deep link comes back after login; the return path survives a failure | Login page, then the page | Empty, Failed login | `202-login-empty-desktop`, `202-login-failed-*` (the page itself is not drawn) |
 | S8 An expired session leads back to the login page | Login page | Empty | `202-login-empty-desktop`, `202-login-empty-phone` |
+| S8 While Portflow checks for a session, only the loading state shows | (none) | Existing route state, alone | Not drawn (reused) |
 | S8 An unknown path leads to the login page, then the not-found page | Login page, then not-found | Empty; existing route state | `202-login-empty-desktop`; not-found not drawn (reused) |
 | S8 The health page of the web app is gone | (none) | No screen | Not drawn |
 | S9 A logged-in user is sent on from the login page | Operations dashboard | Nominal | Not drawn |
@@ -216,14 +218,5 @@ hand, with the tokens, until then.
 - **The toasts cover the form on a small window** (#217). At 320x568 the toast at the bottom
   hides the password to type again or the button. It goes to the top below `md`; the
   mock-up still shows it at the bottom on a phone.
-
-## Questions on the spec
-
-- **Loading the session on first open.** Before it knows whether a session exists, the
-  web app reads the session representation. What shows meanwhile is not said: the route
-  pending state in which layout, or nothing.
-- **The reason for a redirect.** After an expired session, the user lands on the login
-  page with no word on why. The spec asks for none; a neutral line ("Your session has
-  ended. Log in again.") would need a scenario.
 
 Mock-up: https://claude.ai/artifact/Nv6BBveUKBtxoXJGrkWYqs#page-spec-202
