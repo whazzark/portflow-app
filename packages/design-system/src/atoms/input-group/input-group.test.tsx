@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import {
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
   InputGroupText,
 } from '@portflow/design-system/atoms/input-group'
@@ -187,4 +188,94 @@ test('the text of an addon stays on one line', () => {
 
   expect(screen.getByText('t')).toHaveClass('whitespace-nowrap')
   expect(screen.getByRole('textbox', { name: 'Gross weight' })).toHaveClass('min-w-0', 'flex-1')
+})
+
+// A button in an addon: its icon and its name are examples, a screen gives its own.
+type TicketProps = Readonly<{
+  disabled?: boolean
+  onPress?: () => void
+  onSubmit?: () => void
+}>
+
+function Ticket({ disabled, onPress, onSubmit }: TicketProps) {
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSubmit?.()
+      }}
+    >
+      <Label htmlFor="ticket">Ticket</Label>
+      <InputGroup>
+        <InputGroupInput id="ticket" disabled={disabled} />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton aria-label="Clear the ticket" disabled={disabled} onClick={onPress}>
+            <svg aria-hidden />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </form>
+  )
+}
+
+test('a button of a group is reached with Tab after the input, and pressed with the keyboard', async () => {
+  const user = userEvent.setup()
+  const onPress = vi.fn<() => void>()
+  render(<Ticket onPress={onPress} />)
+
+  await user.tab()
+  expect(screen.getByRole('textbox', { name: 'Ticket' })).toHaveFocus()
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'Clear the ticket' })).toHaveFocus()
+  await user.keyboard('{Enter}')
+  await user.keyboard(' ')
+
+  expect(onPress).toHaveBeenCalledTimes(2)
+})
+
+// A click on an addon focuses the input, unless it is a click on its button.
+test('clicking a button of a group presses it, submits nothing and leaves the input alone', async () => {
+  const user = userEvent.setup()
+  const onPress = vi.fn<() => void>()
+  const onSubmit = vi.fn<() => void>()
+  render(<Ticket onPress={onPress} onSubmit={onSubmit} />)
+
+  await user.click(screen.getByRole('button', { name: 'Clear the ticket' }))
+
+  expect(onPress).toHaveBeenCalledOnce()
+  expect(onSubmit).not.toHaveBeenCalled()
+  expect(screen.getByRole('textbox', { name: 'Ticket' })).not.toHaveFocus()
+})
+
+// A target of 24px, which fits in the 36px of the group with its ring. Its icon is muted,
+// as the text of an addon, and takes the colour of the text when hovered, with no fill.
+// Forced colours drop the ring and paint the transparent outline.
+test('a button of a group is a 24px target with the focus ring of the tokens and a hover', () => {
+  render(<Ticket />)
+
+  const button = screen.getByRole('button', { name: 'Clear the ticket' })
+  expect(button).toHaveClass(
+    'size-6',
+    'rounded-item',
+    'text-text-muted',
+    'hover:text-text',
+    'hover:bg-transparent',
+    'focus-visible:ring-focus',
+    'focus-visible:ring-ring',
+    'focus-visible:outline-hidden',
+  )
+  expect(button).not.toHaveClass('size-control', 'rounded-control', 'hover:bg-accent')
+})
+
+test('a disabled button is skipped by the keyboard, and its group dims it once', async () => {
+  const user = userEvent.setup()
+  render(<Ticket disabled />)
+
+  const button = screen.getByRole('button', { name: 'Clear the ticket' })
+  expect(button).toBeDisabled()
+  await user.tab()
+  expect(document.body).toHaveFocus()
+  expect(button).toHaveClass(
+    'group-has-[[data-slot=input-group-control]:disabled]/input-group:opacity-100',
+  )
 })
