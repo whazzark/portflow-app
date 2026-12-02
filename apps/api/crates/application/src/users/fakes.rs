@@ -78,3 +78,21 @@ impl PasswordHasher for InstantHasher {
         Ok(hash_of(password.expose()))
     }
 }
+
+/// While it hashes, another run creates its organization admin.
+pub struct OvertakenHasher {
+    pub users: InMemoryUsers,
+    pub created_meanwhile: StoredUser,
+}
+
+impl PasswordHasher for OvertakenHasher {
+    async fn hash(&self, password: &Password) -> Result<PasswordHash, AuthPortError> {
+        let StoredUser {
+            user,
+            password_hash,
+        } = &self.created_meanwhile;
+        self.users.create_first(user, password_hash).await.unwrap();
+
+        InstantHasher.hash(password).await
+    }
+}

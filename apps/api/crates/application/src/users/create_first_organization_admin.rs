@@ -26,6 +26,10 @@ pub enum FirstOrganizationAdmin {
 /// No message carries a user email, a name or a password.
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
 pub enum CreateFirstOrganizationAdminError {
+    #[error("an organization admin already exists, with another identity: nothing was changed")]
+    AnotherIdentity,
+    #[error("the user email belongs to a user with another role: nothing was changed")]
+    AnotherRole,
     #[error(transparent)]
     Storage(#[from] OrganizationAdminRepositoryError),
     #[error(transparent)]
@@ -64,7 +68,7 @@ mod tests {
 
     use super::*;
     use crate::auth::fakes::hash_of;
-    use crate::users::fakes::{InMemoryUsers, InstantHasher, StoredUser};
+    use crate::users::fakes::{InMemoryUsers, InstantHasher, OvertakenHasher, StoredUser};
 
     fn identity(email: &str, first_name: &str, last_name: &str) -> UserIdentity {
         UserIdentity {
@@ -112,5 +116,107 @@ mod tests {
         assert_eq!(outcome, Ok(FirstOrganizationAdmin::Created));
         let expected = ada(Role::OrganizationAdmin, UserAccessStatus::Active);
         assert_eq!(users.stored(), [expected]);
+    }
+
+    #[tokio::test]
+    async fn running_it_again_with_the_same_identity_changes_nothing_whatever_the_password() {
+        for access_status in [
+            UserAccessStatus::Pending,
+            UserAccessStatus::Active,
+            UserAccessStatus::Deactivated,
+            UserAccessStatus::Cancelled,
+        ] {
+            let existing = ada(Role::OrganizationAdmin, access_status);
+
+            for password in ["correct-horse", "battery-staple"] {
+                let users = InMemoryUsers::holding(vec![existing.clone()]);
+
+                let outcome = run(
+                    &users,
+                    identity(" Ada@Example.com ", "Ada", "Lovelace"),
+                    password,
+                )
+                .await;
+
+                assert_eq!(outcome, Ok(FirstOrganizationAdmin::AlreadyExists));
+                assert_eq!(users.stored(), [existing.clone()]);
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn the_same_identity_is_looked_for_among_every_organization_admin() {
+        let mut bob = ada(Role::OrganizationAdmin, UserAccessStatus::Active);
+        bob.user.identity = identity("bob@example.com", "Bob", "Martin");
+        let ada = ada(Role::OrganizationAdmin, UserAccessStatus::Active);
+        let users = InMemoryUsers::holding(vec![bob, ada.clone()]);
+
+        let outcome = run(&users, ada.user.identity, "correct-horse").await;
+
+        assert_eq!(outcome, Ok(FirstOrganizationAdmin::AlreadyExists));
+    }
+
+    #[tokio::test]
+    async fn another_identity_than_the_organization_admins_is_refused_and_changes_nothing() {
+        for access_status in [UserAccessStatus::Active, UserAccessStatus::Deactivated] {
+            let existing = ada(Role::OrganizationAdmin, access_status);
+
+            for other in [
+                identity("bob@example.com", "Ada", "Lovelace"),
+                identity("ada@example.com", "Bob", "Lovelace"),
+                identity("ada@example.com", "Ada", "Martin"),
+            ] {
+                let users = InMemoryUsers::holding(vec![existing.clone()]);
+
+                let outcome = run(&users, other, "correct-horse").await;
+
+                let expected = Err(CreateFirstOrganizationAdminError::AnotherIdentity);
+                assert_eq!(outcome, expected);
+                assert_eq!(users.stored(), [existing.clone()]);
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn the_user_email_of_a_user_with_another_role_is_refused_and_changes_nothing() {
+        for role in [Role::OperationsAdmin, Role::OperationsLead, Role::Observer] {
+            let existing = ada(role, UserAccessStatus::Active);
+            let users = InMemoryUsers::holding(vec![existing.clone()]);
+
+            let outcome = run(&users, existing.user.identity.clone(), "correct-horse").await;
+
+            let expected = Err(CreateFirstOrganizationAdminError::AnotherRole);
+            assert_eq!(outcome, expected);
+            assert_eq!(users.stored(), [existing]);
+        }
+    }
+
+    /// Both runs see no organization admin, then one creates it before the other.
+    #[tokio::test]
+    async fn a_run_overtaken_by_another_one_compares_its_identity_with_the_one_created() {
+        for (overtaken, expected) in [
+            (
+                identity("ada@example.com", "Ada", "Lovelace"),
+                Ok(FirstOrganizationAdmin::AlreadyExists),
+            ),
+            (
+                identity("bob@example.com", "Bob", "Martin"),
+                Err(CreateFirstOrganizationAdminError::AnotherIdentity),
+            ),
+        ] {
+            let created_meanwhile = ada(Role::OrganizationAdmin, UserAccessStatus::Active);
+            let users = InMemoryUsers::default();
+            let hasher = OvertakenHasher {
+                users: users.clone(),
+                created_meanwhile: created_meanwhile.clone(),
+            };
+            let create = CreateFirstOrganizationAdmin::new(users.clone(), hasher);
+
+            let password = Password::new("battery-staple".to_owned()).unwrap();
+            let outcome = create.execute(overtaken, password).await;
+
+            assert_eq!(outcome, expected);
+            assert_eq!(users.stored(), [created_meanwhile]);
+        }
     }
 }
