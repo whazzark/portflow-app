@@ -557,6 +557,13 @@ async function accessPicture(
   })
 }
 
+async function styleOf(
+  locator: Locator,
+  property: 'backgroundImage' | 'backgroundColor' | 'color',
+): Promise<string> {
+  return locator.evaluate((element, name) => getComputedStyle(element)[name], property)
+}
+
 async function boxOf(locator: Locator): Promise<Place> {
   const box = await locator.boundingBox()
   expect(box).not.toBeNull()
@@ -664,8 +671,6 @@ for (const viewport of [
 test('the access layout keeps its dark picture in both themes, and its content follows the theme', async ({
   page,
 }) => {
-  const styleOf = (locator: Locator, property: 'backgroundImage' | 'backgroundColor' | 'color') =>
-    locator.evaluate((element, name) => getComputedStyle(element)[name], property)
   const read = async (theme: 'light' | 'dark') => {
     await openAccessLayout(page, { width: 1280, height: 800 }, theme)
 
