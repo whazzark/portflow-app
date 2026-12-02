@@ -110,6 +110,13 @@ D takes the calm background and the card from B, the port from C, the logo close
 title from A. Each needs a style issue on the access template: the picture leaves the
 whole background, and the logo is drawn at 56px instead of 96px.
 
+**E, asked by the human**, starts from B: the port picture fills the whole page, as
+`AccessLayout` does today; the logo stands 56px above the card; a line under the title
+("Enter your email and password to continue.", a proposal); a smaller card (360px instead
+of 448px) with more room inside (40px and 32px of padding, 32px under the heading, 24px
+between the fields). It keeps the structure of the template: only its sizes and its
+spacing change, in a style issue.
+
 ### Second set, page `Exploration 2`
 
 The first set was set aside: one centred card everywhere, its versions looked too much
