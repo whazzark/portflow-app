@@ -9,7 +9,7 @@ use std::process::ExitCode;
 use crate::http::logging::{self, LogFormat, UnknownLogFormat};
 
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
-#[error("{0} is not set: copy .env.example to .env")]
+#[error("{0} is not set, or is empty: copy .env.example to .env")]
 pub struct MissingVariable(&'static str);
 
 /// Reads `.env` and starts the logs. Call it once, before anything else.
@@ -30,9 +30,13 @@ pub fn start() -> Result<(), UnknownLogFormat> {
     Ok(())
 }
 
-/// The value of a variable, exactly as written.
+/// The value of a variable, exactly as written. An empty one counts as missing: it is what
+/// a line of `.env` that nobody filled in gives.
 pub fn variable(name: &'static str) -> Result<String, MissingVariable> {
-    env::var(name).map_err(|_| MissingVariable(name))
+    env::var(name)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or(MissingVariable(name))
 }
 
 /// Logs why a command failed, and gives its exit code.
