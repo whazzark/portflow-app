@@ -15,98 +15,98 @@
    "y": 0,
    "w": 1280,
    "h": 800,
-   "title": "Login: Empty, desktop"
+   "title": "Login: empty, desktop"
   },
   "Login-empty-email-desktop.dc.html": {
    "x": 1360,
    "y": 0,
    "w": 1280,
    "h": 800,
-   "title": "Login: Empty email, desktop"
+   "title": "Login: empty email, desktop"
   },
   "Login-invalid-email-desktop.dc.html": {
    "x": 2720,
    "y": 0,
    "w": 1280,
    "h": 800,
-   "title": "Login: Invalid email, desktop"
+   "title": "Login: invalid email, desktop"
   },
   "Login-empty-password-desktop.dc.html": {
    "x": 4080,
    "y": 0,
    "w": 1280,
    "h": 800,
-   "title": "Login: Empty password, desktop"
+   "title": "Login: empty password, desktop"
   },
   "Login-submitting-desktop.dc.html": {
    "x": 5440,
    "y": 0,
    "w": 1280,
    "h": 800,
-   "title": "Login: Submitting, desktop"
+   "title": "Login: submitting, desktop"
   },
   "Login-failed-desktop.dc.html": {
    "x": 6800,
    "y": 0,
    "w": 1280,
    "h": 800,
-   "title": "Login: Failed login, desktop"
+   "title": "Login: failed login, desktop"
   },
   "Login-throttled-desktop.dc.html": {
    "x": 8160,
    "y": 0,
    "w": 1280,
    "h": 800,
-   "title": "Login: Throttled, desktop"
+   "title": "Login: throttled, desktop"
   },
   "Login-empty-phone.dc.html": {
    "x": 0,
    "y": 920,
    "w": 390,
    "h": 844,
-   "title": "Login: Empty, phone"
+   "title": "Login: empty, phone"
   },
   "Login-empty-email-phone.dc.html": {
    "x": 1360,
    "y": 920,
    "w": 390,
    "h": 844,
-   "title": "Login: Empty email, phone"
+   "title": "Login: empty email, phone"
   },
   "Login-invalid-email-phone.dc.html": {
    "x": 2720,
    "y": 920,
    "w": 390,
    "h": 844,
-   "title": "Login: Invalid email, phone"
+   "title": "Login: invalid email, phone"
   },
   "Login-empty-password-phone.dc.html": {
    "x": 4080,
    "y": 920,
    "w": 390,
    "h": 844,
-   "title": "Login: Empty password, phone"
+   "title": "Login: empty password, phone"
   },
   "Login-submitting-phone.dc.html": {
    "x": 5440,
    "y": 920,
    "w": 390,
    "h": 844,
-   "title": "Login: Submitting, phone"
+   "title": "Login: submitting, phone"
   },
   "Login-failed-phone.dc.html": {
    "x": 6800,
    "y": 920,
    "w": 390,
    "h": 844,
-   "title": "Login: Failed login, phone"
+   "title": "Login: failed login, phone"
   },
   "Login-throttled-phone.dc.html": {
    "x": 8160,
    "y": 920,
    "w": 390,
    "h": 844,
-   "title": "Login: Throttled, phone"
+   "title": "Login: throttled, phone"
   },
   "Dashboard-desktop.dc.html": {
    "x": 0,

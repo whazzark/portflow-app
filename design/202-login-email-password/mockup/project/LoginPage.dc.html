@@ -25,7 +25,7 @@ body{margin:0}
           <x-import component-from-global-scope="Portflow.Input" id="login-email" type="email" auto-complete="username" default-value="{{ emailValue }}" aria-invalid="{{ emailInvalid }}" aria-describedby="login-email-error"></x-import>
           <x-import component-from-global-scope="Portflow.FieldLiveError" id="login-email-error">
             <sc-if value="{{ showEmptyEmail }}" hint-placeholder-val="{{ false }}">Enter your email</sc-if>
-            <sc-if value="{{ showInvalidEmail }}" hint-placeholder-val="{{ false }}">Enter an email address like name@example.com</sc-if>
+            <sc-if value="{{ showInvalidEmail }}" hint-placeholder-val="{{ false }}">Enter a valid email, like name@example.com</sc-if>
           </x-import>
         </x-import>
         <x-import component-from-global-scope="Portflow.Field">
