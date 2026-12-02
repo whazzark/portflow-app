@@ -1,6 +1,7 @@
 //! How a user proves who they are, and the authenticated session they get.
 
 mod auth_port_error;
+mod clock;
 mod credentials;
 mod credentials_repository;
 mod current_user;
@@ -12,6 +13,7 @@ mod session;
 mod session_store;
 
 pub use auth_port_error::AuthPortError;
+pub use clock::Clock;
 pub use credentials::Credentials;
 pub use credentials_repository::CredentialsRepository;
 pub use current_user::CurrentUser;

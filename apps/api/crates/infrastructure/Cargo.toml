@@ -18,11 +18,13 @@ domain = { path = "../domain" }
 getrandom = "0.4.3"
 # SHA-256, for the hash of a session identifier.
 sha2 = "0.11.3"
-sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "uuid"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "uuid", "time"] }
 thiserror = "2.0.21"
+time = "0.3.55"
 # `spawn_blocking`, for the hashing of a password.
 tokio = { version = "1.54.1", features = ["rt"] }
 tracing = "0.1.44"
 
 [dev-dependencies]
+time = { version = "0.3.55", features = ["macros"] }
 tokio = { version = "1.54.1", features = ["macros", "rt"] }
