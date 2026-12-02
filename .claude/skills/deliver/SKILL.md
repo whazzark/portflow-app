@@ -12,7 +12,7 @@ be run alone:
 
 | Step | Agents | Ends with |
 |---|---|---|
-| `/implement <ticket>` | `fullstack-developer`, then the two reviewers of `code-review`; `designer` for a `style` ticket | Code and its tests on the branch of the ticket |
+| `/implement <ticket>` | `fullstack-developer`, then `code-review` in a new session; `designer` for a `style` ticket | Code and its tests on the branch of the ticket |
 | `/test <ticket>` | `qa-engineer` | End-to-end or regression tests on the branch |
 | `/review <ticket>` | `technical-writer`, then `security-reviewer` | The pull request open |
 

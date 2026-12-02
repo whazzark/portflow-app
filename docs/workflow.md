@@ -27,7 +27,7 @@ production deployment: started by a human
 | Shape | `/shape <issue>` | `product-owner`, `security-reviewer`, `designer` (through `/design`), `tech-lead` | The spec issue, the mock-up, the tickets | Spec and tickets published after the human's yes in the session; design PR merged by the human |
 | Design | `/design <issue>` | `designer` | `brief.md`, the mock-up in Claude Design and its export in `design/` | Design PR, merged by the human |
 | Deliver | `/deliver <ticket>`, which chains the three steps below by the route of the label | All of theirs | The pull request of the ticket | Code PR, merged by the human |
-| Implement | `/implement <ticket>` | `fullstack-developer`, then the two reviewers of `code-review`; `designer` for a `style` ticket | Code, unit and integration tests | Branch pushed |
+| Implement | `/implement <ticket>` | `fullstack-developer`, then `code-review` in a new session; `designer` for a `style` ticket | Code, unit and integration tests | Branch pushed |
 | Test | `/test <ticket>` | `qa-engineer` | End-to-end and regression tests | Branch pushed, or back to `/implement` |
 | Review | `/review <ticket>` | `technical-writer`, `security-reviewer` | `apps/docs/`, the security report | Code PR opened |
 

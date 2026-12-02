@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Implement a ticket on its branch, test first, with fullstack-developer, then review it on two axes with code-review and send the findings back until none is left; designer for a style ticket. Also fixes what /test or /review sends back. Does not open the pull request. Use when the user runs /implement with a ticket number, or when /deliver runs it.
+description: Implement a ticket on its branch, test first, with fullstack-developer, then review it on two axes with code-review, in a new session, and send the findings back until none is left; designer for a style ticket. Also fixes what /test or /review sends back. Does not open the pull request. Use when the user runs /implement with a ticket number, or when /deliver runs it.
 argument-hint: <ticket-number>
 disable-model-invocation: true
 ---
@@ -13,7 +13,7 @@ tests belong to `/test`, the documentation and the pull request to `/review`.
 
 | Label | Implemented by | Reviewed by |
 |---|---|---|
-| `feat`, `fix`, `chore` | `fullstack-developer` | `code-review` |
+| `feat`, `fix`, `chore` | `fullstack-developer` | `code-review`, in a new session |
 | `style` | `designer` (job 1) | The checks of step 4 |
 | `docs` | Not on the route: stop, the ticket goes to `/review` | |
 
@@ -54,14 +54,36 @@ code it covers. When it reports a question only the human can settle, hand over 
 
 ## 3. Code review
 
-Not for a `style` ticket. Load `code-review` with the Skill tool and give it:
+Not for a `style` ticket. `code-review` runs in a new session, so that the review
+starts from the diff, the ticket and the standards, and never from what this session
+knows of the work: the reports of the developer, its decisions, the earlier rounds.
 
-- the fixed point `origin/main`;
+Commit the work first: the new session reads the same checkout. Write the brief to a file outside the repository:
+
+- run the `code-review` skill, with the fixed point `origin/main`;
 - the spec: the ticket, and its parent spec issue when there is one
   (`gh issue view <n> --json title,body`);
 - the standards: `CLAUDE.md`, `docs/conventions.md` (Commits), `docs/architecture.md`
   and the ADRs it names, and the rules of `.claude/rules/` for the areas the diff
-  touches. On top of what its own search finds.
+  touches, on top of what its own search finds;
+- read only: change no file, commit nothing, post nothing;
+- report the two axes as the skill says, each finding with its file and line and one
+  of the kinds of the table below.
+
+Give it nothing else: no report of the developer, no finding of an earlier round.
+Then start the session from the root of the repository, the brief on its standard
+input, read only:
+
+```bash
+claude -p --no-session-persistence --permission-mode default \
+  --allowedTools "Read,Grep,Glob,Skill,Agent,Bash(git diff:*),Bash(git log:*),Bash(git rev-parse:*),Bash(git show:*),Bash(gh issue view:*)" \
+  --disallowedTools "Edit,Write,NotebookEdit" \
+  < <brief> > <report>
+```
+
+It takes several minutes: run it in the background and wait for it to end. If it
+fails or returns no report, hand over with `Result: blocked` and stop: do not review
+in this session instead.
 
 Sort its findings:
 
@@ -73,7 +95,7 @@ Sort its findings:
 | Standards: a smell of its baseline | A judgement call: the developer fixes it within the ticket or says why not |
 
 Send the faults and the judgement calls back to `fullstack-developer`, then run
-`code-review` again. At most three rounds; a fault left after the third: hand over
+`code-review` again, in a new session each round. At most three rounds; a fault left after the third: hand over
 with `Result: blocked` and stop. A finding you think is wrong is kept for the pull
 request, with the reason, and never silently dropped. A finding that asks for a
 business rule or an ADR blocks.
