@@ -10,3 +10,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+domain = { path = "../domain" }
+thiserror = "2.0.21"
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["macros", "rt"] }
