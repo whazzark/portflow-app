@@ -109,8 +109,8 @@ The repository is public on GitHub. Its settings remain to be made, once:
    has run once. `code` always reports, and is green without building anything when a
    pull request touches no code (specs, docs, the frame).
 
-The GitHub Project board shows the roadmap: one milestone per slice of the story map
-(ADR 0028, `docs/conventions.md`). Its columns, one per stage in ADR 0010 and 0011, are
+The GitHub Project board shows the roadmap: one milestone per slice
+(ADR 0029, `docs/conventions.md`). Its columns, one per stage in ADR 0010 and 0011, are
 to be decided again (ADR 0025), and nothing reads or moves its cards yet.
 
 `.claude/settings.json` allows the agents to read only (git, `gh`, the convention
@@ -126,7 +126,7 @@ gate is that only you click "Merge" (see `docs/workflow.md`).
 A feature:
 
 ```
-/discover          vision, story map, milestones, issues  gate: product
+(by hand)          roadmap in docs/product/, a docs/ PR   gate: product
 /shape <issue>     spec issue, mock-up, tickets           gates: spec, design, breakdown
 /develop <issue>   plan, code, unit and integration tests on the work branch
 /test <issue>      independent tests and the test report
@@ -155,7 +155,8 @@ checks, so review it closely.
 
 ## First issues to create
 
-1. Chore: "Product discovery", then run `/discover`.
+1. Documentation: "MVP roadmap". Write the roadmap of the MVP by hand in
+   `docs/product/` (see `docs/product/README.md`).
 2. Chore: "Walking skeleton". It proves the whole chain before the first real
    feature. A chore has no spec and no skill: do it by hand or ask for it. It is done
    when it delivers all of this:
@@ -170,7 +171,8 @@ checks, so review it closely.
 
    The workspaces, the toolchains, the local PostgreSQL and the CI workflow for the
    code come first, in their own issue (#9).
-3. The features of the first milestone, created by `/discover`.
+3. The milestones of the roadmap, then the epics and the features of the first one,
+   written by hand from the roadmap, each feature a sub-issue of its epic.
 
 ## Checks
 

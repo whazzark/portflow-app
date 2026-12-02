@@ -20,7 +20,7 @@ and becomes one spec; the "user stories" of a spec are the slices of that action
   | Chore | `<Area>: <result>` | `CI: cache the Rust builds` |
   | Documentation | `<Area>: <result>` | `README: describe the setup of an existing repository` |
   | Style | `Design system: <result>` | `Design system: review the UI of the button` |
-  | Epic | The user activity of the story map | `Rotations and weighings` |
+  | Epic | A theme of the roadmap | `Rotations and weighings` |
 
 - The area is a part of the product in the words of `CONTEXT.md`, or a part of the
   repository (`README`, `CI`, `Skills`).
@@ -32,26 +32,26 @@ and becomes one spec; the "user stories" of a spec are the slices of that action
   | `feat` | Feature | `feat/`, after its `spec/` and, with a user interface, its `design/` branch |
   | `fix` | Bug | `fix/` |
   | `chore` | Chore | `chore/` |
-  | `docs` | Documentation, product discovery | `docs/` |
+  | `docs` | Documentation, the roadmap | `docs/` |
   | `style` | Style: the visual layer of the design system | `style/` |
   | `epic` | Epic | None: it groups features |
 
   The labels must exist in the repository. The skills read the label to name the
   branch, and `/shape` accepts only a `feat` issue.
 
-- The roadmap is the milestones of the repository, one per slice of
-  `docs/product/story-map.md` (ADR 0028, not checked):
+- In GitHub, the roadmap of `docs/product/` is the milestones of the repository, one
+  per slice (ADR 0029, not checked):
 
   | Object | Rule |
   |---|---|
-  | Milestone | `<order> · <what the user can do>`, for example `3 · Prepare a discharge`. No due date. Created from the story map, after its pull request is merged |
+  | Milestone | `<order> · <what the user can do>`, for example `3 · Prepare a discharge`. No due date. Created from the roadmap, after its pull request is merged |
   | Feature | Exactly one milestone, on its spec issue and on each of its tickets. A sub-issue of its epic |
-  | Epic | No milestone: an activity may span several |
+  | Epic | No milestone: a theme may span several |
   | Chore, bug, documentation, style | A milestone only when a feature of that milestone needs it |
 
   The project board (<https://github.com/users/whazzark/projects/6>) has a `Scope`
-  field, `MVP` or `Post-MVP`, set on every feature and epic from the MVP line of the
-  story map. It has no date and no iteration.
+  field, `MVP` or `Post-MVP`, set on every feature and epic from where the roadmap ends
+  the MVP. It has no date and no iteration.
 
 ## Branches
 
@@ -69,7 +69,7 @@ issue 12 gives `spec/012-record-weighing`. Issues above 999 keep their digits.
 | `feat` | Code for a feature: `feat/012-record-weighing`. One branch and one pull request per issue |
 | `fix` | Bug fix |
 | `chore` | Tooling, CI, refactoring, dependencies |
-| `docs` | Documentation and product discovery |
+| `docs` | Documentation and the roadmap |
 | `style` | The visual layer of the design system: its tokens and themes, and the look of its atoms, molecules and templates |
 
 Slug: lowercase kebab-case. `main` is protected: no direct commit, no direct push.
