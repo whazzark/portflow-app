@@ -9,14 +9,14 @@ from checks import commits, common
 
 class CommitTests(unittest.TestCase):
     def test_valid_headers(self):
-        for header in ("feat(api): add weighing endpoint", "fix: refuse weight below tare", "spec(discharges): record a weighing"):
+        for header in ("feat(api): add weighing endpoint", "fix: refuse weight below tare", "design(discharges): draw the weighing screen"):
             self.assertEqual(commits.header_problems(header), [], header)
 
     def test_style_is_the_type_of_the_design_system(self):
         self.assertEqual(commits.header_problems("style(design-system): add the button atom"), [])
 
     def test_invalid_headers(self):
-        for header in ("add stuff", "feat: Add thing", "feat: add thing.", "feature: add", "feat(API): add", "feat: " + "x" * 80):
+        for header in ("add stuff", "feat: Add thing", "feat: add thing.", "feature: add", "feat(API): add", "spec: record a weighing", "feat: " + "x" * 80):
             self.assertTrue(commits.header_problems(header), header)
 
     def test_commit_msg_file(self):

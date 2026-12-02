@@ -1,40 +1,26 @@
-"""Human gates, read from a git ref: a spec or a design is approved once it is on main."""
+"""The design gate, read from a git ref: a mock-up is approved once its export is on main.
+
+The mock-up of a spec issue lives in design/<NNN>-<slug>/ (ADR 0025), where <NNN> is
+the number of the spec issue. The spec itself is an issue, approved in a conversation:
+no file proves it, so it has no gate here.
+"""
 import re
 
 from .common import Failure, git, pad_issue
-from .specs import parse_frontmatter
 
 
 def files_at_ref(ref, prefix):
     return git("ls-tree", "-r", "--name-only", ref, "--", prefix).splitlines()
 
 
-def spec_path_at_ref(issue, ref):
-    pattern = re.compile(rf"^specs/{pad_issue(issue)}-[a-z0-9-]+/spec\.md$")
-    matches = [f for f in files_at_ref(ref, "specs/") if pattern.match(f)]
-    if not matches:
-        raise Failure([
-            f"gate 'spec': no approved spec for #{issue} on {ref}. "
-            "The spec PR must be merged by a human before any code is written."
-        ])
-    return matches[0]
-
-
-def check_spec_approved(issue, ref):
-    return spec_path_at_ref(issue, ref)
-
-
 def check_design_approved(issue, ref):
-    spec_file = spec_path_at_ref(issue, ref)
-    meta, _ = parse_frontmatter(git("show", f"{ref}:{spec_file}"))
-    if (meta or {}).get("ui_impact") != "yes":
-        return "not required (ui_impact is not 'yes')"
-    design_prefix = spec_file.rsplit("/", 1)[0] + "/design/"
+    pattern = re.compile(rf"^design/{pad_issue(issue)}-[a-z0-9]+(?:-[a-z0-9]+)*/")
+    files = [f for f in files_at_ref(ref, "design/") if pattern.match(f)]
     # brief.md is written before the mock-up exists: it does not pass the gate.
-    export = [f for f in files_at_ref(ref, design_prefix) if f != design_prefix + "brief.md"]
+    export = [f for f in files if f != pattern.match(f).group(0) + "brief.md"]
     if not export:
         raise Failure([
-            f"gate 'design': #{issue} has ui_impact 'yes' but {design_prefix} holds no mock-up export on {ref}. "
-            "The design PR must be merged by a human before any front-end code is written."
+            f"gate 'design': no mock-up export for #{issue} in design/{pad_issue(issue)}-<slug>/ on {ref}. "
+            "The design pull request must be merged by a human before any front-end code is written."
         ])
-    return design_prefix
+    return pattern.match(export[0]).group(0)

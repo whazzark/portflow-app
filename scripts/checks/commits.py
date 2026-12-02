@@ -6,7 +6,7 @@ from .common import Failure, git
 
 
 COMMIT_TYPES = (
-    "feat", "fix", "spec", "design", "docs", "test",
+    "feat", "fix", "design", "docs", "test",
     "refactor", "perf", "chore", "ci", "build", "style",
 )
 HEADER_RE = re.compile(

@@ -3,7 +3,7 @@ import re
 
 from .branches import parse_branch
 from .commits import HEADER_MAX, HEADER_RE, header_problems
-from .common import Failure, pad_issue, split_sections, strip_comments
+from .common import Failure, split_sections, strip_comments
 
 
 # GitHub appends " (#<pull request>)" to the title when it squashes: the title itself
@@ -11,7 +11,6 @@ from .common import Failure, pad_issue, split_sections, strip_comments
 TITLE_NUMBER_RE = re.compile(r"\(?#\d+\)?\s*$")
 TITLE_MAX = HEADER_MAX - len(" (#9999)")
 TITLE_TYPES_BY_BRANCH = {
-    "spec": {"spec"},
     "design": {"design"},
     "feat": {"feat"},
     "fix": {"fix"},
@@ -78,15 +77,16 @@ def check_pr(branch, title, body, template=None):
     refs = {(m[1].lower(), int(m[2])) for m in re.finditer(r"\b(Closes|Refs) #([1-9]\d*)\b", issue_text, re.I)}
     if not any(n == issue for _, n in refs):
         problems.append(f"PR section 'Issue' must contain 'Closes #{issue}' or 'Refs #{issue}'")
-    if btype in ("spec", "design") and ("closes", issue) in refs:
-        problems.append(f"a {btype}/ PR must use 'Refs #{issue}': the issue stays open until the code is merged")
+    if btype == "design" and ("closes", issue) in refs:
+        problems.append(f"a design/ PR must use 'Refs #{issue}': the spec issue stays open until its tickets are delivered")
     if btype in CODE_BRANCHES and ("closes", issue) not in refs:
-        problems.append(f"a {btype}/ PR must use 'Closes #{issue}': it is the only code pull request of the issue")
-    if btype == "feat" and not re.search(r"\bFR-\d{3,}\b", content.get("Requirements covered", "")):
-        problems.append("PR section 'Requirements covered' must list the functional requirements (FR-001: <test>)")
+        problems.append(f"a {btype}/ PR must use 'Closes #{issue}': it is the only pull request of the ticket")
 
-    if btype in ("spec", "design", "feat") and f"specs/{pad_issue(issue)}-" not in content.get("Spec", ""):
-        problems.append(f"PR section 'Spec' must link the spec folder (specs/{pad_issue(issue)}-<slug>/)")
+    spec_refs = {int(n) for n in re.findall(r"#([1-9]\d*)\b", content.get("Spec", ""))}
+    if btype == "design" and issue not in spec_refs:
+        problems.append(f"PR section 'Spec' must name the spec issue of the mock-up (#{issue})")
+    if btype == "feat" and not spec_refs:
+        problems.append("PR section 'Spec' must name the parent spec issue of the ticket (#<n>)")
 
     if re.search(r"^\s*[-*] \[ \]", content.get("Checklist", ""), re.M):
         problems.append("every checklist item must be ticked")

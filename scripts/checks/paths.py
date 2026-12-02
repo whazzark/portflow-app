@@ -1,8 +1,8 @@
 """Which files each type of branch may change.
 
 A gate is only worth something if what it approved cannot be changed afterwards by
-another kind of pull request: a code pull request does not edit the approved spec,
-a spec pull request does not carry code, and the frame itself (guards, checks, the
+another kind of pull request: a code pull request does not edit the approved mock-up,
+a design pull request does not carry code, and the frame itself (guards, checks, the
 conventions workflow) changes only on a chore branch.
 """
 from .branches import parse_branch
@@ -18,10 +18,8 @@ FRAME = (
     ".github/workflows/conventions.yml",
     ".github/CODEOWNERS",
     ".github/pull_request_template.md",
-    ".github/ISSUE_TEMPLATE/",
-    "specs/_TEMPLATE/",
 )
-CODE_ARTEFACTS = ("plan.md", "test-report.md")
+DESIGN = "design/"
 USER_DOCS = "apps/docs/"
 # A style branch changes the design system, its end-to-end test, the lockfile when an
 # atom pins a dependency, and the rule that documents the design system, so that a token
@@ -40,13 +38,12 @@ def problem_for(btype, issue, path):
         return None
     if path.startswith(FRAME):
         return "the frame (guards, checks, conventions workflow, templates) changes only on a chore/ branch"
-    own_spec = f"specs/{pad_issue(issue)}-"
-    if btype == "spec":
-        if not (path.startswith("specs/") or path == "CONTEXT.md"):
-            return "a spec/ branch changes only specs/ and CONTEXT.md"
-    elif btype == "design":
-        if not path.startswith(own_spec):
-            return f"a design/ branch changes only the spec folder of its issue ({own_spec}<slug>/)"
+    own_design = f"{DESIGN}{pad_issue(issue)}-"
+    if btype == "design":
+        if not path.startswith(own_design):
+            return f"a design/ branch changes only the mock-up folder of its issue ({own_design}<slug>/)"
+    elif path.startswith(DESIGN):
+        return f"a {btype}/ branch does not change {DESIGN}: a mock-up changes through a design pull request"
     elif btype == "docs":
         if not (path.startswith(("docs/", USER_DOCS)) or path in ("README.md", "CONTEXT.md")):
             return f"a docs/ branch changes only docs/, {USER_DOCS}, README.md and CONTEXT.md"
@@ -57,16 +54,6 @@ def problem_for(btype, issue, path):
                 "packages/e2e/tests/design-system.spec.ts, pnpm-lock.yaml "
                 "and .claude/rules/design-system.md"
             )
-    elif path.startswith("specs/"):
-        folder, _, rest = path[len("specs/"):].partition("/")
-        if btype == "feat" and ("specs/" + folder).startswith(own_spec) and rest in CODE_ARTEFACTS:
-            return None
-        if btype == "feat":
-            return (
-                "a feat/ branch adds only plan.md and test-report.md to the spec folder of its issue: "
-                "the spec and the design change through their own pull requests"
-            )
-        return f"a {btype}/ branch does not change specs/: a spec changes through a spec pull request"
     return None
 
 

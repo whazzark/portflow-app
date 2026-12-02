@@ -27,7 +27,7 @@ class GuardEditTests(unittest.TestCase):
             "/repo/.claude/hooks/guard_git.py",
             "/repo/.githooks/pre-commit",
             "/repo/scripts/conventions.py",
-            "/repo/scripts/checks/specs.py",
+            "/repo/scripts/checks/paths.py",
             "/repo/.github/workflows/conventions.yml",
             "/repo/.github/CODEOWNERS",
             ".claude/hooks/guard_edit.py",
@@ -39,10 +39,10 @@ class GuardEditTests(unittest.TestCase):
     def test_other_files_are_left_alone(self):
         for path in (
             "/repo/apps/api/src/main.rs",
-            "/repo/specs/012-record-weighing/spec.md",
+            "/repo/design/012-record-weighing/brief.md",
             "/repo/.claude/skills/shape/SKILL.md",
             "/repo/.claude/agents/qa-engineer.md",
-            "/repo/scripts/tests/test_specs.py",
+            "/repo/scripts/tests/test_paths.py",
             "/repo/docs/workflow.md",
             "/elsewhere/.githooks/pre-commit",
         ):
