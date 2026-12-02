@@ -22,8 +22,8 @@ The crates, their dependency direction and the bounded contexts are in
 - A `mod.rs` holds declarations and re-exports only, with its `//!` doc. In
   `api/<context>/`, the list of routes is in `routes.rs`, and each route has its own file,
   named after its handler (`log_in.rs`).
-- `api::http` holds the HTTP base that belongs to no context: problems, extractors, CSRF,
-  logs, OpenAPI document and its page.
+- `api::http` holds the HTTP base that belongs to no context: problems, fallbacks,
+  extractors, CSRF, logs, OpenAPI document and its page.
 - Each port of `domain` has its own file, named after it (`auth/session_store.rs`).
 
 ## Modelling
