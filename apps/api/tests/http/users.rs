@@ -33,11 +33,12 @@ pub const BOB: TestUser = TestUser {
     password: "battery-staple",
 };
 
-/// Creates a user with their credentials and returns their user identifier.
-pub async fn create(pool: &PgPool, user: &TestUser) -> i64 {
-    let id: i64 = sqlx::query_scalar(
+/// Creates a user with their credentials and returns their user identifier, as PostgreSQL
+/// writes it.
+pub async fn create(pool: &PgPool, user: &TestUser) -> String {
+    let id: String = sqlx::query_scalar(
         "INSERT INTO users (email, first_name, last_name, role, access_status)
-         VALUES ($1, $2, $3, $4, $5) RETURNING id",
+         VALUES ($1, $2, $3, $4, $5) RETURNING id::text",
     )
     .bind(user.email)
     .bind(user.first_name)
@@ -50,12 +51,15 @@ pub async fn create(pool: &PgPool, user: &TestUser) -> i64 {
 
     let password = Password::new(user.password.to_owned()).unwrap();
     let hash = Argon2Passwords.hash(&password).await.unwrap();
-    sqlx::query("INSERT INTO credentials (user_id, password_hash) VALUES ($1, $2)")
-        .bind(id)
-        .bind(hash.expose())
-        .execute(pool)
-        .await
-        .unwrap();
+    sqlx::query(
+        "INSERT INTO credentials (user_id, password_hash)
+         SELECT id, $2 FROM users WHERE email = $1",
+    )
+    .bind(user.email)
+    .bind(hash.expose())
+    .execute(pool)
+    .await
+    .unwrap();
 
     id
 }

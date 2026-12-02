@@ -209,14 +209,14 @@ async fn a_failed_login_is_recorded_in_the_security_logs_with_its_internal_reaso
     let bob = users::create(&pool, &deactivated).await;
 
     for (email, password, reason, user_id) in [
-        ("ada@example.com", "wrong", "wrong_password", json!(ada)),
+        ("ada@example.com", "wrong", "wrong_password", Some(ada)),
         (
             "bob@example.com",
             "correct-horse",
             "user_access_status_not_active",
-            json!(bob),
+            Some(bob),
         ),
-        ("nobody@example.com", "any", "unknown_email", Value::Null),
+        ("nobody@example.com", "any", "unknown_email", None),
     ] {
         let response = log_in(&pool, email, password).await;
 
@@ -228,7 +228,8 @@ async fn a_failed_login_is_recorded_in_the_security_logs_with_its_internal_reaso
         assert_eq!(event["outcome"], "failure");
         assert_eq!(event["reason"], reason);
         assert_eq!(event["client_address"], CLIENT_ADDRESS);
-        assert_eq!(event["user_id"], user_id);
+        // The text of the UUID, and no field at all for an unknown user.
+        assert_eq!(event.get("user_id").cloned(), user_id.map(Value::String));
         assert!(event["timestamp"].is_string());
         assert!(!response.body.to_string().contains(reason));
     }

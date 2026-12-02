@@ -154,4 +154,22 @@ mod tests {
             assert!(error.is_check_violation(), "{email:?}");
         }
     }
+
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn postgresql_gives_each_user_a_version_7_uuid(pool: PgPool) {
+        // As text, so that the test does not depend on the type that the code reads.
+        let insert = "INSERT INTO users (email, first_name, last_name, role, access_status)
+             VALUES ('ada@example.com', 'Ada', 'Lovelace', 'observer', 'active')
+             RETURNING id::text";
+
+        let id: String = sqlx::query_scalar(insert).fetch_one(&pool).await.unwrap();
+
+        let groups: Vec<&str> = id.split('-').collect();
+        assert_eq!(
+            groups.iter().map(|g| g.len()).collect::<Vec<_>>(),
+            [8, 4, 4, 4, 12]
+        );
+        // The third group starts with the version.
+        assert!(groups[2].starts_with('7'), "{id}");
+    }
 }
