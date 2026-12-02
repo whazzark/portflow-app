@@ -129,6 +129,11 @@ describe('the type sizes of the tokens', () => {
     },
   )
 
+  test.each(['sans', 'mono'])('font-%s reads its typeface from the tokens', (family) => {
+    expect(build([`font-${family}`])).toContain(`--font-${family}: var(--type-family-${family})`)
+    expect(sizes.get(`type-family-${family}`)).toBeDefined()
+  })
+
   test('no density is chosen on the document: the sizes are the same everywhere', () => {
     expect(TOKENS).not.toMatch(/data-density|pointer:\s*coarse/)
   })
