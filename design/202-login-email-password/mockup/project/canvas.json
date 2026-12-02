@@ -144,68 +144,12 @@
    "title": "Login: throttled, phone",
    "page": "final"
   },
-  "Final-dashboard-desktop.dc.html": {
-   "x": 0,
-   "y": 8672,
-   "w": 1280,
-   "h": 800,
-   "title": "Operations dashboard, desktop",
-   "page": "final"
-  },
-  "Final-dashboard-phone.dc.html": {
-   "x": 1520,
-   "y": 8672,
-   "w": 390,
-   "h": 844,
-   "title": "Operations dashboard, phone",
-   "page": "final"
-  },
-  "Final-dashboard-navigation-phone.dc.html": {
-   "x": 1520,
-   "y": 9756,
-   "w": 390,
-   "h": 844,
-   "title": "Operations dashboard: navigation open, phone",
-   "page": "final"
-  },
-  "Final-dashboard-operations-admin-desktop.dc.html": {
-   "x": 0,
-   "y": 11000,
-   "w": 1280,
-   "h": 800,
-   "title": "Operations dashboard: operations admin, desktop",
-   "page": "final"
-  },
-  "Final-dashboard-operations-lead-desktop.dc.html": {
-   "x": 0,
-   "y": 12084,
-   "w": 1280,
-   "h": 800,
-   "title": "Operations dashboard: operations lead, desktop",
-   "page": "final"
-  },
-  "Final-dashboard-observer-desktop.dc.html": {
-   "x": 0,
-   "y": 13168,
-   "w": 1280,
-   "h": 800,
-   "title": "Operations dashboard: observer, desktop",
-   "page": "final"
-  },
   "FinalLogin.dc.html": {
    "x": 0,
-   "y": 14368,
+   "y": 8832,
    "w": 1280,
    "h": 800,
    "title": "Component: login page",
-   "page": "final"
-  },
-  "FinalDashboard.dc.html": {
-   "x": 0,
-   "y": 15452,
-   "w": 1280,
-   "h": 800,
-   "title": "Component: operations dashboard",
    "page": "final"
   }
  },
@@ -226,14 +170,7 @@
   "Final-login-failed-phone.dc.html",
   "Final-login-throttled-desktop.dc.html",
   "Final-login-throttled-phone.dc.html",
-  "Final-dashboard-desktop.dc.html",
-  "Final-dashboard-phone.dc.html",
-  "Final-dashboard-navigation-phone.dc.html",
-  "Final-dashboard-operations-admin-desktop.dc.html",
-  "Final-dashboard-operations-lead-desktop.dc.html",
-  "Final-dashboard-observer-desktop.dc.html",
-  "FinalLogin.dc.html",
-  "FinalDashboard.dc.html"
+  "FinalLogin.dc.html"
  ],
  "notes": {
   "final-title": {
@@ -249,7 +186,7 @@
    "y": -1020,
    "w": 1280,
    "size": "l",
-   "text": "Chosen by the human, with text 1.\nStructure: the dark port on one side, the form on a plain surface on the other.\nPhone: the port is a band at the top.\nStarting role: organization admin. The other roles are under the states, on a desktop only.",
+   "text": "Chosen by the human, with text 1.\nStructure: the dark port on one side, the form on a plain surface on the other.\nPhone: the port is a band at the top.",
    "page": "final",
    "fill": "blue"
   },
@@ -341,80 +278,18 @@
    "page": "final",
    "size": "l"
   },
-  "final-row-dash": {
-   "x": -960,
-   "y": 8672,
-   "text": "Operations dashboard",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-nav": {
-   "x": -960,
-   "y": 9756,
-   "text": "Navigation open",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-band-roles": {
-   "x": -960,
-   "y": 10740,
-   "text": "Other roles, 1280px",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final"
-  },
-  "final-row-operations-admin": {
-   "x": -960,
-   "y": 11000,
-   "text": "Operations admin",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-operations-lead": {
-   "x": -960,
-   "y": 12084,
-   "text": "Operations lead",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-observer": {
-   "x": -960,
-   "y": 13168,
-   "text": "Observer",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
   "final-band-components": {
    "x": -960,
-   "y": 14108,
-   "text": "Components of this page",
+   "y": 8572,
+   "text": "Component of this page",
    "kind": "title1",
    "maxW": 800,
    "page": "final"
   },
   "final-row-component-login": {
    "x": -960,
-   "y": 14368,
+   "y": 8832,
    "text": "Login page",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-component-dashboard": {
-   "x": -960,
-   "y": 15452,
-   "text": "Operations dashboard",
    "kind": "title1",
    "maxW": 800,
    "page": "final",
