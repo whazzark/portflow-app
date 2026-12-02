@@ -52,8 +52,8 @@ separate state is drawn for it.
 
 The navigation (`AppLayoutNav`): the logo alone in its header (`AppLayoutNavLogo`), no
 section and no link (no business entry in slice 1), the logged-in user at its foot
-(`AppLayoutNavFooter`, `AppLayoutNavUser`: initials, first and last name, role). The
-content (`AppLayoutContent`): the header with the trigger of the navigation and the
+(`AppLayoutNavFooter`: first and last name, then role, as text with no initials; see "Gaps
+of the design system"). The content (`AppLayoutContent`): the header with the trigger of the navigation and the
 breadcrumb, whose one step is the title of the page, the `h1` "Operations dashboard";
 under it the welcome message with the first name. No data, no empty state with an
 action (nothing can fill it in this slice), no success toast after login, no user menu.

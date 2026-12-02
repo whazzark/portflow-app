@@ -21,7 +21,7 @@ body{margin:0}
 .logo{display:flex}
 .logo [role=img]{width:56px;height:56px;aspect-ratio:auto;background-image:var(--app-logo-image)}
 form [data-slot=field-group]{gap:24px}
-.eye{display:flex;padding:4px;border:0;background:none;color:var(--text-muted);cursor:pointer}
+.eye{display:flex;padding:4px;border:0;background:none;cursor:pointer}
 @media (min-width:768px){
 .access{grid-template-rows:none;grid-template-columns:47fr 53fr}
 .side{align-items:center;padding:32px}
@@ -56,7 +56,7 @@ form [data-slot=field-group]{gap:24px}
             <x-import component-from-global-scope="Portflow.InputGroup">
               <x-import component-from-global-scope="Portflow.InputGroupInput" id="login-password" type="{{ passwordType }}" auto-complete="current-password" default-value="{{ passwordValue }}" aria-invalid="{{ passwordInvalid }}" aria-describedby="login-password-error"></x-import>
               <x-import component-from-global-scope="Portflow.InputGroupAddon" align="inline-end">
-                <button type="button" class="eye" aria-label="{{ eyeLabel }}">
+                <button type="button" class="eye rounded-item text-text-muted outline-none hover:text-text focus-visible:ring-focus focus-visible:ring-ring focus-visible:outline-hidden" aria-label="{{ eyeLabel }}">
                   <sc-if value="{{ hidden }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if>
                   <sc-if value="{{ shown }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg></sc-if>
                 </button>
