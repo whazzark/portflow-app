@@ -209,6 +209,56 @@ async fn an_over_sized_body_is_rejected_before_it_is_read(pool: PgPool) {
     assert_eq!(response.body["code"], "INVALID_REQUEST");
 }
 
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn no_refusal_of_the_session_operations_may_be_stored(pool: PgPool) {
+    users::create(&pool, &ADA).await;
+    let login = |body: String| {
+        Request::post("/api/session")
+            .header(CONTENT_TYPE, "application/json")
+            .header(FETCH_SITE, "same-origin")
+            .body(Body::from(body))
+            .unwrap()
+    };
+    let credentials = json!({ "email": "ada@example.com", "password": "wrong" }).to_string();
+    let mut from_another_origin = login(credentials.clone());
+    from_another_origin
+        .headers_mut()
+        .insert(FETCH_SITE, "cross-site".parse().unwrap());
+    let mut not_sent_as_json = login(credentials.clone());
+    not_sent_as_json.headers_mut().remove(CONTENT_TYPE);
+    let without_a_session = Request::get("/api/session").body(Body::empty()).unwrap();
+    let wrong_method = Request::delete("/api/session").body(Body::empty()).unwrap();
+
+    for (request, status) in [
+        (login("{not json".to_owned()), StatusCode::BAD_REQUEST),
+        (login(credentials.clone()), StatusCode::UNAUTHORIZED),
+        (without_a_session, StatusCode::UNAUTHORIZED),
+        (from_another_origin, StatusCode::FORBIDDEN),
+        (wrong_method, StatusCode::METHOD_NOT_ALLOWED),
+        (login("a".repeat(17 * 1024)), StatusCode::PAYLOAD_TOO_LARGE),
+        (not_sent_as_json, StatusCode::UNSUPPORTED_MEDIA_TYPE),
+        (login("{}".to_owned()), StatusCode::UNPROCESSABLE_ENTITY),
+        (login("[1]".to_owned()), StatusCode::UNPROCESSABLE_ENTITY),
+    ] {
+        let response = call(pool.clone(), request).await;
+
+        assert_eq!(response.status, status);
+        let cache_control = response.headers.get(CACHE_CONTROL);
+        assert!(
+            cache_control.is_some_and(|value| value == "no-store"),
+            "the {status} has {cache_control:?}"
+        );
+    }
+
+    pool.close().await;
+    let read = read_session(&pool, "__Host-portflow_session=any").await;
+    let login = call(pool, login(credentials)).await;
+    for response in [read, login] {
+        assert_eq!(response.status, StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(response.headers[CACHE_CONTROL], "no-store");
+    }
+}
+
 // --- Story 2: the user email is recognised whatever its case and surrounding spaces
 
 #[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
