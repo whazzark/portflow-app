@@ -2,6 +2,8 @@
 
 Status: accepted (2026-12-02)
 
+Superseded in part by ADR 0033: the versions are compared at one width, not two.
+
 Supersedes in part ADR 0019: the versions of a mock-up may leave the templates of the
 design system. Completes ADR 0019 and ADR 0025: how the `designer` agent draws a mock-up,
 and a choice of the human inside the mock-up step of `/shape`. The gate does not change: the human

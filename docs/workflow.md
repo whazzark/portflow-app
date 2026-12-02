@@ -146,7 +146,8 @@ them (ADR 0025).
 
 The `designer` agent draws the mock-up in Claude Design, from the Portflow design
 system, which is generated from `packages/design-system` (ADR 0019). It draws versions for
-the highest role, then the one the human chose in full, for every role (ADR 0032).
+the highest role, at one width (ADR 0033), then the one the human chose in full: every
+state, desktop and phone, and the other roles only where the screen changes (ADR 0032).
 
 ## Status
 

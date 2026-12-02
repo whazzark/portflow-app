@@ -73,7 +73,7 @@ Then read where the issue stands, and resume at the first step not done:
 | Label `spec`, no sub-issue, `Mock-up: yes` in Further Notes, no export of the mock-up on `origin/main`, no design pull request open | 3. Mock-up |
 | Label `spec`, a design pull request open | Stop: the human reviews and merges it, or asks for changes and runs `/design <n>`. Then `/shape <n>` again |
 | Label `spec`, no sub-issue, and `Mock-up: no`, or the export of the mock-up on `origin/main` | 4. Breakdown |
-| Label `spec` and sub-issues | Done. Compare the sub-issues with the last `## Handover: shape` breakdown; if the publication was interrupted, ask the human before step 4 publishes the rest |
+| Label `spec` and sub-issues | Done. Compare the sub-issues with the last `## Handover: shape` breakdown; if the publication was interrupted, ask the human before step 4 publishes the rest. When the export changed on `origin/main` after the issue artifact `Mock-up` (its `updatedAt`), replace that page as step 4 says |
 | Any other label (`fix`, `chore`, `docs`, `style`, `epic`) or none | Stop: `/shape` takes a feature. A hand-written ticket is shaped by `tech-lead` (job 3) |
 
 Going to step 1, move the card of the issue to `spec`:
@@ -190,6 +190,24 @@ else (ADR 0032).
   no yes of the human.
 - The artifact is private to its owner until shared from its page: never change who can
   open it.
+- Add the screens too, as an issue artifact of GitHub: one HTML page with every screen of
+  the page `Final`, which anyone who reads the issue can open. Never add versions still to
+  choose from.
+  - `read` the mock-up in Claude Design with the path `artifact-type/dc-runtime.js`, saved
+    outside the repository: it renders the export and is never committed.
+  - From a checkout that holds `origin/main` and has its dependencies installed:
+    `node .claude/skills/shape/mockup-page.mjs design/<NNN>-<slug>/mockup/project <dc-runtime.js> <file outside the repository>.html`.
+    It stops when a screen does not render.
+  - Open the page and look at it: each state of the brief is there, desktop beside phone,
+    and no text is cut.
+  - `gh issue artifact list <n> --json number,name,type`. No artifact named `Mock-up`:
+    `gh issue artifact create <n> '<file>.html#Mock-up'`. There is one:
+    `gh issue artifact edit <n> <artifact> --body-file <file>.html`, which keeps the
+    earlier versions. Never delete an artifact.
+  - The page is a picture of the mock-up: the export on `main` stays the reference for the
+    labels, the code and the tests.
+  - `gh issue artifact` is in preview. When a command of this list fails, go on with the
+    link alone, and put what it printed in the handover.
 
 1. Launch `tech-lead` (job 1) with the spec issue and, when there is a mock-up, the
    path of its export on `origin/main`.
@@ -226,7 +244,7 @@ after step 4, post one comment on the issue with `gh issue comment`. Its first l
 - the decisions of the interview, one line each, and the link of the docs pull
   request;
 - what `product-owner` and `security-reviewer` added to the spec;
-- the design pull request and the mock-up, when there is one;
+- the design pull request, the mock-up and its issue artifact, when there is one;
 - after step 4, the tickets in the order of their dependencies, each with its number,
   label and blockers;
 - the commands run with their real result, and what was not verified.
