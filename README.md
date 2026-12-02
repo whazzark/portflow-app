@@ -132,6 +132,7 @@ A feature:
 (by hand)          roadmap in docs/product/, a docs/ PR   gate: product
 /shape <issue>     spec issue, mock-up, tickets           gates: spec, design, breakdown
 /deliver <ticket>  code, tests, documentation, pull request  gate: review
+/deliver-spec <n>  every ticket of the spec, one stack of PRs  gate: review of each
 ```
 
 A bug has no spec and starts with its regression test:

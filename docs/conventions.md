@@ -50,7 +50,10 @@ tickets (ADR 0025, ADR 0028).
 - A ticket has the sections Parent, What to build, Mock-up, Acceptance criteria,
   Blocked by, in this order (`.claude/agents/tech-lead.md`). A ticket of a spec is a
   native sub-issue of it.
-- In both, every section is present and none is empty: one that does not apply
+- The delivery plan of a spec is the last comment of the owner on the spec issue whose first line
+  is `## Delivery plan`, with the sections Before the run, Order, Left out
+  (`.claude/agents/tech-lead.md`, not checked).
+- In a spec and in a ticket, every section is present and none is empty: one that does not apply
   contains `None`. Checked by `/shape` and `/deliver` before they go on, not by
   `conventions.py`: an issue is not a file of the repository.
 
@@ -91,6 +94,10 @@ tickets (ADR 0025, ADR 0028).
 
 Slug: lowercase kebab-case. `main` is protected: no direct commit, no direct push.
 
+A branch starts from `main`, or, under `/deliver-spec`, from the branch of the ticket delivered
+before it, and its pull request targets that branch (ADR 0036). This is its base: the checks
+compare the branch with it.
+
 ## What a branch may change
 
 | Branch | May change |
@@ -115,7 +122,9 @@ part of it, and also every CI workflow: a change to `.github/workflows/code.yml`
 allowed on any branch, but not without the human.
 
 So an approved mock-up changes only through a design pull request, and a pull request
-cannot weaken the checks that judge it.
+cannot weaken the checks that judge it. A branch in a stack is judged on what it changes over
+its base, but the frame and `design/` are compared with `main` too, whatever the base: what a
+branch may not change, the one under it cannot change for it (`paths`).
 
 ## Commits
 
@@ -157,6 +166,8 @@ cannot weaken the checks that judge it.
 - `Requirements covered` maps each acceptance criterion of the ticket to its test
   (not checked).
 - Every checklist item of the template is present and ticked; none is removed or reworded.
+- Base: `main`, or another branch with a valid name, the one under it in a stack (ADR 0036). Only
+  a pull request that targets `main` is merged (not checked).
 - Merged by squash; the commit on `main` is titled `<title> (#<pr>)` and its body lists
   the messages of the branch commits (a repository setting: default commit message
   "Pull request title and commit details").
@@ -237,11 +248,12 @@ python3 scripts/conventions.py setup [--fix]
 ```
 
 `design-approved` reads `origin/main` unless `--ref` names another ref. `paths` takes
-`--branch <b>` to check another branch than the current one.
+`--branch <b>` to check another branch than the current one, and `--base origin/<b>` for a
+branch in a stack; `commits` then takes `origin/<b>..HEAD`.
 
 `setup` checks that `core.hooksPath` is `.githooks`, so that git runs the hooks of the
 checked-out branch; `--fix` sets it at the scope git reads, the worktree scope in a
 worktree that has one.
 
-In CI, the checks that run are the ones of `main`, except on a `chore/` branch, which
-runs its own.
+In CI, the checks that run are the ones of `main`, whatever the base of the pull request, except
+on a `chore/` branch, which runs its own. They compare it with its base.
