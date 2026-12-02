@@ -19,3 +19,6 @@ __pycache__/
 # OS and editors
 .DS_Store
 .idea/
+# Docs site (apps/docs): Astro cache and the glossary generated at each build
+.astro/
+apps/docs/src/content/docs/reference/glossary.md

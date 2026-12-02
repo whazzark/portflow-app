@@ -1,0 +1,24 @@
+import starlight from '@astrojs/starlight'
+import { defineConfig } from 'astro/config'
+import starlightLinksValidator from 'starlight-links-validator'
+
+// The documentation is served under /docs, next to the web app and behind its login
+// (ADR 0026). A broken internal link fails the build.
+export default defineConfig({
+  base: '/docs',
+  trailingSlash: 'always',
+  integrations: [
+    starlight({
+      title: 'Portflow',
+      favicon: '/favicon.ico',
+      head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' } }],
+      plugins: [starlightLinksValidator({ errorOnLocalLinks: true })],
+      sidebar: [
+        { label: 'Tutorials', items: [{ autogenerate: { directory: 'tutorials' } }] },
+        { label: 'How-to guides', items: [{ autogenerate: { directory: 'how-to' } }] },
+        { label: 'Reference', items: [{ autogenerate: { directory: 'reference' } }] },
+        { label: 'Explanation', items: [{ autogenerate: { directory: 'explanation' } }] },
+      ],
+    }),
+  ],
+})

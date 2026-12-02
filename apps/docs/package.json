@@ -1,0 +1,26 @@
+{
+  "name": "@portflow/docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "glossary": "node scripts/glossary.ts",
+    "dev": "pnpm glossary && astro dev",
+    "build": "pnpm glossary && astro sync && tsc -p . && astro build",
+    "preview": "astro preview",
+    "lint": "oxlint",
+    "format:check": "oxfmt --check",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.2",
+    "astro": "7.4.13",
+    "starlight-links-validator": "0.27.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.1"
+  }
+}
