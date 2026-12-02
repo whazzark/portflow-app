@@ -4,8 +4,10 @@
 mod authenticated_user;
 mod dto;
 mod error_mapping;
+mod security_log;
 mod session_cookie;
 
+use application::auth::LogInError;
 use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::middleware;
@@ -16,7 +18,7 @@ use axum::{Json, Router};
 pub use authenticated_user::AuthenticatedUser;
 pub use dto::{LoginRequest, RoleDto, SessionResponse};
 
-use crate::extract::JsonBody;
+use crate::extract::{ClientAddress, JsonBody};
 use crate::problem::{FieldError, FieldErrorCode, PROBLEM_CONTENT_TYPE, Problem};
 use crate::state::AppState;
 
@@ -67,21 +69,29 @@ pub fn routes() -> Router<AppState> {
 )]
 pub async fn log_in(
     State(state): State<AppState>,
+    ClientAddress(client_address): ClientAddress,
     body: Result<JsonBody<LoginRequest>, Problem>,
 ) -> Result<Response, Problem> {
     // The detail of Axum repeats the value it cannot read, which may be the password.
-    let JsonBody(login) =
+    let JsonBody(credentials) =
         body.map_err(|problem| error_mapping::unreadable_login(problem.status()))?;
 
-    let logged_in = state
+    let login = state
         .log_in
         .execute(
-            &login.email.unwrap_or_default(),
-            login.password.unwrap_or_default(),
+            &credentials.email.unwrap_or_default(),
+            credentials.password.unwrap_or_default(),
         )
-        .await
-        .map_err(error_mapping::login_problem)?;
+        .await;
 
+    match &login {
+        Ok(logged_in) => security_log::login_succeeded(client_address, logged_in.user_id),
+        Err(LogInError::Failed(failure)) => security_log::login_failed(client_address, *failure),
+        // The credentials were not checked: this is not a login to record.
+        Err(_) => {}
+    }
+
+    let logged_in = login.map_err(error_mapping::login_problem)?;
     let cookie = session_cookie::set(&logged_in.session);
 
     Ok((
