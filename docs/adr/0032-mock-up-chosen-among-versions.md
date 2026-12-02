@@ -3,6 +3,8 @@
 Status: accepted (2026-12-02)
 
 Superseded in part by ADR 0033: the versions are compared at one width, not two.
+Superseded in part by ADR 0034: the mock-up is not exported, it is a page of the canvas of its
+domain, and the versions are not kept once the final one is drawn.
 
 Supersedes in part ADR 0019: the versions of a mock-up may leave the templates of the
 design system. Completes ADR 0019 and ADR 0025: how the `designer` agent draws a mock-up,

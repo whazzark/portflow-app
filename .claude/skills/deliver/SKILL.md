@@ -84,8 +84,11 @@ reason: "not on the route of a `<label>` ticket (ADR 0025)", or why it was skipp
    is shaped by `tech-lead` (job 3).
 8. Every ticket of Blocked by, and every native blocker (`blockedBy`), is closed.
    Otherwise stop: deliver the blocker first.
-9. When Mock-up is not `None`, every path it links exists on `origin/main`
-   (`git cat-file -e origin/main:<path>`): the mock-up is approved. Otherwise stop.
+9. When Mock-up is not `None`, its brief is approved:
+   `python3 scripts/conventions.py design-approved --issue <parent>` passes. Otherwise
+   stop. Read the screens it names once, as `docs/conventions.md` says (Mock-ups, "Reading
+   the screens of a mock-up"): `/implement`, `/test` and `/review` give the folder to their
+   agents.
 10. When the section Parent is not `None`, read the parent it names (a native parent that is
     an epic is not one, ADR 0035): it carries the label `spec`, and its
     acceptance scenarios are the behaviour the ticket slices. Otherwise stop.

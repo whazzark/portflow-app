@@ -11,7 +11,8 @@ spec says, not what the code does.
 
 1. The ticket and its parent spec issue: its acceptance scenarios and the acceptance
    criteria of the ticket. For a bug, the issue that describes it.
-2. The screens and states of the approved mock-up the ticket's Mock-up section links to.
+2. The brief the ticket's Mock-up section links to, and the screens it names, in the folder
+   the prompt gives. Without that folder, stop and report.
 3. The API contract, `packages/contracts/openapi.json`.
 4. `CONTEXT.md` for the terms. The glossary is `CONTEXT.md` wherever a skill says
    `GLOSSARY.md` (`docs/agents/domain.md`).

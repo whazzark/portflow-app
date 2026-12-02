@@ -11,7 +11,8 @@ following the architecture, the ADRs and `.claude/rules/`.
 
 1. The ticket, and its parent spec issue when it has one:
    `gh issue view <n> --json number,title,body,labels,comments`. For a front-end
-   change, the screens and states of the approved mock-up its Mock-up section links to.
+   change, the brief its Mock-up section links to, and the screens it names, in the folder
+   the prompt gives. Without that folder, stop and report.
 2. `CONTEXT.md`, the group of the bounded context. The glossary is `CONTEXT.md`
    wherever a skill says `GLOSSARY.md` (`docs/agents/domain.md`).
 3. `docs/architecture.md` and the ADRs it names for the area. Do not contradict an
