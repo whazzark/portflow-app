@@ -6,15 +6,17 @@ import { cn } from '@portflow/design-system/lib/utils'
  * The frame of the screens a user sees before the app layout: the `main` of the page, on
  * `surface`. From `md`, a decorative picture on the left (a CSS background: no image, no
  * name, the same in both themes) and the column in the middle of the rest; below, the
- * column alone. It grows with a content taller than the window. Slots only: the screen puts
- * the column inside.
+ * column alone. It grows with a content taller than the window, and the picture stays at the
+ * height of the window. Slots only: the screen puts the column inside.
  */
 export function AccessLayout({ className, ...props }: ComponentProps<'main'>) {
   return (
     <main
       className={cn(
         'grid min-h-svh w-full grid-cols-1 items-center justify-items-center bg-surface text-text md:grid-cols-[47%_minmax(0,1fr)]',
-        'before:hidden before:place-self-stretch before:bg-(image:--access-background-image) before:bg-cover before:bg-center md:before:block',
+        // As high as the window and kept in it while a taller content scrolls; never higher than
+        // the layout, for a layout that is not a whole page.
+        'before:sticky before:top-0 before:hidden before:h-[min(100%,100svh)] before:self-start before:justify-self-stretch before:bg-(image:--access-background-image) before:bg-cover before:bg-center md:before:block',
         className,
       )}
       {...props}

@@ -1289,7 +1289,7 @@ each screen, its labels and its messages are the screen's.
 - The picture is the same dark port map in both themes; the mark and the content follow the
   theme. Nothing is written on the picture.
 - The column is as wide as the room, up to 20rem. A content taller than the window scrolls
-  with the page.
+  with the page; the picture stays at the height of the window.
 - Always one \`main\` and, with a title, one \`h1\`: the mark is not a heading.
 `,
     `h(P.AccessLayout, { className: 'min-h-0' },
