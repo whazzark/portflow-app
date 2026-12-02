@@ -347,6 +347,14 @@ component (`content.ts`), the cover, an IIFE bundle that carries React 19 and as
 `window.Portflow` (`entry.ts`), its stylesheet and types, and the index. A component added or
 renamed gets its entry in `content.ts` and `entry.ts`.
 
+**Which React runs it.** A page with no React, as the previews of the system, gets the
+React 19 of the bundle. The canvas of a mock-up renders with its own React 18: the bundle
+leaves it in place and runs on it, through `scripts/claude-design/react-compat/`, which
+gives React 18 what the package uses of React 19: `use(context)`, a context rendered as
+its own provider, and `ref` as a prop. Another API of React 19 (`use(promise)`,
+`useActionState`, `useOptimistic`) needs its bridge there, with its test, before a
+component uses it: without it, the component fails on the canvas only.
+
 **When it is synced.** It follows `main`: `/design` syncs it before drawing a mock-up,
 when `meta.packageRef` of its `project/tokens.json` is not the last commit of `main`
 that changed the package. Sync it from a checkout whose package is the one of `main`,
