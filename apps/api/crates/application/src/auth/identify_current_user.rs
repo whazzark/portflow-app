@@ -32,6 +32,8 @@ where
         }
     }
 
+    /// Renews the session when it identifies a user.
+    ///
     /// `None` when the identifier opens no session, or one that has expired.
     pub async fn execute(
         &self,
@@ -43,9 +45,14 @@ where
         if session.record_activity(self.clock.now()).is_err() {
             return Ok(None);
         }
-        let user = self.users.find(session.user_id).await?;
+        let Some(user) = self.users.find(session.user_id).await? else {
+            return Ok(None);
+        };
+        self.sessions
+            .renew(identifier, session.last_activity_at)
+            .await?;
 
-        Ok(user.map(|user| CurrentUser {
+        Ok(Some(CurrentUser {
             id: user.id,
             first_name: user.first_name,
             last_name: user.last_name,

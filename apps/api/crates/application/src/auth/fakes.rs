@@ -116,6 +116,17 @@ impl SessionStore for InMemorySessions {
 
         Ok(position.and_then(|position| sessions.get(position).cloned()))
     }
+
+    async fn renew(
+        &self,
+        identifier: &SessionIdentifier,
+        last_activity_at: OffsetDateTime,
+    ) -> Result<(), AuthPortError> {
+        let position: usize = identifier.expose().parse().unwrap();
+        self.sessions.lock().unwrap()[position].last_activity_at = last_activity_at;
+
+        Ok(())
+    }
 }
 
 /// Sessions whose storage does not respond.
@@ -130,6 +141,14 @@ impl SessionStore for UnavailableSessions {
         &self,
         _identifier: &SessionIdentifier,
     ) -> Result<Option<Session>, AuthPortError> {
+        Err(AuthPortError::Storage("sessions are down".to_owned()))
+    }
+
+    async fn renew(
+        &self,
+        _identifier: &SessionIdentifier,
+        _last_activity_at: OffsetDateTime,
+    ) -> Result<(), AuthPortError> {
         Err(AuthPortError::Storage("sessions are down".to_owned()))
     }
 }

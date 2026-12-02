@@ -3,6 +3,7 @@ use std::fmt::Write;
 use domain::auth::{AuthPortError, Session, SessionIdentifier, SessionStore};
 use domain::shared::UserId;
 use sha2::{Digest, Sha256};
+use time::OffsetDateTime;
 
 use crate::auth::storage_failed;
 use crate::database::PgPool;
@@ -57,6 +58,23 @@ impl SessionStore for PgSessionStore {
             logged_in_at: row.logged_in_at,
             last_activity_at: row.last_activity_at,
         }))
+    }
+
+    async fn renew(
+        &self,
+        identifier: &SessionIdentifier,
+        last_activity_at: OffsetDateTime,
+    ) -> Result<(), AuthPortError> {
+        sqlx::query!(
+            "UPDATE sessions SET last_activity_at = $2 WHERE identifier_hash = $1",
+            &hash_of(identifier),
+            last_activity_at
+        )
+        .execute(&self.pool)
+        .await
+        .map_err(storage_failed)?;
+
+        Ok(())
     }
 }
 

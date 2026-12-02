@@ -1,5 +1,7 @@
 use std::future::Future;
 
+use time::OffsetDateTime;
+
 use crate::auth::{AuthPortError, Session, SessionIdentifier};
 
 /// Where the sessions are kept (ADR 0006). A port: `infrastructure` implements it with
@@ -16,4 +18,12 @@ pub trait SessionStore {
         &self,
         identifier: &SessionIdentifier,
     ) -> impl Future<Output = Result<Option<Session>, AuthPortError>> + Send;
+
+    /// Changes the last activity of a session, and nothing else. A session that was deleted
+    /// meanwhile stays deleted: this is not an error.
+    fn renew(
+        &self,
+        identifier: &SessionIdentifier,
+        last_activity_at: OffsetDateTime,
+    ) -> impl Future<Output = Result<(), AuthPortError>> + Send;
 }
