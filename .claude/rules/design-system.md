@@ -214,7 +214,8 @@ the `sidebar_state` cookie, as shadcn/ui ships it. `AppLayout` builds the naviga
 the app on it: a header with the logo alone (`AppLayoutNavLogo`: one image named "Portflow" whose file follows the theme, not a heading, no content; the full logo (`--access-logo-image`) when open and in the sheet of a phone, the square mark (`--app-logo-image`) at the height of a control when collapsed, swapped in CSS by `group-data-[collapsible=icon]`; no title beside it, which would repeat the name; `AppLayoutNavTitle` stays for a navigation with no logo), the links in sections (`AppLayoutNavGroup`, a list its `label`
 names; collapsed, a line in place of the titles), the user signed in at its foot
 (`AppLayoutNavUser`: initials, name and role, a button that opens their menu of
-`AppLayoutNavUserItem`s; collapsed, the initials only), the breadcrumb beside the trigger
+`AppLayoutNavUserItem`s; with no item, text at the same place, with no chevron, hover or
+focus; collapsed, the initials only, the name and role still read), the breadcrumb beside the trigger
 as the title of the page (`AppLayoutHeader`, `AppLayoutBreadcrumb`, its last step
 `AppLayoutBreadcrumbPage` the `h1`), and `AppLayoutNavLink`, filled and marked
 by a bar of `primary` (Highlight in forced colours) when `current` (`aria-current="page"`),
