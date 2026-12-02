@@ -20,6 +20,8 @@ export default defineConfig({
         replacesTitle: true,
       },
       favicon: '/favicon.ico',
+      // The tokens of the design system, then the colours of Starlight bound to them.
+      customCss: ['../../packages/design-system/src/styles/tokens.css', './src/styles/theme.css'],
       head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' } }],
       plugins: [starlightLinksValidator({ errorOnLocalLinks: true })],
       sidebar: [

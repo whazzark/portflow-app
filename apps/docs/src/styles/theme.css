@@ -1,0 +1,56 @@
+/*
+ * The colours of the documentation are the tokens of the design system (ADR 0026):
+ * tokens.css is loaded before this file, and each colour of Starlight is bound here to a
+ * semantic token, never to a value. Starlight and the design system both choose the
+ * theme by `data-theme` on `<html>`, so one block serves the light and the dark theme.
+ * Starlight declares its own colours in a cascade layer: these, outside any layer, win.
+ */
+
+:root {
+  /* The scale of Starlight, from the strongest text to the page. */
+  --sl-color-white: var(--text);
+  --sl-color-gray-1: var(--text);
+  --sl-color-gray-2: var(--text);
+  --sl-color-gray-3: var(--text-muted);
+  --sl-color-gray-4: var(--border-strong);
+  --sl-color-gray-5: var(--border);
+  --sl-color-gray-6: var(--surface-muted);
+  --sl-color-gray-7: var(--surface-muted);
+  --sl-color-black: var(--background);
+
+  /* Links, the current page, the search: the colour of an action. */
+  --sl-color-accent-low: var(--secondary);
+  --sl-color-accent: var(--primary);
+  --sl-color-accent-high: var(--primary);
+
+  --sl-color-text: var(--text);
+  --sl-color-text-accent: var(--primary);
+  --sl-color-text-invert: var(--primary-text);
+  --sl-color-bg: var(--background);
+  --sl-color-bg-nav: var(--surface);
+  --sl-color-bg-sidebar: var(--surface-muted);
+  --sl-color-bg-inline-code: var(--surface-muted);
+  --sl-color-bg-accent: var(--primary);
+  --sl-color-hairline-light: var(--border);
+  --sl-color-hairline: var(--border);
+  --sl-color-hairline-shade: var(--border);
+  --sl-color-backdrop-overlay: var(--overlay);
+
+  /* The asides: note, tip, caution and danger take the colours of the states. The pale
+     fill is the state over the page; the text on it is the text of the page. */
+  --sl-color-blue: var(--info);
+  --sl-color-blue-low: color-mix(in srgb, var(--info) 15%, var(--background));
+  --sl-color-blue-high: var(--text);
+  --sl-color-purple: var(--primary);
+  --sl-color-purple-low: color-mix(in srgb, var(--primary) 15%, var(--background));
+  --sl-color-purple-high: var(--text);
+  --sl-color-green: var(--success);
+  --sl-color-green-low: color-mix(in srgb, var(--success) 15%, var(--background));
+  --sl-color-green-high: var(--text);
+  --sl-color-orange: var(--warning);
+  --sl-color-orange-low: color-mix(in srgb, var(--warning) 15%, var(--background));
+  --sl-color-orange-high: var(--text);
+  --sl-color-red: var(--danger);
+  --sl-color-red-low: color-mix(in srgb, var(--danger) 15%, var(--background));
+  --sl-color-red-high: var(--text);
+}
