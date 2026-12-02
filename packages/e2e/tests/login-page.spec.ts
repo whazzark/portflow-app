@@ -181,19 +181,36 @@ test('waits for the email field to lose focus, then drops the error once correct
     await expectNoFieldError(loginPage)
   }
 
-  await email.press('Tab')
+  await password.fill(PASSWORD)
   await expectErrorUnder(email, INVALID_EMAIL_ERROR, password)
 
-  // `ada.example.com` becomes `ada@example.com`, and the focus stays in the field.
+  // The first dot becomes an `@` in one change, and the focus stays in the field.
   await email.press('Home')
-  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'Delete']) {
+  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'Shift+ArrowRight', '@']) {
     await email.press(key)
   }
-  await expectErrorUnder(email, INVALID_EMAIL_ERROR, password)
-  await email.press('@')
 
   await expect(email).toHaveValue(EMAIL)
   await expect(email).toBeFocused()
+  await expectNoFieldError(loginPage)
+})
+
+// Regression: the error went away at the first change, while the email was still invalid.
+test('keeps the error of the email until the value is valid', async ({ page }) => {
+  const loginPage = await openLoginPage(page)
+  const { email, password } = loginPage
+
+  await email.pressSequentially('ada@example')
+  await password.fill(PASSWORD)
+  await expectErrorUnder(email, INVALID_EMAIL_ERROR, password)
+
+  await email.press('End')
+  await email.press('.')
+  await expect(email).toHaveValue('ada@example.')
+  await expectErrorUnder(email, INVALID_EMAIL_ERROR, password)
+
+  await email.pressSequentially('com')
+  await expect(email).toHaveValue(EMAIL)
   await expectNoFieldError(loginPage)
 })
 
