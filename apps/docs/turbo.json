@@ -3,7 +3,11 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/CONTEXT.md"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/CONTEXT.md",
+        "$TURBO_ROOT$/packages/design-system/src/styles/access-logo-*.webp"
+      ],
       "outputs": ["dist/**"]
     }
   }

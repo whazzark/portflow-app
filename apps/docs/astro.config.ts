@@ -10,6 +10,13 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Portflow',
+      // The full logo of the design system, one file per theme, as in the app layout.
+      logo: {
+        light: '../../packages/design-system/src/styles/access-logo-light.webp',
+        dark: '../../packages/design-system/src/styles/access-logo-dark.webp',
+        alt: 'Portflow',
+        replacesTitle: true,
+      },
       favicon: '/favicon.ico',
       head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' } }],
       plugins: [starlightLinksValidator({ errorOnLocalLinks: true })],
