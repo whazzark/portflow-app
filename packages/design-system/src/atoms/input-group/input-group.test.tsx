@@ -279,3 +279,15 @@ test('a disabled button is skipped by the keyboard, and its group dims it once',
     'group-has-[[data-slot=input-group-control]:disabled]/input-group:opacity-100',
   )
 })
+
+// Drawn 24px, it is pressed over the height of the control: 6px more on each side, within
+// the gap of the input and the padding of the addon.
+test('a button of a group is pressed over the height of the control', () => {
+  render(<Ticket />)
+
+  expect(screen.getByRole('button', { name: 'Clear the ticket' })).toHaveClass(
+    'relative',
+    'after:absolute',
+    'after:-inset-1.5',
+  )
+})
