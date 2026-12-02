@@ -88,7 +88,7 @@ The stages are driven by Claude Code skills, run in an interactive session.
 
 | Skill | State |
 |---|---|
-| `/discover`, `/shape`, `/design`, `/develop`, `/test`, `/doc`, `/review`, `/style` | Written, never run |
+| `/shape`, `/design`, `/develop`, `/test`, `/doc`, `/review`, `/style` | Written, never run |
 
 A GitHub Project board with one column per stage is decided in ADR 0010 and 0011. It is not
 set up, and the skills do not read or move cards yet.
@@ -97,7 +97,7 @@ set up, and the skills do not read or move cards yet.
 
 | Gate | What the human validates | How it is recorded | How it is enforced |
 |---|---|---|---|
-| Product | What to build and in which order | Discovery PR merged | Issues are created only after the merge |
+| Product | What to build and in which order | Roadmap merged into `docs/product/` by a `docs/` PR | Issues are created only after the merge |
 | 1. Spec | User stories, requirements and acceptance scenarios | Spec on `main` | `conventions.py spec-approved`, run by the skills and in CI; `conventions.py paths` keeps a code pull request from editing the spec |
 | 2. Design | Screens and states | Mock-up export in `design/` on `main` (`brief.md` alone is not enough) | `conventions.py design-approved`, run by the skills and in CI |
 | 3. Review | The code | PR merged | Branch protection; agents cannot merge |
@@ -113,7 +113,7 @@ work branch (`plan.md`, `test-report.md`). No session keeps state the next one n
 
 | Agent | When | Access |
 |---|---|---|
-| `product-owner` | Discovery and spec | Read-only |
+| `product-owner` | Interview and spec | Read-only |
 | `security-reviewer` | Spec review, then review of the code pull request | Read-only |
 | `designer` | Design stage, and style issues (`/style`) | Writes `packages/design-system/` and its end-to-end test, and the brief and the mock-up export in `specs/<NNN>-<slug>/design/` |
 | `fullstack-developer` | Development, unit and integration tests first | Writes code and the tests under `apps/`; uses the design system, never edits it |

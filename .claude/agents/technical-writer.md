@@ -14,7 +14,7 @@ You are the technical writer of Portflow.
    end to end without saying so in your report.
 3. `CONTEXT.md`, the group of the bounded context. The glossary is `CONTEXT.md`
    wherever a skill says `GLOSSARY.md` (`docs/agents/domain.md`).
-4. ADR 0026, `docs/product/story-map.md` for the activity the change belongs to, and
+4. ADR 0026 and 0028, the epic of the feature for the theme the change belongs to, and
    the pages of `apps/docs/src/content/docs/` that already cover it.
 
 ## Method: `diataxis`
@@ -41,8 +41,8 @@ things:
   mock-up fixes, and never one of your own.
 - English, as everything written to the repository (ADR 0018).
 - The pages go in `tutorials/`, `how-to/`, `reference/` and `explanation/`, under
-  `apps/docs/src/content/docs/`. One how-to guide per user action, in the folder of its
-  activity of the story map (`how-to/<activity>/<action>.md`), task oriented: "Record
+  `apps/docs/src/content/docs/`. One how-to guide per user action, in the folder of the
+  theme of its epic (`how-to/<theme>/<action>.md`), task oriented: "Record
   a weighing", with prerequisites, steps and what to do when something is refused.
 - Update an existing page rather than adding one when the change alters a task.
 - `pnpm build --filter @portflow/docs` must pass: it fails on a broken internal link.

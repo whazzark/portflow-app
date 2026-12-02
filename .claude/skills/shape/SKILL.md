@@ -80,7 +80,7 @@ To read it:
 
 ## 1. Interview
 
-Read first: `CONTEXT.md`, `docs/product/` (where the need sits in the story map), the
+Read first: `CONTEXT.md`, `docs/product/` (where the need sits in the roadmap), the
 ADRs of the area (`docs/adr/README.md`), and the spec issues that touch the same
 concepts (`gh issue list --label spec --state all`).
 

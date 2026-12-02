@@ -20,7 +20,7 @@ and becomes one spec; the "user stories" of a spec are the slices of that action
   | Chore | `<Area>: <result>` | `CI: cache the Rust builds` |
   | Documentation | `<Area>: <result>` | `README: describe the setup of an existing repository` |
   | Style | `Design system: <result>` | `Design system: review the UI of the button` |
-  | Epic | The user activity of the story map | `Rotations and weighings` |
+  | Epic | A theme of the roadmap | `Rotations and weighings` |
 
 - The area is a part of the product in the words of `CONTEXT.md`, or a part of the
   repository (`README`, `CI`, `Skills`).
@@ -32,7 +32,7 @@ and becomes one spec; the "user stories" of a spec are the slices of that action
   | `feat` | Feature | `feat/`, after its `spec/` and, with a user interface, its `design/` branch |
   | `fix` | Bug | `fix/` |
   | `chore` | Chore | `chore/` |
-  | `docs` | Documentation, product discovery | `docs/` |
+  | `docs` | Documentation, the roadmap | `docs/` |
   | `style` | Style: the visual layer of the design system | `style/` |
   | `epic` | Epic | None: it groups features |
 
@@ -55,7 +55,7 @@ issue 12 gives `spec/012-record-weighing`. Issues above 999 keep their digits.
 | `feat` | Code for a feature: `feat/012-record-weighing`. One branch and one pull request per issue |
 | `fix` | Bug fix |
 | `chore` | Tooling, CI, refactoring, dependencies |
-| `docs` | Documentation and product discovery |
+| `docs` | Documentation and the roadmap |
 | `style` | The visual layer of the design system: its tokens and themes, and the look of its atoms, molecules and templates |
 
 Slug: lowercase kebab-case. `main` is protected: no direct commit, no direct push.
