@@ -45,6 +45,9 @@ where
         Self { admins, passwords }
     }
 
+    /// Tries to create the organization admin first, then compares: the repository alone
+    /// decides whether one exists, so that two simultaneous runs behave like two successive
+    /// ones.
     pub async fn execute(
         &self,
         identity: UserIdentity,
@@ -56,9 +59,30 @@ where
             role: Role::OrganizationAdmin,
             access_status: UserAccessStatus::Active,
         };
-        self.admins.create_first(&admin, &password_hash).await?;
 
-        Ok(FirstOrganizationAdmin::Created)
+        match self.admins.create_first(&admin, &password_hash).await {
+            Ok(()) => Ok(FirstOrganizationAdmin::Created),
+            Err(OrganizationAdminRepositoryError::AlreadyExists) => {
+                self.compare_with_the_existing_ones(&admin.identity).await
+            }
+            Err(OrganizationAdminRepositoryError::UserEmailTaken) => {
+                Err(CreateFirstOrganizationAdminError::AnotherRole)
+            }
+            Err(error) => Err(error.into()),
+        }
+    }
+
+    /// The password is not compared: the organization admin may have changed it since.
+    async fn compare_with_the_existing_ones(
+        &self,
+        identity: &UserIdentity,
+    ) -> Result<FirstOrganizationAdmin, CreateFirstOrganizationAdminError> {
+        let existing = self.admins.find_identities().await?;
+        if !existing.contains(identity) {
+            return Err(CreateFirstOrganizationAdminError::AnotherIdentity);
+        }
+
+        Ok(FirstOrganizationAdmin::AlreadyExists)
     }
 }
 
