@@ -2,7 +2,7 @@
 
 use axum::body::Body;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, COOKIE, SET_COOKIE};
-use axum::http::{HeaderMap, Request, StatusCode};
+use axum::http::{HeaderMap, HeaderValue, Request, StatusCode};
 use infrastructure::database::PgPool;
 use serde_json::{Value, json};
 
@@ -485,7 +485,68 @@ async fn a_session_opened_12_hours_ago_is_refused_even_when_it_was_just_used(poo
     assert_unauthenticated(&read_session(&pool, &cookie).await);
 }
 
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn logging_in_again_after_the_expiry_starts_a_new_session_of_12_hours(pool: PgPool) {
+    users::create(&pool, &ADA).await;
+    let expired = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
+    let_pass(&pool, "12 hours", "12 hours").await;
+    assert_unauthenticated(&read_session(&pool, &expired).await);
+
+    let new = log_in_again(&pool, &expired).await;
+
+    let_pass(&pool, "11 hours", "0 hours").await;
+    assert_eq!(read_session(&pool, &new).await.status, StatusCode::OK);
+    let_pass(&pool, "1 hour", "0 hours").await;
+    assert_unauthenticated(&read_session(&pool, &new).await);
+    assert_unauthenticated(&read_session(&pool, &expired).await);
+}
+
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn every_invalid_session_looks_the_same(pool: PgPool) {
+    users::create(&pool, &ADA).await;
+    let replaced = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
+    let too_old = log_in_again(&pool, &replaced).await;
+    let_pass(&pool, "12 hours", "0 hours").await;
+    let idle = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
+    let_pass(&pool, "8 hours", "8 hours").await;
+    let unknown = format!("__Host-portflow_session={}", "0".repeat(64));
+    let without_a_cookie = Request::get("/api/auth/me").body(Body::empty()).unwrap();
+    let mut not_a_text = Request::get("/api/auth/me").body(Body::empty()).unwrap();
+    let bytes = HeaderValue::from_bytes(b"__Host-portflow_session=\xff").unwrap();
+    not_a_text.headers_mut().insert(COOKIE, bytes);
+
+    let missing = call(pool.clone(), without_a_cookie).await;
+
+    assert_unauthenticated(&missing);
+    assert_same_outcome(&call(pool.clone(), not_a_text).await, &missing);
+    for cookie in [
+        "__Host-portflow_session",
+        "__Host-portflow_session=",
+        "__Host-portflow_session=not an identifier",
+        &unknown,
+        &too_old,
+        &idle,
+        &replaced,
+    ] {
+        let response = read_session(&pool, cookie).await;
+
+        assert_same_outcome(&response, &missing);
+    }
+}
+
 // --- Story 11: independent browsers, and replacement on the same browser
+
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn the_sessions_of_two_browsers_are_independent(pool: PgPool) {
+    users::create(&pool, &ADA).await;
+
+    let browser_a = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
+    let browser_b = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
+
+    for cookie in [browser_a, browser_b] {
+        assert_eq!(read_session(&pool, &cookie).await.status, StatusCode::OK);
+    }
+}
 
 #[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
 async fn a_new_login_on_the_same_browser_replaces_the_previous_session(pool: PgPool) {

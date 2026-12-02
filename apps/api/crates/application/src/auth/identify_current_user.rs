@@ -301,4 +301,20 @@ mod tests {
         }
         assert!(browser.sessions.opened().is_empty());
     }
+
+    #[tokio::test]
+    async fn the_expiry_of_one_browser_does_not_touch_the_other() {
+        let browser_a = Browser::of_ada().await;
+        let browser_b = Browser {
+            identifier: open(&browser_a.sessions, 7).await,
+            identify: browser_a.identify.clone(),
+            sessions: browser_a.sessions.clone(),
+            clock: browser_a.clock.clone(),
+        };
+        assert!(browser_b.is_logged_in_at(time!(15:00)).await);
+
+        assert!(!browser_a.is_logged_in_at(time!(16:00:01)).await);
+
+        assert!(browser_b.is_logged_in_at(time!(16:00:02)).await);
+    }
 }

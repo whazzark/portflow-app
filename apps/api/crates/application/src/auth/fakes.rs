@@ -173,6 +173,7 @@ impl SessionStore for UnavailableSessions {
     }
 }
 
+#[derive(Clone)]
 pub struct InMemoryUsers(pub Vec<User>);
 
 impl UserRepository for InMemoryUsers {
