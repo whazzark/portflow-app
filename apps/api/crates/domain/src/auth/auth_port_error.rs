@@ -6,4 +6,6 @@ pub enum AuthPortError {
     Storage(String),
     #[error("cannot hash or verify a password: {0}")]
     PasswordHashing(String),
+    #[error("cannot generate a session identifier: {0}")]
+    IdentifierGeneration(String),
 }

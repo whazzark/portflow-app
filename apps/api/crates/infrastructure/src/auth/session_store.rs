@@ -1,3 +1,79 @@
+use std::fmt::Write;
+
+use domain::auth::{AuthPortError, Session, SessionIdentifier, SessionStore};
+use domain::shared::UserId;
+use sha2::{Digest, Sha256};
+
+use crate::auth::storage_failed;
+use crate::database::PgPool;
+
+/// The size of a session identifier: 256 bits, so that none can be guessed.
+const IDENTIFIER_BYTES: usize = 32;
+
+/// The sessions of the table `sessions`, which holds a hash of each identifier.
+#[derive(Debug, Clone)]
+pub struct PgSessionStore {
+    pool: PgPool,
+}
+
+impl PgSessionStore {
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
+}
+
+impl SessionStore for PgSessionStore {
+    async fn open(&self, session: &Session) -> Result<SessionIdentifier, AuthPortError> {
+        let identifier = random_identifier()?;
+
+        sqlx::query!(
+            "INSERT INTO sessions (identifier_hash, user_id) VALUES ($1, $2)",
+            &hash_of(&identifier),
+            session.user_id.value()
+        )
+        .execute(&self.pool)
+        .await
+        .map_err(storage_failed)?;
+
+        Ok(identifier)
+    }
+
+    async fn find(&self, identifier: &SessionIdentifier) -> Result<Option<Session>, AuthPortError> {
+        let row = sqlx::query!(
+            "SELECT user_id FROM sessions WHERE identifier_hash = $1",
+            &hash_of(identifier)
+        )
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(storage_failed)?;
+
+        Ok(row.map(|row| Session {
+            user_id: UserId::new(row.user_id),
+        }))
+    }
+}
+
+/// A new identifier from the generator of the operating system, written in hexadecimal.
+fn random_identifier() -> Result<SessionIdentifier, AuthPortError> {
+    let mut bytes = [0_u8; IDENTIFIER_BYTES];
+    getrandom::fill(&mut bytes)
+        .map_err(|error| AuthPortError::IdentifierGeneration(error.to_string()))?;
+
+    let mut value = String::with_capacity(2 * IDENTIFIER_BYTES);
+    for byte in bytes {
+        // Writing to a `String` cannot fail.
+        let _ = write!(value, "{byte:02x}");
+    }
+
+    Ok(SessionIdentifier::new(value))
+}
+
+/// SHA-256 is enough here, unlike for a password: the value is random, so nobody can
+/// find it again by trying likely ones.
+fn hash_of(identifier: &SessionIdentifier) -> Vec<u8> {
+    Sha256::digest(identifier.expose()).to_vec()
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashSet;

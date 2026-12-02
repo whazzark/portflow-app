@@ -1,3 +1,54 @@
+use domain::auth::{AuthPortError, Credentials, CredentialsRepository, PasswordHash};
+use domain::shared::UserId;
+use domain::users::UserEmail;
+
+use crate::auth::storage_failed;
+use crate::database::PgPool;
+use crate::users::columns;
+
+/// The credentials of the table `credentials`, with the user they belong to.
+#[derive(Debug, Clone)]
+pub struct PgCredentialsRepository {
+    pool: PgPool,
+}
+
+impl PgCredentialsRepository {
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
+}
+
+impl CredentialsRepository for PgCredentialsRepository {
+    async fn find_by_user_email(
+        &self,
+        email: &UserEmail,
+    ) -> Result<Option<Credentials>, AuthPortError> {
+        // The `?` of the alias tells sqlx that the column may be null: a user who has not
+        // chosen a password has no row in `credentials`.
+        let row = sqlx::query!(
+            r#"SELECT users.id, users.access_status, credentials.password_hash AS "password_hash?"
+               FROM users
+               LEFT JOIN credentials ON credentials.user_id = users.id
+               WHERE users.email = $1"#,
+            email.as_str()
+        )
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(storage_failed)?;
+
+        let Some(row) = row else {
+            return Ok(None);
+        };
+        let credentials = Credentials {
+            user_id: UserId::new(row.id),
+            access_status: columns::access_status(&row.access_status).map_err(storage_failed)?,
+            password_hash: row.password_hash.map(PasswordHash::new),
+        };
+
+        Ok(Some(credentials))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use domain::auth::Password;
