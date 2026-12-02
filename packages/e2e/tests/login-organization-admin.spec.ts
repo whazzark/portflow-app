@@ -17,8 +17,9 @@ import {
 import { readOrganizationAdmin } from '../support/organization-admin.ts'
 
 // The logins of an existing user (#230, spec #202), with the first organization admin of the
-// seed script (#204). There is no login page yet: the requests are sent by a page of Portflow,
-// so that the browser itself adds the CSRF proof, keeps the cookie and sends it back.
+// seed script (#204). The requests are sent by a page of Portflow, without its login form
+// (`login-page.spec.ts`), so that the browser itself adds the CSRF proof, keeps the cookie and
+// sends it back.
 
 // A trace holds the body of every request, so the password: none is kept for this file.
 test.use({ trace: 'off' })

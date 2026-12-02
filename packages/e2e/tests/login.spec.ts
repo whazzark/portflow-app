@@ -14,9 +14,10 @@ import {
   unknownEmail,
 } from '../support/auth.ts'
 
-// Open a session with an email and a password (#230, spec #202). This ticket has no screen:
-// these tests cover what anyone without an account observes of the API, through the origin
-// of the web app. `login-organization-admin.spec.ts` covers the logins of an existing user.
+// Open a session with an email and a password (#230, spec #202): what anyone without an
+// account observes of the API, through the origin of the web app.
+// `login-organization-admin.spec.ts` covers the logins of an existing user, and
+// `login-page.spec.ts` the login page.
 
 const PASSWORD = 'correct-horse'
 
