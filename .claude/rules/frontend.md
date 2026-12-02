@@ -271,7 +271,7 @@ A screen never wires an atom to a field by hand.
   the API (`.claude/rules/backend.md`), in the contract, and its label in
   `FIELD_ERROR_LABELS` (`shared/api/constants.ts`; the build breaks without it). A
   business refusal gets its own code, not a generic one; a code is never renamed or
-  removed (not checked: `/review` checks it).
+  removed (not checked: the code review of `/implement` checks it).
 
 ```tsx
 // features/weighings/model/weighing-form.ts

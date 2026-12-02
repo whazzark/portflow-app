@@ -132,8 +132,8 @@ Rules:
 
 Checked by clippy: `println!`, `eprintln!` and `dbg!` are refused outside tests. Checked
 by `apps/api/tests/http/logging.rs`: the request line, its identifier, and that no
-header, query string or body reaches the logs. The rest is checked by `/review` and by
-the human.
+header, query string or body reaches the logs. The rest is checked by the code review of `/implement`
+and by the human.
 
 ## Migrations
 
