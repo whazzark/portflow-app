@@ -61,6 +61,17 @@ fn assert_unauthenticated(response: &ApiResponse) {
     assert_eq!(response.headers[CACHE_CONTROL], "no-store");
 }
 
+/// Ada logs in on a browser that already holds a cookie, and gets this one.
+async fn log_in_again(pool: &PgPool, cookie: &str) -> String {
+    let body = json!({ "email": "ada@example.com", "password": "correct-horse" });
+    let mut request = login_request(&body);
+    request
+        .headers_mut()
+        .insert(COOKIE, cookie.parse().unwrap());
+
+    session_cookie(&call(pool.clone(), request).await)
+}
+
 /// Moves the dates of every session back by a PostgreSQL interval, as if this time had
 /// passed. An HTTP test cannot set the clock of the API.
 async fn let_pass(pool: &PgPool, since_login: &str, since_last_activity: &str) {
@@ -472,4 +483,20 @@ async fn a_session_opened_12_hours_ago_is_refused_even_when_it_was_just_used(poo
     let_pass(&pool, "12 hours", "0 hours").await;
 
     assert_unauthenticated(&read_session(&pool, &cookie).await);
+}
+
+// --- Story 11: independent browsers, and replacement on the same browser
+
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn a_new_login_on_the_same_browser_replaces_the_previous_session(pool: PgPool) {
+    users::create(&pool, &ADA).await;
+    let replaced = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
+    let other_browser = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
+
+    let new = log_in_again(&pool, &replaced).await;
+
+    assert_unauthenticated(&read_session(&pool, &replaced).await);
+    for cookie in [new, other_browser] {
+        assert_eq!(read_session(&pool, &cookie).await.status, StatusCode::OK);
+    }
 }
