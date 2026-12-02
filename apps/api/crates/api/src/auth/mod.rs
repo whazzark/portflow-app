@@ -1,5 +1,5 @@
-//! `/api/session`: the authenticated session of the browser. `POST` logs in and opens it,
-//! `GET` says who is logged in.
+//! `/api/auth`: the authenticated session of the browser. `POST /api/auth/login` logs in and
+//! opens it, `GET /api/auth/me` says who is logged in.
 
 mod authenticated_user;
 mod dto;

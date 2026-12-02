@@ -6,116 +6,7 @@
     "version": "0.1.0"
   },
   "paths": {
-    "/api/health": {
-      "get": {
-        "tags": [
-          "health"
-        ],
-        "summary": "Health of the service and of its database.",
-        "operationId": "get_health",
-        "responses": {
-          "200": {
-            "description": "The service and its database are up",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HealthResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "code": "INTERNAL_ERROR",
-                  "detail": "The server could not handle the request",
-                  "status": 500,
-                  "title": "Internal Server Error",
-                  "type": "about:blank"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The database does not answer",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "code": "DATABASE_UNAVAILABLE",
-                  "detail": "The database does not answer",
-                  "status": 503,
-                  "title": "Service Unavailable",
-                  "type": "about:blank"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/session": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Read the session",
-        "description": "Who is logged in on this browser, and with which role.",
-        "operationId": "get_session",
-        "responses": {
-          "200": {
-            "description": "The logged-in user",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid session",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "code": "UNAUTHENTICATED",
-                  "detail": "This operation needs an authenticated session",
-                  "status": 401,
-                  "title": "Unauthorized",
-                  "type": "about:blank"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "code": "INTERNAL_ERROR",
-                  "detail": "The server could not handle the request",
-                  "status": 500,
-                  "title": "Internal Server Error",
-                  "type": "about:blank"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/api/auth/login": {
       "post": {
         "tags": [
           "auth"
@@ -265,6 +156,117 @@
                   "detail": "The server could not handle the request",
                   "status": 500,
                   "title": "Internal Server Error",
+                  "type": "about:blank"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Read the session",
+        "description": "Who is logged in on this browser, and with which role.",
+        "operationId": "get_session",
+        "responses": {
+          "200": {
+            "description": "The logged-in user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "detail": "This operation needs an authenticated session",
+                  "status": 401,
+                  "title": "Unauthorized",
+                  "type": "about:blank"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "detail": "The server could not handle the request",
+                  "status": 500,
+                  "title": "Internal Server Error",
+                  "type": "about:blank"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health of the service and of its database.",
+        "operationId": "get_health",
+        "responses": {
+          "200": {
+            "description": "The service and its database are up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "detail": "The server could not handle the request",
+                  "status": 500,
+                  "title": "Internal Server Error",
+                  "type": "about:blank"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database does not answer",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "DATABASE_UNAVAILABLE",
+                  "detail": "The database does not answer",
+                  "status": 503,
+                  "title": "Service Unavailable",
                   "type": "about:blank"
                 }
               }

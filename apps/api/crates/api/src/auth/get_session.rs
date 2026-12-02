@@ -8,7 +8,7 @@ use crate::http::problem::{PROBLEM_CONTENT_TYPE, Problem};
 /// Who is logged in on this browser, and with which role.
 #[utoipa::path(
     get,
-    path = "/api/session",
+    path = "/api/auth/me",
     tag = "auth",
     responses(
         (status = 200, description = "The logged-in user", body = SessionResponse),

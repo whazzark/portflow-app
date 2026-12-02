@@ -18,7 +18,7 @@ use crate::state::AppState;
 /// the requests of a page of Portflow.
 #[utoipa::path(
     post,
-    path = "/api/session",
+    path = "/api/auth/login",
     tag = "auth",
     request_body = LoginRequest,
     responses(
