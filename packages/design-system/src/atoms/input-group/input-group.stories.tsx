@@ -77,7 +77,7 @@ function ButtonSample({ label, disabled, ...props }: ButtonSampleProps) {
 }
 
 /**
- * Every state of the group. Tab through them to see the focus ring of an input, inside its
+ * Every state of the group. Tab through them to see the focus ring of an input, around its
  * group, then that of its button, whose icon darkens when hovered.
  */
 function AllStates() {

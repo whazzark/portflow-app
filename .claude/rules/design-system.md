@@ -223,9 +223,9 @@ which shows its name in a tooltip collapsed and closes the sheet on a phone.
 
 **Input group.** The group draws the control of the input atom (its height, border,
 fill, shadow, hover, the read-only fill, and the `danger` border of an invalid input); its
-`InputGroupInput` draws none of its own, except the focus: the element that has the focus
-draws its indicator, the ring of the token drawn inset in the input (the group turns its
-border to `ring`), and it keeps its transparent outline on focus, for forced colours. Change it with
+`InputGroupInput` draws none of its own. The focus of the input draws the ring of the token
+around the whole group, along its corners, over a border in `ring`; the input keeps its
+transparent outline on focus, for forced colours. Change it with
 `atoms/input/input.tsx`. A disabled input dims the group once. Neither the group nor an addon
 takes `role="group"` (shadcn/ui gives both one): a group with no name says nothing. An
 addon is drawn, not read: its input names its text in `aria-describedby`. The text of
@@ -233,7 +233,8 @@ an addon is `text-control` in `text-muted`; a click on it focuses the input. In 
 `field.InputGroup` around a `field.NumberInput` (or `field.TextInput`) and a
 `field.Unit` whose children the screen gives: the input names the unit as described by,
 first, before the description and the error. The atom and the molecule carry no unit.
-`InputGroupButton` is a ghost button of 24px, pressed over the height of the control, with
+`InputGroupButton` is a ghost button of 24px, centred in the square of 36px at its side (its
+addon takes 6px in place of the padding of the control) and pressed over all of it, with
 an icon as its child, named by its `aria-label`: muted, `text` when hovered with no fill, with its own focus ring, inside the
 group. It takes the `disabled` of its input, and the group dims the two once. In a form, a
 field in a group is left when the focus leaves the group, not when it moves from the input

@@ -101,7 +101,6 @@ test('a group takes the look of an input, and its input draws none of its own', 
     'shadow-none',
     'h-full',
   )
-  expect(input).not.toHaveClass('focus-visible:[--focus-ring-width:0px]')
   expect(input).not.toHaveClass(
     'h-control',
     'bg-surface',
@@ -123,8 +122,11 @@ test('the focus of the input draws the ring around its whole group', () => {
     'has-[[data-slot=input-group-control]:focus-visible]:ring-ring',
   )
   const input = screen.getByRole('textbox', { name: 'Gross weight' })
-  expect(input).toHaveClass('focus-visible:ring-0', 'focus-visible:outline-hidden')
-  expect(input).not.toHaveClass('focus-visible:ring-focus', 'focus-visible:ring-inset')
+  expect(input).toHaveClass(
+    'focus-visible:[--focus-ring-width:0px]',
+    'focus-visible:outline-hidden',
+  )
+  expect(input).not.toHaveClass('focus-visible:ring-inset')
 })
 
 // An invalid input turns the border of the group to danger, with no ring at rest: focused,

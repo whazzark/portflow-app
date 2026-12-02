@@ -30,9 +30,9 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
         'hover:not-[:where(:has([data-slot=input-group-control][readonly]))]:border-text',
         // Read-only, the muted fill of a read-only input: its value is shown, not edited.
         'has-[[data-slot=input-group-control][readonly]]:bg-surface-muted',
-        // The focus of the input turns the border of the group to `ring`; the ring itself is
-        // drawn by the input, inside its box (`InputGroupInput`).
-        'has-[[data-slot=input-group-control]:focus-visible]:border-ring',
+        // The focus of the input draws the ring of an input around the whole group, along its
+        // corners, over a border in `ring`. A button of the group draws its own.
+        'has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-focus has-[[data-slot=input-group-control]:focus-visible]:ring-ring',
         // An error draws the border in danger, after focus so that it keeps it; no ring at
         // rest, the ordinary ring on focus.
         'has-[[data-slot=input-group-control][aria-invalid=true]]:border-destructive',
@@ -50,8 +50,9 @@ const inputGroupAddonVariants = cva(
   {
     variants: {
       align: {
-        'inline-start': 'order-first ps-control-x',
-        'inline-end': 'order-last pe-control-x',
+        // A button of 24px stands in the middle of the square of 36px at its side.
+        'inline-start': 'order-first ps-control-x has-[>button]:ps-1.5',
+        'inline-end': 'order-last pe-control-x has-[>button]:pe-1.5',
       },
     },
     defaultVariants: {
@@ -122,8 +123,8 @@ function InputGroupButton({ className, type = 'button', ...props }: InputGroupBu
       size="icon"
       data-slot="input-group-button"
       className={cn(
-        // Pressed over the height of the control: 6px more on each side, which stay clear of
-        // the value (the `pe-2` of the input).
+        // Pressed over the height of the control: 6px more on each side, up to the border of
+        // the group and clear of the value (the `pe-2` of the input).
         'relative after:absolute after:-inset-1.5',
         'size-6 rounded-item text-text-muted hover:bg-transparent hover:text-text group-has-[[data-slot=input-group-control]:disabled]/input-group:opacity-100',
         className,
@@ -134,18 +135,16 @@ function InputGroupButton({ className, type = 'button', ...props }: InputGroupBu
 }
 
 /**
- * The input of the group: the input atom, which leaves its border, its fill and its shadow to the
- * group, and its ring except the focus: the element that has the focus draws its own
- * indicator, so it keeps the ring of the token (width, `ring`, no alpha) drawn inset, inside
- * its box, where nothing cuts it, on top of the border of the group in `ring`. It keeps its
- * transparent outline on focus, which forced colours paint.
+ * The input of the group: the input atom, which leaves its border, its fill, its shadow and
+ * its focus ring to the group. It keeps its transparent outline on focus, which forced
+ * colours paint.
  */
 function InputGroupInput({ className, ...props }: React.ComponentProps<'input'>) {
   return (
     <Input
       data-slot="input-group-control"
       className={cn(
-        'h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-inset disabled:opacity-100 dark:bg-transparent [&[readonly]]:bg-transparent',
+        'h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:[--focus-ring-width:0px] disabled:opacity-100 dark:bg-transparent [&[readonly]]:bg-transparent',
         className,
       )}
       {...props}
