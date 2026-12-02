@@ -1,3 +1,4 @@
+import type { QueryClient } from '@tanstack/react-query'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
@@ -56,15 +57,25 @@ async function logInRefused(response: () => Response) {
   return page
 }
 
+/** What the cache of the server data holds: its reads, and the variables of its mutations. */
+function cached(queryClient: QueryClient) {
+  const entries = [
+    ...queryClient.getQueryCache().getAll(),
+    ...queryClient.getMutationCache().getAll(),
+  ]
+
+  return JSON.stringify(entries.map(({ state }) => state))
+}
+
 async function openLoginPage() {
   const user = userEvent.setup()
-  renderApp(LOGIN_PAGE_PATH)
+  const { queryClient } = renderApp(LOGIN_PAGE_PATH)
   const email = await screen.findByRole('textbox', { name: LOGIN_LABELS.email })
   // The input has no role while it hides the password: it is found by its label.
   const password = screen.getByLabelText(LOGIN_LABELS.password)
   const submit = screen.getByRole('button', { name: LOGIN_LABELS.submit })
 
-  return { user, email, password, submit }
+  return { user, email, password, submit, queryClient }
 }
 
 describe('the login page', () => {
@@ -293,5 +304,29 @@ describe('a login the API could not check', () => {
     )
     expect(password).toHaveValue('')
     expect(password).not.toHaveAttribute('aria-invalid')
+  })
+})
+
+describe('the password, once the API has responded', () => {
+  test('is not kept after a successful login', async () => {
+    acceptLogins()
+    const { user, email, password, submit, queryClient } = await openLoginPage()
+    await user.type(email, 'ada@example.com')
+    await user.type(password, 'correct-horse')
+
+    await user.click(submit)
+
+    await screen.findByRole('heading', { level: 1, name: HOME_TITLE })
+    // The input has left the page: it was cleared before, not when the next page was ready.
+    expect(password).not.toBeInTheDocument()
+    expect(password).toHaveValue('')
+    expect(cached(queryClient)).not.toContain('correct-horse')
+  })
+
+  test('is not kept after a failed login', async () => {
+    const { password, queryClient } = await logInRefused(failLogin)
+
+    await waitFor(() => expect(password).toHaveValue(''))
+    expect(cached(queryClient)).not.toContain('wrong')
   })
 })
