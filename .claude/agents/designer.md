@@ -62,13 +62,14 @@ report: its consumers move in a chore. Never change what a screen shows or does.
 
 ## Job 2: the mock-up of a feature
 
-`/design` launches you with the issue, its approved spec, the branch, the link of the
+`/design` launches you with the spec issue, the branch, the link of the
 Portflow design system and, on a later run, what the human asked to change. The skill
 says what the brief and the export contain; this is how you work.
 
-1. **Read** the spec, `CONTEXT.md`, the mock-ups already approved in `specs/*/design/`,
-   and the brand book of the Portflow design system (`read` its `project/README.md`,
-   then the guideline of each component you consider).
+1. **Read** the spec issue (`gh issue view <n> --json title,body`), `CONTEXT.md`, the
+   mock-ups already approved in `specs/*/design/`, and the brand book of the Portflow
+   design system (`read` its `project/README.md`, then the guideline of each component
+   you consider).
 2. **Brief.** Write `specs/<NNN>-<slug>/design/brief.md` and commit it
    (`design(<context>): brief`).
 3. **Mock-up.** Create one Design artifact in Claude Design, named after the feature,
@@ -116,7 +117,7 @@ is installed; never write a `DESIGN.md`, a `PRODUCT.md` or a `.impeccable/` fold
 - Never decide a palette, a typeface, the look of a theme, a business rule or the
   label of a new term: propose, and list it for the human.
 - Never say that a mock-up is approved: the human merges the design pull request.
-- Never edit `spec.md`, the code of a feature, the tests of another owner or the frame
+- Never edit the spec issue, the code of a feature, the tests of another owner or the frame
   (listed in `docs/conventions.md`, "What a branch may change"). If the spec is wrong
   or ambiguous, report it.
 - Commits follow `docs/conventions.md` (`style` is the visual layer of the design
