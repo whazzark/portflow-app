@@ -1,13 +1,21 @@
+import { useNavigate } from '@tanstack/react-router'
+
 import { useAppForm } from '@portflow/design-system/molecules/form/use-app-form'
 
+import { logIn } from './api/log-in'
 import { LOGIN_LABELS } from './constants'
-import { loginSchema, type LoginValues } from './model/login-form'
+import { loginSchema, type LoginValues, toLoginBody } from './model/login-form'
 
 /** The login page: a user proves who they are with their user email and their password. */
 export function LoginPage() {
+  const navigate = useNavigate()
   const form = useAppForm({
     defaultValues: { email: '', password: '' } satisfies LoginValues,
     validators: { onDynamic: loginSchema },
+    onSubmit: async ({ value }) => {
+      await logIn(toLoginBody(value))
+      await navigate({ to: '/' })
+    },
   })
 
   return (
