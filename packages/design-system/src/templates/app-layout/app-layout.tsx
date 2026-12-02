@@ -1,7 +1,7 @@
 import { ChevronsUpDownIcon } from 'lucide-react'
 import { Slot } from 'radix-ui'
-import { useId } from 'react'
-import type { ComponentProps, MouseEvent, ReactNode } from 'react'
+import { Children, useId } from 'react'
+import type { ComponentProps, HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 
 import {
   Breadcrumb,
@@ -167,13 +167,19 @@ export function AppLayoutNavFooter(props: ComponentProps<'div'>) {
   return <SidebarFooter {...props} />
 }
 
-type AppLayoutNavUserProps = Omit<ComponentProps<'button'>, 'children'> & {
+/** What a button and a text both take: the user is the one or the other. */
+type AppLayoutNavUserProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
+  /** The button, or the text. Read as an `HTMLElement`, which both are. */
+  ref?: Ref<HTMLElement>
   /** The name of the user signed in. */
   name: string
   /** A second line: the role of the user, or their email address. */
   detail?: string
-  /** The items of their menu, `AppLayoutNavUserItem`s: Log out, for one. */
-  children: ReactNode
+  /**
+   * The items of their menu, `AppLayoutNavUserItem`s: Log out, for one. With none (left
+   * out, or each one `null` or `false`), the user is text, not a button.
+   */
+  children?: ReactNode
 }
 
 /** The initials of a name: the first letter of its first two words. */
@@ -187,20 +193,82 @@ function initialsOf(name: string): string {
     .toUpperCase()
 }
 
+type NavUserInitialsProps = Readonly<{ name: string }>
+
+/** The circle with the initials of the user, drawn, not read: their name is beside it. */
+function NavUserInitials({ name }: NavUserInitialsProps) {
+  return (
+    <span
+      aria-hidden
+      className="flex size-control shrink-0 items-center justify-center rounded-pill bg-secondary text-label text-secondary-foreground"
+    >
+      {initialsOf(name)}
+    </span>
+  )
+}
+
+type NavUserTextProps = Readonly<{ name: string; detail?: string; className?: string }>
+
+/** The name of the user, and the second line under it. */
+function NavUserText({ name, detail, className }: NavUserTextProps) {
+  return (
+    <span className={cn('flex min-w-0 flex-1 flex-col', className)}>
+      <span className="truncate text-label">{name}</span>
+      {detail === undefined ? null : (
+        // Muted at rest; the text of the fill when the button is hovered or open, since
+        // muted text falls below 4.5:1 on secondary in dark.
+        <span className="truncate text-caption text-text-muted group-hover/user:text-secondary-foreground group-data-[state=open]/user:text-secondary-foreground">
+          {detail}
+        </span>
+      )}
+    </span>
+  )
+}
+
 /**
- * The user signed in, in `AppLayoutNavFooter`: a button with their initials in a circle,
- * then their name and a second line, that opens their menu. The menu opens beside the
- * column on a computer, above the button on a phone. Collapsed, only the circle shows; the
- * name still names the button.
+ * The logged-in user, in `AppLayoutNavFooter`: their initials in a circle, then their name
+ * and a second line. With menu items, a button that opens their menu, beside the column on
+ * a computer, above the button on a phone. With none, text at the same place: no chevron,
+ * no hover, no focus. Collapsed, only the circle shows; the name and the second line are
+ * still read.
  */
 export function AppLayoutNavUser({
   name,
   detail,
   children,
   className,
+  ref,
   ...props
 }: AppLayoutNavUserProps) {
   const { isMobile } = useSidebar()
+  // `toArray` leaves out `null`, `undefined` and booleans: the items a screen does not show.
+  const hasMenu = Children.toArray(children).length > 0
+
+  if (!hasMenu) {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          {/* The box of the large `SidebarMenuButton`; `pr-8` keeps the room of its chevron,
+              so that a long name is cut at the same place with and without a menu. */}
+          <div
+            ref={ref as Ref<HTMLDivElement>}
+            className={cn(
+              'flex h-12 w-full items-center gap-2 overflow-hidden p-2 pr-8 transition-[width,height,padding] group-data-[collapsible=icon]:size-control group-data-[collapsible=icon]:p-0 motion-reduce:transition-none',
+              className,
+            )}
+            {...props}
+          >
+            <NavUserInitials name={name} />
+            <NavUserText
+              name={name}
+              detail={detail}
+              className="group-data-[collapsible=icon]:sr-only"
+            />
+          </div>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    )
+  }
 
   return (
     <SidebarMenu>
@@ -208,26 +276,13 @@ export function AppLayoutNavUser({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
+              ref={ref as Ref<HTMLButtonElement>}
               size="lg"
               className={cn('group/user data-[state=open]:bg-sidebar-accent', className)}
               {...props}
             >
-              <span
-                aria-hidden
-                className="flex size-control shrink-0 items-center justify-center rounded-pill bg-secondary text-label text-secondary-foreground"
-              >
-                {initialsOf(name)}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-label">{name}</span>
-                {detail === undefined ? null : (
-                  // Muted at rest; the text of the fill when hovered or open, since muted
-                  // text falls below 4.5:1 on secondary in dark.
-                  <span className="truncate text-caption text-text-muted group-hover/user:text-secondary-foreground group-data-[state=open]/user:text-secondary-foreground">
-                    {detail}
-                  </span>
-                )}
-              </span>
+              <NavUserInitials name={name} />
+              <NavUserText name={name} detail={detail} />
               <ChevronsUpDownIcon aria-hidden className="ml-auto" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
