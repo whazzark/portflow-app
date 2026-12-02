@@ -3,8 +3,8 @@
 Status: accepted (2026-12-02)
 
 Completed by ADR 0026: the user documentation is the site `apps/docs`, behind the
-login. Superseded in part by ADR 0027: the method of the Test step is not the test
-agents of Playwright; `qa-engineer` writes the end-to-end tests by hand. The text
+login. Superseded in part by ADR 0027: `qa-engineer` writes the end-to-end tests by
+hand. The text
 below is kept as it was decided.
 
 Supersedes in part ADR 0008, 0009, 0010 and 0011: the spec is no longer a file merged
