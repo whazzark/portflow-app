@@ -31,10 +31,12 @@ export function createAppRouter(queryClient: QueryClient) {
 }
 
 declare module '@tanstack/react-router' {
-  // The title of a route, in the breadcrumb of the layout: the `h1` of its screen.
+  // The title of a route, which its layout shows: the `h1` of its screen. An access screen
+  // may have a description too, the line under its title.
   // oxlint-disable-next-line typescript/consistent-type-definitions
   interface StaticDataRouteOption {
     title?: string
+    description?: string
   }
 
   // Module augmentation merges declarations, which only an interface does.
