@@ -234,6 +234,10 @@ is one column on a phone, centred, with no picture, and two sides from `md`
 (768px): 47% for the picture, the rest for the form, its column up to 20rem wide. The app layout is a column from
 `md` (768px) and a sheet below. The dashboard has no table, so no narrow form of a table.
 
+Width of comparison (ADR 0033): desktop. The users are at a computer, indoors (ADR 0022).
+The version chosen comes from the third set, drawn on a desktop only; its phone width was
+drawn once it was chosen. The first two sets, older than ADR 0033, were drawn at both.
+
 ## Scenario, screen and state
 
 The acceptance scenarios with something visible on screen. "Not drawn": the operations
