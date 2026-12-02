@@ -24,7 +24,7 @@ production deployment: started by a human
 
 | Stage | Skill | Agents | Deliverable | Ends with |
 |---|---|---|---|---|
-| Spec | `/spec <issue>` | `product-owner`, `security-reviewer` | `spec.md` | Spec PR, merged by the human |
+| Shape | `/shape <issue>` | `product-owner`, `security-reviewer`, `designer` (through `/design`), `tech-lead` | The spec issue, the mock-up, the tickets | Spec and tickets published after the human's yes in the session; design PR merged by the human |
 | Design | `/design <issue>` | `designer` | `brief.md`, the mock-up in Claude Design and its export in `design/` | Design PR, merged by the human |
 | Development | `/develop <issue>` | `fullstack-developer` | `plan.md`, code, unit and integration tests | Branch pushed |
 | Test | `/test <issue>` | `qa-engineer` | End-to-end and regression tests, `test-report.md` | Branch pushed, or back to development |
@@ -88,7 +88,7 @@ The stages are driven by Claude Code skills, run in an interactive session.
 
 | Skill | State |
 |---|---|
-| `/discover`, `/spec`, `/design`, `/develop`, `/test`, `/doc`, `/review`, `/style` | Written, never run |
+| `/discover`, `/shape`, `/design`, `/develop`, `/test`, `/doc`, `/review`, `/style` | Written, never run |
 
 A GitHub Project board shows the roadmap, one milestone per slice of the story map
 (ADR 0028). Its columns, one per stage in ADR 0010 and 0011, are to be decided again
