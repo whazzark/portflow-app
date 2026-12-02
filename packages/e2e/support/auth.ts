@@ -6,7 +6,7 @@ export const LOGIN_PATH = '/api/auth/login'
 export const CURRENT_USER_PATH = '/api/auth/me'
 
 /** What a browser adds by itself to the requests of a page of Portflow. */
-const SAME_ORIGIN_HEADERS = { 'Sec-Fetch-Site': 'same-origin' }
+export const SAME_ORIGIN_HEADERS = { 'Sec-Fetch-Site': 'same-origin' }
 
 /** The headers that differ for every request, whatever it is (.claude/rules/backend.md). */
 const PER_REQUEST_HEADERS: ReadonlyArray<string> = ['date', 'x-request-id']

@@ -10,6 +10,7 @@ import {
   type Headers,
   logIn,
   LOGIN_PATH,
+  SAME_ORIGIN_HEADERS,
   toComparable,
   unknownEmail,
 } from '../support/auth.ts'
@@ -169,9 +170,9 @@ test('names only the logged-in user in the session representation', async ({ pag
   expect(JSON.parse(session.body)).toEqual(SESSION_REPRESENTATION)
 })
 
-test('creates a new session identifier when the browser sends one never issued', async ({
+test('creates a new session identifier when the client sends one never issued', async ({
   page,
-  browser,
+  playwright,
   baseURL,
   request,
 }) => {
@@ -179,25 +180,23 @@ test('creates a new session identifier when the browser sends one never issued',
   const { name, value: firstValue } = await sessionCookie(page)
   const neverIssued = randomBytes(32).toString('base64url')
 
-  const otherContext = await browser.newContext({ baseURL })
-  await otherContext.addCookies([
-    { name, value: neverIssued, url: `${baseURL}/`, secure: true, httpOnly: true },
-  ])
-  const otherPage = await otherContext.newPage()
-  await otherPage.goto('/')
-  const loginRequest = otherPage.waitForRequest((sent) => sent.url().endsWith(LOGIN_PATH))
-  const response = await logInFromPage(otherPage, CREDENTIALS)
-  expect(response.status).toBe(204)
-  expect(await (await loginRequest).headerValue('cookie')).toBe(`${name}=${neverIssued}`)
+  // Playwright cannot put a `__Host-` cookie in a browser over http: this client sends it
+  // itself. It is not `request`, which must hold no cookie for the checks below.
+  const otherClient = await playwright.request.newContext({ baseURL })
+  const response = await logIn(otherClient, CREDENTIALS, {
+    ...SAME_ORIGIN_HEADERS,
+    Cookie: `${name}=${neverIssued}`,
+  })
+  expect(response.status()).toBe(204)
+  const [newCookie = ''] = (response.headers()['set-cookie'] ?? '').split(';')
+  await otherClient.dispose()
 
-  const { value: newValue } = await sessionCookie(otherPage)
+  expect(newCookie.startsWith(`${name}=`), 'the response sets the session cookie').toBe(true)
+  const newValue = newCookie.slice(name.length + 1)
   expect(newValue === neverIssued, 'the value that was sent is adopted').toBe(false)
   expect(newValue === firstValue, 'two logins share one identifier').toBe(false)
-  await expectLoggedIn(otherPage)
   expect((await readSessionWith(request, name, newValue)).status()).toBe(200)
   await expectProblem(await readSessionWith(request, name, neverIssued), 401, 'UNAUTHENTICATED')
-
-  await otherContext.close()
 })
 
 test('refuses valid credentials without the CSRF proof', async ({ request }) => {
