@@ -67,8 +67,9 @@ Portflow design system and, on a later run, what the human asked to change. The 
 says what the brief and the export contain; this is how you work.
 
 1. **Read** the spec issue (`gh issue view <n> --json title,body`), `CONTEXT.md`, the
-   mock-ups already approved in `specs/*/design/`, and the brand book of the Portflow design system (`read` its `project/README.md`,
-   then the guideline of each component you consider).
+   mock-ups already approved in `specs/*/design/`, and the brand book of the Portflow
+   design system (`read` its `project/README.md`, then the guideline of each component
+   you consider).
 2. **Brief.** Write `specs/<NNN>-<slug>/design/brief.md` and commit it
    (`design(<context>): brief`).
 3. **Mock-up.** Create one Design artifact in Claude Design, named after the feature,
