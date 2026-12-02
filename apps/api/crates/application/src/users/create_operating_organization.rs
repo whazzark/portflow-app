@@ -22,6 +22,14 @@ pub struct FirstOrganizationAdmin {
     pub last_name: String,
 }
 
+/// What the use case did, when it did not fail.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OperatingOrganizationCreation {
+    Created,
+    /// It already existed with the same values: nothing was changed.
+    AlreadyDone,
+}
+
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
 pub enum CreateOperatingOrganizationError {
     #[error(transparent)]
@@ -47,7 +55,7 @@ where
         organization: OperatingOrganization,
         admin: FirstOrganizationAdmin,
         password: Password,
-    ) -> Result<(), CreateOperatingOrganizationError> {
+    ) -> Result<OperatingOrganizationCreation, CreateOperatingOrganizationError> {
         let password_hash = self.passwords.hash(&password).await?;
         let admin = NewUser {
             email: admin.email,
@@ -60,7 +68,7 @@ where
             .create_first(&organization, &admin, &password_hash)
             .await?;
 
-        Ok(())
+        Ok(OperatingOrganizationCreation::Created)
     }
 }
 
@@ -106,7 +114,7 @@ mod tests {
             )
             .await;
 
-        assert!(outcome.is_ok());
+        assert_eq!(outcome, Ok(OperatingOrganizationCreation::Created));
         let expected = Creation {
             organization: organization("Example Port Operations", "Example Site"),
             admin: NewUser {
@@ -119,5 +127,60 @@ mod tests {
             password_hash: hash_of("correct-horse"),
         };
         assert_eq!(storage.creation(), Some(expected));
+    }
+
+    /// Creates the operating organization of the tests, then runs the use case again with
+    /// these values. Returns its outcome, and whether what is stored stayed the same.
+    async fn run_again(
+        organization_again: OperatingOrganization,
+        admin_again: FirstOrganizationAdmin,
+        password_again: &str,
+    ) -> (
+        Result<OperatingOrganizationCreation, CreateOperatingOrganizationError>,
+        bool,
+    ) {
+        let storage = InMemoryOrganization::default();
+        let create = CreateOperatingOrganization::new(storage.clone(), InstantHasher);
+        create
+            .execute(
+                organization("Example Port Operations", "Example Site"),
+                admin("ada@example.com", "Ada", "Lovelace"),
+                password("correct-horse"),
+            )
+            .await
+            .unwrap();
+        let before = storage.creation();
+
+        let outcome = create
+            .execute(organization_again, admin_again, password(password_again))
+            .await;
+
+        (outcome, storage.creation() == before)
+    }
+
+    #[tokio::test]
+    async fn running_it_again_with_the_same_values_changes_nothing() {
+        let (outcome, unchanged) = run_again(
+            organization("Example Port Operations", "Example Site"),
+            admin("Ada@Example.com", "Ada", "Lovelace"),
+            "correct-horse",
+        )
+        .await;
+
+        assert_eq!(outcome, Ok(OperatingOrganizationCreation::AlreadyDone));
+        assert!(unchanged);
+    }
+
+    #[tokio::test]
+    async fn another_password_is_not_a_different_value_and_replaces_nothing() {
+        let (outcome, unchanged) = run_again(
+            organization("Example Port Operations", "Example Site"),
+            admin("ada@example.com", "Ada", "Lovelace"),
+            "battery-staple",
+        )
+        .await;
+
+        assert_eq!(outcome, Ok(OperatingOrganizationCreation::AlreadyDone));
+        assert!(unchanged);
     }
 }
