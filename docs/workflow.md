@@ -154,7 +154,7 @@ system, which is generated from `packages/design-system` (ADR 0019).
 | `/shape`, `/design`, `/deliver`, `/implement`, `/test`, `/review` | Written, never run |
 
 A GitHub Project board shows the roadmap, one milestone per slice (ADR 0029), and
-whose turn it is on each issue, one column per step (ADR 0030):
+whose turn it is on each issue, one column per step (ADR 0030, ADR 0031):
 
 | Column | What is in it | Whose turn |
 |---|---|---|
@@ -167,8 +167,14 @@ whose turn it is on each issue, one column per step (ADR 0030):
 | `review` | `/review`, then the code pull request open | Review agents, then the human |
 | `done` | Merged | Nobody |
 
-A spec issue waits in `dev` while its tickets are delivered. The human moves the
-cards: the skills do not read or move them, and a column never proves a gate.
+A spec issue waits in `dev` while its tickets are delivered. Each skill sets the
+column of the step it starts, through `scripts/board.py`: `/shape` sets `spec`, then
+`ready` on the tickets it publishes and `dev` on their spec issue; `/design` sets
+`design`; `/implement`, `/test` and `/review` set `dev`, `test` and `review` (ADR 0031).
+The human triages a hand-written issue from `new` to `ready` and corrects a drift; the
+built-in workflows of the project set `new` and `done`. A move that fails never blocks
+a step: the handover comment says so. No skill reads a column to decide, and a column
+never proves a gate.
 
 ## Limits
 
