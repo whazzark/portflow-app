@@ -1,9 +1,12 @@
-//! The extractors of the handlers. Each one wraps the extractor of Axum with the same
-//! behaviour, except that a rejected body or parameter is returned as a problem
-//! (ADR 0015) instead of the plain text of Axum.
+//! The extractors of the handlers, whose rejections are problems (ADR 0015).
 //!
-//! A handler takes `JsonBody`, `PathParams` and `QueryParams`, never `axum::Json`,
-//! `axum::extract::Path` or `axum::extract::Query` as an argument.
+//! `JsonBody`, `PathParams` and `QueryParams` wrap the extractors of Axum with the same
+//! behaviour, except that a rejected body or parameter is returned as a problem instead of
+//! the plain text of Axum. A handler takes them, never `axum::Json`, `axum::extract::Path`
+//! or `axum::extract::Query` as an argument.
+//!
+//! `ClientAddress` gives the address of the connection, which the server adds to each
+//! request.
 
 use std::net::{IpAddr, SocketAddr};
 
