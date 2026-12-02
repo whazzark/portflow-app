@@ -5,17 +5,29 @@ use domain::shared::UserId;
 
 use crate::database::PgPool;
 
-/// Creates an observer with this user email, already normalised, and this user access status.
-pub async fn insert_user(pool: &PgPool, email: &str, access_status: &str) -> UserId {
+/// Creates a user with these values of the columns, or returns why PostgreSQL refuses them.
+pub async fn try_insert_user(
+    pool: &PgPool,
+    email: &str,
+    role: &str,
+    access_status: &str,
+) -> Result<UserId, sqlx::Error> {
     let id: i64 = sqlx::query_scalar(
         "INSERT INTO users (email, first_name, last_name, role, access_status)
-         VALUES ($1, 'Ada', 'Lovelace', 'observer', $2) RETURNING id",
+         VALUES ($1, 'Ada', 'Lovelace', $2, $3) RETURNING id",
     )
     .bind(email)
+    .bind(role)
     .bind(access_status)
     .fetch_one(pool)
-    .await
-    .unwrap();
+    .await?;
 
-    UserId::new(id)
+    Ok(UserId::new(id))
+}
+
+/// Creates an observer, for a test that is not about the user.
+pub async fn insert_user(pool: &PgPool, email: &str, access_status: &str) -> UserId {
+    try_insert_user(pool, email, "observer", access_status)
+        .await
+        .unwrap()
 }
