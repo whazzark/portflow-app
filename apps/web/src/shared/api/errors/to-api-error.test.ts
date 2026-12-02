@@ -33,6 +33,23 @@ describe('toApiError', () => {
     expect(toApiError({ ...problem, code: 'NOT_FOUND', status: 404 }).fieldErrors).toEqual([])
   })
 
+  test.each([
+    {
+      refusal: 'a failed login',
+      code: 'LOGIN_FAILED',
+      label: 'The email or the password is incorrect. Check them and try again.',
+    },
+    {
+      refusal: 'a request without a session',
+      code: 'UNAUTHENTICATED',
+      label: 'Log in to continue.',
+    },
+  ])('gives $refusal the message shown to the user', ({ code, label }) => {
+    const error = toApiError({ ...problem, title: 'Unauthorized', status: 401, code })
+
+    expect(error.label).toBe(label)
+  })
+
   test('gives a field error whose code this build does not know a general label', () => {
     const error = toApiError({ ...problem, errors: [{ pointer: '/tonnage', code: 'NEWER_CODE' }] })
 
