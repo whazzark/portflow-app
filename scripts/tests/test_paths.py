@@ -18,7 +18,9 @@ class PathTests(unittest.TestCase):
             self.assertEqual(len(ctx.exception.problems), count)
 
     def test_design_branch(self):
-        self.assert_allowed("design/012-record-weighing", MOCKUP + "brief.md", MOCKUP + "mockup/weighing.html")
+        self.assert_allowed("design/012-record-weighing", MOCKUP + "brief.md")
+        self.assert_refused("design/012-record-weighing", MOCKUP + "mockup/weighing.html")
+        self.assert_refused("design/012-record-weighing", MOCKUP + "old/brief.md")
         self.assert_refused("design/012-record-weighing", "design/007-login/brief.md")
         self.assert_refused("design/012-record-weighing", "design/120-record-weighing/brief.md")
         self.assert_refused("design/012-record-weighing", "apps/web/src/app.tsx")
@@ -36,12 +38,11 @@ class PathTests(unittest.TestCase):
         self.assert_allowed("feat/014-record-weighing", "apps/api/src/main.rs", "packages/e2e/weighing.spec.ts",
                             "apps/docs/src/content/docs/index.md", "README.md",
                             "packages/contracts/openapi.json", ".github/workflows/ci.yml")
-        self.assert_refused("feat/014-record-weighing", MOCKUP + "mockup/weighing.html")
         self.assert_refused("feat/014-record-weighing", MOCKUP + "brief.md")
 
     def test_fix_branch_leaves_the_mock_ups_alone(self):
         self.assert_allowed("fix/031-negative-weight", "apps/api/src/main.rs", "packages/e2e/weighing.spec.ts", "apps/docs/src/content/docs/index.md")
-        self.assert_refused("fix/031-negative-weight", MOCKUP + "mockup/weighing.html")
+        self.assert_refused("fix/031-negative-weight", MOCKUP + "brief.md")
 
     def test_style_branch(self):
         self.assert_allowed("style/042-review-badge", "packages/design-system/src/atoms/badge.tsx",

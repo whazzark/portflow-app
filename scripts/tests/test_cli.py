@@ -24,9 +24,9 @@ class CommandLineTests(unittest.TestCase):
     def test_every_command_is_wired(self):
         repo = support.make_repo(self)
         support.enter(self, repo)
-        mockup = repo / "design" / "012-record-weighing" / "mockup"
+        mockup = repo / "design" / "012-record-weighing"
         mockup.mkdir(parents=True)
-        (mockup / "weighing.html").write_text("<html></html>")
+        (mockup / "brief.md").write_text("Version chosen: D\n\nMock-up: https://claude.ai/artifact/abc#page-spec-12\n")
         (repo / "body.md").write_text(support.VALID_BODY, encoding="utf-8")
         (repo / "msg").write_text("design(discharges): record a weighing\n")
         support.run_git(repo, "config", "core.hooksPath", ".githooks")
