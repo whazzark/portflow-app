@@ -1,12 +1,13 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import type * as React from 'react'
 
+import { Button } from '@portflow/design-system/atoms/button'
 import { Input } from '@portflow/design-system/atoms/input'
 import { cn } from '@portflow/design-system/lib/utils'
 
 // The input group of shadcn/ui (`shadcn add input-group`), adapted once to the tokens. It
-// keeps the input and its text addons only: its button and its textarea are left out
-// until a screen needs them.
+// keeps the input, its text addons and its button with an icon: its textarea, and the other
+// sizes and variants of its button, are left out until a screen needs them.
 
 // The group draws the control: the look of the input atom (`atoms/input/input.tsx`), which the
 // input inside gives up. Change the two together. It takes no `role="group"` (shadcn/ui
@@ -99,6 +100,36 @@ function InputGroupText({ className, ...props }: React.ComponentProps<'span'>) {
   )
 }
 
+type InputGroupButtonProps = Omit<
+  React.ComponentProps<typeof Button>,
+  'variant' | 'size' | 'asChild'
+> & {
+  /** What pressing it does: its icon says it to the eye only. */
+  'aria-label': string
+}
+
+/**
+ * A button in an addon, its icon as its child: a ghost button of 24px, muted as the text of
+ * an addon, which takes the colour of the text when hovered. Put after the input, it is
+ * reached with Tab after it. It draws its own focus ring, inside the group. The screen
+ * disables it with its input: the group then dims the two once.
+ */
+function InputGroupButton({ className, type = 'button', ...props }: InputGroupButtonProps) {
+  return (
+    <Button
+      type={type}
+      variant="ghost"
+      size="icon"
+      data-slot="input-group-button"
+      className={cn(
+        'size-6 rounded-item text-text-muted hover:bg-transparent hover:text-text group-has-[[data-slot=input-group-control]:disabled]/input-group:opacity-100',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
 /**
  * The input of the group: the input atom, which leaves its border, its fill and its shadow to the
  * group, and its ring except the focus: the element that has the focus draws its own
@@ -119,4 +150,4 @@ function InputGroupInput({ className, ...props }: React.ComponentProps<'input'>)
   )
 }
 
-export { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText }
+export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText }
