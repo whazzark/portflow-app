@@ -41,6 +41,10 @@ function problem(status: number, code: string, errors?: ReadonlyArray<RefusedFie
   )
 }
 
+function failLogin() {
+  return problem(401, 'LOGIN_FAILED')
+}
+
 /** Logs in on the login page once the API refuses it with `response`. */
 async function logInRefused(response: () => Response) {
   server.use(http.post(LOGIN_PATH, response))
@@ -232,10 +236,8 @@ describe('a login', () => {
 })
 
 describe('a failed login', () => {
-  const failed = () => problem(401, 'LOGIN_FAILED')
-
   test('says so in a toast, and blames neither the email nor the password', async () => {
-    const { email, password } = await logInRefused(failed)
+    const { email, password } = await logInRefused(failLogin)
 
     const toasts = screen.getByRole('region', { name: /^Notifications/ })
     expect(
@@ -250,7 +252,7 @@ describe('a failed login', () => {
   })
 
   test('keeps the email, clears the password and gives it the focus', async () => {
-    const { email, password, submit } = await logInRefused(failed)
+    const { email, password, submit } = await logInRefused(failLogin)
 
     await waitFor(() => expect(password).toHaveValue(''))
     expect(password).toHaveFocus()
@@ -260,7 +262,7 @@ describe('a failed login', () => {
   })
 
   test('can be followed at once by another login', async () => {
-    const { user, password } = await logInRefused(failed)
+    const { user, password } = await logInRefused(failLogin)
     await waitFor(() => expect(password).toHaveFocus())
     const requests = acceptLogins()
 
