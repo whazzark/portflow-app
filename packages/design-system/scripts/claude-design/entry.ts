@@ -1,17 +1,21 @@
 // What the bundle of Claude Design exposes as `window.Portflow`: every atom, molecule
 // and template of the package, the styles, and `toast` to show a toast in a preview.
-// It also gives the previews and mock-ups its React, as the globals `React` and
-// `ReactDOM` they use, so that everything renders with the React the atoms are written for.
-import * as React from 'react'
-import { createPortal, flushSync } from 'react-dom'
+// A page with no React of its own (the previews of the design system) gets the React
+// the bundle carries, as the globals `React` and `ReactDOM` it uses. A page that has
+// one (the canvas of a Design artifact) keeps it: the components run on it
+// (`react-compat/`, issue #210).
 import { createRoot } from 'react-dom/client'
+
+import { React, ReactDOM, onPageReact } from './react-compat/page-react.ts'
 
 import './styles.css'
 
-Object.assign(globalThis, {
-  React,
-  ReactDOM: { createRoot, createPortal, flushSync },
-})
+if (!onPageReact) {
+  Object.assign(globalThis, {
+    React,
+    ReactDOM: { createRoot, createPortal: ReactDOM.createPortal, flushSync: ReactDOM.flushSync },
+  })
+}
 
 export * from '@portflow/design-system/atoms/alert-dialog'
 export * from '@portflow/design-system/atoms/badge'
