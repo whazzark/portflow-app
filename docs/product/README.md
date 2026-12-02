@@ -2,7 +2,7 @@
 
 This folder holds the roadmap of Portflow (ADR 0028): what to build and in which
 order. The maintainer writes it by hand, in a free format. `product-owner` and
-`/shape` read it during the interview of a feature.
+`/shape` read it during the interview of a feature. The roadmap is `roadmap.md`.
 
 The roadmap is approved when the human merges the `docs/` pull request that adds or
 changes it: that merge is the product gate. The milestones, the epics and the feature
