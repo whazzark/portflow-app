@@ -1,0 +1,5 @@
+//! The users, in PostgreSQL.
+
+mod user_repository;
+
+pub use user_repository::PgUserRepository;
