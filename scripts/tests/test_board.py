@@ -143,6 +143,13 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("scripts/board.py 12 review", err)
         self.assertIn(board.PROJECT_URL, err)
 
+    def test_a_column_of_no_step_gives_no_move_to_make_by_hand(self):
+        code, _, err = self.run_cli(["12", "active"], FakeGh())
+
+        self.assertEqual(code, 1)
+        self.assertIn("not a column", err)
+        self.assertNotIn("by hand", err)
+
     def test_refuses_an_issue_that_is_not_a_number(self):
         with contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit):
