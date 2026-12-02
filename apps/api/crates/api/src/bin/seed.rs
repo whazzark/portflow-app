@@ -12,7 +12,7 @@ use std::process::ExitCode;
 
 use api::startup::{self, MissingVariable};
 use application::users::{
-    CreateFirstOrganizationAdmin, CreateFirstOrganizationAdminError, FirstOrganizationAdmin,
+    CreateFirstOrganizationAdmin, CreateFirstOrganizationAdminError, CreationOutcome,
 };
 use domain::auth::{Password, PasswordError};
 use domain::users::{UserEmail, UserEmailError, UserIdentity};
@@ -63,8 +63,8 @@ async fn seed() -> Result<(), SeedError> {
         Argon2Passwords,
     );
     match create.execute(identity, password).await? {
-        FirstOrganizationAdmin::Created => tracing::info!("first organization admin created"),
-        FirstOrganizationAdmin::AlreadyExists => {
+        CreationOutcome::Created => tracing::info!("first organization admin created"),
+        CreationOutcome::AlreadyExists => {
             tracing::info!("the organization admin already exists: nothing was changed");
         }
     }

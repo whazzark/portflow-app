@@ -14,7 +14,7 @@ pub struct CreateFirstOrganizationAdmin<A, P> {
 
 /// What the use case did, when it did not fail.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FirstOrganizationAdmin {
+pub enum CreationOutcome {
     Created,
     /// An organization admin has the same identity: nothing was changed.
     AlreadyExists,
@@ -49,11 +49,11 @@ where
         &self,
         identity: UserIdentity,
         password: Password,
-    ) -> Result<FirstOrganizationAdmin, CreateFirstOrganizationAdminError> {
+    ) -> Result<CreationOutcome, CreateFirstOrganizationAdminError> {
         let password_hash = self.passwords.hash(&password).await?;
 
         match self.admins.create_first(&identity, &password_hash).await {
-            Ok(()) => Ok(FirstOrganizationAdmin::Created),
+            Ok(()) => Ok(CreationOutcome::Created),
             Err(OrganizationAdminRepositoryError::AlreadyExists) => {
                 self.compare_with_the_existing_ones(&identity).await
             }
@@ -68,13 +68,13 @@ where
     async fn compare_with_the_existing_ones(
         &self,
         identity: &UserIdentity,
-    ) -> Result<FirstOrganizationAdmin, CreateFirstOrganizationAdminError> {
+    ) -> Result<CreationOutcome, CreateFirstOrganizationAdminError> {
         let existing = self.admins.find_identities().await?;
         if !existing.contains(identity) {
             return Err(CreateFirstOrganizationAdminError::AnotherIdentity);
         }
 
-        Ok(FirstOrganizationAdmin::AlreadyExists)
+        Ok(CreationOutcome::AlreadyExists)
     }
 }
 
@@ -110,7 +110,7 @@ mod tests {
         users: &InMemoryUsers,
         identity: UserIdentity,
         password: &str,
-    ) -> Result<FirstOrganizationAdmin, CreateFirstOrganizationAdminError> {
+    ) -> Result<CreationOutcome, CreateFirstOrganizationAdminError> {
         let create = CreateFirstOrganizationAdmin::new(users.clone(), InstantHasher);
 
         create
@@ -129,7 +129,7 @@ mod tests {
         )
         .await;
 
-        assert_eq!(outcome, Ok(FirstOrganizationAdmin::Created));
+        assert_eq!(outcome, Ok(CreationOutcome::Created));
         let expected = ada(Role::OrganizationAdmin, UserAccessStatus::Active);
         assert_eq!(users.stored(), [expected]);
     }
@@ -154,7 +154,7 @@ mod tests {
                 )
                 .await;
 
-                assert_eq!(outcome, Ok(FirstOrganizationAdmin::AlreadyExists));
+                assert_eq!(outcome, Ok(CreationOutcome::AlreadyExists));
                 assert_eq!(users.stored(), slice::from_ref(&existing));
             }
         }
@@ -169,7 +169,7 @@ mod tests {
 
         let outcome = run(&users, ada.identity, "correct-horse").await;
 
-        assert_eq!(outcome, Ok(FirstOrganizationAdmin::AlreadyExists));
+        assert_eq!(outcome, Ok(CreationOutcome::AlreadyExists));
     }
 
     #[tokio::test]

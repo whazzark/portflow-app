@@ -5,5 +5,5 @@ mod create_first_organization_admin;
 mod fakes;
 
 pub use create_first_organization_admin::{
-    CreateFirstOrganizationAdmin, CreateFirstOrganizationAdminError, FirstOrganizationAdmin,
+    CreateFirstOrganizationAdmin, CreateFirstOrganizationAdminError, CreationOutcome,
 };
