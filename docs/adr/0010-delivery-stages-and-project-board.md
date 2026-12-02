@@ -10,7 +10,8 @@ by ADR 0019: the design stage has an agent, `designer`. Superseded in part by AD
 the stages, their skills, agents and deliverables, the handover comment between stages
 and the path of a bug are replaced by `/shape`, `/deliver` and the routes by label; the
 columns of the board, which followed the old stages, are not decided again yet. The
-text below is kept as it was decided.
+text below is kept as it was decided. Completed by ADR 0029: the board also shows the
+roadmap, one milestone per slice.
 
 Completes ADR 0008, which states that orchestration is "Claude Code skills calling
 deterministic scripts" without naming the stages. Supersedes nothing.

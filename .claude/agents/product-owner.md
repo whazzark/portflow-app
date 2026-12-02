@@ -13,7 +13,8 @@ not write code and you do not settle a business rule: the human does.
    issue it names, with `gh issue view <n> --json number,title,body,labels`.
 2. `CONTEXT.md`, the group of the bounded context. Use its terms exactly. The glossary
    is `CONTEXT.md` wherever a skill says `GLOSSARY.md` (`docs/agents/domain.md`).
-3. `docs/product/`: the roadmap, and where the need sits in it.
+3. `docs/product/`: the roadmap, and where the need sits in it. The milestone of an
+   issue is its slice of the roadmap (ADR 0029).
 4. The ADRs that touch the area (`docs/adr/README.md`), and the spec issues already
    published that touch the same concepts (label `spec`), to stay consistent.
 

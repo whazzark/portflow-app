@@ -97,14 +97,15 @@ The stages are driven by Claude Code skills, run in an interactive session.
 |---|---|
 | `/shape`, `/design`, `/deliver`, `/implement`, `/test`, `/review` | Written, never run |
 
-A GitHub Project board with one column per stage is decided in ADR 0010 and 0011. It is not
-set up, and the skills do not read or move cards yet.
+A GitHub Project board shows the roadmap, one milestone per slice (ADR 0029). Its
+columns, one per stage in ADR 0010 and 0011, are to be decided again (ADR 0025): the
+skills do not read or move cards yet.
 
 ## Gates
 
 | Gate | What the human validates | How it is recorded | How it is enforced |
 |---|---|---|---|
-| Product | What to build and in which order | Roadmap merged into `docs/product/` by a `docs/` PR | Issues are created only after the merge |
+| Product | What to build and in which order | Roadmap merged into `docs/product/` by a `docs/` PR | Milestones and issues are created only after the merge |
 | 1. Spec | User stories, requirements and acceptance scenarios | Spec on `main` | `conventions.py spec-approved`, run by the skills and in CI; `conventions.py paths` keeps a code pull request from editing the spec |
 | 2. Design | Screens and states | Mock-up export in `design/` on `main` (`brief.md` alone is not enough) | `conventions.py design-approved`, run by the skills and in CI |
 | 3. Review | The code | PR merged | Branch protection; agents cannot merge |

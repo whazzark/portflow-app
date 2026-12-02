@@ -39,6 +39,20 @@ and becomes one spec; the "user stories" of a spec are the slices of that action
   The labels must exist in the repository. The skills read the label to name the
   branch, and `/shape` accepts only a `feat` issue.
 
+- In GitHub, the roadmap of `docs/product/` is the milestones of the repository, one
+  per slice (ADR 0029, not checked):
+
+  | Object | Rule |
+  |---|---|
+  | Milestone | `<order> · <what the user can do>`, for example `3 · Prepare a discharge`. No due date. Created from the roadmap, after its pull request is merged |
+  | Feature | Exactly one milestone, on its spec issue and on each of its tickets. A sub-issue of its epic |
+  | Epic | No milestone: a theme may span several |
+  | Chore, bug, documentation, style | A milestone only when a feature of that milestone needs it |
+
+  The project board (<https://github.com/users/whazzark/projects/6>) has a `Scope`
+  field, `MVP` or `Post-MVP`, set on every feature and epic from where the roadmap ends
+  the MVP. It has no date and no iteration.
+
 ## Branches
 
 ```

@@ -109,8 +109,9 @@ The repository is public on GitHub. Its settings remain to be made, once:
    has run once. `code` always reports, and is green without building anything when a
    pull request touches no code (specs, docs, the frame).
 
-Later, when you want it: the GitHub Project board with one column per stage
-(ADR 0010 and 0011). Nothing reads or moves its cards yet.
+The GitHub Project board shows the roadmap: one milestone per slice
+(ADR 0029, `docs/conventions.md`). Its columns, one per stage in ADR 0010 and 0011, are
+to be decided again (ADR 0025), and nothing reads or moves its cards yet.
 
 `.claude/settings.json` allows the agents to read only (git, `gh`, the convention
 checks). A skill therefore asks you to confirm each commit, push, pull request and
@@ -164,8 +165,8 @@ checks, so review it closely.
 
    The workspaces, the toolchains, the local PostgreSQL and the CI workflow for the
    code come first, in their own issue (#9).
-3. The epics and the features of the first release, written by hand from the
-   roadmap, each feature a sub-issue of its epic.
+3. The milestones of the roadmap, then the epics and the features of the first one,
+   written by hand from the roadmap, each feature a sub-issue of its epic.
 
 ## Checks
 
