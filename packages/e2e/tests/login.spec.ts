@@ -16,7 +16,15 @@ const SAME_ORIGIN_HEADERS = { 'Sec-Fetch-Site': 'same-origin' }
 
 const MAX_EMAIL_LENGTH = 254
 const MAX_PASSWORD_BYTES = 1024
-const OVERSIZED_PASSWORD_LENGTH = 1024 * 1024
+
+/**
+ * Far over any valid login, yet small enough to be fully sent before the API refuses it: with
+ * a larger body, the connection can close while it is being sent, and the status is lost.
+ */
+const OVERSIZED_PASSWORD_LENGTH = 64 * 1024
+
+/** The headers that differ for every request, whatever it is (.claude/rules/backend.md). */
+const PER_REQUEST_HEADERS: ReadonlyArray<string> = ['date', 'x-request-id']
 
 type Headers = Readonly<Record<string, string>>
 
@@ -97,10 +105,10 @@ async function expectNoSession(request: APIRequestContext, response: APIResponse
   await expectProblem(await request.get(SESSION_PATH), 401, 'UNAUTHENTICATED')
 }
 
-/** The whole response, without the one header that changes with the time. */
+/** The whole response, without the headers that differ for every request. */
 async function toComparable(response: APIResponse): Promise<ComparableResponse> {
   const headers = Object.fromEntries(
-    Object.entries(response.headers()).filter(([name]) => name !== 'date'),
+    Object.entries(response.headers()).filter(([name]) => !PER_REQUEST_HEADERS.includes(name)),
   )
 
   return { status: response.status(), headers, body: await response.text() }
@@ -121,20 +129,23 @@ test('gives the failed-login outcome to an unknown email sent from a page of Por
   )
 
   // The browser adds the CSRF proof by itself: the request sets no header for it.
-  await page.evaluate(
+  const problem = await page.evaluate(
     async ({ path, body }) => {
-      await fetch(path, {
+      const fetched = await fetch(path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body,
       })
+      const fetchedBody: unknown = await fetched.json()
+
+      return fetchedBody
     },
     { path: SESSION_PATH, body: JSON.stringify({ email: unknownEmail(), password: PASSWORD }) },
   )
 
   const response = await loginResponse
   expect(response.status()).toBe(401)
-  expect(await response.json()).toMatchObject({ status: 401, code: 'LOGIN_FAILED' })
+  expect(problem).toMatchObject({ status: 401, code: 'LOGIN_FAILED' })
   expect(await response.headerValue('set-cookie')).toBeNull()
   expect(await page.context().cookies()).toEqual([])
   await expectProblem(await page.request.get(SESSION_PATH), 401, 'UNAUTHENTICATED')
