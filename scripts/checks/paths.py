@@ -40,8 +40,8 @@ def problem_for(btype, issue, path):
         return "the frame (guards, checks, conventions workflow, templates) changes only on a chore/ branch"
     own_design = f"{DESIGN}{pad_issue(issue)}-"
     if btype == "design":
-        if not path.startswith(own_design):
-            return f"a design/ branch changes only the mock-up folder of its issue ({own_design}<slug>/)"
+        if not (path.startswith(own_design) and path.count("/") == 2 and path.endswith("/brief.md")):
+            return f"a design/ branch changes only the brief of its issue ({own_design}<slug>/brief.md)"
     elif path.startswith(DESIGN):
         return f"a {btype}/ branch does not change {DESIGN}: a mock-up changes through a design pull request"
     elif btype == "docs":

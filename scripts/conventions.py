@@ -57,7 +57,7 @@ def build_parser():
     p = sub.add_parser("adrs", help="check that every ADR in docs/adr/ is accepted")
     p.add_argument("--root", default=".")
 
-    p = sub.add_parser("design-approved", help="check that the mock-up of a spec issue is on a git ref")
+    p = sub.add_parser("design-approved", help="check that the approved brief of a spec issue is on a git ref")
     p.add_argument("--issue", type=int, required=True, help="the number of the spec issue")
     p.add_argument("--ref", default="origin/main")
 
