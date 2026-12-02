@@ -21,10 +21,10 @@ export function LoginPage() {
     canSubmitWhenInvalid: true,
     onSubmit: async ({ value, formApi }) => {
       try {
-        await logIn(toLoginBody(value))
+        // Whatever the outcome, the form forgets the password as soon as the API has responded.
+        await logIn(toLoginBody(value)).finally(() => formApi.resetField('password'))
         await navigate({ to: '/' })
       } catch (error) {
-        formApi.resetField('password')
         showSubmitError(formApi, error, loginFieldOf)
         passwordRef.current?.focus()
       }
