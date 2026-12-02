@@ -81,7 +81,13 @@
   /* The width of the focus ring of every control: `ring-focus`. */
   --ring-width-focus: var(--focus-ring-width);
 
-  /* The type of body text, the value of a control, a label, set in `tokens.css`. */
+  /* The type of the titles, body text, the value of a control, a label, set in `tokens.css`. */
+  --text-page-title: var(--type-page-title-size);
+  --text-page-title--line-height: var(--type-page-title-line-height);
+  --text-page-title--font-weight: 600;
+  --text-section-title: var(--type-section-title-size);
+  --text-section-title--line-height: var(--type-section-title-line-height);
+  --text-section-title--font-weight: 600;
   --text-body: var(--type-body-size);
   --text-body--line-height: var(--type-body-line-height);
   --text-body--font-weight: 400;
@@ -113,12 +119,6 @@
 
   /* Semantic type: a role, its size, line height and weight. Components use these; the
      raw scale above stays until the atoms have moved to them. */
-  --text-page-title: 1.5rem;
-  --text-page-title--line-height: 2rem;
-  --text-page-title--font-weight: 600;
-  --text-section-title: 1.125rem;
-  --text-section-title--line-height: 1.75rem;
-  --text-section-title--font-weight: 600;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1rem;
   --text-caption--font-weight: 400;

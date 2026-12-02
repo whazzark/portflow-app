@@ -220,9 +220,10 @@ function typeTokens(values: Map<string, string>) {
         name: 'Headings',
         family: 'sans',
         styles: [
-          role('page-title', 'text-page-title: the title of a page (h1).'),
-          role(
+          tokenised('page-title', 600, 'text-page-title: the title of a page (h1).'),
+          tokenised(
             'section-title',
+            600,
             'text-section-title: the title of a section, an empty state or a dialog.',
           ),
         ],
