@@ -9,6 +9,7 @@ use std::net::IpAddr;
 
 use application::auth::FailedLogin;
 use domain::shared::UserId;
+use tracing::field;
 
 const TARGET: &str = "security";
 
@@ -16,7 +17,7 @@ pub fn login_succeeded(client_address: IpAddr, user_id: UserId) {
     tracing::info!(
         target: TARGET,
         %client_address,
-        user_id = user_id.value(),
+        user_id = %user_id.value(),
         outcome = "success",
         "login succeeded"
     );
@@ -33,7 +34,7 @@ pub fn login_failed(client_address: IpAddr, failure: FailedLogin) {
     tracing::info!(
         target: TARGET,
         %client_address,
-        user_id = user_id.map(UserId::value),
+        user_id = user_id.map(UserId::value).map(field::display),
         outcome = "failure",
         reason,
         "login failed"

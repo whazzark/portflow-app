@@ -50,15 +50,16 @@ mod tests {
     use domain::auth::Session;
     use domain::shared::UserId;
     use domain::users::{Role, User, UserAccessStatus, UserEmail};
+    use uuid::Uuid;
 
     use super::*;
     use crate::auth::fakes::{
         InMemorySessions, InMemoryUsers, UnavailableSessions, UnavailableUsers,
     };
 
-    fn user(id: i64, first_name: &str, role: Role) -> User {
+    fn user(id: u128, first_name: &str, role: Role) -> User {
         User {
-            id: UserId::new(id),
+            id: UserId::new(Uuid::from_u128(id)),
             email: UserEmail::parse(&format!("{first_name}@example.com")).unwrap(),
             first_name: first_name.to_owned(),
             last_name: "Lovelace".to_owned(),
@@ -75,9 +76,9 @@ mod tests {
     }
 
     /// Opens a session for the user with this identifier.
-    async fn open(sessions: &InMemorySessions, user_id: i64) -> SessionIdentifier {
+    async fn open(sessions: &InMemorySessions, user_id: u128) -> SessionIdentifier {
         let session = Session {
-            user_id: UserId::new(user_id),
+            user_id: UserId::new(Uuid::from_u128(user_id)),
         };
 
         sessions.open(&session).await.unwrap()
@@ -94,7 +95,7 @@ mod tests {
         let bob = identify.execute(&of_bob).await.unwrap();
 
         let expected = CurrentUser {
-            id: UserId::new(7),
+            id: UserId::new(Uuid::from_u128(7)),
             first_name: "Ada".to_owned(),
             last_name: "Lovelace".to_owned(),
             role: Role::OperationsLead,

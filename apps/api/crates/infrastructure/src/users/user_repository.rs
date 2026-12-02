@@ -51,6 +51,7 @@ fn read_failed(error: impl std::error::Error) -> UserRepositoryError {
 #[cfg(test)]
 mod tests {
     use domain::users::{Role, UserAccessStatus, UserEmail};
+    use sqlx::types::Uuid;
 
     use crate::test_support::try_insert_user;
 
@@ -83,7 +84,7 @@ mod tests {
     async fn an_unknown_identifier_finds_no_user(pool: PgPool) {
         let users = PgUserRepository::new(pool);
 
-        assert_eq!(users.find(UserId::new(404)).await.unwrap(), None);
+        assert_eq!(users.find(UserId::new(Uuid::nil())).await.unwrap(), None);
     }
 
     #[sqlx::test(migrator = "crate::database::MIGRATOR")]

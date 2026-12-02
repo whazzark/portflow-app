@@ -2,6 +2,7 @@
 #![allow(clippy::unwrap_used)]
 
 use domain::shared::UserId;
+use sqlx::types::Uuid;
 
 use crate::database::PgPool;
 
@@ -12,7 +13,7 @@ pub async fn try_insert_user(
     role: &str,
     access_status: &str,
 ) -> Result<UserId, sqlx::Error> {
-    let id: i64 = sqlx::query_scalar(
+    let id: Uuid = sqlx::query_scalar(
         "INSERT INTO users (email, first_name, last_name, role, access_status)
          VALUES ($1, 'Ada', 'Lovelace', $2, $3) RETURNING id",
     )

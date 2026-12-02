@@ -28,7 +28,7 @@ utoipa-swagger-ui = { version = "10.0.2", features = ["axum", "vendored"] }
 
 [dev-dependencies]
 http-body-util = "0.1.5"
-sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "uuid"] }
 tower = { version = "0.5.3", features = ["util"] }
 
 

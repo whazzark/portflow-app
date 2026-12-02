@@ -139,13 +139,14 @@ fn read_credentials(email: &str, password: String) -> Result<(UserEmail, Passwor
 mod tests {
     use domain::auth::Credentials;
     use domain::users::UserAccessStatus;
+    use uuid::Uuid;
 
     use super::*;
     use crate::auth::fakes::{
         InMemoryCredentials, InMemorySessions, RecordingVerifier, dummy_hash, hash_of,
     };
 
-    const ADA: i64 = 7;
+    const ADA: Uuid = Uuid::from_u128(7);
 
     /// The use case with Ada, whose password is `correct-horse`, and what it did.
     struct Scenario {

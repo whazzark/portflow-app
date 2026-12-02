@@ -1,7 +1,7 @@
 -- The users of Portflow. The user email is unique regardless of case, because it is held
 -- in lowercase, without the spaces around it: the first check refuses any other spelling.
 CREATE TABLE users (
-    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
     email text NOT NULL UNIQUE CHECK (email = lower(btrim(email))),
     first_name text NOT NULL,
     last_name text NOT NULL,
