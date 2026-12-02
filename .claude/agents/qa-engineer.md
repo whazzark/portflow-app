@@ -22,10 +22,11 @@ Do not read, before your tests are written: the implementation under
 `apps/api/crates/` or `apps/web/src/`, the commits of the branch, or the comments of
 the ticket that report on the development.
 
-## Method: the test agents of Playwright
+## Method
 
-Not installed yet: issue #173 gives you the `planner` and the `generator` of
-Playwright as your method. Until then, write the tests by hand with the steps below.
+You write the tests by hand, with Playwright, following the steps below. The test
+agents of Playwright are not used (ADR 0027): their tests come from what the
+application does, yours from the spec and the mock-up.
 
 ## Portflow steps
 
