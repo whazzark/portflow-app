@@ -184,9 +184,10 @@ with 1.
 To browse and try the API from a browser, start it and open `/api/docs` on
 `API_ADDRESS` (`http://127.0.0.1:8080/api/docs` with `.env.example`). The page is
 Swagger UI, served by the API from the same document as
-`packages/contracts/openapi.json`. It is exposed in production too, without
-authentication: the contract is public, the endpoints are protected by their own
-authentication (decided in #22). The routes of the page are not operations of the
+`packages/contracts/openapi.json`. It is exposed in production too, only
+with an authenticated session: without one, the page, each of its files and the contract
+it serves return the unauthenticated problem (decided in #202). Log in first, on the same
+host: the browser sends the session cookie to no other. The routes of the page are not operations of the
 document; their errors are problems all the same, and `support::call` accepts their
 responses.
 
