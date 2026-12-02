@@ -110,23 +110,21 @@ test('a group takes the look of an input, and its input draws none of its own', 
   )
 })
 
-// The element that has the focus draws the indicator: the input draws the ring of the token
-// (its width, `ring`, no alpha) inside its own box, which no ancestor cuts off, and the
-// group turns its border to `ring` without a ring of its own, so that it does not show
-// twice. In forced colours, the input keeps its transparent outline, which they paint.
-test('the input of a group draws its own inset focus ring and the group its border', () => {
+// The focus of the input is drawn by the group, as an input draws its own: the ring of the
+// token (its width, `ring`, no alpha) around the whole control, along its corners, over the
+// border in `ring`. The input draws no ring of its own, which would cut the control in two.
+// In forced colours, it keeps its transparent outline, which they paint.
+test('the focus of the input draws the ring around its whole group', () => {
   render(<Weight />)
 
-  expect(screen.getByRole('textbox', { name: 'Gross weight' })).toHaveClass(
-    'focus-visible:ring-focus',
-    'focus-visible:ring-ring',
-    'focus-visible:ring-inset',
-    'focus-visible:outline-hidden',
+  expect(group()).toHaveClass(
+    'has-[[data-slot=input-group-control]:focus-visible]:border-ring',
+    'has-[[data-slot=input-group-control]:focus-visible]:ring-focus',
+    'has-[[data-slot=input-group-control]:focus-visible]:ring-ring',
   )
-  expect(group()).toHaveClass('has-[[data-slot=input-group-control]:focus-visible]:border-ring')
-  expect(group().className).not.toMatch(
-    /:ring-focus|:ring-ring|ring-\[|ring-ring\/|ring-\d|transition-\[/,
-  )
+  const input = screen.getByRole('textbox', { name: 'Gross weight' })
+  expect(input).toHaveClass('focus-visible:ring-0', 'focus-visible:outline-hidden')
+  expect(input).not.toHaveClass('focus-visible:ring-focus', 'focus-visible:ring-inset')
 })
 
 // An invalid input turns the border of the group to danger, with no ring at rest: focused,
@@ -290,4 +288,14 @@ test('a button of a group is pressed over the height of the control', () => {
     'after:absolute',
     'after:-inset-1.5',
   )
+})
+
+// The button stands in the middle of the square at the end of the control: 6px from its
+// border on each side, where a text keeps the padding of the control.
+test('a button of a group is centred at the end of the control', () => {
+  render(<Ticket />)
+
+  expect(
+    screen.getByRole('button', { name: 'Clear the ticket' }).closest('[data-align]'),
+  ).toHaveClass('has-[>button]:pe-1.5')
 })
