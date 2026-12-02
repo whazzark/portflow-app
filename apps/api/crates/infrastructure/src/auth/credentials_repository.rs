@@ -1,0 +1,95 @@
+#[cfg(test)]
+mod tests {
+    use domain::auth::Password;
+    use domain::users::UserAccessStatus;
+
+    use crate::auth::Argon2Passwords;
+    use crate::test_support::insert_user;
+
+    use super::*;
+
+    const INSERT_CREDENTIALS: &str =
+        "INSERT INTO credentials (user_id, password_hash) VALUES ($1, $2)";
+
+    fn email(text: &str) -> UserEmail {
+        UserEmail::parse(text).unwrap()
+    }
+
+    async fn hash_of(password: &str) -> PasswordHash {
+        let password = Password::new(password.to_owned()).unwrap();
+
+        Argon2Passwords.hash(&password).await.unwrap()
+    }
+
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn the_credentials_of_a_user_are_found_by_their_user_email(pool: PgPool) {
+        let repository = PgCredentialsRepository::new(pool.clone());
+        let ada = insert_user(&pool, "ada@example.com", "deactivated").await;
+        let bob = insert_user(&pool, "bob@example.com", "active").await;
+        let hash = hash_of("correct-horse").await;
+        for (user, hash) in [(ada, hash.clone()), (bob, hash_of("other").await)] {
+            sqlx::query(INSERT_CREDENTIALS)
+                .bind(user.value())
+                .bind(hash.expose())
+                .execute(&pool)
+                .await
+                .unwrap();
+        }
+
+        let found = repository
+            .find_by_user_email(&email("Ada@Example.com"))
+            .await
+            .unwrap();
+
+        let expected = Credentials {
+            user_id: ada,
+            access_status: UserAccessStatus::Deactivated,
+            password_hash: Some(hash),
+        };
+        assert_eq!(found, Some(expected));
+    }
+
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn a_user_who_has_not_chosen_a_password_has_credentials_without_a_hash(pool: PgPool) {
+        let repository = PgCredentialsRepository::new(pool.clone());
+        let ada = insert_user(&pool, "ada@example.com", "pending").await;
+
+        let found = repository
+            .find_by_user_email(&email("ada@example.com"))
+            .await
+            .unwrap();
+
+        let expected = Credentials {
+            user_id: ada,
+            access_status: UserAccessStatus::Pending,
+            password_hash: None,
+        };
+        assert_eq!(found, Some(expected));
+    }
+
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn an_unknown_user_email_has_no_credentials(pool: PgPool) {
+        let repository = PgCredentialsRepository::new(pool);
+
+        let found = repository
+            .find_by_user_email(&email("nobody@example.com"))
+            .await
+            .unwrap();
+
+        assert_eq!(found, None);
+    }
+
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn a_text_that_is_not_an_argon2id_hash_cannot_be_stored(pool: PgPool) {
+        let ada = insert_user(&pool, "ada@example.com", "active").await;
+
+        let refused = sqlx::query(INSERT_CREDENTIALS)
+            .bind(ada.value())
+            .bind("correct-horse")
+            .execute(&pool)
+            .await;
+
+        let error = refused.unwrap_err().into_database_error().unwrap();
+        assert!(error.is_check_violation());
+    }
+}

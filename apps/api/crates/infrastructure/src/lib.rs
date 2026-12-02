@@ -4,3 +4,6 @@
 pub mod auth;
 pub mod database;
 pub mod users;
+
+#[cfg(test)]
+mod test_support;
