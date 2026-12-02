@@ -4,10 +4,12 @@
 use std::sync::{Arc, Mutex};
 
 use domain::auth::{AuthPortError, Password, PasswordHash, PasswordHasher};
+use domain::shared::UserId;
 use domain::users::{
     NewUser, OperatingOrganization, OperatingOrganizationRepository,
-    OperatingOrganizationRepositoryError,
+    OperatingOrganizationRepositoryError, User, UserEmail, UserRepository, UserRepositoryError,
 };
+use uuid::Uuid;
 
 use crate::auth::fakes::hash_of;
 
@@ -28,6 +30,17 @@ pub struct InMemoryOrganization {
 impl InMemoryOrganization {
     pub fn creation(&self) -> Option<Creation> {
         self.creation.lock().unwrap().clone()
+    }
+
+    fn admin(&self) -> Option<User> {
+        self.creation().map(|Creation { admin, .. }| User {
+            id: UserId::new(Uuid::from_u128(1)),
+            email: admin.email,
+            first_name: admin.first_name,
+            last_name: admin.last_name,
+            role: admin.role,
+            access_status: admin.access_status,
+        })
     }
 }
 
@@ -56,6 +69,16 @@ impl OperatingOrganizationRepository for InMemoryOrganization {
         });
 
         Ok(())
+    }
+}
+
+impl UserRepository for InMemoryOrganization {
+    async fn find(&self, id: UserId) -> Result<Option<User>, UserRepositoryError> {
+        Ok(self.admin().filter(|admin| admin.id == id))
+    }
+
+    async fn find_by_email(&self, email: &UserEmail) -> Result<Option<User>, UserRepositoryError> {
+        Ok(self.admin().filter(|admin| admin.email == *email))
     }
 }
 

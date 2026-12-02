@@ -1,7 +1,8 @@
 use domain::auth::{AuthPortError, Password, PasswordHasher};
 use domain::users::{
     NewUser, OperatingOrganization, OperatingOrganizationRepository,
-    OperatingOrganizationRepositoryError, Role, UserAccessStatus, UserEmail,
+    OperatingOrganizationRepositoryError, Role, UserAccessStatus, UserEmail, UserRepository,
+    UserRepositoryError,
 };
 
 /// Creates the operating organization, its site and its first organization admin, who can
@@ -9,8 +10,9 @@ use domain::users::{
 /// from here. It takes no `CurrentUser`: no user exists yet, and only the seed script calls
 /// it, never a route.
 #[derive(Debug, Clone)]
-pub struct CreateOperatingOrganization<O, P> {
+pub struct CreateOperatingOrganization<O, U, P> {
     organizations: O,
+    users: U,
     passwords: P,
 }
 
@@ -32,20 +34,41 @@ pub enum OperatingOrganizationCreation {
 
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
 pub enum CreateOperatingOrganizationError {
+    /// It says which values are different, never what they are.
+    #[error(
+        "the operating organization already exists with different values, nothing was changed: {}",
+        .0.iter().map(ToString::to_string).collect::<Vec<_>>().join(", ")
+    )]
+    DifferentValues(Vec<DifferentValue>),
     #[error(transparent)]
     Organization(#[from] OperatingOrganizationRepositoryError),
+    #[error(transparent)]
+    User(#[from] UserRepositoryError),
     #[error(transparent)]
     Password(#[from] AuthPortError),
 }
 
-impl<O, P> CreateOperatingOrganization<O, P>
+/// What is not the same as what is stored.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum DifferentValue {
+    #[error("the name of the operating organization")]
+    OrganizationName,
+    #[error("the name of the site")]
+    SiteName,
+    #[error("the identity of the organization admin")]
+    AdminIdentity,
+}
+
+impl<O, U, P> CreateOperatingOrganization<O, U, P>
 where
     O: OperatingOrganizationRepository,
+    U: UserRepository,
     P: PasswordHasher,
 {
-    pub fn new(organizations: O, passwords: P) -> Self {
+    pub fn new(organizations: O, users: U, passwords: P) -> Self {
         Self {
             organizations,
+            users,
             passwords,
         }
     }
@@ -108,7 +131,8 @@ mod tests {
     #[tokio::test]
     async fn it_creates_an_active_organization_admin_with_a_hashed_password() {
         let storage = InMemoryOrganization::default();
-        let create = CreateOperatingOrganization::new(storage.clone(), InstantHasher);
+        let create =
+            CreateOperatingOrganization::new(storage.clone(), storage.clone(), InstantHasher);
 
         let outcome = create
             .execute(
@@ -144,7 +168,8 @@ mod tests {
         bool,
     ) {
         let storage = InMemoryOrganization::default();
-        let create = CreateOperatingOrganization::new(storage.clone(), InstantHasher);
+        let create =
+            CreateOperatingOrganization::new(storage.clone(), storage.clone(), InstantHasher);
         create
             .execute(
                 organization("Example Port Operations", "Example Site"),
@@ -186,5 +211,68 @@ mod tests {
 
         assert_eq!(outcome, Ok(OperatingOrganizationCreation::AlreadyDone));
         assert!(unchanged);
+    }
+
+    #[tokio::test]
+    async fn running_it_again_with_different_values_changes_nothing_and_says_which_ones() {
+        let same_names = organization("Example Port Operations", "Example Site");
+        let same_admin = admin("ada@example.com", "Ada", "Lovelace");
+
+        for (organization, admin, expected) in [
+            (
+                organization("Another Organization", "Example Site"),
+                same_admin.clone(),
+                vec![DifferentValue::OrganizationName],
+            ),
+            (
+                organization("Example Port Operations", "Another Site"),
+                same_admin.clone(),
+                vec![DifferentValue::SiteName],
+            ),
+            (
+                same_names.clone(),
+                admin("bob@example.com", "Ada", "Lovelace"),
+                vec![DifferentValue::AdminIdentity],
+            ),
+            (
+                same_names.clone(),
+                admin("ada@example.com", "Bob", "Lovelace"),
+                vec![DifferentValue::AdminIdentity],
+            ),
+            (
+                same_names.clone(),
+                admin("ada@example.com", "Ada", "Martin"),
+                vec![DifferentValue::AdminIdentity],
+            ),
+            (
+                organization("Another Organization", "Another Site"),
+                admin("bob@example.com", "Bob", "Martin"),
+                vec![
+                    DifferentValue::OrganizationName,
+                    DifferentValue::SiteName,
+                    DifferentValue::AdminIdentity,
+                ],
+            ),
+        ] {
+            let (outcome, unchanged) = run_again(organization, admin, "correct-horse").await;
+
+            let error = CreateOperatingOrganizationError::DifferentValues(expected);
+            assert_eq!(outcome, Err(error));
+            assert!(unchanged);
+        }
+    }
+
+    #[test]
+    fn the_error_of_different_values_names_them() {
+        let error = CreateOperatingOrganizationError::DifferentValues(vec![
+            DifferentValue::SiteName,
+            DifferentValue::AdminIdentity,
+        ]);
+
+        assert_eq!(
+            error.to_string(),
+            "the operating organization already exists with different values, nothing was \
+             changed: the name of the site, the identity of the organization admin"
+        );
     }
 }

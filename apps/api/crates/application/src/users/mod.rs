@@ -5,6 +5,6 @@ mod create_operating_organization;
 mod fakes;
 
 pub use create_operating_organization::{
-    CreateOperatingOrganization, CreateOperatingOrganizationError, FirstOrganizationAdmin,
-    OperatingOrganizationCreation,
+    CreateOperatingOrganization, CreateOperatingOrganizationError, DifferentValue,
+    FirstOrganizationAdmin, OperatingOrganizationCreation,
 };

@@ -119,6 +119,10 @@ impl UserRepository for InMemoryUsers {
     async fn find(&self, id: UserId) -> Result<Option<User>, UserRepositoryError> {
         Ok(self.0.iter().find(|user| user.id == id).cloned())
     }
+
+    async fn find_by_email(&self, email: &UserEmail) -> Result<Option<User>, UserRepositoryError> {
+        Ok(self.0.iter().find(|user| user.email == *email).cloned())
+    }
 }
 
 /// Users whose storage does not respond.
@@ -126,6 +130,10 @@ pub struct UnavailableUsers;
 
 impl UserRepository for UnavailableUsers {
     async fn find(&self, _id: UserId) -> Result<Option<User>, UserRepositoryError> {
+        Err(UserRepositoryError("users are down".to_owned()))
+    }
+
+    async fn find_by_email(&self, _email: &UserEmail) -> Result<Option<User>, UserRepositoryError> {
         Err(UserRepositoryError("users are down".to_owned()))
     }
 }
