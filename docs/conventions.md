@@ -7,15 +7,17 @@ human. Do not add a rule here without saying how it is checked.
 
 ## Issues
 
-Created only through the forms in `.github/ISSUE_TEMPLATE/`: feature, bug, chore,
-documentation, style, epic. Blank issues are disabled in GitHub. A feature is one user action
-and becomes one spec; the "user stories" of a spec are the slices of that action.
+Free text: there is no issue form, and blank issues are allowed. The maintainer writes
+a feature issue (one user action, which becomes one spec) or a ticket without a parent
+(a bug, a chore, a style or documentation change); `tech-lead` gives a hand-written
+ticket its structure and its label, and `/shape` turns a feature into a spec and its
+tickets (ADR 0025, ADR 0028).
 
 - Title: `<Area>: <result>`, in English, without a type prefix (not checked).
 
   | Type | Title | Example |
   |---|---|---|
-  | Feature | `<Area>: <what the user does>` | `Weighings: record a loaded weighing` |
+  | Feature, its spec and its tickets | `<Area>: <what the user does>` | `Weighings: record a loaded weighing` |
   | Bug | `<Area>: <what is wrong>` | `Weighings: net tonnage is wrong after a correction` |
   | Chore | `<Area>: <result>` | `CI: cache the Rust builds` |
   | Documentation | `<Area>: <result>` | `README: describe the setup of an existing repository` |
@@ -24,20 +26,33 @@ and becomes one spec; the "user stories" of a spec are the slices of that action
 
 - The area is a part of the product in the words of `CONTEXT.md`, or a part of the
   repository (`README`, `CI`, `Skills`).
-- The type is carried by the label the form applies. A label is the type of the branch
-  the issue is worked on, the same word as in commits and pull request titles:
+- The label is the type of the issue, and of the branch it is worked on: the same word
+  as in commits and pull request titles.
 
   | Label | Issue | Work branch |
   |---|---|---|
-  | `feat` | Feature | `feat/`, after its `spec/` and, with a user interface, its `design/` branch |
+  | `feat` | A feature the maintainer wrote, before `/shape`; then a ticket of a spec | The feature: `docs/` for the interview, `design/` for the mock-up. The ticket: `feat/` |
+  | `spec` | A feature once its spec is published: replaces `feat` | None: its tickets are delivered |
   | `fix` | Bug | `fix/` |
   | `chore` | Chore | `chore/` |
   | `docs` | Documentation, the roadmap | `docs/` |
   | `style` | Style: the visual layer of the design system | `style/` |
   | `epic` | Epic | None: it groups features |
 
-  The labels must exist in the repository. The skills read the label to name the
-  branch, and `/shape` accepts only a `feat` issue.
+  The labels must exist in the repository. The skills read the label to pick the
+  route and name the branch; `/shape` takes a `feat` issue that is not yet a ticket,
+  `/deliver` a ticket (`docs/agents/triage-labels.md`).
+
+- A spec issue has the sections Problem Statement, Solution, User Stories, Acceptance
+  Scenarios, Implementation Decisions, Testing Decisions, Security Considerations, Out
+  of Scope, Further Notes, in this order. Further Notes starts with `Mock-up: yes` or
+  `Mock-up: no`.
+- A ticket has the sections Parent, What to build, Mock-up, Acceptance criteria,
+  Blocked by, in this order (`.claude/agents/tech-lead.md`). A ticket of a spec is a
+  native sub-issue of it.
+- In both, every section is present and none is empty: one that does not apply
+  contains `None`. Checked by `/shape` and `/deliver` before they go on, not by
+  `conventions.py`: an issue is not a file of the repository.
 
 - In GitHub, the roadmap of `docs/product/` is the milestones of the repository, one
   per slice (ADR 0029, not checked):
@@ -59,17 +74,16 @@ and becomes one spec; the "user stories" of a spec are the slices of that action
 <type>/<NNN>-<slug>
 ```
 
-`<NNN>` is the issue number padded to three digits:
-issue 12 gives `spec/012-record-weighing`. Issues above 999 keep their digits.
+`<NNN>` is the issue number padded to three digits: ticket 12 gives
+`feat/012-record-weighing`. Issues above 999 keep their digits.
 
 | Type | Use |
 |---|---|
-| `spec` | The spec of an issue |
-| `design` | The mock-up of an issue |
-| `feat` | Code for a feature: `feat/012-record-weighing`. One branch and one pull request per issue |
+| `design` | The mock-up of a spec issue: `<NNN>` is the spec issue |
+| `feat` | A ticket of a spec. One branch and one pull request per ticket |
 | `fix` | Bug fix |
 | `chore` | Tooling, CI, refactoring, dependencies |
-| `docs` | Documentation and the roadmap |
+| `docs` | Documentation, the roadmap, and the `CONTEXT.md` and ADRs of an interview (`<NNN>` the feature issue) |
 | `style` | The visual layer of the design system: its tokens and themes, and the look of its atoms, molecules and templates |
 
 Slug: lowercase kebab-case. `main` is protected: no direct commit, no direct push.
@@ -78,11 +92,10 @@ Slug: lowercase kebab-case. `main` is protected: no direct commit, no direct pus
 
 | Branch | May change |
 |---|---|
-| `spec/` | `specs/` and `CONTEXT.md` |
-| `design/` | The spec folder of its issue, spec included |
+| `design/` | `design/<NNN>-<slug>/` of its issue, and nothing else |
 | `docs/` | `docs/`, `apps/docs/`, `README.md`, `CONTEXT.md` |
-| `feat/` | Everything except `specs/`, where it adds only `plan.md` and `test-report.md` to the folder of its issue |
-| `fix/` | Everything except `specs/` |
+| `feat/` | Everything except `design/` |
+| `fix/` | Everything except `design/` |
 | `style/` | `packages/design-system/`, `packages/e2e/tests/design-system.spec.ts`, `pnpm-lock.yaml` and `.claude/rules/design-system.md` (no other rule, no ADR) |
 | `chore/` | Everything |
 
@@ -92,15 +105,14 @@ On every branch but `chore/`, the frame is read-only (`paths`, from the list in
 - `.claude/hooks/`, `.claude/settings.json`, `.claude/settings.local.json`
 - `.githooks/`, `scripts/`
 - `.github/workflows/conventions.yml`, `.github/CODEOWNERS`,
-  `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/`
-- `specs/_TEMPLATE/`
+  `.github/pull_request_template.md`
 
 The edit guard (`.claude/hooks/guard_edit.py`) asks the human before an agent edits
 part of it, and also every CI workflow: a change to `.github/workflows/code.yml` is
 allowed on any branch, but not without the human.
 
-So an approved spec or design changes only through a spec or design pull request,
-and a pull request cannot weaken the checks that judge it.
+So an approved mock-up changes only through a design pull request, and a pull request
+cannot weaken the checks that judge it.
 
 ## Commits
 
@@ -110,7 +122,7 @@ and a pull request cannot weaken the checks that judge it.
 <type>(<scope>): <description>
 ```
 
-- Types: `feat`, `fix`, `spec`, `design`, `docs`, `test`, `refactor`, `perf`, `chore`, `ci`, `build`, `style`.
+- Types: `feat`, `fix`, `design`, `docs`, `test`, `refactor`, `perf`, `chore`, `ci`, `build`, `style`.
 - `style` is the visual layer of the design system: its tokens and themes,
   and the styles of its atoms, molecules and templates. It is not code formatting, as
   it is in plain Conventional Commits: a change of formatting is a `chore`.
@@ -135,80 +147,34 @@ and a pull request cannot weaken the checks that judge it.
   `style/` branches accept `style` only).
 - Body: the sections of `.github/pull_request_template.md`, all present, in order,
   none empty (`N/A` when a section does not apply).
-- `Issue` contains `Refs #<issue>` for spec and design PRs, `Closes #<issue>` for `feat/`
-  and `fix/` PRs. Other branches use either.
-- `Spec` links `specs/<NNN>-<slug>/` for spec, design and feat PRs.
-- `Requirements covered` lists the functional requirements on a `feat/` PR.
+- `Issue` contains `Refs #<issue>` for a design PR, `Closes #<issue>` for `feat/` and
+  `fix/` PRs. Other branches use either.
+- `Spec` names the spec issue: `#<issue>` itself on a design PR, the parent of the
+  ticket on a `feat/` PR.
+- `Requirements covered` maps each acceptance criterion of the ticket to its test
+  (not checked).
 - Every checklist item of the template is present and ticked; none is removed or reworded.
 - Merged by squash; the commit on `main` is titled `<title> (#<pr>)` and its body lists
   the messages of the branch commits (a repository setting: default commit message
   "Pull request title and commit details").
 
-## Specs
-
-The templates are in `specs/_TEMPLATE/`: `spec.md`, `plan.md`, `test-report.md`.
+## Mock-ups
 
 ```
-specs/<NNN>-<slug>/
-  spec.md
-  design/        brief.md and the mock-up export, only when ui_impact is yes
-  plan.md        no longer written: ADR 0025 (not checked)
-  test-report.md no longer written: ADR 0025
+design/<NNN>-<slug>/   <NNN>: the spec issue, padded to three digits
+  brief.md             written by designer before the mock-up
+  mockup/              the export of the mock-up from Claude Design
 ```
 
-- Front matter: `issue` (without leading zeros), `title`, `ui_impact` (yes/no),
-  `infra_impact` (yes/no).
-- Title line: `# Feature Specification: <title>`.
-- Required sections, in this order: User Scenarios & Testing, Requirements, Success
-  Criteria, Security Considerations. `UI` is required when `ui_impact` is yes,
-  `Infrastructure` when `infra_impact` is yes. Other sections (Out of Scope,
-  Assumptions, Clarifications) are allowed.
-- User stories: `### User Story <k> - <title> (Priority: P<n>)`, numbered from 1 without
-  gaps, each with at least one **Given** / **When** / **Then** acceptance scenario.
-- Requirements: at least one `**FR-001**: ...`, ids unique, three digits. Each one cites at least one
-  existing user story: `*(US1)*` or `*(US1, US2)*`. Success criteria: at least
-  one `**SC-001**: ...`, ids unique.
-- No `[NEEDS CLARIFICATION]` marker left before the spec can be merged.
-- No `TODO`, `TBD` or `FIXME`, and no `[text in brackets]` left from the template.
-  Links, checkboxes and code spans are not concerned.
-
-`test-report.md`, when present, has the sections Results, Gaps and Not tested. Results
-is a table with at least one line per functional requirement of the spec:
-`| FR-001 | <test> | pass |`. A line for a requirement that is not in the spec is rejected. The result is `pass` or
-`not testable: <reason>`; a report with a `fail` is rejected, because the feature goes back to development.
-`not testable` means not testable end to end: the line names the lower-level test
-that covers the requirement (not checked), and `fr-coverage` still requires one.
+Only the `design/` branch of the spec issue changes its folder (`paths`). The mock-up
+is approved once a file of the folder other than `brief.md` is on `main`
+(`design-approved`).
 
 ## ADRs
 
 Every ADR in `docs/adr/` carries the status line `Status: accepted (YYYY-MM-DD)`
 before its first section (`adrs`). When an ADR becomes accepted, and who writes that
 line, is in `docs/adr/README.md`.
-
-## Traceability
-
-A test covering functional requirement `FR-kkk` of issue `n` contains `n/FR-kkk` in
-its name or in a comment directly above it:
-
-```rust
-// covers 12/FR-002
-#[test]
-fn refuses_a_loaded_weighing_below_the_empty_weighing() { ... }
-```
-
-```ts
-test('[12/FR-002] refuses a loaded weighing below the empty weighing', async ({ page }) => { ... })
-```
-
-Only test files count: everything under `packages/e2e/`, any `tests/` folder, `*.test.ts(x)` and
-`*.spec.ts(x)` files, and Rust files that contain test code (`#[test]`,
-`#[cfg(test)]`). A reference in application code is ignored.
-
-`fr-coverage` checks that some test references each requirement, wherever it is. The
-rule that one of them is under `apps/` is in `.claude/rules/testing.md` (not checked).
-
-The code pull request of a feature must cover every functional requirement of its
-spec (`fr-coverage`) and contain the test report (`test-report`).
 
 ## Commands
 
@@ -217,20 +183,14 @@ python3 scripts/conventions.py branch
 python3 scripts/conventions.py commit-msg <file>
 python3 scripts/conventions.py commits origin/main..HEAD
 python3 scripts/conventions.py pr --branch <b> --title "<t>" --body-file <f>
-python3 scripts/conventions.py specs
 python3 scripts/conventions.py adrs
-python3 scripts/conventions.py spec-approved --issue <n>
-python3 scripts/conventions.py design-approved --issue <n>
-python3 scripts/conventions.py fr-coverage --issue <n>
-python3 scripts/conventions.py test-report --issue <n>
+python3 scripts/conventions.py design-approved --issue <spec issue>
 python3 scripts/conventions.py paths
 python3 scripts/conventions.py setup [--fix]
 ```
 
-`spec-approved`, `design-approved`, `fr-coverage` and `test-report` take either
-`--issue <n>` or `--branch <b>` (the issue is read from the branch name); `paths`
-takes `--branch <b>` to check another branch than the current one. `/review` uses
-`--branch` with the head branch of the pull request.
+`design-approved` reads `origin/main` unless `--ref` names another ref. `paths` takes
+`--branch <b>` to check another branch than the current one.
 
 `setup` checks that `core.hooksPath` is `.githooks`, so that git runs the hooks of the
 checked-out branch; `--fix` sets it at the scope git reads, the worktree scope in a
