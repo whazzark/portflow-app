@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest'
 
 import { Route as AppRoute } from '@/routes/_app'
 import { PAGE_LABELS } from '@/shared/lib/constants'
+import { addTestRoute } from '@/test/add-test-route'
 import { renderApp } from '@/test/render-app'
 import { server } from '@/test/server'
 
@@ -33,7 +34,7 @@ describe('a screen of the application that finds nothing to show', () => {
         throw notFound()
       },
     })
-    AppRoute.addChildren([route])
+    addTestRoute(AppRoute, route)
 
     renderApp('/nothing-to-show')
 

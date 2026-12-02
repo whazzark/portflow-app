@@ -5,8 +5,8 @@ import { describe, expect, test, vi } from 'vitest'
 
 import { Route as AccessRoute } from '@/routes/-access'
 import { Route as RootRoute } from '@/routes/__root'
-import { Route as AppRoute } from '@/routes/_app'
 import { PAGE_LABELS } from '@/shared/lib/constants'
+import { addTestRoute } from '@/test/add-test-route'
 import { renderApp } from '@/test/render-app'
 
 const ACCESS_SCREEN_PATH = '/access-screen-of-the-test'
@@ -28,7 +28,9 @@ function renderAccessScreen({ description, loader }: AccessScreenOptions = {}) {
     loader,
     component: () => <p>Content of the screen</p>,
   })
-  RootRoute.addChildren([AppRoute, AccessRoute.addChildren([route])])
+  addTestRoute(AccessRoute, route)
+  // The group is not in the generated route tree yet (`routes/-access.tsx`).
+  addTestRoute(RootRoute, AccessRoute)
 
   return renderApp(ACCESS_SCREEN_PATH)
 }
