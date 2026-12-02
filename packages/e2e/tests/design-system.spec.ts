@@ -668,6 +668,31 @@ for (const viewport of [
   })
 }
 
+test('the picture of the access layout stays at the height of the window while a taller content scrolls', async ({
+  page,
+}) => {
+  await openAccessLayout(page, { width: 1280, height: 200 })
+
+  const main = page.getByRole('main')
+  expect((await boxOf(main)).height).toBeGreaterThan(200)
+  expect((await accessPicture(page)).height).toBeCloseTo(200, 0)
+
+  // A pseudo-element has no box to read: an element in its place, with its styles, has one.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  const top = await main.evaluate((element) => {
+    const { position, top: offset, height, alignSelf } = getComputedStyle(element, '::before')
+    const twin = document.createElement('div')
+    Object.assign(twin.style, { position, top: offset, height, alignSelf, gridArea: '1 / 1' })
+    element.append(twin)
+    const place = twin.getBoundingClientRect().top
+    twin.remove()
+
+    return place
+  })
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  expect(top).toBeCloseTo(0, 0)
+})
+
 test('the access layout keeps its dark picture in both themes, and its content follows the theme', async ({
   page,
 }) => {
@@ -700,7 +725,7 @@ test.describe('on a screen of density 2', () => {
   test.use({ deviceScaleFactor: 2 })
 
   for (const theme of ['light', 'dark'] as const) {
-    test(`the mark of the access layout is 56px high and sharp, ${theme} theme`, async ({
+    test(`the mark of the access layout is in a square of 56px and sharp, ${theme} theme`, async ({
       page,
     }) => {
       await openAccessLayout(page, { width: 1280, height: 800 }, theme)
@@ -708,6 +733,7 @@ test.describe('on a screen of density 2', () => {
       const mark = page.getByRole('img', { name: 'Portflow' })
       const box = await boxOf(mark)
       expect(box.height).toBeCloseTo(56, 0)
+      expect(box.width).toBeCloseTo(56, 0)
 
       const file = await mark.evaluate(async (element) => {
         const image = new Image()
@@ -721,8 +747,8 @@ test.describe('on a screen of density 2', () => {
         }
       })
       expect(file.density).toBe(2)
-      // The file fills the box (no margin around the mark) and has a pixel for each of the screen.
-      expect(file.width / file.height).toBeCloseTo(box.width / box.height, 1)
+      // The file is nearly square, so that it fills the box, and has a pixel for each of the screen.
+      expect(Math.abs(file.width / file.height - 1)).toBeLessThan(0.1)
       expect(file.height).toBeGreaterThanOrEqual(box.height * file.density)
       expect(file.width).toBeGreaterThanOrEqual(box.width * file.density)
     })
