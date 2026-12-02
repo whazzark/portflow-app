@@ -22,4 +22,8 @@ export const loginSchema = z.object({
     .string()
     .regex(NOT_BLANK, { error: LOGIN_LABELS.emailRequired, abort: true })
     .regex(USER_EMAIL, LOGIN_LABELS.emailInvalid),
+  // Exactly as typed: its spaces count.
+  password: z.string().min(1, LOGIN_LABELS.passwordRequired),
 })
+
+export type LoginValues = z.input<typeof loginSchema>
