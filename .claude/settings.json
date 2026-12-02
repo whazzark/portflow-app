@@ -19,6 +19,8 @@
     "deny": [
       "Bash(gh pr merge*)",
       "Bash(gh repo delete*)",
+      "Bash(gh label create*)",
+      "Bash(gh label edit*)",
       "Bash(git push --force *)",
       "Bash(git push -f *)",
       "Read(./.env)",
