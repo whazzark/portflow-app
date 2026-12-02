@@ -1,16 +1,14 @@
 # Product
 
-Product decisions live here and change only through a pull request merged by the
-human (the product gate). They are written by `/discover`.
+This folder holds the roadmap of Portflow (ADR 0028): what to build and in which
+order. The maintainer writes it by hand, in a free format. `product-owner` and
+`/shape` read it during the interview of a feature.
 
-| File | Content | Created by |
-|---|---|---|
-| `vision.md` | Who the product is for, the problem, success, principles, non-goals | `/discover vision` |
-| `story-map.md` | User activities in order, and the user actions under each | `/discover map` |
-| `roadmap.md` | Releases as slices of the map: Now, Next, Later. No dates | `/discover release` |
+The roadmap is approved when the human merges the `docs/` pull request that adds or
+changes it: that merge is the product gate. The epics and the feature issues are
+created only after it.
 
-These files do not exist yet: the first run of `/discover` creates them.
-
-In GitHub: an epic per activity, a milestone per release, a feature per action.
-Only the release being built is broken down into issues. Later releases stay as
-titles until they are next.
+In GitHub, an epic (label `epic`) groups the features of a theme of the roadmap as
+native sub-issues (`gh issue create --parent <epic>`). A feature issue, written by the
+maintainer, is what `/shape` takes: label `feat`, one user action, title
+`<Area>: <what the user does>`, a short body.
