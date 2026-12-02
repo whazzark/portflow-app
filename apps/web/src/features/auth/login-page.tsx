@@ -21,13 +21,20 @@ export function LoginPage() {
     canSubmitWhenInvalid: true,
     onSubmit: async ({ value, formApi }) => {
       try {
-        // Whatever the outcome, the form forgets the password as soon as the API has responded.
-        await logIn(toLoginBody(value)).finally(() => formApi.resetField('password'))
-        await navigate({ to: '/' })
+        await logIn(toLoginBody(value))
       } catch (error) {
-        showSubmitError(formApi, error, loginFieldOf)
+        // The focus moves before the password is cleared: leaving the email checks the whole
+        // form, which would ask for the password.
         passwordRef.current?.focus()
+        formApi.resetField('password')
+        showSubmitError(formApi, error, loginFieldOf)
+
+        return
       }
+
+      // The form forgets the password now, not when the next page is ready.
+      formApi.resetField('password')
+      await navigate({ to: '/' })
     },
   })
 
