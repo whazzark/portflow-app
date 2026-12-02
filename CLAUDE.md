@@ -40,3 +40,17 @@ their own steps, and the documents below are read when the task calls for them.
    human in French.
 8. **Small commits.** Commit each change on its own, as you go; never squash or rewrite
    a branch: the pull request is merged by squash.
+9. **Portflow prevails over an imported skill.** A skill copied from another
+   repository (its folder has an `ORIGIN.md`) is never edited. When it and a rule of
+   Portflow disagree (this file, `.claude/rules/`, `docs/`, an ADR, an agent
+   definition), follow the rule of Portflow (ADR 0025).
+
+## Agent skills
+
+The skills imported from `mattpocock/skills` read their configuration here.
+
+- **Issue tracker**: GitHub issues of this repository. See `docs/agents/issue-tracker.md`.
+- **Triage labels**: `ready-for-agent` becomes `spec` or the type of the ticket. See
+  `docs/agents/triage-labels.md`.
+- **Domain docs**: the glossary is `CONTEXT.md`, never `GLOSSARY.md`; the ADRs are in
+  `docs/adr/`. See `docs/agents/domain.md`.
