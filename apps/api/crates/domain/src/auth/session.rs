@@ -7,6 +7,9 @@ use crate::shared::UserId;
 /// How long a session stays open without activity.
 const IDLE_LIMIT: Duration = Duration::hours(8);
 
+/// How long a session stays open after the login, whatever its activity.
+const ABSOLUTE_LIMIT: Duration = Duration::hours(12);
+
 /// An authenticated session: a browser acts as this user, until the session expires.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Session {
@@ -27,7 +30,9 @@ impl Session {
 
     /// Renews the session for a request received now, or refuses it when it has expired.
     pub fn record_activity(&mut self, now: OffsetDateTime) -> Result<(), SessionExpired> {
-        if now >= self.last_activity_at + IDLE_LIMIT {
+        let is_idle = now >= self.last_activity_at + IDLE_LIMIT;
+        let is_too_old = now >= self.logged_in_at + ABSOLUTE_LIMIT;
+        if is_idle || is_too_old {
             return Err(SessionExpired);
         }
         self.last_activity_at = now;
