@@ -31,14 +31,19 @@ pub async fn log_in(pool: &PgPool, email: &str, password: &str) -> ApiResponse {
     call(pool.clone(), login_request(&body)).await
 }
 
-/// Reads the session representation with the cookies of a browser.
-pub async fn read_session(pool: &PgPool, cookie: &str) -> ApiResponse {
-    let request = Request::get("/api/auth/me")
+/// Reads a path with the cookies of a browser.
+pub async fn get_with_cookie(pool: &PgPool, path: &str, cookie: &str) -> ApiResponse {
+    let request = Request::get(path)
         .header(COOKIE, cookie)
         .body(Body::empty())
         .unwrap();
 
     call(pool.clone(), request).await
+}
+
+/// Reads the session representation with the cookies of a browser.
+pub async fn read_session(pool: &PgPool, cookie: &str) -> ApiResponse {
+    get_with_cookie(pool, "/api/auth/me", cookie).await
 }
 
 /// The `name=value` of the cookie that a response sets: what the browser sends back.

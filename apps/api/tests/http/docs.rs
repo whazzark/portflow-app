@@ -1,12 +1,12 @@
 //! The page of `/api/docs`, its files and the contract it serves.
 
 use axum::body::Body;
-use axum::http::header::{CONTENT_TYPE, COOKIE, LOCATION};
+use axum::http::header::{CONTENT_TYPE, LOCATION};
 use axum::http::{Request, StatusCode};
 use infrastructure::database::PgPool;
 use serde_json::{Value, json};
 
-use crate::session::{log_in, session_cookie};
+use crate::session::{get_with_cookie, log_in, session_cookie};
 use crate::support::{ApiResponse, call};
 use crate::users::{self, ADA};
 
@@ -27,15 +27,6 @@ async fn logged_in_cookie(pool: &PgPool) -> String {
     users::create(pool, &ADA).await;
 
     session_cookie(&log_in(pool, ADA.email, ADA.password).await)
-}
-
-async fn get_with_cookie(pool: &PgPool, path: &str, cookie: &str) -> ApiResponse {
-    let request = Request::get(path)
-        .header(COOKIE, cookie)
-        .body(Body::empty())
-        .unwrap();
-
-    call(pool.clone(), request).await
 }
 
 #[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
