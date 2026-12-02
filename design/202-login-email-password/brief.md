@@ -93,6 +93,51 @@ sees or does.
 
 ## Versions
 
+### Second set, page `Exploration 2`
+
+The first set was set aside: one centred card everywhere, its versions looked too much
+alike. This set may leave the `AccessLayout` template. It keeps the tokens, the controls,
+the logo and the port picture of the design system, and transposes structures seen on the
+web, never a brand, a picture or a text.
+
+| | A. Split screen | B. Typography | C. Immersive | D. Proposed |
+|---|---|---|---|---|
+| Axis | Two halves: the form on a plain surface, the port beside it | No picture and no card: a large title, a marine rule, a grid | The port fills the window, in the dark theme; the form is in a docked panel | The whole login on one line at the top, the port below |
+| References | NWORX, Coda, Wise, Frontend AI | OptiFlow, Tines | Rive, Adobe Creative Cloud, HBO Max, Ricochet360 | The three others |
+| Login, desktop | Form on the left, picture and logo on the right | Title on the left of the grid, form on the right | Full-height panel on the right | Title, email, password and button side by side |
+| Login, phone | Picture as a band at the top, the form under it | One column, aligned left, no picture | Logo on the picture, a panel that rises from the bottom | Form at the top, the picture under it |
+| Dashboard, desktop | Welcome on the left half, picture on the right half | Large welcome under a marine rule | Welcome centred on the picture, on a surface, in the dark theme | Welcome on a line, the picture under it |
+| Dashboard, phone | Picture, then the welcome | The same, smaller | The same | Welcome, then the picture |
+
+D borrows the plain surface under the form from A, the grid and the alignment from B, the
+docked form and the wide picture from C. It is proposed because the login reads from left
+to right in one line, and on a phone the keyboard covers the picture, not the form. Its
+limit: a line holds two or three fields, so the longer access forms to come (user
+invitation acceptance, password renewal) would stack their fields.
+
+In every version the title is "Log in to Portflow", the failure is one lasting
+line (`FieldError`) above the fields, and the user at the foot of the navigation is
+`AppLayoutNavUser`, so that only the structure is compared. None of these settles the
+undecided points.
+
+Quick wins of composition: nothing of the form sits on the picture (A); the title and the
+first field start on one line (B); on a phone, the form is under the thumb (C); one line
+to read, and the form above the keyboard (D). Quick wins of behaviour, proposals the spec
+does not have, for any version: the focus on the email when the page opens, and on the
+empty password after a failed or throttled login.
+
+What each needs from the design system, a style issue if it is chosen:
+
+- A, B, C, D: a new or changed access template, for the structure of the login page.
+- A, C, D: a part of the app layout for a picture in the content area. On the dashboard
+  the picture holds the place of the data of slice 8, and leaves when they arrive.
+- B: a type role larger than `text-page-title` (24px). It is drawn at 48px, 36px on a
+  phone, a multiple of that token.
+- C: access screens that are always dark, or the dark theme only when the user has it: to
+  decide. In the light theme the same structure is drawn with the light picture.
+
+### First set, page `Exploration`
+
 The page `Exploration` of the mock-up (link at the end) compares four versions, with the
 same data and the same labels but the title of the login page, which is undecided. It
 draws the key states only: the empty form, the failed login, the operations dashboard
