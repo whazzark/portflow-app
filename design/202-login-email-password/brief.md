@@ -100,6 +100,10 @@ vessel to warehouse."), the Portflow mark alone, the error in a toast and the co
 show the password. It is drawn in full on the page `Final`, with its own components, and
 only that page is exported in `mockup/`.
 
+The page has one row per screen and state, the desktop (1280px) and the phone (390px) side
+by side; the navigation open has a phone only. Under them, the other roles on a desktop,
+then the two components of the page.
+
 ### Third set, page `Exploration 3`
 
 The second set was set aside by the human: not plain enough, B above all, and its failed

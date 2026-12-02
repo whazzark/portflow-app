@@ -25,8 +25,8 @@
    "page": "final"
   },
   "Final-login-empty-phone.dc.html": {
-   "x": 0,
-   "y": 9760,
+   "x": 1520,
+   "y": 0,
    "w": 390,
    "h": 844,
    "title": "Login: empty form, phone",
@@ -34,15 +34,15 @@
   },
   "Final-login-empty-email-desktop.dc.html": {
    "x": 0,
-   "y": 1040,
+   "y": 1084,
    "w": 1280,
    "h": 800,
    "title": "Login: empty email, desktop",
    "page": "final"
   },
   "Final-login-empty-email-phone.dc.html": {
-   "x": 0,
-   "y": 10844,
+   "x": 1520,
+   "y": 1084,
    "w": 390,
    "h": 844,
    "title": "Login: empty email, phone",
@@ -50,15 +50,15 @@
   },
   "Final-login-invalid-email-desktop.dc.html": {
    "x": 0,
-   "y": 2080,
+   "y": 2168,
    "w": 1280,
    "h": 800,
    "title": "Login: invalid email, desktop",
    "page": "final"
   },
   "Final-login-invalid-email-phone.dc.html": {
-   "x": 0,
-   "y": 11928,
+   "x": 1520,
+   "y": 2168,
    "w": 390,
    "h": 844,
    "title": "Login: invalid email, phone",
@@ -66,15 +66,15 @@
   },
   "Final-login-empty-password-desktop.dc.html": {
    "x": 0,
-   "y": 3120,
+   "y": 3252,
    "w": 1280,
    "h": 800,
    "title": "Login: empty password, desktop",
    "page": "final"
   },
   "Final-login-empty-password-phone.dc.html": {
-   "x": 0,
-   "y": 13012,
+   "x": 1520,
+   "y": 3252,
    "w": 390,
    "h": 844,
    "title": "Login: empty password, phone",
@@ -82,15 +82,15 @@
   },
   "Final-login-password-shown-desktop.dc.html": {
    "x": 0,
-   "y": 4160,
+   "y": 4336,
    "w": 1280,
    "h": 800,
    "title": "Login: password shown, desktop",
    "page": "final"
   },
   "Final-login-password-shown-phone.dc.html": {
-   "x": 0,
-   "y": 14096,
+   "x": 1520,
+   "y": 4336,
    "w": 390,
    "h": 844,
    "title": "Login: password shown, phone",
@@ -98,15 +98,15 @@
   },
   "Final-login-submitting-desktop.dc.html": {
    "x": 0,
-   "y": 5200,
+   "y": 5420,
    "w": 1280,
    "h": 800,
    "title": "Login: submitting, desktop",
    "page": "final"
   },
   "Final-login-submitting-phone.dc.html": {
-   "x": 0,
-   "y": 15180,
+   "x": 1520,
+   "y": 5420,
    "w": 390,
    "h": 844,
    "title": "Login: submitting, phone",
@@ -114,15 +114,15 @@
   },
   "Final-login-failed-desktop.dc.html": {
    "x": 0,
-   "y": 6240,
+   "y": 6504,
    "w": 1280,
    "h": 800,
    "title": "Login: failed login, desktop",
    "page": "final"
   },
   "Final-login-failed-phone.dc.html": {
-   "x": 0,
-   "y": 16264,
+   "x": 1520,
+   "y": 6504,
    "w": 390,
    "h": 844,
    "title": "Login: failed login, phone",
@@ -130,15 +130,15 @@
   },
   "Final-login-throttled-desktop.dc.html": {
    "x": 0,
-   "y": 7280,
+   "y": 7588,
    "w": 1280,
    "h": 800,
    "title": "Login: throttled, desktop",
    "page": "final"
   },
   "Final-login-throttled-phone.dc.html": {
-   "x": 0,
-   "y": 17348,
+   "x": 1520,
+   "y": 7588,
    "w": 390,
    "h": 844,
    "title": "Login: throttled, phone",
@@ -146,23 +146,23 @@
   },
   "Final-dashboard-desktop.dc.html": {
    "x": 0,
-   "y": 8320,
+   "y": 8672,
    "w": 1280,
    "h": 800,
    "title": "Operations dashboard, desktop",
    "page": "final"
   },
   "Final-dashboard-phone.dc.html": {
-   "x": 0,
-   "y": 18432,
+   "x": 1520,
+   "y": 8672,
    "w": 390,
    "h": 844,
    "title": "Operations dashboard, phone",
    "page": "final"
   },
   "Final-dashboard-navigation-phone.dc.html": {
-   "x": 0,
-   "y": 19516,
+   "x": 1520,
+   "y": 9756,
    "w": 390,
    "h": 844,
    "title": "Operations dashboard: navigation open, phone",
@@ -170,7 +170,7 @@
   },
   "Final-dashboard-operations-admin-desktop.dc.html": {
    "x": 0,
-   "y": 21000,
+   "y": 11000,
    "w": 1280,
    "h": 800,
    "title": "Operations dashboard: operations admin, desktop",
@@ -178,7 +178,7 @@
   },
   "Final-dashboard-operations-lead-desktop.dc.html": {
    "x": 0,
-   "y": 22040,
+   "y": 12084,
    "w": 1280,
    "h": 800,
    "title": "Operations dashboard: operations lead, desktop",
@@ -186,7 +186,7 @@
   },
   "Final-dashboard-observer-desktop.dc.html": {
    "x": 0,
-   "y": 23080,
+   "y": 13168,
    "w": 1280,
    "h": 800,
    "title": "Operations dashboard: observer, desktop",
@@ -194,7 +194,7 @@
   },
   "FinalLogin.dc.html": {
    "x": 0,
-   "y": 24520,
+   "y": 14368,
    "w": 1280,
    "h": 800,
    "title": "Component: login page",
@@ -202,7 +202,7 @@
   },
   "FinalDashboard.dc.html": {
    "x": 0,
-   "y": 25560,
+   "y": 15452,
    "w": 1280,
    "h": 800,
    "title": "Component: operations dashboard",
@@ -249,19 +249,27 @@
    "y": -1020,
    "w": 1280,
    "size": "l",
-   "text": "Chosen by the human, with text 1.\nStructure: the dark port on one side, the form on a plain surface on the other.\nPhone: the port is a band at the top.\nStarting role: organization admin. The other roles are in the last band.",
+   "text": "Chosen by the human, with text 1.\nStructure: the dark port on one side, the form on a plain surface on the other.\nPhone: the port is a band at the top.\nStarting role: organization admin. The other roles are under the states, on a desktop only.",
    "page": "final",
    "fill": "blue"
   },
-  "final-band-desktop": {
-   "x": -960,
-   "y": -140,
+  "final-column-desktop": {
+   "x": 0,
+   "y": -260,
    "text": "Desktop, 1280px",
    "kind": "title1",
    "maxW": 800,
    "page": "final"
   },
-  "final-row-d-empty": {
+  "final-column-phone": {
+   "x": 1520,
+   "y": -260,
+   "text": "Phone, 390px",
+   "kind": "title1",
+   "maxW": 800,
+   "page": "final"
+  },
+  "final-row-empty": {
    "x": -960,
    "y": 0,
    "text": "Login, empty form",
@@ -270,170 +278,81 @@
    "page": "final",
    "size": "l"
   },
-  "final-row-d-empty-email": {
+  "final-row-empty-email": {
    "x": -960,
-   "y": 1040,
+   "y": 1084,
    "text": "Login, empty email",
    "kind": "title1",
    "maxW": 800,
    "page": "final",
    "size": "l"
   },
-  "final-row-d-invalid-email": {
+  "final-row-invalid-email": {
    "x": -960,
-   "y": 2080,
+   "y": 2168,
    "text": "Login, invalid email",
    "kind": "title1",
    "maxW": 800,
    "page": "final",
    "size": "l"
   },
-  "final-row-d-empty-password": {
+  "final-row-empty-password": {
    "x": -960,
-   "y": 3120,
+   "y": 3252,
    "text": "Login, empty password",
    "kind": "title1",
    "maxW": 800,
    "page": "final",
    "size": "l"
   },
-  "final-row-d-password-shown": {
+  "final-row-password-shown": {
    "x": -960,
-   "y": 4160,
+   "y": 4336,
    "text": "Login, password shown",
    "kind": "title1",
    "maxW": 800,
    "page": "final",
    "size": "l"
   },
-  "final-row-d-submitting": {
+  "final-row-submitting": {
    "x": -960,
-   "y": 5200,
+   "y": 5420,
    "text": "Login, submitting",
    "kind": "title1",
    "maxW": 800,
    "page": "final",
    "size": "l"
   },
-  "final-row-d-failed": {
+  "final-row-failed": {
    "x": -960,
-   "y": 6240,
+   "y": 6504,
    "text": "Login, failed login",
    "kind": "title1",
    "maxW": 800,
    "page": "final",
    "size": "l"
   },
-  "final-row-d-throttled": {
+  "final-row-throttled": {
    "x": -960,
-   "y": 7280,
+   "y": 7588,
    "text": "Login, throttled",
    "kind": "title1",
    "maxW": 800,
    "page": "final",
    "size": "l"
   },
-  "final-row-d-dash": {
+  "final-row-dash": {
    "x": -960,
-   "y": 8320,
+   "y": 8672,
    "text": "Operations dashboard",
    "kind": "title1",
    "maxW": 800,
    "page": "final",
    "size": "l"
   },
-  "final-band-phone": {
+  "final-row-nav": {
    "x": -960,
-   "y": 9620,
-   "text": "Phone, 390px",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final"
-  },
-  "final-row-p-empty": {
-   "x": -960,
-   "y": 9760,
-   "text": "Login, empty form",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-p-empty-email": {
-   "x": -960,
-   "y": 10844,
-   "text": "Login, empty email",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-p-invalid-email": {
-   "x": -960,
-   "y": 11928,
-   "text": "Login, invalid email",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-p-empty-password": {
-   "x": -960,
-   "y": 13012,
-   "text": "Login, empty password",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-p-password-shown": {
-   "x": -960,
-   "y": 14096,
-   "text": "Login, password shown",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-p-submitting": {
-   "x": -960,
-   "y": 15180,
-   "text": "Login, submitting",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-p-failed": {
-   "x": -960,
-   "y": 16264,
-   "text": "Login, failed login",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-p-throttled": {
-   "x": -960,
-   "y": 17348,
-   "text": "Login, throttled",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-p-dash": {
-   "x": -960,
-   "y": 18432,
-   "text": "Operations dashboard",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
-  },
-  "final-row-p-nav": {
-   "x": -960,
-   "y": 19516,
+   "y": 9756,
    "text": "Navigation open",
    "kind": "title1",
    "maxW": 800,
@@ -442,33 +361,33 @@
   },
   "final-band-roles": {
    "x": -960,
-   "y": 20860,
+   "y": 10740,
    "text": "Other roles, 1280px",
    "kind": "title1",
    "maxW": 800,
    "page": "final"
   },
-  "final-row-r-operations-admin": {
+  "final-row-operations-admin": {
    "x": -960,
-   "y": 21000,
+   "y": 11000,
    "text": "Operations admin",
    "kind": "title1",
    "maxW": 800,
    "page": "final",
    "size": "l"
   },
-  "final-row-r-operations-lead": {
+  "final-row-operations-lead": {
    "x": -960,
-   "y": 22040,
+   "y": 12084,
    "text": "Operations lead",
    "kind": "title1",
    "maxW": 800,
    "page": "final",
    "size": "l"
   },
-  "final-row-r-observer": {
+  "final-row-observer": {
    "x": -960,
-   "y": 23080,
+   "y": 13168,
    "text": "Observer",
    "kind": "title1",
    "maxW": 800,
@@ -477,24 +396,24 @@
   },
   "final-band-components": {
    "x": -960,
-   "y": 24380,
+   "y": 14108,
    "text": "Components of this page",
    "kind": "title1",
    "maxW": 800,
    "page": "final"
   },
-  "final-row-c-login": {
+  "final-row-component-login": {
    "x": -960,
-   "y": 24520,
+   "y": 14368,
    "text": "Login page",
    "kind": "title1",
    "maxW": 800,
    "page": "final",
    "size": "l"
   },
-  "final-row-c-dash": {
+  "final-row-component-dashboard": {
    "x": -960,
-   "y": 25560,
+   "y": 15452,
    "text": "Operations dashboard",
    "kind": "title1",
    "maxW": 800,
