@@ -1,12 +1,15 @@
 import { describe, expect, test } from 'vitest'
 
 import { LOGIN_LABELS } from '../constants'
-import { loginSchema } from './login-form'
+import { loginSchema, type LoginValues } from './login-form'
+
+const VALID: LoginValues = { email: 'ada@example.com', password: 'correct-horse' }
 
 /** The error of each refused field, as the form shows it: the first one. */
-function errorsOf(values: Readonly<{ email: string }>) {
+function errorsOf(values: Readonly<Partial<LoginValues>>) {
   const errors: Record<string, string> = {}
-  for (const { path, message } of loginSchema.safeParse(values).error?.issues ?? []) {
+  const { error } = loginSchema.safeParse({ ...VALID, ...values })
+  for (const { path, message } of error?.issues ?? []) {
     errors[String(path[0])] ??= message
   }
 
@@ -80,5 +83,26 @@ describe('the email of the login form', () => {
     '﻿ada@example.com',
   ])('is refused when the API refuses it: %s', (email) => {
     expect(errorsOf({ email })).toEqual({ email: LOGIN_LABELS.emailInvalid })
+  })
+})
+
+describe('the password of the login form', () => {
+  test('is asked for when it is empty', () => {
+    expect(errorsOf({ password: '' })).toEqual({ password: LOGIN_LABELS.passwordRequired })
+  })
+
+  // Its spaces count, and an over-long one is left to the API, as an over-long email.
+  test.each([' ', ' correct-horse ', 'a'.repeat(1025)])(
+    'is accepted as typed: "%s"',
+    (password) => {
+      expect(errorsOf({ password })).toEqual({})
+    },
+  )
+
+  test('is asked for along with the email', () => {
+    expect(errorsOf({ email: '', password: '' })).toEqual({
+      email: LOGIN_LABELS.emailRequired,
+      password: LOGIN_LABELS.passwordRequired,
+    })
   })
 })
