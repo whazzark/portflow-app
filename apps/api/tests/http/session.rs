@@ -12,7 +12,7 @@ use crate::users::{self, ADA, BOB, TestUser};
 /// What a browser sends with a request that a page of Portflow makes: the CSRF proof.
 const FETCH_SITE: &str = "sec-fetch-site";
 
-fn login_request(body: &Value) -> Request<Body> {
+pub fn login_request(body: &Value) -> Request<Body> {
     Request::post("/api/session")
         .header(CONTENT_TYPE, "application/json")
         .header(FETCH_SITE, "same-origin")
@@ -20,7 +20,7 @@ fn login_request(body: &Value) -> Request<Body> {
         .unwrap()
 }
 
-async fn log_in(pool: &PgPool, email: &str, password: &str) -> ApiResponse {
+pub async fn log_in(pool: &PgPool, email: &str, password: &str) -> ApiResponse {
     let body = json!({ "email": email, "password": password });
 
     call(pool.clone(), login_request(&body)).await
@@ -37,7 +37,7 @@ async fn read_session(pool: &PgPool, cookie: &str) -> ApiResponse {
 }
 
 /// The `name=value` of the cookie that a response sets: what the browser sends back.
-fn session_cookie(response: &ApiResponse) -> String {
+pub fn session_cookie(response: &ApiResponse) -> String {
     let set_cookie = response.headers[SET_COOKIE].to_str().unwrap();
     let (cookie, _attributes) = set_cookie.split_once(';').unwrap();
 
