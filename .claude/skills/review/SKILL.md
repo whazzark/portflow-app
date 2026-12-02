@@ -36,7 +36,7 @@ A failure is a blocker. Continue the review anyway.
 ## 3. According to the branch
 
 - **`spec/` or `design/`**: stop here. Report the result of the conventions. The spec
-  was already challenged and reviewed for security by `/spec`; the human reviews it.
+  was already challenged and reviewed for security by `/shape`; the human reviews it.
 - **`feat/`, `fix/`, `style/` or `chore/`**: continue.
 
 ## 4. Test report

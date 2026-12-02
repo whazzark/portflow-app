@@ -93,7 +93,7 @@ The repository is public on GitHub. Its settings remain to be made, once:
 1. Create the labels used by the issue forms: `feat`, `fix`, `chore`, `docs` and `epic`
    (`gh label create feat`, and so on). They are the types of the work branches. A form
    whose label does not exist silently applies none, and the skills read the label:
-   `/spec` accepts only a `feat` issue.
+   `/shape` accepts only a `feat` issue.
 2. Protect `main` (Settings, Branches or Rulesets):
    - require a pull request before merging;
    - require linear history, block force pushes and deletions;
@@ -126,8 +126,7 @@ A feature:
 
 ```
 (by hand)          roadmap in docs/product/, a docs/ PR   gate: product
-/spec <issue>      spec pull request                      gate 1: spec
-/design <issue>    mock-up pull request (UI features)     gate 2: design
+/shape <issue>     spec issue, mock-up, tickets           gates: spec, design, breakdown
 /develop <issue>   plan, code, unit and integration tests on the work branch
 /test <issue>      independent tests and the test report
 /doc <issue>       user documentation, code pull request

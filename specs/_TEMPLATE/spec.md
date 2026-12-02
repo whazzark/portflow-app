@@ -83,7 +83,7 @@ infra_impact: no
 
 ## Clarifications
 
-<!-- Answers given by the human during the /spec interview. Remove the section when there are none. -->
+<!-- Answers given by the human during the interview of the spec. Remove the section when there are none. -->
 
 ### Session [date]
 

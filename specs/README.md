@@ -4,8 +4,8 @@ One folder per issue: `specs/<NNN>-<slug>/spec.md`, plus `design/` when the feat
 has a user interface, then `plan.md` and `test-report.md` added by the code pull
 request. `<NNN>` is the issue number padded to three digits.
 
-- A spec is written by `/spec <issue>` (`docs/workflow.md`) and approved when its pull
-  request is merged.
+- Since ADR 0025, a spec is a GitHub issue written by `/shape <issue>`, and this folder
+  holds only the mock-ups of `/design` until issue #176 moves them.
 - A spec describes behaviour at the time of delivery. When a later feature changes
   that behaviour, its spec pull request updates the affected specs in the same change,
   so the change is approved at the spec gate.
