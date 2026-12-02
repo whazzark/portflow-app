@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, test } from 'vitest'
 
+import { FIELD_ERROR_LABELS, UNREACHABLE_LABEL } from '@/shared/api/constants'
 import { renderApp } from '@/test/render-app'
 import { server } from '@/test/server'
 
@@ -28,6 +29,27 @@ function acceptLogins(): ReadonlyArray<unknown> {
   )
 
   return bodies
+}
+
+type RefusedField = Readonly<{ pointer: string; code: string }>
+
+/** A response of the API that refuses a login. */
+function problem(status: number, code: string, errors?: ReadonlyArray<RefusedField>) {
+  return HttpResponse.json(
+    { type: 'about:blank', title: 'Error', status, detail: 'For the developer', code, errors },
+    { status, headers: { 'Content-Type': 'application/problem+json' } },
+  )
+}
+
+/** Logs in on the login page once the API refuses it with `response`. */
+async function logInRefused(response: () => Response) {
+  server.use(http.post(LOGIN_PATH, response))
+  const page = await openLoginPage()
+  await page.user.type(page.email, 'ada@example.com')
+  await page.user.type(page.password, 'wrong')
+  await page.user.click(page.submit)
+
+  return page
 }
 
 async function openLoginPage() {
@@ -206,5 +228,68 @@ describe('a login', () => {
     expect(requests).toBe(1)
     expect(email).toHaveValue('ada@example.com')
     expect(password).toHaveValue('correct-horse')
+  })
+})
+
+describe('a failed login', () => {
+  const failed = () => problem(401, 'LOGIN_FAILED')
+
+  test('says so in a toast, and blames neither the email nor the password', async () => {
+    const { email, password } = await logInRefused(failed)
+
+    const toasts = screen.getByRole('region', { name: /^Notifications/ })
+    expect(
+      await within(toasts).findByText(
+        'The email or the password is incorrect. Check them and try again.',
+      ),
+    ).toBeVisible()
+    for (const field of [email, password]) {
+      expect(field).not.toHaveAttribute('aria-invalid')
+      expect(field).not.toHaveAccessibleDescription()
+    }
+  })
+
+  test('keeps the email, clears the password and gives it the focus', async () => {
+    const { email, password, submit } = await logInRefused(failed)
+
+    await waitFor(() => expect(password).toHaveValue(''))
+    expect(password).toHaveFocus()
+    expect(email).toHaveValue('ada@example.com')
+    expect(screen.getByRole('heading', { level: 1, name: LOGIN_LABELS.title })).toBeVisible()
+    await waitFor(() => expect(submit).not.toHaveAttribute('aria-disabled'))
+  })
+
+  test('can be followed at once by another login', async () => {
+    const { user, password } = await logInRefused(failed)
+    await waitFor(() => expect(password).toHaveFocus())
+    const requests = acceptLogins()
+
+    await user.keyboard('correct-horse{Enter}')
+
+    expect(await screen.findByRole('heading', { level: 1, name: HOME_TITLE })).toBeVisible()
+    expect(requests).toEqual([{ email: 'ada@example.com', password: 'correct-horse' }])
+  })
+})
+
+describe('a login the API could not check', () => {
+  test('says that the service cannot be reached, and clears the password', async () => {
+    const { email, password } = await logInRefused(() => HttpResponse.error())
+
+    expect(await screen.findByText(UNREACHABLE_LABEL)).toBeVisible()
+    expect(email).toHaveValue('ada@example.com')
+    expect(password).toHaveValue('')
+    expect(password).toHaveFocus()
+  })
+
+  test('shows under its field an email the API refuses', async () => {
+    const { email, password } = await logInRefused(() =>
+      problem(422, 'VALIDATION_FAILED', [{ pointer: '/email', code: 'INVALID_FORMAT' }]),
+    )
+
+    await waitFor(() =>
+      expect(email).toHaveAccessibleDescription(FIELD_ERROR_LABELS.INVALID_FORMAT),
+    )
+    expect(password).toHaveValue('')
+    expect(password).not.toHaveAttribute('aria-invalid')
   })
 })
