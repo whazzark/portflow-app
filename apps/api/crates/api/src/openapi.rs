@@ -10,9 +10,9 @@ use utoipa::OpenApi;
         description = "Bulk discharge management for the operating organization of a port site"
     ),
     paths(
-        crate::auth::log_in,
-        crate::auth::get_session,
-        crate::health::get_health
+        crate::auth::log_in::log_in,
+        crate::auth::get_session::get_session,
+        crate::health::get_health::get_health
     ),
     tags(
         (name = "auth", description = "Login and authenticated session"),

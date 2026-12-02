@@ -3,13 +3,10 @@
 mod argon2_passwords;
 mod credentials_repository;
 mod session_store;
-
-use domain::auth::AuthPortError;
+mod storage_failed;
 
 pub use argon2_passwords::Argon2Passwords;
 pub use credentials_repository::PgCredentialsRepository;
 pub use session_store::PgSessionStore;
 
-fn storage_failed(error: impl std::error::Error) -> AuthPortError {
-    AuthPortError::Storage(error.to_string())
-}
+use storage_failed::storage_failed;
