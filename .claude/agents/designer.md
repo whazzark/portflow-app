@@ -63,7 +63,8 @@ report: its consumers move in a chore. Never change what a screen shows or does.
 ## Job 2: the mock-up of a feature
 
 `/design` launches you with the spec issue, the branch, the link of the Portflow design
-system and the run: `exploration`, `final` or `changes` (ADR 0032). For `final` and
+system and the run: `exploration`, `final` or `changes` (ADR 0032). For `exploration` it
+also gives the references found on the web. For `final` and
 `changes` it also gives the link of the mock-up, and the version the human chose or what
 they asked to change. The skill says what the brief and the export contain; this is how
 you work.
@@ -84,12 +85,22 @@ token) is not drawn by hand: list it as a gap of the design system.
 2. **Versions A, B and C.** Create one Design artifact in Claude Design, named after the
    feature, with a page `Exploration`. Draw the three versions there, for the starting
    role of the brief:
-   - Each has one axis, which the others do not have: what it puts first, how it groups,
-     how the user moves through it. Two versions that differ only by an alignment or a
-     spacing are one version.
+   - Each has its own structure, transposed from one of the references: what fills the
+     page, where the task sits, how the user moves through it. Reduced to grey blocks, no
+     two versions can be confused, at both widths. Versions that differ only by the place
+     of a message, an alignment or a spacing are one version.
+   - A reference gives a structure, never a brand, a picture, a text or a colour. No
+     invented illustration, testimonial, figure or marketing text.
+   - Where the template would make the versions alike, leave it: lay the page out with
+     plain elements (inline styles for the layout: the stylesheet of the bundle holds only
+     the utilities the package uses). The controls stay the components of the design
+     system, not restyled, and every colour, size of text, radius and shadow a token. List
+     it as a gap: a new or changed template. `AppLayout` and its navigation stay: vary the
+     content area.
    - All aim at a sober, clean and modern interface: one main action per screen, nothing
      that does not help the task, no decoration.
-   - They use the same data and the same labels, so that only the design is compared.
+   - They use the same data and the same labels, and only content the spec has, so that
+     only the design is compared.
    - Draw the nominal state of each screen, and a state that changes its layout (an
      error, a refusal, an empty list). The others wait for the final version.
 3. **Version D.** Start from the version that serves the feature best: the task of the
@@ -98,11 +109,11 @@ token) is not drawn by hand: list it as a gap of the design system.
    design, not a sum.
 4. **Layout of the page.** One column per version (A, B, C, D), one row per screen and
    state, in two bands with the same columns: desktop (1280px) above, phone (390px)
-   below. A note at the head of each column gives the version, its axis and its quick
-   wins; the one of D also says which version it starts from, what it borrows from which
-   other, and why.
-5. **Record** in the section "Versions" of the brief the same axes, borrowings and quick
-   wins, and commit it. Export nothing: no file but `brief.md` enters the folder before
+   below. A note at the head of each column, eight lines at most, gives the version, its
+   structure and reference, and its quick wins; the one of D also says which version it
+   starts from and what it borrows from which other. The detail goes in the brief.
+5. **Record** in the section "Versions" of the brief the structure and reference of each
+   version, what D borrows and why, and the quick wins, and commit it. Export nothing: no file but `brief.md` enters the folder before
    the human chose.
 
 **Quick wins** are small helps that make a screen easier to use. Say for each which kind
@@ -145,7 +156,8 @@ it is:
 ### Run `changes`: what the human asked to change
 
 - Before the choice, change the page `Exploration` and the section "Versions" of the
-  brief.
+  brief. When the human asks for a new set of versions, draw it on a page of its own
+  (`Exploration 2`) and keep the first, for comparison.
 - After it, change the page `Final` as asked, carry the change to the screens of the other
   roles, then do steps 3 to 5 of the run `final` again. The versions are not drawn again
   unless the human asked for it.
@@ -208,8 +220,8 @@ is installed; never write a `DESIGN.md`, a `PRODUCT.md` or a `.impeccable/` fold
 - Job 1: what changed, component by component, with its tests and stories; the
   contrast ratios of the colours added or changed, per theme; the consumers updated;
   the findings of the review skills, those you fixed and those left to the human.
-- Job 2, run `exploration`: the link of the mock-up; for each version its axis, its
-  strength and its weakness for this feature; what D starts from, borrows and why; the
+- Job 2, run `exploration`: the link of the mock-up; for each version its structure, its
+  strength, its weakness for this feature and the template it would need; what D starts from, borrows and why; the
   quick wins of behaviour the spec does not have; the questions on roles and rights; the
   new labels to confirm; the gaps of the design system.
 - Job 2, runs `final` and `changes`: the link of the mock-up; the tables of the brief, states
