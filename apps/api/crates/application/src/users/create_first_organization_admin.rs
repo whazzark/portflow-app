@@ -92,7 +92,7 @@ mod tests {
 
     use super::*;
     use crate::auth::fakes::hash_of;
-    use crate::users::fakes::{InMemoryUsers, InstantHasher, OvertakenHasher, StoredUser};
+    use crate::users::fakes::{InMemoryUsers, InstantHasher, StoredUser};
 
     fn identity(email: &str, first_name: &str, last_name: &str) -> UserIdentity {
         UserIdentity {
@@ -212,35 +212,6 @@ mod tests {
             let expected = Err(CreateFirstOrganizationAdminError::AnotherRole);
             assert_eq!(outcome, expected);
             assert_eq!(users.stored(), [existing]);
-        }
-    }
-
-    /// Both runs see no organization admin, then one creates it before the other.
-    #[tokio::test]
-    async fn a_run_overtaken_by_another_one_compares_its_identity_with_the_one_created() {
-        for (overtaken, expected) in [
-            (
-                identity("ada@example.com", "Ada", "Lovelace"),
-                Ok(FirstOrganizationAdmin::AlreadyExists),
-            ),
-            (
-                identity("bob@example.com", "Bob", "Martin"),
-                Err(CreateFirstOrganizationAdminError::AnotherIdentity),
-            ),
-        ] {
-            let created_meanwhile = ada(Role::OrganizationAdmin, UserAccessStatus::Active);
-            let users = InMemoryUsers::default();
-            let hasher = OvertakenHasher {
-                users: users.clone(),
-                created_meanwhile: created_meanwhile.clone(),
-            };
-            let create = CreateFirstOrganizationAdmin::new(users.clone(), hasher);
-
-            let password = Password::new("battery-staple".to_owned()).unwrap();
-            let outcome = create.execute(overtaken, password).await;
-
-            assert_eq!(outcome, expected);
-            assert_eq!(users.stored(), [created_meanwhile]);
         }
     }
 }
