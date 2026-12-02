@@ -1,8 +1,8 @@
 # Domain docs
 
 How the imported skills (`grill-with-docs`, `domain-modeling`, `to-spec`, `to-tickets`,
-`tdd`, `codebase-design`, `code-review`, `pr`) read and write the domain documentation
-of Portflow. Where this page and an imported skill disagree, this page prevails.
+`tdd`, `codebase-design`, `code-review`) read and write the domain documentation of
+Portflow. Where this page and an imported skill disagree, this page prevails.
 
 ## The glossary is `CONTEXT.md`
 

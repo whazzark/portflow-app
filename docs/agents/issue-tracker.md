@@ -46,7 +46,6 @@ Read it as in **Read an issue**, comments included.
 ## Pull requests
 
 The body of a pull request has the sections of `.github/pull_request_template.md`
-(`docs/conventions.md`), not the template of the `pr` skill. Its advice on what to show
-may fill those sections.
+(`docs/conventions.md`).
 
 **PRs as a request surface: no.**
