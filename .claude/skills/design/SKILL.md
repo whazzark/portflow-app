@@ -127,15 +127,7 @@ from it.
 text is cut, and the versions can be told apart at the size of a thumbnail. Otherwise send
 the agent back. Without a browser, say that the rendering was not seen.
 
-**Put it in the issue.** Give the human access to the mock-up from the spec issue:
-
-- add to the Further Notes of its body, under its first line, the line
-  `Mock-up in Claude Design: <link>`, or replace the one a previous run wrote. Change
-  nothing else of the body; this line needs no yes of the human, it decides nothing;
-- post one comment whose first line is `## Handover: design`, with the link of each page of
-  the mock-up and, for each version, its structure, its strength and its weakness.
-
-The artifact is private to its owner: say so in the comment. Never change who can open it.
+Nothing is linked in the issue yet: the mock-up is not validated.
 
 ## 4. The human chooses a version
 
@@ -186,7 +178,6 @@ Run these yourself; do not rely on the report of the agent:
   artboard of the export that shows it; a role with no access to the screen has none. No
   line is still a question.
 - The export holds no artboard of the exploration.
-- The line `Mock-up in Claude Design:` of the spec issue gives the link of the artifact.
 - `git ls-tree -r --name-only HEAD -- design/<NNN>-<slug>/mockup/` lists the
   export. On this branch it only proves the export is committed: the gate itself is
   the merge.
@@ -226,8 +217,8 @@ write it again if a run lost it, and commit `design(<context>): link the mock-up
 ## 8. Hand over
 
 Post one comment on the issue with `gh issue comment`. Its first line is
-`## Handover: design`. Then: the link of the pull request and of the mock-up, the
-version chosen with the changes asked, the scenario-to-artboard table, the
+`## Handover: design`. Then: the link of the pull request (its summary gives the
+one of the mock-up, which `/shape` puts in the issue after the merge), the version chosen with the changes asked, the scenario-to-artboard table, the
 role-to-artboard table, the labels to confirm, the gaps of the design system, the
 findings of the review (`ui-consistency`, `impeccable critique` and `ux-copy`: those
 fixed, and those left to the human with their severity, with where each is and the

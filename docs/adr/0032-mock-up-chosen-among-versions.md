@@ -53,10 +53,11 @@ and of a logo, and the maintainer found them too alike to choose.
   after the exploration. The human confirms D, takes another version, or asks for
   changes. The choice is written in the brief.
 
-- **The issue gives access to the mock-up.** The spec issue links the artifact of the
-  mock-up in its Further Notes, from the exploration on, and the comment of `/design` says
-  what each version is. The artifact is private to its owner until shared from its page:
-  the export in the repository stays the reference everyone can read.
+- **The issue links the mock-up once it is validated.** After the merge of the design pull
+  request, `/shape` adds the link of the artifact to the Further Notes of the spec issue.
+  Versions still to choose from are never linked there. The artifact is private to its
+  owner until shared from its page: the export in the repository stays the reference
+  everyone can read.
 
 - **Only the chosen version is drawn in full**, on a page of its own: every state of the
   brief, at both widths. The export in `design/<NNN>-<slug>/mockup/` holds this page only,
