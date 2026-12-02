@@ -117,7 +117,7 @@ Who writes at each level:
 |---|---|---|
 | `error` | Someone must look: an unexpected technical error | The place where the error stops, once (see below) |
 | `warn` | Abnormal, but absorbed: the user got a response | The edges only: an adapter of `infrastructure` (a retry, a call slower than a threshold, a fallback), an extractor or a middleware of `api` |
-| `info` | What happened, one line per unit of work | The frame only: the request line (`api::http::logging`) and the life of the binary (`main.rs`). Never a feature, except the security logs |
+| `info` | What happened, one line per unit of work | The frame only: the request line (`api::http::logging`) and the life of the binaries (`main.rs`, `bin/seed.rs`). Never a feature, except the security logs |
 | `debug` | Diagnosis, off by default | Anyone in `api` and `infrastructure` |
 
 Rules:
