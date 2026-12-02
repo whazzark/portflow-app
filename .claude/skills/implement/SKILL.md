@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Implement a ticket on its branch, test first, with fullstack-developer, then review it on two axes with code-review, in a new session, and send the findings back until none is left; designer for a style ticket. Also fixes what /test or /review sends back. Does not open the pull request. Use when the user runs /implement with a ticket number, or when /deliver runs it.
+description: Implement a ticket on its branch, test first, with fullstack-developer, then review it on two axes with code-review, in a new session, and send the findings back until none is left; designer for a style ticket. Also fixes what /test or /review sends back. Does not open the pull request. Use when the user runs /implement with a ticket number, or when /develop runs it.
 argument-hint: <ticket-number>
 disable-model-invocation: true
 ---
@@ -19,22 +19,25 @@ tests belong to `/test`, the documentation and the pull request to `/review`.
 
 ## 1. Preconditions
 
-- Run the checks of "The ticket" and "The branch" in `.claude/skills/deliver/SKILL.md`.
+- Run the checks of "The ticket", "The base" and "The branch" in
+  `.claude/skills/develop/SKILL.md`. `<base>` below is the one it gives: `origin/main`, or the
+  branch under this one in a stack.
 - For a `fix` ticket: the branch exists and carries the failing regression test, named
   in the last `## Handover: test` (`Result: regression test failing`). Otherwise stop:
   `/test <ticket>` comes first.
 - A `chore` that changes the frame (`docs/conventions.md`, "What a branch may change"):
   stop, it is done with the human.
-- Move the card to `dev`, as "The card" in `.claude/skills/deliver/SKILL.md` says.
+- Move the card to `dev`, as "The card" in `.claude/skills/develop/SKILL.md` says.
 
 ### When the branch already has work
 
 Read what asks for more work, from the owner's handovers after the last
-`## Handover: implement`, or from what `/deliver` passes you:
+`## Handover: implement`, or from what `/develop` passes you:
 
 - `## Handover: test` with `Result: gaps`: each gap, its failing test, and how to
   reproduce it;
-- `## Handover: review` with `Result: blockers`: the blockers of `security-reviewer`.
+- `## Handover: review` with `Result: blockers`: the blockers of `security-reviewer`;
+- from `/develop-all`, the changes the owner asked for on the pull request, with their links.
 
 A gap or a blocker is fixed in the application. The test that found it is not
 modified.
@@ -62,7 +65,7 @@ knows of the work: the reports of the developer, its decisions, the earlier roun
 
 Commit the work first: the new session reads the same checkout. Write the brief to a file outside the repository:
 
-- run the `code-review` skill, with the fixed point `origin/main`;
+- run the `code-review` skill, with the fixed point `<base>`;
 - the spec: the ticket, and its parent spec issue when there is one
   (`gh issue view <n> --json title,body`);
 - the standards: `CLAUDE.md`, `docs/conventions.md` (Commits), `docs/architecture.md`
@@ -113,12 +116,12 @@ Run these yourself; do not rely on the reports of the agents:
   `build:claude-design`, the end-to-end test of the design system when a template
   changed, and `pnpm build --filter @portflow/web` and `pnpm lint --filter
   @portflow/web`: the app still builds against the package;
-- `python3 scripts/conventions.py commits origin/main..HEAD`;
-- `python3 scripts/conventions.py paths`: the branch changed only what it may;
-- `git log --oneline origin/main..HEAD`: every `feat(...)` or `fix(...)` commit comes
+- `python3 scripts/conventions.py commits <base>..HEAD`;
+- `python3 scripts/conventions.py paths --base <base>`: the branch changed only what it may;
+- `git log --oneline <base>..HEAD`: every `feat(...)` or `fix(...)` commit comes
   after the `test(...)` commit that covers it;
 - no commit of `fullstack-developer` touches `packages/e2e/`
-  (`git log --oneline origin/main..HEAD -- packages/e2e/`).
+  (`git log --oneline <base>..HEAD -- packages/e2e/`).
 
 If a check fails, send the agent back with the output; it counts as a round of step 3.
 A test is never weakened without a reason written in the handover, for the pull
@@ -145,4 +148,4 @@ developer could not fix). Then:
 - anything out of scope that was noticed.
 
 Run alone, report the same to the human; the next step of the route is in
-`.claude/skills/deliver/SKILL.md`.
+`.claude/skills/develop/SKILL.md`.

@@ -32,6 +32,7 @@ class CommandLineTests(unittest.TestCase):
         support.run_git(repo, "config", "core.hooksPath", ".githooks")
         support.run_git(repo, "add", ".")
         support.run_git(repo, "commit", "-q", "-m", "design(discharges): record a weighing")
+        support.run_git(repo, "update-ref", "refs/remotes/origin/main", "HEAD~1")
         branch = "design/012-record-weighing"
         for argv in (
             ["commit-msg", "msg"],
@@ -49,6 +50,21 @@ class CommandLineTests(unittest.TestCase):
         for removed in ("specs", "spec-approved", "fr-coverage", "test-report"):
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit, msg=removed):
                 conventions.main([removed, "--issue", "12"])
+
+    def test_paths_of_a_stacked_branch(self):
+        repo = support.make_repo(self)
+        support.enter(self, repo)
+        support.run_git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+        for branch, path in (("feat/012-x", "code.rs"), ("docs/013-x", "README.md")):
+            support.run_git(repo, "checkout", "-q", "-b", branch)
+            (repo / path).write_text(branch)
+            support.run_git(repo, "add", ".")
+            support.run_git(repo, "commit", "-q", "-m", "docs: x")
+        self.assertEqual(self.run_cli("paths", "--base", "feat/012-x")[0], 0)
+        self.assertEqual(self.run_cli("paths")[0], 1)
+        # Without origin/main, the frame cannot be compared: the check fails, it is not skipped.
+        support.run_git(repo, "update-ref", "-d", "refs/remotes/origin/main")
+        self.assertEqual(self.run_cli("paths", "--base", "feat/012-x")[0], 1)
 
     def test_a_missing_file_is_an_error_not_a_crash(self):
         code, output = self.run_cli("pr", "--branch", "design/012-x", "--title", "design: x", "--body-file", "/nonexistent/body.md")

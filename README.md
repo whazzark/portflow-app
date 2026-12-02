@@ -43,7 +43,7 @@ scripts/               convention checks and their tests
 | `compose.yaml`, `.env.example` | The local PostgreSQL and the variables it needs |
 | `CLAUDE.md` | What every session loads: the rules that always apply and where to read the others |
 | `CONTEXT.md` | The vocabulary of the domain. Its names are decided; the rules it mentions are notes |
-| `docs/workflow.md` | How a feature becomes tickets and a ticket a pull request: `/issue`, `/shape`, `/deliver`, the agents, the gates, going back |
+| `docs/workflow.md` | How a feature becomes tickets and a ticket a pull request: `/issue`, `/define`, `/develop`, the agents, the gates, going back |
 | `docs/conventions.md` | Issues, branches, commits, pull requests, mock-ups, and how each rule is checked |
 | `docs/architecture.md`, `docs/adr/` | Structure and decisions |
 | `design/` | The brief of the mock-up of each spec issue that has a screen, with its link in Claude Design |
@@ -92,8 +92,8 @@ The repository is public on GitHub. Its settings remain to be made, once:
 
 1. Create the labels: `feat`, `spec`, `fix`, `chore`, `docs`, `style` and `epic`
    (`gh label create feat`, and so on). Issues are free text, with no form: the label
-   is the type of the work branch, and the skills read it (`/shape` takes a `feat`
-   issue, `/deliver` a ticket). They refuse a label that does not exist.
+   is the type of the work branch, and the skills read it (`/define` takes a `feat`
+   issue, `/develop` a ticket). They refuse a label that does not exist.
 2. Protect `main` (Settings, Branches or Rulesets):
    - require a pull request before merging;
    - require linear history, block force pushes and deletions;
@@ -110,13 +110,13 @@ The repository is public on GitHub. Its settings remain to be made, once:
    pull request touches no code (mock-ups, docs, the frame).
 
 The GitHub Project board shows the roadmap: one milestone per slice
-(ADR 0029, `docs/conventions.md`). Its columns, one per step of `/shape` and
-`/deliver`, are in `docs/workflow.md` (ADR 0030); each skill moves the card of the
+(ADR 0029, `docs/conventions.md`). Its columns, one per step of `/define` and
+`/develop`, are in `docs/workflow.md` (ADR 0030); each skill moves the card of the
 step it starts, and you triage new issues and correct a drift (ADR 0031).
 
 `.claude/settings.json` allows the agents to read only (git, `gh`, the convention
 checks), with one write: `scripts/board.py`, which sets the column of a card on the
-board, so that `/deliver` does not wait for you to move it. A skill therefore asks you
+board, so that `/develop` does not wait for you to move it. A skill therefore asks you
 to confirm each commit, push, pull request and issue comment. Allowing more is your
 decision.
 
@@ -133,18 +133,19 @@ A feature:
 
 ```
 (by hand)          roadmap in docs/product/, a docs/ PR   gate: product
-/shape <issue>     spec issue, mock-up, tickets           gates: spec, design, breakdown
-/deliver <ticket>  code, tests, documentation, pull request  gate: review
+/define <issue>    spec issue, mock-up, tickets           gates: spec, design, breakdown
+/develop <ticket>  code, tests, documentation, pull request  gate: review
+/develop-all <n>   every ticket of the spec, one stack of PRs  gate: review of each
 ```
 
 A bug has no spec and starts with its regression test:
 
 ```
-/deliver <ticket>  regression test, fix, pull request       gate: review
+/develop <ticket>  regression test, fix, pull request       gate: review
 ```
 
-`/deliver` runs without you and stops at the pull request; its steps `/implement`,
-`/test` and `/review` can also be run one by one. You answer the questions of `/shape`,
+`/develop` runs without you and stops at the pull request; its steps `/implement`,
+`/test` and `/review` can also be run one by one. You answer the questions of `/define`,
 and you merge every pull request. Each step ends with a handover comment on its issue.
 Seven agents do the work: `product-owner`, `security-reviewer`, `designer`,
 `tech-lead`, `fullstack-developer`, `qa-engineer`, `technical-writer`. Details and
@@ -161,7 +162,7 @@ checks, so review it closely.
 1. Documentation: "MVP roadmap". Write the roadmap of the MVP by hand in
    `docs/product/` (see `docs/product/README.md`).
 2. Chore: "Walking skeleton". It proves the whole chain before the first real
-   feature. A chore has no spec: `/deliver` takes it once `tech-lead` has shaped it,
+   feature. A chore has no spec: `/develop` takes it once `tech-lead` has shaped it,
    or do it by hand. It is done
    when it delivers all of this:
    - one Rust endpoint, its OpenAPI contract in `packages/contracts/openapi.json`, the

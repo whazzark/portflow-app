@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # /design <issue>
 
-The spec is the spec issue (label `spec`), published by `/shape` (ADR 0025). The
+The spec is the spec issue (label `spec`), published by `/define` (ADR 0025). The
 deliverables are `design/<NNN>-<slug>/brief.md`, on the branch `design/<NNN>-<slug>`, the
 page of the mock-up in Claude Design, which the brief links, and the design pull request.
 The repository holds no screen: the names of the canvas and of its pages are in
@@ -28,7 +28,7 @@ the number of the spec issue padded to three digits (issue 12 gives `012`), and
   `gh issue view $ARGUMENTS --json number,title,body,labels,state,author`. This body
   is the spec: read it there, never from a comment.
 - Stop if the issue is closed, if it does not carry the label `spec` (the spec is not
-  published: run `/shape $ARGUMENTS`), or if its author is not the maintainer, the
+  published: run `/define $ARGUMENTS`), or if its author is not the maintainer, the
   owner in `.github/CODEOWNERS`.
 - The first line of its Further Notes says whether a mock-up is needed. `Mock-up: no`:
   stop, no design gate is needed. Neither `yes` nor `no`: stop and ask the human.
@@ -215,7 +215,7 @@ If a check fails, send the agent back with the output.
 If the mock-up, or the choice of step 4, revealed a gap in the spec, put it to the
 human. After their yes, edit the body of the spec issue yourself
 (`gh issue edit $ARGUMENTS --body-file <file>`; the agent never edits it), check its
-structure as `/shape` does (step 2, "Check the structure"), and call the change out in the summary of
+structure as `/define` does (step 2, "Check the structure"), and call the change out in the summary of
 the pull request.
 
 `brief.md` ends with the line `Mock-up: <link of the canvas>#page-spec-<n>`, in place of the
@@ -242,7 +242,7 @@ before the checks above.
 
 Post one comment on the issue with `gh issue comment`. Its first line is
 `## Handover: design`. Then: the link of the pull request (its summary gives the
-one of the mock-up, which `/shape` puts in the issue after the merge), the version chosen with the changes asked, the scenario-to-artboard table, the
+one of the mock-up, which `/define` puts in the issue after the merge), the version chosen with the changes asked, the scenario-to-artboard table, the
 role-to-artboard table, the labels to confirm, the gaps of the design system, the
 findings of the review (`ui-consistency`, `impeccable critique` and `ux-copy`: those
 fixed, and those left to the human with their severity, with where each is and the
@@ -250,5 +250,5 @@ rule it breaks), the questions of `ui-consistency` on patterns not written down,
 with their real result.
 
 Then stop and report the same to the human, who reviews the mock-up and merges, or asks
-for changes and runs `/design $ARGUMENTS` again. After the merge, `/shape $ARGUMENTS`
+for changes and runs `/design $ARGUMENTS` again. After the merge, `/define $ARGUMENTS`
 resumes at the breakdown into tickets.

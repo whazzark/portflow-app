@@ -1,6 +1,6 @@
 ---
 name: test
-description: Have qa-engineer write and run the end-to-end tests of a feat ticket, from its spec and the approved mock-up, independently of the implementation; for a fix ticket, write the failing regression test first. Sends a gap back to development. Use when the user runs /test with a ticket number, or when /deliver runs it.
+description: Have qa-engineer write and run the end-to-end tests of a feat ticket, from its spec and the approved mock-up, independently of the implementation; for a fix ticket, write the failing regression test first. Sends a gap back to development. Use when the user runs /test with a ticket number, or when /develop runs it.
 argument-hint: <ticket-number>
 disable-model-invocation: true
 ---
@@ -22,13 +22,13 @@ not from the code. `qa-engineer` runs in its own context and never sees the work
 
 ## 1. Preconditions
 
-- Run the checks of "The ticket" in `.claude/skills/deliver/SKILL.md`.
+- Run the checks of "The ticket" and "The base" in `.claude/skills/develop/SKILL.md`.
 - `feat`: the branch must exist, with a last `## Handover: implement` whose result is
   `done`. Otherwise stop: `/implement <ticket>` comes first. Switch to it and merge
-  `origin/main` as "The branch" says.
+  its base as "The branch" says.
 - `fix`: when no branch exists, create it as "The branch" says, move the card as the
   next line says, and go to "Bugs".
-- Move the card to `test`, as "The card" in `.claude/skills/deliver/SKILL.md` says.
+- Move the card to `test`, as "The card" in `.claude/skills/develop/SKILL.md` says.
 - Build and start the application as `.claude/rules/testing.md` describes. If it does
   not start, stop: that is a fault of development, sent back as a gap.
 
@@ -82,7 +82,7 @@ is `## Handover: test`, its second `Result: pass`, `Result: gaps` or
 - with `Result: blocked`, the question for the human.
 
 With gaps, the ticket goes back to `/implement`. Run alone, report the same to the
-human; the next step of the route is in `.claude/skills/deliver/SKILL.md`.
+human; the next step of the route is in `.claude/skills/develop/SKILL.md`.
 
 ## Bugs
 
