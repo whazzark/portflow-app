@@ -68,11 +68,11 @@ pub async fn call(pool: PgPool, mut request: Request<Body>) -> ApiResponse {
              (declared: {declared:?}): add the response to its `#[utoipa::path]`"
         ),
         // No operation: only the responses of an unknown route or of a wrong method,
-        // and what the docs page serves.
+        // and those of the docs page, whose errors are checked below.
         None => assert!(
             status == StatusCode::NOT_FOUND
                 || status == StatusCode::METHOD_NOT_ALLOWED
-                || (is_the_docs_page(&path) && !is_an_error(status)),
+                || is_the_docs_page(&path),
             "{method} {path} is not in the OpenAPI document and returned {status}"
         ),
     }

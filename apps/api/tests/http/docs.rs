@@ -4,7 +4,7 @@ use axum::body::Body;
 use axum::http::header::{CONTENT_TYPE, COOKIE, LOCATION};
 use axum::http::{Request, StatusCode};
 use infrastructure::database::PgPool;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::session::{log_in, session_cookie};
 use crate::support::{ApiResponse, call};
@@ -94,4 +94,69 @@ async fn an_unknown_file_of_the_docs_page_returns_a_problem(pool: PgPool) {
 
     assert_eq!(response.status, StatusCode::NOT_FOUND);
     assert_eq!(response.body["code"], "NOT_FOUND");
+}
+
+/// The refusal, and nothing else: the whole body is the problem of every missing or invalid
+/// session, so it holds no content of the page, of its files or of the contract.
+fn assert_refused_without_content(response: &ApiResponse, path: &str) {
+    assert_eq!(response.status, StatusCode::UNAUTHORIZED, "{path}");
+    assert_eq!(
+        response.body,
+        json!({
+            "type": "about:blank",
+            "title": "Unauthorized",
+            "status": 401,
+            "detail": "This operation needs an authenticated session",
+            "code": "UNAUTHENTICATED"
+        }),
+        "{path}"
+    );
+    assert!(!response.headers.contains_key(LOCATION), "{path}");
+}
+
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn without_a_session_nothing_of_the_docs_is_given(pool: PgPool) {
+    let files = FILES_OF_THE_PAGE.map(|file| format!("/api/docs/{file}"));
+    let others = [
+        "/api/docs",
+        "/api/docs/",
+        "/api/docs/index.html",
+        "/api/docs/openapi.json",
+        "/api/docs/openapi.json/",
+        // It does not exist: the refusal does not say so.
+        "/api/docs/nope.txt",
+    ]
+    .map(str::to_owned);
+
+    for path in others.iter().chain(&files) {
+        let request = Request::get(path).body(Body::empty()).unwrap();
+
+        let response = call(pool.clone(), request).await;
+
+        assert_refused_without_content(&response, path);
+    }
+}
+
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn an_invalid_session_opens_nothing_of_the_docs(pool: PgPool) {
+    let never_issued = format!("__Host-portflow_session={}", "0".repeat(64));
+
+    for path in ["/api/docs/", "/api/docs/openapi.json"] {
+        let response = get_with_cookie(&pool, path, &never_issued).await;
+
+        assert_refused_without_content(&response, path);
+    }
+}
+
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn a_session_that_cannot_be_checked_opens_nothing_of_the_docs(pool: PgPool) {
+    let cookie = logged_in_cookie(&pool).await;
+    pool.close().await;
+
+    for path in ["/api/docs/", "/api/docs/openapi.json"] {
+        let response = get_with_cookie(&pool, path, &cookie).await;
+
+        assert_eq!(response.status, StatusCode::INTERNAL_SERVER_ERROR, "{path}");
+        assert_eq!(response.body["code"], "INTERNAL_ERROR", "{path}");
+    }
 }
