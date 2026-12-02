@@ -6,24 +6,30 @@ login page) and `users` (the user shown at the foot of the navigation).
 Every label below is a proposal until the human merges the design pull request; the
 new ones are listed in "Labels" for the human to confirm.
 
-## Actor and context of use
+Main user: the operations lead, at a computer, indoors, with a mouse and a keyboard (ADR 0022).
 
-- **Actor.** Any user of an operating organization (organization admin, operations
-  admin, operations lead, observer), at a computer, indoors, with a mouse and a keyboard
-  (ADR 0022). Also someone with no session who followed a shared link, and someone whose
-  session has just expired.
-- **Context.** Login is the door to everything Portflow serves: it is seen at the start
-  of a working day, after the browser was closed, and after 8 hours without activity or
-  12 hours after the last login. It must be fast to get through and say nothing about
-  the accounts that exist.
-- **Main user.** The operations lead, who works in Portflow at every shift (`CONTEXT.md`).
-  The spec does not say which role logs in the most: a proposal, for the human to confirm.
-- **Starting role.** None to draw: whoever opens the login page is a visitor. Every role
-  sees the operations dashboard, which is not drawn (see "Screens and states").
-- **Templates.** The login page sits in the access layout (`AccessLayout`), the frame of
-  the screens before the app layout, which version F changes (see "Gaps of the design
-  system"). The operations dashboard sits in the app layout
-  (`AppLayout`), the layout of the app once the user is logged in.
+## Version
+
+Version chosen: F, with the text 1 ("Log in to Portflow", "Your site's discharges, from
+vessel to warehouse."), the Portflow mark alone, the error in a toast and the control to
+show the password. The login page is drawn in full on the page `Log in #202` of the canvas
+`Portflow - Login and passwords` (link at the end). The operations dashboard is not drawn,
+by decision of the human.
+
+The page has one row per state of the login page, the desktop (1280px) and the phone (390px)
+side by side. The file that the screens share, `LoginPage`, is not a screen: it is on a page of
+its own, `Components`. The code has no such component: the page is built with the access
+template (#214) and the form.
+
+**Structure of F.** The dark port on the left (47% of the width, decorative, no text on it),
+the form on `surface` on the right, under the mark, the title and one line, with no card. The
+picture is the dark one in the light theme too. The fields are those of the design system. The
+form is in a column up to 20rem wide. Below `md` (768px) there is no picture, and the form is
+centred. The mock-up shows no focus ring: it is the one of the components.
+
+**Why F.** Asked by the human from a picture they gave, after versions judged too much alike,
+then not plain enough. The form is on a plain surface, nothing is read on the picture, and the
+port says what Portflow is about.
 
 ## Screens and states
 
@@ -95,37 +101,6 @@ Only the name and the role of the user change from one role to another: no role 
 action, a business entry or a user menu in this spec. A user whose access status is not
 active never gets past the login page (S5). The spec leaves no point open on what a role
 sees or does.
-
-## Versions
-
-Version chosen: F, with the text 1 ("Log in to Portflow", "Your site's discharges, from
-vessel to warehouse."), the Portflow mark alone, the error in a toast and the control to
-show the password. The login page is drawn in full on the page `Log in #202` of the canvas
-`Portflow - Login and passwords` (link at the end). The operations dashboard is not drawn,
-by decision of the human.
-
-The page has one row per state of the login page, the desktop (1280px) and the phone (390px)
-side by side. The file that the screens share, `LoginPage`, is not a screen: it is on a page of
-its own, `Components`. The code has no such component: the page is built with the access
-template (#214) and the form.
-
-**Structure of F.** The dark port on the left (47% of the width, decorative, no text on it),
-the form on `surface` on the right, under the mark, the title and one line, with no card. The
-picture is the dark one in the light theme too. The fields are those of the design system.
-
-**Why F.** Asked by the human from a picture they gave, after versions judged too much alike,
-then not plain enough. The form is on a plain surface, nothing is read on the picture, and the
-port says what Portflow is about.
-
-## Widths
-
-Each state of the login page at a phone width (390px) and a desktop width (1280px). The access layout
-is one column on a phone, centred, with no picture, and two sides from `md`
-(768px): 47% for the picture, the rest for the form, its column up to 20rem wide. The app layout is a column from
-`md` (768px) and a sheet below. The dashboard has no table, so no narrow form of a table.
-
-Width of comparison (ADR 0033): desktop. The users are at a computer, indoors (ADR 0022).
-The phone width was drawn once the version was chosen.
 
 ## Scenario, screen and state
 
@@ -217,23 +192,6 @@ The data of the mock-up is invented: Noor Haddad, `noor.haddad@example.com`.
 - Screens to stay consistent with: the route states of `apps/web/src/app/route-states/`
   and the app shell of `apps/web/src/shared/layout/app-shell.tsx`, which already titles
   each page with its breadcrumb.
-
-## UX rules of `.claude/rules/frontend.md` that apply
-
-- Forms (ADR 0021): one schema in `validators.onDynamic`; an error under its field,
-  shown once the field lost focus or the form was submitted, gone as soon as it is
-  corrected; a refusal of the API that names no field in a toast with its label; the
-  button cannot be pressed again while the request runs. The one exception the spec
-  makes: the password is cleared after a failed or throttled login, and takes the focus.
-- The email field has the focus when the login page opens (the spec). The mock-up shows no
-  focus ring: it is the one of the components.
-- No success toast after login (the spec).
-- Real elements: `<form>`, `<label>`, `<input>`, `<button>`; every control named.
-- Responsive: usable from a phone to a wide screen, with no horizontal scroll; the
-  templates carry the layout.
-- Loading and error states of a read through the route states; the dashboard has no
-  read of its own besides the session representation.
-- UI copy in English.
 
 ## Gaps of the design system
 
