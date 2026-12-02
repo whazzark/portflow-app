@@ -122,6 +122,9 @@ function InputGroupButton({ className, type = 'button', ...props }: InputGroupBu
       size="icon"
       data-slot="input-group-button"
       className={cn(
+        // Pressed over the height of the control: 6px more on each side, which stay clear of
+        // the value (the `pe-2` of the input).
+        'relative after:absolute after:-inset-1.5',
         'size-6 rounded-item text-text-muted hover:bg-transparent hover:text-text group-has-[[data-slot=input-group-control]:disabled]/input-group:opacity-100',
         className,
       )}

@@ -233,8 +233,8 @@ an addon is `text-control` in `text-muted`; a click on it focuses the input. In 
 `field.InputGroup` around a `field.NumberInput` (or `field.TextInput`) and a
 `field.Unit` whose children the screen gives: the input names the unit as described by,
 first, before the description and the error. The atom and the molecule carry no unit.
-`InputGroupButton` is a ghost button of 24px with an icon as its child, named by its
-`aria-label`: muted, `text` when hovered with no fill, with its own focus ring, inside the
+`InputGroupButton` is a ghost button of 24px, pressed over the height of the control, with
+an icon as its child, named by its `aria-label`: muted, `text` when hovered with no fill, with its own focus ring, inside the
 group. It takes the `disabled` of its input, and the group dims the two once. In a form, a
 field in a group is left when the focus leaves the group, not when it moves from the input
 to a button of it.
