@@ -13,10 +13,15 @@ use crate::users::{self, ADA, BOB, TestUser};
 const FETCH_SITE: &str = "sec-fetch-site";
 
 pub fn login_request(body: &Value) -> Request<Body> {
+    login_request_with_text(body.to_string())
+}
+
+/// A login whose body may not be JSON.
+fn login_request_with_text(body: String) -> Request<Body> {
     Request::post("/api/session")
         .header(CONTENT_TYPE, "application/json")
         .header(FETCH_SITE, "same-origin")
-        .body(Body::from(body.to_string()))
+        .body(Body::from(body))
         .unwrap()
 }
 
@@ -197,11 +202,7 @@ async fn an_over_long_email_or_password_gets_the_failed_login_outcome(pool: PgPo
 #[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
 async fn an_over_sized_body_is_rejected_before_it_is_read(pool: PgPool) {
     // It is not JSON either: the size is refused first.
-    let request = Request::post("/api/session")
-        .header(CONTENT_TYPE, "application/json")
-        .header(FETCH_SITE, "same-origin")
-        .body(Body::from("a".repeat(17 * 1024)))
-        .unwrap();
+    let request = login_request_with_text("a".repeat(17 * 1024));
 
     let response = call(pool, request).await;
 
@@ -212,13 +213,7 @@ async fn an_over_sized_body_is_rejected_before_it_is_read(pool: PgPool) {
 #[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
 async fn no_refusal_of_the_session_operations_may_be_stored(pool: PgPool) {
     users::create(&pool, &ADA).await;
-    let login = |body: String| {
-        Request::post("/api/session")
-            .header(CONTENT_TYPE, "application/json")
-            .header(FETCH_SITE, "same-origin")
-            .body(Body::from(body))
-            .unwrap()
-    };
+    let login = login_request_with_text;
     let credentials = json!({ "email": "ada@example.com", "password": "wrong" }).to_string();
     let mut from_another_origin = login(credentials.clone());
     from_another_origin
