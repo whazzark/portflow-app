@@ -2,7 +2,9 @@ import { createRoute } from '@tanstack/react-router'
 import { screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 
-import { Route as AccessRoute } from '@/routes/_access'
+import { Route as AccessRoute } from '@/routes/-access'
+import { Route as RootRoute } from '@/routes/__root'
+import { Route as AppRoute } from '@/routes/_app'
 import { renderApp } from '@/test/render-app'
 
 const ACCESS_SCREEN_PATH = '/access-screen-of-the-test'
@@ -18,7 +20,7 @@ function renderAccessScreen() {
     staticData: { title: 'Title of the screen' },
     component: () => <p>Content of the screen</p>,
   })
-  AccessRoute.addChildren([route])
+  RootRoute.addChildren([AppRoute, AccessRoute.addChildren([route])])
 
   return renderApp(ACCESS_SCREEN_PATH)
 }
