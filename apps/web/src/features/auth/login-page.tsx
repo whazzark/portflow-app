@@ -1,0 +1,44 @@
+import { useAppForm } from '@portflow/design-system/molecules/form/use-app-form'
+
+import { LOGIN_LABELS } from './constants'
+import type { LoginValues } from './model/login-form'
+
+/** The login page: a user proves who they are with their user email and their password. */
+export function LoginPage() {
+  const form = useAppForm({
+    defaultValues: { email: '', password: '' } satisfies LoginValues,
+  })
+
+  return (
+    <form.AppForm>
+      <form.Form>
+        <form.AppField name="email">
+          {(field) => (
+            <field.Field>
+              <field.Label>{LOGIN_LABELS.email}</field.Label>
+              {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- the spec asks for it: the form is all this page holds, and its title stands above in the frame */}
+              <field.TextInput type="email" autoComplete="username" autoFocus />
+              <field.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+        <form.AppField name="password">
+          {(field) => (
+            <field.Field>
+              <field.Label>{LOGIN_LABELS.password}</field.Label>
+              <field.PasswordGroup>
+                <field.PasswordInput autoComplete="current-password" />
+                <field.PasswordToggle
+                  showLabel={LOGIN_LABELS.showPassword}
+                  hideLabel={LOGIN_LABELS.hidePassword}
+                />
+              </field.PasswordGroup>
+              <field.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+        <form.SubmitButton className="self-stretch">{LOGIN_LABELS.submit}</form.SubmitButton>
+      </form.Form>
+    </form.AppForm>
+  )
+}

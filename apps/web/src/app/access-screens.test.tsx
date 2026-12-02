@@ -3,8 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 
-import { Route as AccessRoute } from '@/routes/-access'
-import { Route as RootRoute } from '@/routes/__root'
+import { Route as AccessRoute } from '@/routes/_access'
 import { PAGE_LABELS } from '@/shared/lib/constants'
 import { addTestRoute } from '@/test/add-test-route'
 import { renderApp } from '@/test/render-app'
@@ -40,8 +39,6 @@ function renderAccessScreen({
     component,
   })
   addTestRoute(AccessRoute, route)
-  // The group is not in the generated route tree yet (`routes/-access.tsx`).
-  addTestRoute(RootRoute, AccessRoute)
 
   return renderApp(ACCESS_SCREEN_PATH)
 }
