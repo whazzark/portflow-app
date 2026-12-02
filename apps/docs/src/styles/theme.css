@@ -1,5 +1,5 @@
 /*
- * The colours and the title sizes of the documentation are the tokens of the design
+ * The colours and the type sizes of the documentation are the tokens of the design
  * system (ADR 0026): tokens.css is loaded before this file, and each colour and size of
  * Starlight is bound here to a token, never to a value. Starlight and the design system
  * both choose the theme by `data-theme` on `<html>`, so one block serves the light and
@@ -64,6 +64,14 @@
   --sl-color-red: var(--danger);
   --sl-color-red-low: color-mix(in srgb, var(--danger) 15%, var(--background));
   --sl-color-red-high: var(--text);
+}
+
+/* The content of a page is body text. Starlight leaves it at the size of the browser and
+   gives all its text one line height, a ratio its code blocks and steps also read: that
+   ratio stays, and the content takes the size and line height of body text. */
+.sl-markdown-content {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
 }
 
 /* Starlight gives every title one line height; each role has its own. */
