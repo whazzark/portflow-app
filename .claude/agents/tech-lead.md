@@ -42,7 +42,7 @@ each present; one that does not apply contains `None`:
 
 | Section | Contains |
 |---|---|
-| `## Parent` | The spec issue, as `#<n>`. `None` for an issue the human wrote by hand |
+| `## Parent` | The spec issue, as `#<n>`. `None` for an issue the human wrote by hand, even when it is a sub-issue of an epic (ADR 0035) |
 | `## What to build` | The behaviour this slice makes work, from the user's side, in the terms of `CONTEXT.md`. No file paths, no code |
 | `## Mock-up` | Links to the screens and states of the approved mock-up this ticket covers. Never a copy of a label: the mock-up is the source |
 | `## Acceptance criteria` | A checklist, each item observable, taken from the acceptance scenarios of the spec it covers |

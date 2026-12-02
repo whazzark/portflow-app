@@ -50,6 +50,7 @@ decision, they draft a new ADR and stop for the human.
 | 0031 | The skills move the cards of the project board |
 | 0032 | The mock-up chosen among versions |
 | 0033 | The versions of a mock-up compared at one width |
+| 0035 | An epic and a milestone for the design system |
 
 Domain decisions taken in the previous repository (immutable report snapshots,
 activity log scope, rotation corrections, capacity compliance, and others) are not
