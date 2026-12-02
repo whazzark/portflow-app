@@ -129,12 +129,18 @@ it is:
 
 1. **Draw** the chosen version, with the changes the human asked, on a page `Final` of the
    same artifact: one artboard per screen, per state of the table of the brief, at 390px
-   and at 1280px, in the same two bands. Leave the page `Exploration` as it is: `Final`
-   has its own components, so that changing one page never changes the other.
-2. **Derive the other roles** from it, in a band of their own under the first two, from
-   the table of roles of the brief:
-   - Draw a screen for another role only where it differs. Roles that see the same
-     screen share one artboard, whose title names them.
+   and at 1280px. There is no version to compare any more, so the layout changes: one row
+   per screen and state, two columns, desktop on the left and phone beside it. Leave the
+   page `Exploration` as it is: `Final` has its own components, so that changing one page
+   never changes the other.
+2. **Derive the other roles** from it, only when the screen changes with the role, from the
+   table of roles of the brief:
+   - It changes when an action, a section, a field or an access is there for one role and
+     not for another. A name, a role label or another piece of data is not a change. A
+     screen seen with no authenticated session, such as the login page, has no role. When
+     nothing changes, draw nothing more, and say so in your report.
+   - Draw only the screens that change, in rows of their own under the others, with the same
+     two columns. Roles that see the same screen share one artboard, whose title names them.
    - Deriving is not only removing. Check that the screen still stands without what the
      role cannot see or do: no empty column, menu or section, a sensible main action or
      none, no empty state that offers an action the role does not have.
