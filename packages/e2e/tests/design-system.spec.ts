@@ -463,6 +463,70 @@ test('the app layout keeps its navigation and its content reachable', async ({
   await expectNoHorizontalScroll(page)
 })
 
+type Place = { x: number; y: number; width: number; height: number }
+
+/** Where an element of the user signed in is drawn, once the navigation stands still. */
+async function placeOf(page: Page, text: string): Promise<Place | null> {
+  const element = page
+    .getByRole('navigation', { name: 'Sections' })
+    .getByText(text, { exact: true })
+  await element.evaluate(async (node) => {
+    const column = node.closest('[data-slot=sidebar], [role=dialog]') ?? node
+    await Promise.all(
+      column.getAnimations({ subtree: true }).map((animation) => animation.finished),
+    )
+  })
+
+  return element.boundingBox()
+}
+
+test('the user signed in is at the same place without a menu, as text that takes no focus', async ({
+  page,
+}, testInfo) => {
+  const isPhone = testInfo.project.name === 'phone'
+  const trigger = page.getByRole('button', { name: 'Toggle sidebar' })
+  const navigation = page.getByRole('navigation', { name: 'Sections' })
+  const userButton = page.getByRole('button', { name: /Camille Martin/ })
+
+  async function placesOf(story: string): Promise<(Place | null)[]> {
+    await openStory(page, story)
+    if (isPhone) {
+      await trigger.click()
+    }
+    const places = [
+      await placeOf(page, 'CM'),
+      await placeOf(page, 'Camille Martin'),
+      await placeOf(page, 'Operations lead'),
+    ]
+    if (!isPhone) {
+      await trigger.click()
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+      // Collapsed, only the circle shows.
+      places.push(await placeOf(page, 'CM'))
+    }
+    expect(places).not.toContain(null)
+
+    return places
+  }
+
+  const withMenu = await placesOf('templates-app-layout--on-the-page')
+  await expect(userButton).toBeVisible()
+  const withoutMenu = await placesOf('templates-app-layout--without-user-menu')
+  await expect(userButton).toHaveCount(0)
+  expect(withoutMenu).toEqual(withMenu)
+
+  // In the sheet of a phone, and collapsed on a computer: the text is read, and Tab goes
+  // from the last link past the user, to the first link of the sheet or to the trigger.
+  await expect(navigation).toMatchAriaSnapshot(`
+    - list:
+      - listitem: Camille Martin Operations lead
+  `)
+  await expect(navigation.getByText('CM')).toBeInViewport({ ratio: 1 })
+  await navigation.getByRole('link', { name: 'Settings' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(isPhone ? navigation.getByRole('link', { name: 'Vessels' }) : trigger).toBeFocused()
+})
+
 test('the access layout centres its column, with one main and one title', async ({ page }) => {
   await openStory(page, 'templates-access-layout--on-the-page')
 
