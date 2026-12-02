@@ -189,8 +189,8 @@ would blend below 3:1.
 
 | Level | Files |
 |---|---|
-| Atoms | `button`, `pending-button`, `input`, `input-group` (`InputGroup`, `InputGroupAddon`, `InputGroupText`, `InputGroupInput`: an input with a text beside its value; the button and the textarea of shadcn/ui left out), `textarea` (the look of an `input` over several lines: it opens at two lines, grows with its text, and is resized only in height), `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `popover` (the shadcn/ui popover: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`), `calendar` (the shadcn/ui calendar, on `react-day-picker`, pinned), `command` (the shadcn/ui command, on `cmdk`, pinned, without its `CommandDialog`: `Command`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandSeparator`, `CommandShortcut`), `dialog`, `alert-dialog` (the confirmation of an action that cannot be undone), `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-is-mobile`), `loading-state`, `empty-state`, `error-state` |
-| Molecules | `form/` (`use-app-form`: `useAppForm`, its field family (text, number and time inputs, alone or in `field.InputGroup` with a `field.Unit`, a text area, a date in a calendar, a checkbox, a select, a combobox for one value or several, a radio group, with every part a screen composes inside `form.AppForm`, so that it imports no atom for its form) and its layout parts on the `field` atom, ADR 0021, ADR 0024), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
+| Atoms | `button`, `pending-button`, `input`, `input-group` (`InputGroup`, `InputGroupAddon`, `InputGroupText`, `InputGroupButton`, `InputGroupInput`: an input with a text or a button with an icon beside its value; the textarea of shadcn/ui left out), `textarea` (the look of an `input` over several lines: it opens at two lines, grows with its text, and is resized only in height), `label`, `field` (`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldSeparator`, `FieldError`: the layout of fields, as the shadcn CLI writes it), `field-error` (`FieldLiveError`: the error of a field as a polite live region, built on `FieldError`), `field-divider` (`FieldDivider`: line, text, line on no fill, in place of `FieldSeparator`), `radio-group` (`RadioGroup`, `RadioGroupItem`), `select`, `checkbox`, `popover` (the shadcn/ui popover: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`), `calendar` (the shadcn/ui calendar, on `react-day-picker`, pinned), `command` (the shadcn/ui command, on `cmdk`, pinned, without its `CommandDialog`: `Command`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandSeparator`, `CommandShortcut`), `dialog`, `alert-dialog` (the confirmation of an action that cannot be undone), `sonner` (the `Toaster`), `toasts` (`showNeutralToast`, `showUndoToast`, `showSuccessToast`, `showInfoToast`, `showWarningToast`, `showErrorToast`), `skeleton`, `badge`, `table`, `table-sort` (`TableSortHead`, `TableSortButton`), `table-expand` (`TableExpandButton`, `TableDetailRow`, `TableDetailCell`), `tabs`, `tooltip`, `separator`, `sheet`, `dropdown-menu`, `breadcrumb`, `sidebar` (the shadcn/ui sidebar, on `lib/hooks/use-is-mobile`), `loading-state`, `empty-state`, `error-state` |
+| Molecules | `form/` (`use-app-form`: `useAppForm`, its field family (text, number and time inputs, alone or in `field.InputGroup` with a `field.Unit`, a password the user can show, a text area, a date in a calendar, a checkbox, a select, a combobox for one value or several, a radio group, with every part a screen composes inside `form.AppForm`, so that it imports no atom for its form) and its layout parts on the `field` atom, ADR 0021, ADR 0024), `data-table/` (`use-data-table`: `useDataTable`, `createDataTableColumnHelper` and the parts of a table, ADR 0023) |
 | Templates | `access-layout` (the frame of the screens before the app layout, login, invitation, password reset and renewal: `AccessLayout` the `main` on `surface`, from `md` a decorative picture on 47% of the width, always the dark one (`--access-background-image`, a background of its `::before`), and the column in the middle of the rest, below `md` the column alone; `AccessLayoutColumn` holds the content, up to 20rem wide, no card, `AccessLayoutHeader` its centred heading with `AccessLayoutProduct` the Portflow mark, in a square of 56px, one image named "Portflow" whose file follows the theme (`--app-logo-image`), not a heading, `AccessLayoutTitle` the one `h1` and `AccessLayoutDescription`, both optional; it grows with a content taller than the window, the picture staying at the height of the window; no form or label of its own), `app-layout` (the layout of the app once the user is signed in, on the `sidebar`, its logo `AppLayoutNavLogo`, one image named "Portflow" whose file follows the theme: the full logo (`--access-logo-image`) open and on a phone, the square mark (`--app-logo-image`) collapsed; `office-layout` is its deprecated alias, re-exporting each part under its old name) |
 
 **Button.** A filled button, `default` and `destructive`, draws its focus ring with a
@@ -223,9 +223,9 @@ which shows its name in a tooltip collapsed and closes the sheet on a phone.
 
 **Input group.** The group draws the control of the input atom (its height, border,
 fill, shadow, hover, the read-only fill, and the `danger` border of an invalid input); its
-`InputGroupInput` draws none of its own, except the focus: the element that has the focus
-draws its indicator, the ring of the token drawn inset in the input (the group turns its
-border to `ring`), and it keeps its transparent outline on focus, for forced colours. Change it with
+`InputGroupInput` draws none of its own. The focus of the input draws the ring of the token
+around the whole group, along its corners, over a border in `ring`; the input keeps its
+transparent outline on focus, for forced colours. Change it with
 `atoms/input/input.tsx`. A disabled input dims the group once. Neither the group nor an addon
 takes `role="group"` (shadcn/ui gives both one): a group with no name says nothing. An
 addon is drawn, not read: its input names its text in `aria-describedby`. The text of
@@ -233,6 +233,21 @@ an addon is `text-control` in `text-muted`; a click on it focuses the input. In 
 `field.InputGroup` around a `field.NumberInput` (or `field.TextInput`) and a
 `field.Unit` whose children the screen gives: the input names the unit as described by,
 first, before the description and the error. The atom and the molecule carry no unit.
+`InputGroupButton` is a ghost button of 24px, centred in the square of 36px at its side (its
+addon takes 6px in place of the padding of the control) and pressed over all of it, with
+an icon as its child, named by its `aria-label`: muted, `text` when hovered with no fill, with its own focus ring, inside the
+group. It takes the `disabled` of its input, and the group dims the two once. In a form, a
+field in a group is left when the focus leaves the group, not when it moves from the input
+to a button of it.
+
+**Password.** A password the user can show, in an input group bound to a field:
+`field.PasswordGroup` around `field.PasswordInput` (the screen gives its `autoComplete`)
+and `field.PasswordToggle` (`showLabel`, `hideLabel`: its name in each state, given by the
+screen, with no `aria-pressed` beside it). Hidden at first; the button changes neither the
+value nor the error, and sends nothing. A click on it leaves the focus in the input; Tab
+reaches it after the input. Shown, the browser does not check its spelling, which may send
+it to a server, nor correct it. A read-only password can be shown; only `field.Field`
+disables one, its button with it.
 
 **Alert dialog.** Radix `AlertDialog`, with the look of `dialog` (its tokens, its
 reduced motion) and no close button in its corner. Always modal: role `alertdialog`, the

@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import {
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
   InputGroupText,
 } from '@portflow/design-system/atoms/input-group'
@@ -100,7 +101,6 @@ test('a group takes the look of an input, and its input draws none of its own', 
     'shadow-none',
     'h-full',
   )
-  expect(input).not.toHaveClass('focus-visible:[--focus-ring-width:0px]')
   expect(input).not.toHaveClass(
     'h-control',
     'bg-surface',
@@ -109,23 +109,24 @@ test('a group takes the look of an input, and its input draws none of its own', 
   )
 })
 
-// The element that has the focus draws the indicator: the input draws the ring of the token
-// (its width, `ring`, no alpha) inside its own box, which no ancestor cuts off, and the
-// group turns its border to `ring` without a ring of its own, so that it does not show
-// twice. In forced colours, the input keeps its transparent outline, which they paint.
-test('the input of a group draws its own inset focus ring and the group its border', () => {
+// The focus of the input is drawn by the group, as an input draws its own: the ring of the
+// token (its width, `ring`, no alpha) around the whole control, along its corners, over the
+// border in `ring`. The input draws no ring of its own, which would cut the control in two.
+// In forced colours, it keeps its transparent outline, which they paint.
+test('the focus of the input draws the ring around its whole group', () => {
   render(<Weight />)
 
-  expect(screen.getByRole('textbox', { name: 'Gross weight' })).toHaveClass(
-    'focus-visible:ring-focus',
-    'focus-visible:ring-ring',
-    'focus-visible:ring-inset',
+  expect(group()).toHaveClass(
+    'has-[[data-slot=input-group-control]:focus-visible]:border-ring',
+    'has-[[data-slot=input-group-control]:focus-visible]:ring-focus',
+    'has-[[data-slot=input-group-control]:focus-visible]:ring-ring',
+  )
+  const input = screen.getByRole('textbox', { name: 'Gross weight' })
+  expect(input).toHaveClass(
+    'focus-visible:[--focus-ring-width:0px]',
     'focus-visible:outline-hidden',
   )
-  expect(group()).toHaveClass('has-[[data-slot=input-group-control]:focus-visible]:border-ring')
-  expect(group().className).not.toMatch(
-    /:ring-focus|:ring-ring|ring-\[|ring-ring\/|ring-\d|transition-\[/,
-  )
+  expect(input).not.toHaveClass('focus-visible:ring-inset')
 })
 
 // An invalid input turns the border of the group to danger, with no ring at rest: focused,
@@ -187,4 +188,116 @@ test('the text of an addon stays on one line', () => {
 
   expect(screen.getByText('t')).toHaveClass('whitespace-nowrap')
   expect(screen.getByRole('textbox', { name: 'Gross weight' })).toHaveClass('min-w-0', 'flex-1')
+})
+
+// A button in an addon: its icon and its name are examples, a screen gives its own.
+type TicketProps = Readonly<{
+  disabled?: boolean
+  onPress?: () => void
+  onSubmit?: () => void
+}>
+
+function Ticket({ disabled, onPress, onSubmit }: TicketProps) {
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSubmit?.()
+      }}
+    >
+      <Label htmlFor="ticket">Ticket</Label>
+      <InputGroup>
+        <InputGroupInput id="ticket" disabled={disabled} />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton aria-label="Clear the ticket" disabled={disabled} onClick={onPress}>
+            <svg aria-hidden />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </form>
+  )
+}
+
+test('a button of a group is reached with Tab after the input, and pressed with the keyboard', async () => {
+  const user = userEvent.setup()
+  const onPress = vi.fn<() => void>()
+  render(<Ticket onPress={onPress} />)
+
+  await user.tab()
+  expect(screen.getByRole('textbox', { name: 'Ticket' })).toHaveFocus()
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'Clear the ticket' })).toHaveFocus()
+  await user.keyboard('{Enter}')
+  await user.keyboard(' ')
+
+  expect(onPress).toHaveBeenCalledTimes(2)
+})
+
+// A click on an addon focuses the input, unless it is a click on its button.
+test('clicking a button of a group presses it, submits nothing and leaves the input alone', async () => {
+  const user = userEvent.setup()
+  const onPress = vi.fn<() => void>()
+  const onSubmit = vi.fn<() => void>()
+  render(<Ticket onPress={onPress} onSubmit={onSubmit} />)
+
+  await user.click(screen.getByRole('button', { name: 'Clear the ticket' }))
+
+  expect(onPress).toHaveBeenCalledOnce()
+  expect(onSubmit).not.toHaveBeenCalled()
+  expect(screen.getByRole('textbox', { name: 'Ticket' })).not.toHaveFocus()
+})
+
+// A target of 24px, which fits in the 36px of the group with its ring. Its icon is muted,
+// as the text of an addon, and takes the colour of the text when hovered, with no fill.
+// Forced colours drop the ring and paint the transparent outline.
+test('a button of a group is a 24px target with the focus ring of the tokens and a hover', () => {
+  render(<Ticket />)
+
+  const button = screen.getByRole('button', { name: 'Clear the ticket' })
+  expect(button).toHaveClass(
+    'size-6',
+    'rounded-item',
+    'text-text-muted',
+    'hover:text-text',
+    'hover:bg-transparent',
+    'focus-visible:ring-focus',
+    'focus-visible:ring-ring',
+    'focus-visible:outline-hidden',
+  )
+  expect(button).not.toHaveClass('size-control', 'rounded-control', 'hover:bg-accent')
+})
+
+test('a disabled button is skipped by the keyboard, and its group dims it once', async () => {
+  const user = userEvent.setup()
+  render(<Ticket disabled />)
+
+  const button = screen.getByRole('button', { name: 'Clear the ticket' })
+  expect(button).toBeDisabled()
+  await user.tab()
+  expect(document.body).toHaveFocus()
+  expect(button).toHaveClass(
+    'group-has-[[data-slot=input-group-control]:disabled]/input-group:opacity-100',
+  )
+})
+
+// Drawn 24px, it is pressed over the height of the control: 6px more on each side, within
+// the gap of the input and the padding of the addon.
+test('a button of a group is pressed over the height of the control', () => {
+  render(<Ticket />)
+
+  expect(screen.getByRole('button', { name: 'Clear the ticket' })).toHaveClass(
+    'relative',
+    'after:absolute',
+    'after:-inset-1.5',
+  )
+})
+
+// The button stands in the middle of the square at the end of the control: 6px from its
+// border on each side, where a text keeps the padding of the control.
+test('a button of a group is centred at the end of the control', () => {
+  render(<Ticket />)
+
+  expect(
+    screen.getByRole('button', { name: 'Clear the ticket' }).closest('[data-align]'),
+  ).toHaveClass('has-[>button]:pe-1.5')
 })

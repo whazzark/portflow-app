@@ -197,15 +197,16 @@ A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
   card(
     'InputGroup',
     'Forms',
-    176,
+    264,
     `# InputGroup
 
-An input with an addon beside its value: a unit the value is counted in, or a short
-text before it. The screen gives the text of the addon; the group carries none.
+An input with an addon beside its value: a unit the value is counted in, a short text
+before it, or a button with an icon. The screen gives the text of the addon; the group
+carries none.
 
 - Parts: \`InputGroup\`, \`InputGroupInput\`, \`InputGroupAddon\` (\`align\`:
   \`inline-start\`, before the value, the default; \`inline-end\`, after it) and its
-  \`InputGroupText\`.
+  \`InputGroupText\` or \`InputGroupButton\`.
 - The group draws the control of an input: its height, border, corners, shadow and fill,
   its hover, the focus ring of its input around the whole group, the \`danger\` border
   of an invalid input, the muted fill of a read-only one. A disabled input dims the group
@@ -215,6 +216,11 @@ text before it. The screen gives the text of the addon; the group carries none.
 - An addon is drawn, not read: give the input \`aria-describedby\` the \`id\` of its
   text, so that a screen reader reads the unit too. In a form, \`field.InputGroup\` and
   \`field.Unit\` do it.
+- \`InputGroupButton\`: a button of 24px with an icon of 16px as its child, named by its
+  \`aria-label\`, after the input in the tab order. Its icon is \`text-muted\`, \`text\`
+  when hovered, with no fill; it draws its own focus ring inside the group. Give it the
+  \`disabled\` of its input: the group dims the two once. A password has its own parts: see
+  the card Password.
 `,
     `h('div', { className: 'flex max-w-sm flex-col gap-4' },
       h('div', { className: 'flex flex-col gap-2' },
@@ -226,7 +232,15 @@ text before it. The screen gives the text of the addon; the group carries none.
         h(P.Label, { htmlFor: 'group-tare' }, 'Tare'),
         h(P.InputGroup, null,
           h(P.InputGroupInput, { id: 'group-tare', inputMode: 'decimal', className: 'tabular-nums', defaultValue: '-3', 'aria-invalid': true, 'aria-describedby': 'group-tare-unit' }),
-          h(P.InputGroupAddon, { align: 'inline-end' }, h(P.InputGroupText, { id: 'group-tare-unit' }, 'kg')))))`,
+          h(P.InputGroupAddon, { align: 'inline-end' }, h(P.InputGroupText, { id: 'group-tare-unit' }, 'kg')))),
+      h('div', { className: 'flex flex-col gap-2' },
+        h(P.Label, { htmlFor: 'group-ticket' }, 'Ticket'),
+        h(P.InputGroup, null,
+          h(P.InputGroupInput, { id: 'group-ticket', defaultValue: 'T-0418' }),
+          h(P.InputGroupAddon, { align: 'inline-end' },
+            h(P.InputGroupButton, { 'aria-label': 'Clear the ticket' },
+              h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', 'aria-hidden': true },
+                h('path', { d: 'M18 6 6 18M6 6l12 12' })))))))`,
   ),
   card(
     'Textarea',
@@ -554,6 +568,7 @@ parts, never configured through props.
   after it, whose children the screen gives (\`t\`, \`kg\`): the group draws the control,
   and the input names the unit as described by, first, before the description and the
   error. The label then names the value only.
+- A password the user can show: see the card Password.
 - A field may take a \`field.Description\` (what it asks for, which its input names as
   described by, before its error), \`orientation\` on \`field.Field\`, and
   \`field.Content\` to hold its label and description beside its input. The form is laid
@@ -627,6 +642,49 @@ parts, never configured through props.
                 h(f.Error))
             }),
             h(form.SubmitButton, null, 'Record'))))
+    })`,
+  ),
+  card(
+    'Password',
+    'Forms',
+    192,
+    `# Password
+
+A password the user can show, then hide again, to check what they typed: an \`InputGroup\`
+with a button at its end. A field of a form.
+
+- \`field.PasswordGroup\` around \`field.PasswordInput autoComplete="..."\`
+  (\`current-password\`, or \`new-password\` when the user chooses it), then
+  \`field.PasswordToggle showLabel="..." hideLabel="..."\`, whose two labels the screen
+  gives.
+- It is hidden at first. The button shows it (an eye), then hides it (an eye crossed out):
+  its name says what it will do, and changes with the state. It changes neither the value
+  nor the error, and sends nothing.
+- Keyboard: Tab goes from the input to the button, Enter or Space presses it. A click on it
+  keeps the focus in the input, so that the user goes on typing.
+- The field is checked when the focus leaves the input and its button, not between the two.
+- A read-only password can be shown; \`disabled\` on \`field.Field\` disables the input and
+  the button.
+`,
+    `h(function AccountForm() {
+      var form = P.useAppForm({
+        defaultValues: { password: 'harbour-crane-42' },
+        validators: { onDynamic: function (props) {
+          return props.value.password ? undefined : { fields: { password: 'Enter your password' } }
+        } },
+        onSubmit: function () { P.showSuccessToast('Password accepted') },
+      })
+      return h('div', null, h(P.Toaster, { position: 'top-left' }),
+        h(form.AppForm, null,
+          h(form.Form, { 'aria-label': 'Account', className: 'max-w-sm' },
+            h(form.AppField, { name: 'password' }, function (f) {
+              return h(f.Field, null, h(f.Label, null, 'Password'),
+                h(f.PasswordGroup, null,
+                  h(f.PasswordInput, { autoComplete: 'off' }),
+                  h(f.PasswordToggle, { showLabel: 'Show password', hideLabel: 'Hide password' })),
+                h(f.Error))
+            }),
+            h(form.SubmitButton, null, 'Confirm'))))
     })`,
   ),
   card(

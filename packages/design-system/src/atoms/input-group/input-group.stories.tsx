@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { ScanLineIcon } from 'lucide-react'
 import { useId, type ComponentProps } from 'react'
 
 import {
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
   InputGroupText,
 } from '@portflow/design-system/atoms/input-group'
@@ -53,7 +55,31 @@ function GroupSample({ label, addon, align = 'inline-end', ...props }: GroupSamp
   )
 }
 
-/** Every state of the group. Tab through them to see the focus ring around the group. */
+type ButtonSampleProps = Readonly<{ label: string } & ComponentProps<typeof InputGroupInput>>
+
+/** An input with a button at its end. The icon and the name are examples. */
+function ButtonSample({ label, disabled, ...props }: ButtonSampleProps) {
+  const id = useId()
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <InputGroup>
+        <InputGroupInput id={id} disabled={disabled} {...props} />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton aria-label="Scan the ticket" disabled={disabled}>
+            <ScanLineIcon aria-hidden />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  )
+}
+
+/**
+ * Every state of the group. Tab through them to see the focus ring of an input, around its
+ * group, then that of its button, whose icon darkens when hovered.
+ */
 function AllStates() {
   return (
     <div className="flex max-w-sm flex-col gap-4">
@@ -63,6 +89,14 @@ function AllStates() {
       <GroupSample label="Recorded weight (read-only)" addon="t" readOnly defaultValue="28.4" />
       <GroupSample label="Hold weight (disabled)" addon="t" disabled defaultValue="12.0" />
       <GroupSample label="Net weight (invalid)" addon="t" aria-invalid defaultValue="-3" />
+      <ButtonSample label="Ticket (a button after the value)" />
+      <ButtonSample
+        label="Recorded ticket (read-only, its button works)"
+        readOnly
+        defaultValue="T-0418"
+      />
+      <ButtonSample label="Ticket (disabled, its button with it)" disabled defaultValue="T-0418" />
+      <ButtonSample label="Ticket (invalid)" aria-invalid defaultValue="T" />
     </div>
   )
 }
