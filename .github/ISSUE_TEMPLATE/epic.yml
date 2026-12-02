@@ -1,16 +1,16 @@
 name: Epic
-description: One activity of the story map. Groups features.
+description: One theme of the roadmap. Groups features as sub-issues.
 labels: ["epic"]
 body:
   - type: markdown
     attributes:
       value: |
-        Title: the user activity, as named in the story map, for example `Rotations and weighings`. No type prefix: the label carries it.
+        Title: the theme, as named in the roadmap, for example `Rotations and weighings`. No type prefix: the label carries it.
   - type: textarea
-    id: activity
+    id: theme
     attributes:
-      label: Activity
-      description: The user activity this epic covers, as named in docs/product/story-map.md.
+      label: Theme
+      description: The theme of the roadmap this epic covers, as named in docs/product/.
     validations:
       required: true
   - type: textarea
@@ -24,7 +24,7 @@ body:
     id: features
     attributes:
       label: Features
-      description: Task list of the features, in delivery order.
-      placeholder: "- [ ] #13"
+      description: The features, in delivery order. Each one is created as a sub-issue of this epic.
+      placeholder: "- #13"
     validations:
       required: false

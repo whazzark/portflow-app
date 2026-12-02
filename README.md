@@ -125,7 +125,7 @@ gate is that only you click "Merge" (see `docs/workflow.md`).
 A feature:
 
 ```
-/discover          vision, story map, roadmap, issues     gate: product
+(by hand)          roadmap in docs/product/, a docs/ PR   gate: product
 /shape <issue>     spec issue, mock-up, tickets           gates: spec, design, breakdown
 /deliver <ticket>  code, tests, documentation, pull request  gate: review
 ```
@@ -148,7 +148,8 @@ checks, so review it closely.
 
 ## First issues to create
 
-1. Chore: "Product discovery", then run `/discover`.
+1. Documentation: "MVP roadmap". Write the roadmap of the MVP by hand in
+   `docs/product/` (see `docs/product/README.md`).
 2. Chore: "Walking skeleton". It proves the whole chain before the first real
    feature. A chore has no spec and no skill: do it by hand or ask for it. It is done
    when it delivers all of this:
@@ -163,7 +164,8 @@ checks, so review it closely.
 
    The workspaces, the toolchains, the local PostgreSQL and the CI workflow for the
    code come first, in their own issue (#9).
-3. The features of the first release, created by `/discover`.
+3. The epics and the features of the first release, written by hand from the
+   roadmap, each feature a sub-issue of its epic.
 
 ## Checks
 
