@@ -115,8 +115,10 @@ The GitHub Project board shows the roadmap: one milestone per slice
 step it starts, and you triage new issues and correct a drift (ADR 0031).
 
 `.claude/settings.json` allows the agents to read only (git, `gh`, the convention
-checks). A skill therefore asks you to confirm each commit, push, pull request and
-issue comment. Allowing more is your decision.
+checks), with one write: `scripts/board.py`, which sets the column of a card on the
+board, so that `/deliver` does not wait for you to move it. A skill therefore asks you
+to confirm each commit, push, pull request and issue comment. Allowing more is your
+decision.
 
 `CODEOWNERS` and a required approval are intentionally not enforced: agents push
 with your account, and GitHub does not let you approve your own pull requests. The

@@ -26,7 +26,9 @@ not from the code. `qa-engineer` runs in its own context and never sees the work
 - `feat`: the branch must exist, with a last `## Handover: implement` whose result is
   `done`. Otherwise stop: `/implement <ticket>` comes first. Switch to it and merge
   `origin/main` as "The branch" says.
-- `fix`: when no branch exists, create it as "The branch" says, and go to "Bugs".
+- `fix`: when no branch exists, create it as "The branch" says, move the card as the
+  next line says, and go to "Bugs".
+- Move the card to `test`, as "The card" in `.claude/skills/deliver/SKILL.md` says.
 - Build and start the application as `.claude/rules/testing.md` describes. If it does
   not start, stop: that is a fault of development, sent back as a gap.
 

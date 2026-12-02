@@ -30,6 +30,7 @@ from the handovers of the branch.
   `## Handover: implement` with `Result: done`. Otherwise stop: run the step missing.
 - If the merge of `origin/main` brought code changes since those handovers, stop:
   `/implement`'s checks, and `/test` for `feat`, must run again.
+- Move the card to `review`, as "The card" in `.claude/skills/deliver/SKILL.md` says.
 
 ## 2. Documentation
 

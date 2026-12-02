@@ -5,6 +5,7 @@
   "permissions": {
     "allow": [
       "Bash(python3 scripts/conventions.py *)",
+      "Bash(python3 scripts/board.py *)",
       "Bash(python3 -m unittest *)",
       "Bash(git status*)",
       "Bash(git diff*)",
