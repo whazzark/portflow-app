@@ -1,6 +1,6 @@
 import { createRoute } from '@tanstack/react-router'
 
-import { AccessShell } from '@/shared/layout/access-shell'
+import { AccessShell, AccessShellNotFound } from '@/shared/layout/access-shell'
 
 import { Route as RootRoute } from './__root'
 
@@ -14,4 +14,5 @@ export const Route = createRoute({
   getParentRoute: () => RootRoute,
   id: '_access',
   component: AccessShell,
+  notFoundComponent: AccessShellNotFound,
 })
