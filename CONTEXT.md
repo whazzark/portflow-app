@@ -120,6 +120,10 @@ _Avoid_: sign in, authentication
 The period during which a browser acts as a logged-in user. It is opened by a login and ended by logout, closing the browser, expiry or revocation.
 _Avoid_: connection, token
 
+**Login Throttling**:
+The temporary refusal of login attempts after repeated failures, without any change to the user's access status.
+_Avoid_: account lock, lockout, blocked user
+
 **Temporary Session**:
 An authenticated session that ends when the user closes their browser. It is distinct from a remembered connection, which may restore access across browser restarts.
 _Avoid_: short-lived remembered connection, persistent session
