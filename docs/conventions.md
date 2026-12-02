@@ -37,7 +37,7 @@ and becomes one spec; the "user stories" of a spec are the slices of that action
   | `epic` | Epic | None: it groups features |
 
   The labels must exist in the repository. The skills read the label to name the
-  branch, and `/spec` accepts only a `feat` issue.
+  branch, and `/shape` accepts only a `feat` issue.
 
 ## Branches
 

@@ -13,7 +13,7 @@ their own steps, and the documents below are read when the task calls for them.
 | Before | Read |
 |---|---|
 | Writing or reading a spec, naming anything | `CONTEXT.md`, the group of your bounded context. Use its terms exactly. The rules its entries mention are notes: only an approved spec decides behaviour |
-| Running or continuing a stage (`/spec`, `/design`, `/develop`, `/test`, `/doc`, `/review`) | `docs/workflow.md`, and the handover comments of the issue |
+| Running or continuing a stage (`/shape`, `/design`, `/develop`, `/test`, `/doc`, `/review`) | `docs/workflow.md`, and the handover comments of the issue |
 | A branch, a commit, a pull request, a spec, a convention check | `docs/conventions.md` |
 | Touching `apps/`, `packages/` or a structural choice | `docs/architecture.md` and the ADRs it names. Do not contradict an ADR; propose a new one |
 
