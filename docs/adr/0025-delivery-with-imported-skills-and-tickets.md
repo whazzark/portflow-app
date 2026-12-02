@@ -6,7 +6,9 @@ Completed by ADR 0026: the user documentation is the site `apps/docs`, behind th
 login. Superseded in part by ADR 0027: `qa-engineer` writes the end-to-end tests by
 hand. Superseded in part by ADR 0028: `/discover` and the story map are removed; the
 maintainer writes the roadmap by hand. Completed by ADR 0030: the columns of the
-project board, left undecided here. The text below is kept as it was decided.
+project board, left undecided here. Completed by ADR 0032: the human chooses the
+mock-up among versions before it is drawn in full. The text below is kept as it was
+decided.
 
 Supersedes in part ADR 0008, 0009, 0010 and 0011: the spec is no longer a file merged
 by a pull request, an issue is no longer delivered by one code pull request, and the

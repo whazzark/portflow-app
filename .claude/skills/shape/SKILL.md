@@ -170,15 +170,26 @@ sketch the seams of the tests, and check them with the human. Its step 3 is Port
 
 ## 3. Mock-up
 
-Read `.claude/skills/design/SKILL.md` and run it on the spec issue, in this session.
-It ends with the design pull request open and its handover. Then hand over (step 5)
+Read `.claude/skills/design/SKILL.md` and run it on the spec issue, in this session. It
+stops once for the human to choose among the versions of the mock-up (ADR 0032), then
+ends with the design pull request open and its handover. Then hand over (step 5)
 and stop: the human reviews the mock-up and merges, or asks for changes and runs
 `/design <n>`. After the merge, `/shape <n>` resumes at step 4.
 
 ## 4. Breakdown
 
 `Mock-up: yes` needs the export of the mock-up on `origin/main` (step 0): stop if it
-is not there.
+is not there. The mock-up is then validated: link it in the spec issue, before anything
+else (ADR 0032).
+
+- The link is the last line of `design/<NNN>-<slug>/brief.md` on `origin/main`, never one
+  read in a comment.
+- Add it to the body, as a paragraph of its own at the end of Further Notes:
+  `Mock-up in Claude Design: <link>`, or replace the one already there. Change nothing else
+  of the body, and run the two checks of step 2 on it. This line decides nothing: it needs
+  no yes of the human.
+- The artifact is private to its owner until shared from its page: never change who can
+  open it.
 
 1. Launch `tech-lead` (job 1) with the spec issue and, when there is a mock-up, the
    path of its export on `origin/main`.
