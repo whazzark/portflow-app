@@ -88,6 +88,8 @@ where
 
 #[cfg(test)]
 mod tests {
+    use std::slice;
+
     use domain::users::UserEmail;
 
     use super::*;
@@ -163,7 +165,7 @@ mod tests {
                 .await;
 
                 assert_eq!(outcome, Ok(FirstOrganizationAdmin::AlreadyExists));
-                assert_eq!(users.stored(), [existing.clone()]);
+                assert_eq!(users.stored(), slice::from_ref(&existing));
             }
         }
     }
@@ -196,7 +198,7 @@ mod tests {
 
                 let expected = Err(CreateFirstOrganizationAdminError::AnotherIdentity);
                 assert_eq!(outcome, expected);
-                assert_eq!(users.stored(), [existing.clone()]);
+                assert_eq!(users.stored(), slice::from_ref(&existing));
             }
         }
     }

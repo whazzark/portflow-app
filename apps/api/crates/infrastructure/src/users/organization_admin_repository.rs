@@ -128,13 +128,6 @@ mod tests {
         }
     }
 
-    fn bob() -> NewUser {
-        let mut bob = ada();
-        bob.identity.email = UserEmail::parse("bob@example.com").unwrap();
-
-        bob
-    }
-
     fn password_hash() -> PasswordHash {
         let text = "$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2g";
 
@@ -242,24 +235,53 @@ mod tests {
         assert_eq!(credentials_of(&pool, &ada()).await, None);
     }
 
+    /// Whether a transaction waits to lock the table `users` of this database.
+    async fn someone_waits_for_the_users(pool: &PgPool) -> bool {
+        sqlx::query_scalar(
+            "SELECT EXISTS (
+                 SELECT FROM pg_locks
+                 JOIN pg_database ON pg_database.oid = pg_locks.database
+                 WHERE datname = current_database()
+                     AND relation = 'users'::regclass
+                     AND NOT granted
+             )",
+        )
+        .fetch_one(pool)
+        .await
+        .unwrap()
+    }
+
+    /// The other creation has written its organization admin and not ended yet. It ends
+    /// once the one under test waits for it, or after enough reads to see it did not wait.
     #[sqlx::test(migrator = "crate::database::MIGRATOR")]
-    async fn simultaneous_creations_create_one_organization_admin(pool: PgPool) {
-        let admins = PgOrganizationAdminRepository::new(pool);
-        // Both connections are open before the race, so that the two creations overlap.
-        let (first, second) = tokio::join!(admins.find_identities(), admins.find_identities());
-        assert_eq!((first, second), (Ok(vec![]), Ok(vec![])));
+    async fn a_creation_waits_for_a_simultaneous_one_then_creates_nothing(pool: PgPool) {
+        let admins = PgOrganizationAdminRepository::new(pool.clone());
+        let mut other = pool.begin().await.unwrap();
+        sqlx::query(
+            "INSERT INTO users (email, first_name, last_name, role, access_status)
+             VALUES ('bob@example.com', 'Bob', 'Martin', 'organization_admin', 'active')",
+        )
+        .execute(&mut *other)
+        .await
+        .unwrap();
 
-        let (ada, bob, hash) = (ada(), bob(), password_hash());
-        let outcomes = tokio::join!(
-            admins.create_first(&ada, &hash),
-            admins.create_first(&bob, &hash)
-        );
+        let (ada, hash) = (ada(), password_hash());
+        let end_the_other = async {
+            for _ in 0..500 {
+                if someone_waits_for_the_users(&pool).await {
+                    break;
+                }
+            }
+            other.commit().await.unwrap();
+        };
+        let (outcome, ()) = tokio::join!(admins.create_first(&ada, &hash), end_the_other);
 
-        let refused = Err(OrganizationAdminRepositoryError::AlreadyExists);
-        assert!(
-            outcomes == (Ok(()), refused.clone()) || outcomes == (refused, Ok(())),
-            "{outcomes:?}"
+        assert_eq!(
+            outcome,
+            Err(OrganizationAdminRepositoryError::AlreadyExists)
         );
-        assert_eq!(admins.find_identities().await.unwrap().len(), 1);
+        let found = admins.find_identities().await.unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].email.as_str(), "bob@example.com");
     }
 }
