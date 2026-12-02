@@ -1329,27 +1329,33 @@ it appears, with what went wrong and a way to try again.
   card(
     'AccessLayout',
     'Templates',
-    300,
+    320,
     `# AccessLayout
 
 The frame of the screens a user sees before the app layout, when they log in or get their
 access back (login, invitation, password reset and renewal). A frame only: the content of
 each screen, its labels and its messages are the screen's.
 
-- Parts: \`AccessLayout\` (the \`main\` of the page, one column centred on the window, on a
-  decorative port map that follows the theme, light or dark: a background, no image, no name),
-  \`AccessLayoutProduct\` (the Portflow logo above the column, navy or white outlined
-  by theme: one image named "Portflow", no content, no heading),
-  \`AccessLayoutColumn\` (a surface that holds the rest), \`AccessLayoutTitle\` (the
-  \`h1\`) and \`AccessLayoutDescription\`, both optional.
-- Always one \`main\` and, with a title, one \`h1\`: the logo is not a heading.
-- The column is as wide as the room, up to 28rem (\`max-w-md\`), from a phone to a desktop.
+- Parts: \`AccessLayout\` (the \`main\` of the page, on \`surface\`, with its decorative
+  picture: a background, no image, no name), \`AccessLayoutColumn\` (the content, no card),
+  \`AccessLayoutHeader\` (its centred heading), with \`AccessLayoutProduct\` (the Portflow
+  mark, in a square of 56px, navy or white by theme: one image named "Portflow", no content, no
+  heading), \`AccessLayoutTitle\` (the \`h1\`) and \`AccessLayoutDescription\`, both
+  optional. The content of the screen follows the header in the column.
+- From 768px, two sides: the picture on the left (47% of the width), the column in the
+  middle of the rest. Below, no picture: the column alone, centred in the window.
+- The picture is the same dark port map in both themes; the mark and the content follow the
+  theme. Nothing is written on the picture.
+- The column is as wide as the room, up to 20rem. A content taller than the window scrolls
+  with the page; the picture stays at the height of the window.
+- Always one \`main\` and, with a title, one \`h1\`: the mark is not a heading.
 `,
-    `h(P.AccessLayout, { className: 'min-h-0 p-0 md:p-0' },
-      h(P.AccessLayoutProduct),
+    `h(P.AccessLayout, { className: 'min-h-0' },
       h(P.AccessLayoutColumn, null,
-        h(P.AccessLayoutTitle, null, 'Title of the screen'),
-        h(P.AccessLayoutDescription, null, 'A short description of the screen.'),
+        h(P.AccessLayoutHeader, null,
+          h(P.AccessLayoutProduct),
+          h(P.AccessLayoutTitle, null, 'Title of the screen'),
+          h(P.AccessLayoutDescription, null, 'A short description of the screen.')),
         h(P.Button, null, 'Action')))`,
   ),
   card(

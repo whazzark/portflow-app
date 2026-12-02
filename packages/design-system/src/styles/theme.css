@@ -159,14 +159,3 @@
     @apply bg-background font-sans text-text;
   }
 }
-
-/* The picture behind the access screens, dimmed by 30% toward the page colour so that text
-   set straight on it (the logo) keeps its contrast. */
-@utility bg-access {
-  background-image:
-    linear-gradient(
-      color-mix(in srgb, var(--background) 30%, transparent),
-      color-mix(in srgb, var(--background) 30%, transparent)
-    ),
-    var(--access-background-image);
-}

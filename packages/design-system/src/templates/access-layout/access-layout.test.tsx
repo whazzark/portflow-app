@@ -5,6 +5,7 @@ import {
   AccessLayout,
   AccessLayoutColumn,
   AccessLayoutDescription,
+  AccessLayoutHeader,
   AccessLayoutProduct,
   AccessLayoutTitle,
 } from '@portflow/design-system/templates/access-layout'
@@ -12,10 +13,12 @@ import {
 test('the access layout is one main landmark with the product name, the title and the content', () => {
   render(
     <AccessLayout>
-      <AccessLayoutProduct />
       <AccessLayoutColumn>
-        <AccessLayoutTitle>Welcome back</AccessLayoutTitle>
-        <AccessLayoutDescription>Use your account to continue.</AccessLayoutDescription>
+        <AccessLayoutHeader>
+          <AccessLayoutProduct />
+          <AccessLayoutTitle>Welcome back</AccessLayoutTitle>
+          <AccessLayoutDescription>Use your account to continue.</AccessLayoutDescription>
+        </AccessLayoutHeader>
         <button type="button">Continue</button>
       </AccessLayoutColumn>
     </AccessLayout>,
@@ -31,12 +34,14 @@ test('the access layout is one main landmark with the product name, the title an
   expect(within(main).getByRole('button', { name: 'Continue' })).toBeVisible()
 })
 
-test('the logo is not a heading, so that the title is the only h1', () => {
+test('the mark is not a heading, so that the title is the only h1', () => {
   render(
     <AccessLayout>
-      <AccessLayoutProduct />
       <AccessLayoutColumn>
-        <AccessLayoutTitle>Reset your password</AccessLayoutTitle>
+        <AccessLayoutHeader>
+          <AccessLayoutProduct />
+          <AccessLayoutTitle>Reset your password</AccessLayoutTitle>
+        </AccessLayoutHeader>
       </AccessLayoutColumn>
     </AccessLayout>,
   )
@@ -74,7 +79,7 @@ test('the column breaks a long unbroken word instead of overflowing on a phone',
   expect(screen.getByTestId('column')).toHaveClass('wrap-anywhere')
 })
 
-test('the picture behind the column is decorative: it adds no image, name or element', () => {
+test('the picture beside the column is decorative: it adds no image, name or element', () => {
   render(
     <AccessLayout>
       <AccessLayoutColumn>
@@ -89,15 +94,17 @@ test('the picture behind the column is decorative: it adds no image, name or ele
   expect(main.querySelector('img, picture, svg, canvas, video')).toBeNull()
   expect(main.children).toHaveLength(1)
   expect(main).not.toHaveAccessibleName()
-  expect(main.className).toContain('bg-access')
+  expect(main.className).toContain('before:bg-(image:--access-background-image)')
 })
 
-test('the logo is one image named Portflow, read once, whatever the theme', () => {
+test('the mark is one image named Portflow, read once, whatever the theme', () => {
   render(
     <AccessLayout>
-      <AccessLayoutProduct />
       <AccessLayoutColumn>
-        <AccessLayoutTitle>Welcome back</AccessLayoutTitle>
+        <AccessLayoutHeader>
+          <AccessLayoutProduct />
+          <AccessLayoutTitle>Welcome back</AccessLayoutTitle>
+        </AccessLayoutHeader>
       </AccessLayoutColumn>
     </AccessLayout>,
   )
@@ -107,15 +114,17 @@ test('the logo is one image named Portflow, read once, whatever the theme', () =
   expect(screen.getAllByRole('img')).toHaveLength(1)
   expect(screen.getByRole('img', { name: 'Portflow' })).toBeInTheDocument()
   expect(main.querySelectorAll('img, picture, svg')).toHaveLength(0)
-  expect(main.children).toHaveLength(2)
 })
 
-test('the logo never grows wider than its container, so that a 320px window does not scroll sideways', () => {
+test('the access layout shows the mark of the theme alone, not the full logo', () => {
   render(
-    <AccessLayout>
+    <AccessLayoutHeader>
       <AccessLayoutProduct />
-    </AccessLayout>,
+    </AccessLayoutHeader>,
   )
 
-  expect(screen.getByRole('img', { name: 'Portflow' })).toHaveClass('max-w-full')
+  const classes = screen.getByRole('img', { name: 'Portflow' }).className
+
+  expect(classes).toContain('bg-(image:--app-logo-image)')
+  expect(classes).not.toContain('--access-logo-image')
 })
