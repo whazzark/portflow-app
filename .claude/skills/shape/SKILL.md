@@ -14,7 +14,7 @@ Four steps, each ending on a gate of the human (ADR 0025):
 | 1. Interview | You, with `product-owner` for the facts | `grill-with-docs` | The human's answers; `CONTEXT.md` and the ADRs in a docs pull request |
 | 2. Spec | You, then `product-owner` and `security-reviewer` | `to-spec` | The human's yes in this conversation; the spec issue is published |
 | 3. Mock-up, when there is a screen | `designer` | `/design` | The design pull request, merged by the human |
-| 4. Breakdown | `tech-lead` | `to-tickets` | The human's yes in this conversation; the tickets are published |
+| 4. Breakdown | `tech-lead` | `to-tickets` | The human's yes in this conversation; the tickets and their delivery plan are published |
 
 The human is present throughout. The agents cannot ask the human a question nor
 launch another agent: you put their questions to the human, and launch them again
@@ -73,7 +73,9 @@ Then read where the issue stands, and resume at the first step not done:
 | Label `spec`, no sub-issue, `Mock-up: yes` in Further Notes, no approved brief on `origin/main`, no design pull request open | 3. Mock-up |
 | Label `spec`, a design pull request open | Stop: the human reviews and merges it, or asks for changes and runs `/design <n>`. Then `/shape <n>` again |
 | Label `spec`, no sub-issue, and `Mock-up: no`, or the approved brief on `origin/main` | 4. Breakdown |
-| Label `spec` and sub-issues | Done. Compare the sub-issues with the last `## Handover: shape` breakdown; if the publication was interrupted, ask the human before step 4 publishes the rest. |
+| Label `spec` and sub-issues | Compare the sub-issues with the last `## Handover: shape` breakdown; if the publication was interrupted, ask the human before step 4 publishes the rest. |
+| The same, all published, some open, and no delivery plan, or one that fails check 1 of "The delivery plan" | 4. Breakdown, "The delivery plan" only |
+| The same, with such a plan, or every sub-issue closed | Done |
 | Any other label (`fix`, `chore`, `docs`, `style`, `epic`) or none | Stop: `/shape` takes a feature. A hand-written ticket is shaped by `tech-lead` (job 3) |
 
 Going to step 1, move the card of the issue to `spec`:
@@ -85,6 +87,7 @@ To read it:
 - Design pull request: `gh pr list --state open --json number,url,headRefName --jq '.[] | select(.headRefName | startswith("design/<NNN>-"))'`.
 - Approved brief on `origin/main`: `python3 scripts/conventions.py design-approved --issue <n>`
   passes.
+- Delivery plan: the last comment of the owner whose first line is `## Delivery plan`.
 
 ## 1. Interview
 
@@ -200,9 +203,10 @@ else (ADR 0032).
    not say.
 3. Present it as `to-tickets` asks (step 4, "Quiz the user"): for each ticket its title,
    label, Blocked by, what it delivers, and the scenarios and states it covers; then
-   what is not covered and the questions of `tech-lead`. Ask about the granularity, the
-   blocking edges, what to merge or split. When the human asks for a change, launch
-   `tech-lead` (job 1) again with it. Iterate until the human says yes to the list.
+   what is not covered and the questions of `tech-lead`; then the delivery plan, as "The
+   delivery plan" below says. Ask about the granularity, the blocking edges, what to merge
+   or split, the order. When the human asks for a change, launch `tech-lead` (job 1) again
+   with it. Iterate until the human says yes to the list.
 4. **Publish**, after the yes: launch `tech-lead` (job 2) with the approved list,
    word for word.
 5. Check what it published:
@@ -216,6 +220,23 @@ else (ADR 0032).
    (`python3 scripts/board.py <t> ready`), then the spec issue to `dev`
    (`python3 scripts/board.py <n> dev`): it waits there while its tickets are
    delivered (ADR 0030).
+7. Publish the delivery plan the human approved, with the numbers of the tickets.
+
+### The delivery plan
+
+What `/deliver-spec` follows (ADR 0036). Its structure is in `.claude/agents/tech-lead.md`.
+`tech-lead` returns it with the breakdown (job 1). For a spec already cut that has none, or whose
+plan no longer fits its tickets, launch it for the plan alone (job 5), then do the same.
+
+1. Check it yourself: every open sub-issue of the spec is in one of its sections; in Order, each
+   blocker of a ticket, its native ones included, is closed, above it, or before the run; nothing
+   in Order changes the frame.
+2. Show the human the whole plan, what they do before the run first: each of these delays the
+   start, so ask whether it is really needed first. Change it until they say yes. A question of
+   `tech-lead` on a dependency is settled first, and the human changes the ticket or asks for it.
+3. Publish it, after the yes, as a comment of the spec issue (`gh issue comment <n> --body-file
+   <file>`), its first line `## Delivery plan`. The body of the spec does not change. A new plan
+   is a new comment: the last one counts. The human ticks its boxes, never an agent.
 
 ## 5. Hand over
 
@@ -229,8 +250,9 @@ after step 4, post one comment on the issue with `gh issue comment`. Its first l
 - what `product-owner` and `security-reviewer` added to the spec;
 - the design pull request and the mock-up, when there is one;
 - after step 4, the tickets in the order of their dependencies, each with its number,
-  label and blockers;
+  label and blockers, and the link of the delivery plan;
 - the commands run with their real result, and what was not verified.
 
-Then report the same to the human. After step 4, each ticket whose blockers are merged
-is delivered on its own (`/deliver <ticket>`, ADR 0025).
+Then report the same to the human. After step 4, once what the plan lists before the run is
+done, `/deliver-spec <n>` delivers the tickets in one run (ADR 0036); each ticket whose
+blockers are merged can also be delivered on its own (`/deliver <ticket>`, ADR 0025).
