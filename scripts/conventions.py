@@ -26,7 +26,7 @@ from checks.branches import PROTECTED_BRANCHES, parse_branch
 from checks.commits import check_commit_msg, check_commits
 from checks.common import Failure, git
 from checks.gates import check_design_approved
-from checks.paths import changed_files, check_paths
+from checks.paths import MAIN, check_branch
 from checks.pull_requests import check_pr
 from checks.setup import HOOKS_PATH, check_setup, fix_setup
 
@@ -63,7 +63,8 @@ def build_parser():
 
     p = sub.add_parser("paths", help="check that the branch changes only what its type allows")
     p.add_argument("--branch")
-    p.add_argument("--base", default="origin/main")
+    p.add_argument("--base", default=MAIN,
+                   help="what the branch started from: the branch under it in a stack")
 
     p = sub.add_parser("setup", help="check that the git hooks of the repository are active")
     p.add_argument("--fix", action="store_true",
@@ -99,7 +100,7 @@ def main(argv=None):
             print(f"ok: design gate passed ({check_design_approved(args.issue, args.ref)})")
         elif args.command == "paths":
             branch = args.branch or git("rev-parse", "--abbrev-ref", "HEAD").strip()
-            count = check_paths(branch, changed_files(args.base))
+            count = check_branch(branch, args.base)
             print(f"ok: {count} changed file(s) allowed on '{branch}'")
         elif args.command == "setup":
             if args.fix:
