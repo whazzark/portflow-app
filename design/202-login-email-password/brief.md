@@ -128,7 +128,7 @@ New labels, each a proposal for the human to confirm:
 | Label of the password field | Password | |
 | Submit button | Log in | Same while pending: the spinner says it is working |
 | Empty email | Enter your email | |
-| Invalid email | Enter an email address like name@example.com | |
+| Invalid email | Enter a valid email, like name@example.com | Same word, "email", as the empty-email error |
 | Empty password | Enter your password | |
 | Failed-login message | The email or the password is incorrect. | The one message for every reason (unknown email, wrong password, user not active) |
 | Throttling message | Too many failed attempts. Wait a few minutes, then try again. | No waiting time is given; "a few minutes" is vague on purpose. Alternative without any duration: "Too many failed attempts. Try again later." |
