@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { LOGIN_LABELS } from '../constants'
-import { loginSchema, type LoginValues } from './login-form'
+import { loginFieldOf, loginSchema, type LoginValues, toLoginBody } from './login-form'
 
 const VALID: LoginValues = { email: 'ada@example.com', password: 'correct-horse' }
 
@@ -104,5 +104,24 @@ describe('the password of the login form', () => {
       email: LOGIN_LABELS.emailRequired,
       password: LOGIN_LABELS.passwordRequired,
     })
+  })
+})
+
+describe('the request of the login form', () => {
+  test('carries the email and the password as they were typed', () => {
+    expect(toLoginBody({ email: ' Ada@example.com ', password: ' correct-horse ' })).toEqual({
+      email: ' Ada@example.com ',
+      password: ' correct-horse ',
+    })
+  })
+
+  test('has one field of the form per pointer of its body', () => {
+    expect(loginFieldOf('/email')).toBe('email')
+    expect(loginFieldOf('/password')).toBe('password')
+  })
+
+  test('has no field for another pointer', () => {
+    expect(loginFieldOf('/role')).toBeUndefined()
+    expect(loginFieldOf('')).toBeUndefined()
   })
 })
