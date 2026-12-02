@@ -32,7 +32,7 @@ pub async fn log_in(pool: &PgPool, email: &str, password: &str) -> ApiResponse {
 }
 
 /// Reads the session representation with the cookies of a browser.
-async fn read_session(pool: &PgPool, cookie: &str) -> ApiResponse {
+pub async fn read_session(pool: &PgPool, cookie: &str) -> ApiResponse {
     let request = Request::get("/api/auth/me")
         .header(COOKIE, cookie)
         .body(Body::empty())
