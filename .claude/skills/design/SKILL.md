@@ -33,6 +33,10 @@ the number of the spec issue padded to three digits (issue 12 gives `012`), and
 - Switch to `design/<NNN>-<slug>` if it exists, otherwise create it from `origin/main`.
   If `git log HEAD..origin/main --oneline` is not empty, `git merge origin/main`. Never
   rebase a pushed branch. On a conflict, stop and report.
+- Move the card of the spec issue to `design`:
+  `python3 scripts/board.py $ARGUMENTS design` (ADR 0031). When it fails, go on: put
+  what it printed in the handover, with the other commands run. Never read the column
+  of a card to decide anything.
 
 ### When the branch already has a mock-up
 
