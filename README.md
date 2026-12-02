@@ -111,8 +111,8 @@ The repository is public on GitHub. Its settings remain to be made, once:
 
 The GitHub Project board shows the roadmap: one milestone per slice
 (ADR 0029, `docs/conventions.md`). Its columns, one per step of `/shape` and
-`/deliver`, are in `docs/workflow.md` (ADR 0030); you move the cards, and nothing
-reads or moves them yet.
+`/deliver`, are in `docs/workflow.md` (ADR 0030); each skill moves the card of the
+step it starts, and you triage new issues and correct a drift (ADR 0031).
 
 `.claude/settings.json` allows the agents to read only (git, `gh`, the convention
 checks). A skill therefore asks you to confirm each commit, push, pull request and

@@ -2,6 +2,9 @@
 
 Status: accepted (2026-12-02)
 
+Changed by ADR 0031: the skills move the cards, each setting the column of the
+step it starts. The text below is kept as it was decided.
+
 Supersedes in part ADR 0010: the columns of the board, the path of a bug on it and
 who moves a card. Settles what ADR 0025 and ADR 0029 left open: the columns of the
 board. The rest of those ADRs stands.
