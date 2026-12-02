@@ -16,9 +16,10 @@ function errorsOf(values: Readonly<Partial<LoginValues>>) {
   return errors
 }
 
-// The lists below repeat the cases of the rule of the API, the tests of
-// `apps/api/crates/domain/src/users/user_email.rs`: the form never refuses an email the API
-// accepts, and spares a request for the ones it would refuse.
+// The form never refuses an email the API accepts, and spares a request for the ones it would
+// refuse. Each list starts with the cases of the tests of the API
+// (`apps/api/crates/domain/src/users/user_email.rs`). The ones after "Not in the tests of the
+// API" come from reading its rule: no test of the API fails if it changes on them.
 describe('the email of the login form', () => {
   test.each([
     'ada@example.com',
@@ -26,6 +27,8 @@ describe('the email of the login form', () => {
     'ada.lovelace+port@mail.example.com',
     "o'brien_1@example-port.com",
     'a@b.co',
+    `${'a'.repeat(242)}@example.com`,
+    // Not in the tests of the API.
     // Every symbol the API takes before the `@`, dots anywhere included.
     ".!#$%&'*+/=?^_`{|}~-@example.com",
     '..ada..@example.com',
@@ -33,7 +36,6 @@ describe('the email of the login form', () => {
     'ada@1.2',
     'ada@a--b.example',
     `ada@${'a'.repeat(63)}.com`,
-    `${'a'.repeat(242)}@example.com`,
   ])('is accepted when the API accepts it: %s', (email) => {
     expect(errorsOf({ email })).toEqual({})
   })
@@ -41,6 +43,7 @@ describe('the email of the login form', () => {
   test.each([
     { around: 'spaces', email: '  ada@example.com ' },
     { around: 'many spaces', email: `${' '.repeat(300)}ada@example.com` },
+    // Not in the tests of the API.
     { around: 'a tab and a line break', email: '\tada@example.com\n' },
     { around: 'a space that does not break', email: '\u00a0ada@example.com' },
     // A space for Rust, not for `String.prototype.trim`.
@@ -54,6 +57,7 @@ describe('the email of the login form', () => {
     expect(errorsOf({ email: `${'a'.repeat(243)}@example.com` })).toEqual({})
   })
 
+  // The last one is not in the tests of the API.
   test.each(['', '   ', '\u0085'])('is asked for when it is empty: "%s"', (email) => {
     expect(errorsOf({ email })).toEqual({ email: LOGIN_LABELS.emailRequired })
   })
@@ -73,6 +77,7 @@ describe('the email of the login form', () => {
     'ada@port@example.com',
     'ada@example_port.com',
     'ada\n@example.com',
+    // Not in the tests of the API.
     `ada@${'a'.repeat(64)}.com`,
     // Letters outside ASCII, the Kelvin sign included, which a regular expression that
     // ignores the case can take for a K.
