@@ -1,3 +1,52 @@
+use domain::shared::UserId;
+use domain::users::{User, UserEmail, UserRepository, UserRepositoryError};
+
+use crate::database::PgPool;
+use crate::users::columns;
+
+/// The users of the table `users`.
+#[derive(Debug, Clone)]
+pub struct PgUserRepository {
+    pool: PgPool,
+}
+
+impl PgUserRepository {
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
+}
+
+impl UserRepository for PgUserRepository {
+    async fn find(&self, id: UserId) -> Result<Option<User>, UserRepositoryError> {
+        let row = sqlx::query!(
+            "SELECT id, email, first_name, last_name, role, access_status
+             FROM users
+             WHERE id = $1",
+            id.value()
+        )
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(|error| UserRepositoryError(error.to_string()))?;
+
+        let Some(row) = row else {
+            return Ok(None);
+        };
+        let user = User {
+            id: UserId::new(row.id),
+            email: UserEmail::parse(&row.email)
+                .map_err(|error| UserRepositoryError(error.to_string()))?,
+            first_name: row.first_name,
+            last_name: row.last_name,
+            role: columns::role(&row.role)
+                .map_err(|error| UserRepositoryError(error.to_string()))?,
+            access_status: columns::access_status(&row.access_status)
+                .map_err(|error| UserRepositoryError(error.to_string()))?,
+        };
+
+        Ok(Some(user))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use domain::users::{Role, UserAccessStatus, UserEmail};
