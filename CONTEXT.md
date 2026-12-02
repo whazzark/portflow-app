@@ -6,15 +6,15 @@ This context covers discharge operations where material is unloaded from a vesse
 
 The terms are grouped by bounded context (`docs/architecture.md`). Each entry is the
 term in bold, its definition on the next line, then an `_Avoid_` line listing the
-words not to use for it. A new term is added by the spec pull request that needs it.
+words not to use for it. A new term is added by the docs pull request of the interview that needs it (`/shape`).
 
 **What is decided here, and what is not.** The names and what they designate are
 decided: use them as they are. Many entries also state a rule ("cannot", "at most
 one", "requires a comment"). Those rules come from an earlier version of the product
-and are notes, not decisions: a rule applies only once an approved spec states it as
-a functional requirement. Until then it is the default to propose to the human, never
-something to implement or test on the strength of this file. A spec pull request may
-shorten an entry to its definition once the spec carries the rule.
+and are notes, not decisions: a rule applies only once an approved spec issue states it
+in its acceptance scenarios. Until then it is the default to propose to the human, never
+something to implement or test on the strength of this file. A docs pull request may
+shorten an entry to its definition once a spec issue carries the rule.
 
 ### Organization, users and roles
 
