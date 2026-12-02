@@ -6,14 +6,20 @@
 //! The page of `/api/docs` is the one part of the API outside the document: `call`
 //! accepts its responses, which are not JSON, and still requires its errors to be problems.
 
+use std::net::SocketAddr;
+
 use api::problem::PROBLEM_CONTENT_TYPE;
 use api::state::AppState;
 use axum::body::Body;
+use axum::extract::ConnectInfo;
 use axum::http::{HeaderMap, Request, StatusCode, header};
 use http_body_util::BodyExt;
 use infrastructure::database::PgPool;
 use serde_json::Value;
 use tower::ServiceExt;
+
+/// The address every request of the tests comes from.
+pub const CLIENT_ADDRESS: &str = "203.0.113.7";
 
 /// What the API returned: the status code, the headers and the JSON body (`Null` when
 /// the body is empty or is not JSON).
@@ -25,7 +31,11 @@ pub struct ApiResponse {
 
 /// Calls the whole router, as the binary serves it, and checks the response against
 /// the OpenAPI document.
-pub async fn call(pool: PgPool, request: Request<Body>) -> ApiResponse {
+pub async fn call(pool: PgPool, mut request: Request<Body>) -> ApiResponse {
+    // What the server of the binary adds to each request: the address of the connection.
+    let client = SocketAddr::new(CLIENT_ADDRESS.parse().unwrap(), 54321);
+    request.extensions_mut().insert(ConnectInfo(client));
+
     let method = request.method().as_str().to_lowercase();
     let path = request.uri().path().to_owned();
 
