@@ -21,7 +21,10 @@ body{margin:0}
     </x-import>
     <x-import component-from-global-scope="Portflow.AppLayoutNavContent"></x-import>
     <x-import component-from-global-scope="Portflow.AppLayoutNavFooter">
-      <x-import component-from-global-scope="Portflow.AppLayoutNavUser" name="{{ userName }}" detail="{{ userRole }}"></x-import>
+      <div class="flex min-w-0 flex-col p-2 group-data-[collapsible=icon]:sr-only">
+        <p class="truncate text-label" style="margin: 0">{{ userName }}</p>
+        <p class="truncate text-caption text-text-muted" style="margin: 0">{{ userRole }}</p>
+      </div>
     </x-import>
   </x-import>
   <x-import component-from-global-scope="Portflow.AppLayoutContent">
@@ -35,7 +38,7 @@ body{margin:0}
   </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Camille Martin"},"firstName":{"editor":"text","default":"Camille"},"userRole":{"editor":"enum","options":["Organization admin","Operations admin","Operations lead","Observer"],"default":"Operations lead"},"navOpen":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Noor Haddad"},"firstName":{"editor":"text","default":"Noor"},"userRole":{"editor":"enum","options":["Organization admin","Operations admin","Operations lead","Observer"],"default":"Organization admin"},"navOpen":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
   componentDidMount() {
     // On a phone, open the sheet of the navigation with its own trigger, to show the user
@@ -52,9 +55,9 @@ class Component extends DCLogic {
   renderVals() {
     // Invented data.
     return {
-      userName: this.props.userName ?? 'Camille Martin',
-      firstName: this.props.firstName ?? 'Camille',
-      userRole: this.props.userRole ?? 'Operations lead',
+      userName: this.props.userName ?? 'Noor Haddad',
+      firstName: this.props.firstName ?? 'Noor',
+      userRole: this.props.userRole ?? 'Organization admin',
     };
   }
 }

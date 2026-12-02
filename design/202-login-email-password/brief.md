@@ -21,17 +21,18 @@ new ones are listed in "Labels" for the human to confirm.
 - **Starting role.** The login page has none: whoever opens it is a visitor. The operations
   dashboard is seen by every role, so it is drawn for the highest, the organization admin.
 - **Templates.** The login page sits in the access layout (`AccessLayout`), the frame of
-  the screens before the app layout. The operations dashboard sits in the app layout
+  the screens before the app layout, which version F changes (see "Gaps of the design
+  system"). The operations dashboard sits in the app layout
   (`AppLayout`), the layout of the app once the user is logged in.
 
 ## Screens and states
 
 ### 1. Login page (`AccessLayout`)
 
-The Portflow logo (`AccessLayoutProduct`) above one column (`AccessLayoutColumn`): its
-title (`AccessLayoutTitle`, the one `h1`), then the login form: the email, the password
-and the submit button. No description, no "forgot password" (out of scope), no control to
-show the password (see "Gaps of the design system").
+The dark port on one side (a band at the top on a phone), decorative. On the other, on a
+plain surface, one column: the Portflow mark alone, the title (the one `h1`), one line
+under it, then the login form: the email, the password with its control to show it, and
+the submit button. No "forgot password" (out of scope).
 
 | State | What shows |
 |---|---|
@@ -39,6 +40,7 @@ show the password (see "Gaps of the design system").
 | Empty email | Submitted with an empty email: the error under the email field, its border `danger`; nothing sent |
 | Invalid email | `ada.example.com`-like text typed, then the field lost focus: the error under the email field; nothing sent on submit |
 | Empty password | Submitted with an email and an empty password: the error under the password field; nothing sent |
+| Password shown | The control in the password field was pressed: the password is readable, the control now hides it |
 | Submitting | The request runs: the submit button pending (`PendingButton`: spinner, `aria-busy`, cannot be pressed again), the values kept |
 | Failed login | The failed-login message in an error toast (ADR 0021: an error no field can show), attached to no field; the email kept, the password field empty |
 | Throttled | The throttling message in an error toast, distinct wording, no waiting time; the email kept, the password field empty |
@@ -93,6 +95,11 @@ sees or does.
 
 ## Versions
 
+Version chosen: F, with the text 1 ("Log in to Portflow", "Your site's discharges, from
+vessel to warehouse."), the Portflow mark alone, the error in a toast and the control to
+show the password. It is drawn in full on the page `Final`, with its own components, and
+only that page is exported in `mockup/`.
+
 ### Third set, page `Exploration 3`
 
 The second set was set aside by the human: not plain enough, B above all, and its failed
@@ -121,8 +128,7 @@ spacing change, in a style issue.
 width, decorative, no text on it), the form on `surface` on the right, under the logo, the
 title and one line. Its fields are those of the design system. It shows a control to show
 the password, drawn by hand in the mock-up: it needs an `InputGroupButton` (see "Gaps of
-the design system"). The picture is the dark one in the light theme too: to decide. The
-title and the line are open.
+the design system"). The picture is the dark one in the light theme too: to decide.
 
 E and F show the Portflow mark alone (`--app-logo-image`, 56px), without the name and the
 tagline, asked by the human. The access template has the full logo only: a style issue,
@@ -176,8 +182,7 @@ What each needs from the design system, a style issue if it is chosen:
 The page `Exploration` of the mock-up (link at the end) compares four versions, with the
 same data and the same labels but the title of the login page, which is undecided. It
 draws the key states only: the empty form, the failed login, the operations dashboard
-and, on a phone, its navigation open. The artboards named in "Scenario, screen and state"
-are those of the first mock-up, exported in `mockup/`.
+and, on a phone, its navigation open.
 
 | | A. The form comes first | B. The answer comes first | C. Everything in one block | D. Proposed |
 |---|---|---|---|---|
@@ -218,7 +223,8 @@ the focus after a failure, the title, the user as a button or as text.
 ## Widths
 
 Each state at a phone width (390px) and at a desktop width (1280px). The access layout
-centres its column, up to 28rem wide, at every width. The app layout is a column from
+is one column on a phone, the picture a band of 160px at its top, and two sides from `md`
+(768px): 47% for the picture, the rest for the form, its column up to 20rem wide. The app layout is a column from
 `md` (768px) and a sheet below. The dashboard has no table, so no narrow form of a table.
 
 ## Scenario, screen and state
@@ -229,32 +235,33 @@ documentation contents) are checked through the API and change nothing that is d
 
 | Acceptance scenario | Screen | State | Artboards |
 |---|---|---|---|
-| S1 An active user logs in (operations dashboard, no success toast) | Operations dashboard | Nominal | `Dashboard-desktop`, `Dashboard-phone` |
-| S1 The first organization admin of the seed can log in | Operations dashboard | Nominal (role Organization admin) | `Dashboard-admin-desktop` |
-| S2 Email matched whatever its case or surrounding spaces | Login page | Submitting, then Operations dashboard | `Login-submitting-desktop`, `Login-submitting-phone` |
-| S3 An empty email is refused before sending | Login page | Empty email | `Login-empty-email-desktop`, `Login-empty-email-phone` |
-| S3 An empty password is refused before sending | Login page | Empty password | `Login-empty-password-desktop`, `Login-empty-password-phone` |
-| S3 An invalid email address is refused before sending | Login page | Invalid email | `Login-invalid-email-desktop`, `Login-invalid-email-phone` |
-| S3 Errors wait for the field to lose focus, and go away once corrected | Login page | Empty, then Invalid email | `Main` (empty), `Login-empty-phone`, `Login-invalid-email-*` |
-| S3 An email with spaces around it passes the form | Login page | Submitting | `Login-submitting-*` |
-| S4 A wrong password gets the failed-login outcome | Login page | Failed login | `Login-failed-desktop`, `Login-failed-phone` |
-| S4 After a failure, the email is kept and the password cleared | Login page | Failed login | `Login-failed-*` |
-| S4 The failure is attached to no field | Login page | Failed login | `Login-failed-*` |
-| S5 A user who is not active is refused like wrong credentials | Login page | Failed login | `Login-failed-*` |
-| S6 The web app shows the throttling message | Login page | Throttled | `Login-throttled-desktop`, `Login-throttled-phone` |
-| S7 The operations dashboard shows who is logged in | Operations dashboard | Nominal | `Dashboard-desktop`, `Dashboard-phone-navigation` |
-| S7 Each role is shown | Operations dashboard | Nominal, one role per user | `Dashboard-desktop` (Operations lead), `Dashboard-admin-desktop` (Organization admin); the four role labels are listed below |
-| S7 The operations dashboard holds no data and offers no logout | Operations dashboard | Nominal | `Dashboard-*` (see the gap on `AppLayoutNavUser`) |
-| S8 A protected page leads to the login page | Login page | Empty | `Main`, `Login-empty-phone` |
-| S8 A deep link comes back after login; the return path survives a failure | Login page, then the page | Empty, Failed login | `Main`, `Login-failed-*` (the page itself is not drawn) |
-| S8 An expired session leads back to the login page | Login page | Empty | `Main`, `Login-empty-phone` |
-| S8 An unknown path leads to the login page, then the not-found page | Login page, then not-found | Empty; existing route state | `Main`; not-found not drawn (reused) |
+| S1 An active user logs in (operations dashboard, no success toast) | Operations dashboard | Nominal | `Final-dashboard-desktop`, `Final-dashboard-phone` |
+| S1 The first organization admin of the seed can log in | Operations dashboard | Nominal (role Organization admin) | `Final-dashboard-desktop` |
+| S2 Email matched whatever its case or surrounding spaces | Login page | Submitting, then Operations dashboard | `Final-login-submitting-desktop`, `Final-login-submitting-phone` |
+| S3 An empty email is refused before sending | Login page | Empty email | `Final-login-empty-email-desktop`, `Final-login-empty-email-phone` |
+| S3 An empty password is refused before sending | Login page | Empty password | `Final-login-empty-password-desktop`, `Final-login-empty-password-phone` |
+| S3 An invalid email address is refused before sending | Login page | Invalid email | `Final-login-invalid-email-desktop`, `Final-login-invalid-email-phone` |
+| S3 Errors wait for the field to lose focus, and go away once corrected | Login page | Empty, then Invalid email | `Final-login-empty-desktop`, `Final-login-empty-phone`, `Final-login-invalid-email-*` |
+| S3 An email with spaces around it passes the form | Login page | Submitting | `Final-login-submitting-*` |
+| S4 A wrong password gets the failed-login outcome | Login page | Failed login | `Final-login-failed-desktop`, `Final-login-failed-phone` |
+| S4 After a failure, the email is kept and the password cleared | Login page | Failed login | `Final-login-failed-*` |
+| S4 The failure is attached to no field | Login page | Failed login | `Final-login-failed-*` |
+| S5 A user who is not active is refused like wrong credentials | Login page | Failed login | `Final-login-failed-*` |
+| S6 The web app shows the throttling message | Login page | Throttled | `Final-login-throttled-desktop`, `Final-login-throttled-phone` |
+| S7 The operations dashboard shows who is logged in | Operations dashboard | Nominal | `Final-dashboard-desktop`, `Final-dashboard-navigation-phone` |
+| S7 Each role is shown | Operations dashboard | Nominal, one role per user | `Final-dashboard-desktop` (Organization admin), `Final-dashboard-operations-admin-desktop`, `Final-dashboard-operations-lead-desktop`, `Final-dashboard-observer-desktop` |
+| S7 The operations dashboard holds no data and offers no logout | Operations dashboard | Nominal | `Final-dashboard-*` |
+| S8 A protected page leads to the login page | Login page | Empty | `Final-login-empty-desktop`, `Final-login-empty-phone` |
+| S8 A deep link comes back after login; the return path survives a failure | Login page, then the page | Empty, Failed login | `Final-login-empty-desktop`, `Final-login-failed-*` (the page itself is not drawn) |
+| S8 An expired session leads back to the login page | Login page | Empty | `Final-login-empty-desktop`, `Final-login-empty-phone` |
+| S8 An unknown path leads to the login page, then the not-found page | Login page, then not-found | Empty; existing route state | `Final-login-empty-desktop`; not-found not drawn (reused) |
 | S8 The health page of the web app is gone | (none) | No screen | Not drawn |
-| S9 A logged-in user is sent on from the login page | Operations dashboard | Nominal | `Dashboard-desktop` |
-| S9 With an expired session, the login form | Login page | Empty | `Main` |
-| S10 A browser that discards its session cookies is logged out | Login page | Empty | `Main` |
-| S11 Another user logging in on the same browser takes it over | Operations dashboard | Nominal, the other user at the foot | `Dashboard-admin-desktop` (another user) |
-| S12 The user documentation leads to the login page, then back | Login page | Empty | `Main` |
+| S9 A logged-in user is sent on from the login page | Operations dashboard | Nominal | `Final-dashboard-desktop` |
+| S9 With an expired session, the login form | Login page | Empty | `Final-login-empty-desktop` |
+| S10 A browser that discards its session cookies is logged out | Login page | Empty | `Final-login-empty-desktop` |
+| S11 Another user logging in on the same browser takes it over | Operations dashboard | Nominal, the other user at the foot | `Final-dashboard-operations-lead-desktop` (another user) |
+| S12 The user documentation leads to the login page, then back | Login page | Empty | `Final-login-empty-desktop` |
+| (no scenario: the spec leaves it to the mock-up) | Login page | Password shown | `Final-login-password-shown-desktop`, `Final-login-password-shown-phone` |
 
 ## Labels
 
@@ -266,7 +273,10 @@ New labels, each a proposal for the human to confirm:
 
 | Where | Proposed label | Note |
 |---|---|---|
-| Title of the login page | Log in to Portflow | CONTEXT.md: "Login", avoid "sign in" |
+| Title of the login page | Log in to Portflow | Chosen by the human. CONTEXT.md: "Login", avoid "sign in" |
+| Line under the title | Your site's discharges, from vessel to warehouse. | Chosen by the human |
+| Name of the control that shows the password | Show password | Read by a screen reader only |
+| The same, once the password is shown | Hide password | |
 | Label of the email field | Email | The term is User Email; "Email" is its short form on the field. "User email" is the alternative |
 | Label of the password field | Password | |
 | Submit button | Log in | Same while pending: the spinner says it is working |
@@ -276,7 +286,7 @@ New labels, each a proposal for the human to confirm:
 | Failed-login message | The email or the password is incorrect. | The one message for every reason (unknown email, wrong password, user not active) |
 | Throttling message | Too many failed attempts. Wait a few minutes, then try again. | No waiting time is given; "a few minutes" is vague on purpose. Alternative without any duration: "Too many failed attempts. Try again later." |
 | Title of the operations dashboard (`h1`, breadcrumb) | Operations dashboard | The CONTEXT.md term |
-| Welcome message | Welcome, Camille. | The first name of the logged-in user |
+| Welcome message | Welcome, Noor. | The first name of the logged-in user |
 | Accessible name of the navigation | Main navigation | Names the `nav` and the sheet on a phone |
 | Accessible name of the trigger | Toggle navigation | The default of the atom is "Toggle sidebar" |
 | Role, organization admin | Organization admin | The CONTEXT.md term, sentence case |
@@ -284,30 +294,27 @@ New labels, each a proposal for the human to confirm:
 | Role, operations lead | Operations lead | |
 | Role, observer | Observer | |
 
-The title "Log in" is the alternative to "Log in to Portflow" (versions C and D).
-
-The data of the mock-up is invented: Camille Martin, operations lead,
-`camille.martin@example.com`; Noor Haddad, organization admin, `noor.haddad@example.com`.
-The versions are drawn with Noor Haddad, the welcome message being "Welcome, Noor."
+The data of the mock-up is invented: Noor Haddad, organization admin,
+`noor.haddad@example.com`; Jonas Berg, operations admin; Camille Martin, operations lead;
+Tariq Osei, observer.
 
 ## Components and template
 
-- Login page: `AccessLayout`, `AccessLayoutProduct`, `AccessLayoutColumn`,
-  `AccessLayoutTitle`; the form with `useAppForm` (`form.AppForm`, `form.Form`,
-  `form.AppField`, `field.Field`, `field.Label`, `field.TextInput`, `field.Error`,
-  `form.SubmitButton`), drawn in the mock-up with the atoms that molecule renders
-  (`FieldGroup`, `Field`, `FieldLabel`, `Input`, `FieldLiveError`, `PendingButton`).
-  The email input: `type="email"`, `autoComplete="username"`; the password input:
-  `type="password"`, `autoComplete="current-password"`. The submit button spans the
-  column (`self-stretch`), the one action of the screen. `Toaster` and
-  `showErrorToast` for the failed-login and throttling messages.
+- Login page: the access template, changed as version F (see "Gaps of the design system"),
+  with `AccessLayoutProduct`, `AccessLayoutTitle` and `AccessLayoutDescription`; the form
+  with `useAppForm` (`form.AppForm`, `form.Form`, `form.AppField`, `field.Field`,
+  `field.Label`, `field.TextInput`, `field.Error`, `form.SubmitButton`), drawn in the
+  mock-up with the atoms that molecule renders (`FieldGroup`, `Field`, `FieldLabel`,
+  `Input`, `FieldLiveError`, `PendingButton`), and `InputGroup`, `InputGroupInput`,
+  `InputGroupAddon` for the password. The email input: `type="email"`,
+  `autoComplete="username"`; the password input: `type="password"` (`text` while shown),
+  `autoComplete="current-password"`. The submit button spans the column (`self-stretch`),
+  the one action of the screen. `Toaster` and `showErrorToast` for the failed-login and
+  throttling messages.
 - Operations dashboard: `AppLayout`, `AppLayoutNav`, `AppLayoutNavHeader`,
-  `AppLayoutNavLogo`, `AppLayoutNavContent` (empty), `AppLayoutNavFooter`,
-  `AppLayoutNavUser`, `AppLayoutContent`, `AppLayoutHeader`, `AppLayoutTrigger`,
-  `AppLayoutBreadcrumb`, `AppLayoutBreadcrumbPage`.
-- What the versions add: `ErrorState` and `ErrorStateMessage`, `EmptyState` and
-  `EmptyStateTitle` (B), `FieldError` (C, D). In C and D, the user at the foot of the
-  navigation is two paragraphs in `AppLayoutNavFooter`, in `text-label` and `text-caption`.
+  `AppLayoutNavLogo`, `AppLayoutNavContent` (empty), `AppLayoutNavFooter` (the name in
+  `text-label` and the role in `text-caption`, as text), `AppLayoutContent`,
+  `AppLayoutHeader`, `AppLayoutTrigger`, `AppLayoutBreadcrumb`, `AppLayoutBreadcrumbPage`.
 - Screens to stay consistent with: the route states of `apps/web/src/app/route-states/`
   and the app shell of `apps/web/src/shared/layout/app-shell.tsx`, which already titles
   each page with its breadcrumb.
@@ -329,22 +336,23 @@ The versions are drawn with Noor Haddad, the welcome message being "Welcome, Noo
 
 ## Gaps of the design system
 
-- **`AppLayoutNavUser` is always a menu button.** It takes the items of a menu as
-  required children, and draws a chevron that says a menu opens. The spec asks for the
-  user at the foot of the navigation with no user menu (logout is #203). The mock-up uses
-  it as it is, with no item: as drawn, it is a button that opens an empty menu. Either
-  the design system gets a form of the user that is not a button (a style issue), or the
-  dashboard waits for #203 and its "Log out" item.
-- **No control to show the password.** The spec leaves it to the mock-up. The input
-  group of the design system leaves the button of shadcn/ui out, so the mock-up has
-  none. Adding one is a style issue (`InputGroupButton`).
-- **No message attached to a form.** The failed-login and throttling messages go in a
-  toast, the documented place for an error no field can show (ADR 0021). The design
-  system has no `Alert` to show a lasting message inside the form, above its fields.
-  The versions B, C and D show a lasting message with what exists, outside the form: none
-  is documented for this use (`ErrorState` is for data that could not be read,
-  `FieldError` for a field). If a lasting message is chosen, an `Alert`, or a message of
-  the form in `useAppForm`, is the clean way: a style issue.
+Each is a style issue, delivered before the ticket that needs it. The mock-up draws them by
+hand, with the tokens, until then.
+
+- **The access template has no two sides.** `AccessLayout` centres its content on the
+  picture. Version F needs the picture beside the form from `md`, and as a band of 160px
+  at the top on a phone, always the dark picture, with no dimming since nothing is read on
+  it; the form on `surface`, in a column up to 20rem wide with no card. The invitation and
+  password renewal screens to come use the same template.
+- **The access template has no mark alone.** `AccessLayoutProduct` is the full logo. Version
+  F shows the mark at 56px, still one image named "Portflow". Its file is 72px wide, made
+  for 36px: a larger one is needed.
+- **No control to show the password.** The input group leaves the button of shadcn/ui out
+  (`InputGroupButton`): a button with an icon, its name "Show password" or "Hide password",
+  the focus ring of the tokens, a target of 24px at least. The molecule of the form needs
+  a password field that uses it.
+- **No user without a menu.** `AppLayoutNavUser` is always a menu button, and the spec has
+  no user menu (logout is #203). The mock-up shows the name and the role as text.
 
 ## Questions on the spec
 

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Login page</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/portflow/components/bundle.css">
+<script src="ds/portflow/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.access{box-sizing:border-box;width:100%;min-height:100svh;display:grid;grid-template-rows:160px 1fr;background:var(--surface)}
+.picture{background:var(--access-background-image) center / cover no-repeat}
+.side{display:flex;justify-content:center;padding:32px 24px}
+.column{display:flex;flex-direction:column;gap:32px;width:100%;max-width:320px}
+.heading{display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center}
+.heading>div:last-child{display:flex;flex-direction:column;gap:8px;text-wrap:balance}
+.logo{display:flex}
+.logo [role=img]{width:56px;height:56px;aspect-ratio:auto;background-image:var(--app-logo-image)}
+form [data-slot=field-group]{gap:24px}
+.eye{display:flex;padding:4px;border:0;background:none;color:var(--text-muted);cursor:pointer}
+@media (min-width:768px){
+.access{grid-template-rows:none;grid-template-columns:47fr 53fr}
+.side{align-items:center;padding:32px}
+.column{gap:40px}
+.heading{gap:32px}
+}
+</style>
+</helmet>
+<main class="access font-sans text-text">
+  <div class="picture" data-theme="dark"></div>
+  <div class="side">
+    <div class="column">
+      <div class="heading">
+        <div class="logo"><x-import component-from-global-scope="Portflow.AccessLayoutProduct"></x-import></div>
+        <div>
+          <x-import component-from-global-scope="Portflow.AccessLayoutTitle">Log in to Portflow</x-import>
+          <x-import component-from-global-scope="Portflow.AccessLayoutDescription">Your site's discharges, from vessel to warehouse.</x-import>
+        </div>
+      </div>
+      <form>
+        <x-import component-from-global-scope="Portflow.FieldGroup">
+          <x-import component-from-global-scope="Portflow.Field">
+            <x-import component-from-global-scope="Portflow.FieldLabel" html-for="login-email">Email</x-import>
+            <x-import component-from-global-scope="Portflow.Input" id="login-email" type="email" auto-complete="username" default-value="{{ emailValue }}" aria-invalid="{{ emailInvalid }}" aria-describedby="login-email-error"></x-import>
+            <x-import component-from-global-scope="Portflow.FieldLiveError" id="login-email-error">
+              <sc-if value="{{ showEmptyEmail }}" hint-placeholder-val="{{ false }}">Enter your email</sc-if>
+              <sc-if value="{{ showInvalidEmail }}" hint-placeholder-val="{{ false }}">Enter a valid email, like name@example.com</sc-if>
+            </x-import>
+          </x-import>
+          <x-import component-from-global-scope="Portflow.Field">
+            <x-import component-from-global-scope="Portflow.FieldLabel" html-for="login-password">Password</x-import>
+            <x-import component-from-global-scope="Portflow.InputGroup">
+              <x-import component-from-global-scope="Portflow.InputGroupInput" id="login-password" type="{{ passwordType }}" auto-complete="current-password" default-value="{{ passwordValue }}" aria-invalid="{{ passwordInvalid }}" aria-describedby="login-password-error"></x-import>
+              <x-import component-from-global-scope="Portflow.InputGroupAddon" align="inline-end">
+                <button type="button" class="eye" aria-label="{{ eyeLabel }}">
+                  <sc-if value="{{ hidden }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if>
+                  <sc-if value="{{ shown }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg></sc-if>
+                </button>
+              </x-import>
+            </x-import>
+            <x-import component-from-global-scope="Portflow.FieldLiveError" id="login-password-error">
+              <sc-if value="{{ showEmptyPassword }}" hint-placeholder-val="{{ false }}">Enter your password</sc-if>
+            </x-import>
+          </x-import>
+          <x-import component-from-global-scope="Portflow.PendingButton" type="submit" pending="{{ pending }}" class="mt-2 self-stretch">Log in</x-import>
+        </x-import>
+      </form>
+    </div>
+  </div>
+</main>
+<x-import component-from-global-scope="Portflow.Toaster" toast-options="{{ toastOptions }}"></x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant": {"editor": "enum", "options": ["empty", "empty-email", "invalid-email", "empty-password", "password-shown", "submitting", "failed", "throttled"], "default": "empty"}, "$preview": {"width": 1280, "height": 800}}'>
+class Component extends DCLogic {
+  variant() {
+    return this.props.variant ?? 'empty';
+  }
+  componentDidMount() {
+    // An error no field can show goes in a toast (ADR 0021). Kept on screen for the drawing only.
+    const messages = {
+      failed: 'The email or the password is incorrect.',
+      throttled: 'Too many failed attempts. Wait a few minutes, then try again.',
+    };
+    const message = messages[this.variant()];
+    if (message) {
+      setTimeout(() => window.Portflow.showErrorToast(message), 200);
+    }
+  }
+  renderVals() {
+    const v = this.variant();
+    // Invented data.
+    const email = 'noor.haddad@example.com';
+    const password = 'harbour-crane-42';
+    const values = {
+      'empty-email': ['', password],
+      'invalid-email': ['noor.example.com', ''],
+      'empty-password': [email, ''],
+      'password-shown': [email, password],
+      'submitting': [email, password],
+      'failed': [email, ''],
+      'throttled': [email, ''],
+    }[v] || ['', ''];
+    const shown = v === 'password-shown';
+    return {
+      emailValue: values[0],
+      passwordValue: values[1],
+      showEmptyEmail: v === 'empty-email',
+      showInvalidEmail: v === 'invalid-email',
+      showEmptyPassword: v === 'empty-password',
+      emailInvalid: v === 'empty-email' || v === 'invalid-email',
+      passwordInvalid: v === 'empty-password',
+      shown,
+      hidden: !shown,
+      passwordType: shown ? 'text' : 'password',
+      eyeLabel: shown ? 'Hide password' : 'Show password',
+      pending: v === 'submitting',
+      toastOptions: { duration: Infinity },
+    };
+  }
+}
+</script>
+</body>
+</html>

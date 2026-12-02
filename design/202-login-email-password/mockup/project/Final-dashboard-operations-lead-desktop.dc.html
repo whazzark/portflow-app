@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Login: throttled, desktop</title>
+<title>Operations dashboard: operations lead, desktop</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/portflow/components/bundle.css">
 <script src="ds/portflow/components/bundle.js"></script>
@@ -14,12 +14,12 @@
 body{margin:0}
 </style>
 </helmet>
-<dc-import name="LoginPage" variant="throttled" hint-size="100%,800px"></dc-import>
+<dc-import name="FinalDashboard" user-name="Camille Martin" first-name="Camille" user-role="Operations lead" hint-size="100%,800px"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1280, "height": 800}}'>
 class Component extends DCLogic {
   renderVals() {
-    return {};
+    return { yes: true };
   }
 }
 </script>
