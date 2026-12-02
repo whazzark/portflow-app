@@ -120,6 +120,12 @@ Rules:
   line says it.
 - An expected refusal (validation, policy, illegal state: a 4xx) is not logged: the
   status code of the request line is enough.
+  One exception, the security logs: each login whose credentials were checked is recorded,
+  successful or failed, at the level `info` with the target `security`, by
+  `api::auth::security_log` and nothing else. They hold the client address, the outcome,
+  the internal reason of a failure and the user identifier of a known user, never the
+  text that was submitted. A `RUST_LOG` that hides `info` must keep them
+  (`warn,security=info`).
 - An unexpected technical error is logged once, where it stops travelling: in
   `api/<context>/error_mapping.rs` when it becomes a 5xx, or in the adapter that
   absorbs it instead of returning it (`database::ping`). The layers it goes through
