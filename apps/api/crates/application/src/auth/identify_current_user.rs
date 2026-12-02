@@ -50,12 +50,13 @@ mod tests {
     use domain::auth::Session;
     use domain::shared::UserId;
     use domain::users::{Role, User, UserAccessStatus, UserEmail};
-    use time::macros::datetime;
+    use time::macros::{date, time};
+    use time::{OffsetDateTime, Time};
     use uuid::Uuid;
 
     use super::*;
     use crate::auth::fakes::{
-        InMemorySessions, InMemoryUsers, UnavailableSessions, UnavailableUsers,
+        FakeClock, InMemorySessions, InMemoryUsers, UnavailableSessions, UnavailableUsers,
     };
 
     fn user(id: u128, first_name: &str, role: Role) -> User {
@@ -76,10 +77,19 @@ mod tests {
         ])
     }
 
-    /// Opens a session for the user with this identifier.
+    fn today_at(time: Time) -> OffsetDateTime {
+        date!(2026 - 12 - 02).with_time(time).assume_utc()
+    }
+
+    /// The clock of the tests that are not about time.
+    fn clock() -> FakeClock {
+        FakeClock::at(today_at(time!(08:00)))
+    }
+
+    /// Opens a session at 08:00 for the user with this identifier.
     async fn open(sessions: &InMemorySessions, user_id: u128) -> SessionIdentifier {
         let user_id = UserId::new(Uuid::from_u128(user_id));
-        let session = Session::open(user_id, datetime!(2026-12-02 08:00:00 UTC));
+        let session = Session::open(user_id, today_at(time!(08:00)));
 
         sessions.open(&session).await.unwrap()
     }
@@ -89,7 +99,7 @@ mod tests {
         let sessions = InMemorySessions::default();
         let of_bob = open(&sessions, 8).await;
         let of_ada = open(&sessions, 7).await;
-        let identify = IdentifyCurrentUser::new(sessions, ada_and_bob());
+        let identify = IdentifyCurrentUser::new(sessions, ada_and_bob(), clock());
 
         let ada = identify.execute(&of_ada).await.unwrap();
         let bob = identify.execute(&of_bob).await.unwrap();
@@ -108,7 +118,7 @@ mod tests {
     async fn an_identifier_that_opens_no_session_identifies_nobody() {
         let sessions = InMemorySessions::default();
         open(&sessions, 7).await;
-        let identify = IdentifyCurrentUser::new(sessions, ada_and_bob());
+        let identify = IdentifyCurrentUser::new(sessions, ada_and_bob(), clock());
         let never_issued = SessionIdentifier::new("never-issued".to_owned());
 
         assert_eq!(identify.execute(&never_issued).await, Ok(None));
@@ -118,14 +128,14 @@ mod tests {
     async fn a_session_whose_user_does_not_exist_identifies_nobody() {
         let sessions = InMemorySessions::default();
         let of_nobody = open(&sessions, 404).await;
-        let identify = IdentifyCurrentUser::new(sessions, ada_and_bob());
+        let identify = IdentifyCurrentUser::new(sessions, ada_and_bob(), clock());
 
         assert_eq!(identify.execute(&of_nobody).await, Ok(None));
     }
 
     #[tokio::test]
     async fn sessions_that_cannot_be_read_are_an_error_not_a_missing_session() {
-        let identify = IdentifyCurrentUser::new(UnavailableSessions, ada_and_bob());
+        let identify = IdentifyCurrentUser::new(UnavailableSessions, ada_and_bob(), clock());
         let identifier = SessionIdentifier::new("0".to_owned());
 
         let error = identify.execute(&identifier).await.unwrap_err();
@@ -138,11 +148,53 @@ mod tests {
     async fn users_that_cannot_be_read_are_an_error_not_a_missing_user() {
         let sessions = InMemorySessions::default();
         let of_ada = open(&sessions, 7).await;
-        let identify = IdentifyCurrentUser::new(sessions, UnavailableUsers);
+        let identify = IdentifyCurrentUser::new(sessions, UnavailableUsers, clock());
 
         let error = identify.execute(&of_ada).await.unwrap_err();
 
         let cause = UserRepositoryError("users are down".to_owned());
         assert_eq!(error, IdentifyCurrentUserError::User(cause));
+    }
+
+    /// A browser on which Ada logged in at 08:00.
+    struct Browser {
+        identify: IdentifyCurrentUser<InMemorySessions, InMemoryUsers, FakeClock>,
+        clock: FakeClock,
+        identifier: SessionIdentifier,
+    }
+
+    impl Browser {
+        async fn of_ada() -> Self {
+            let sessions = InMemorySessions::default();
+            let identifier = open(&sessions, 7).await;
+            let clock = clock();
+
+            Self {
+                identify: IdentifyCurrentUser::new(sessions, ada_and_bob(), clock.clone()),
+                clock,
+                identifier,
+            }
+        }
+
+        /// Whether a request sent at this time is one of a logged-in user.
+        async fn is_logged_in_at(&self, time: Time) -> bool {
+            self.clock.set(today_at(time));
+            let user = self.identify.execute(&self.identifier).await.unwrap();
+
+            user.is_some()
+        }
+    }
+
+    #[tokio::test]
+    async fn a_session_expires_after_8_hours_without_activity() {
+        for (time, expected) in [
+            (time!(15:59:59), true),
+            (time!(16:00:00), false),
+            (time!(16:00:01), false),
+        ] {
+            let browser = Browser::of_ada().await;
+
+            assert_eq!(browser.is_logged_in_at(time).await, expected, "{time}");
+        }
     }
 }

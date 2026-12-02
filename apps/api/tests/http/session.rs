@@ -61,6 +61,21 @@ fn assert_unauthenticated(response: &ApiResponse) {
     assert_eq!(response.headers[CACHE_CONTROL], "no-store");
 }
 
+/// Moves the dates of every session back by a PostgreSQL interval, as if this time had
+/// passed. An HTTP test cannot set the clock of the API.
+async fn let_pass(pool: &PgPool, since_login: &str, since_last_activity: &str) {
+    sqlx::query(
+        "UPDATE sessions
+         SET logged_in_at = logged_in_at - $1::interval,
+             last_activity_at = last_activity_at - $2::interval",
+    )
+    .bind(since_login)
+    .bind(since_last_activity)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
 // --- Story 1: log in with a user email and a password
 
 #[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
@@ -423,4 +438,16 @@ async fn a_login_that_cannot_reach_the_database_is_an_internal_error(pool: PgPoo
 
     assert_eq!(response.status, StatusCode::INTERNAL_SERVER_ERROR);
     assert_eq!(response.body["code"], "INTERNAL_ERROR");
+}
+
+// --- Story 10: the temporary session ends
+
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn a_session_without_activity_for_8_hours_is_refused(pool: PgPool) {
+    users::create(&pool, &ADA).await;
+    let cookie = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
+
+    let_pass(&pool, "8 hours", "8 hours").await;
+
+    assert_unauthenticated(&read_session(&pool, &cookie).await);
 }
