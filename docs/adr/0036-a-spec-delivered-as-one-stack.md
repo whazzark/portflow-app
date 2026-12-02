@@ -57,7 +57,7 @@ on every line both changed, although nothing disagrees.
   without the human. Otherwise it is listed before the run.
 
 - **A blocker is satisfied** when its issue is closed, or when its ticket is delivered lower
-  in the stack. This holds under `/deliver-spec` only.
+  in the stack. A ticket based on `main` still needs its blockers closed.
 
 - **A blocked ticket is left out** with those that depend on it. The next independent one
   starts from the last ticket delivered, never from the blocked branch. Once the human has
