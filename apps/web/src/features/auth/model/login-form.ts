@@ -18,8 +18,9 @@ const USER_EMAIL = new RegExp(
 const NOT_BLANK = /\P{White_Space}/u
 
 /**
- * The login form, on the values the user types. It refuses only what the API would refuse as
- * malformed. An over-long email or password is not: the API responds as to a failed login.
+ * The login form, on the values the user types. It never refuses what the API accepts. It does
+ * not check the lengths: the API responds to an over-long email or password as to a failed
+ * login.
  */
 export const loginSchema = z.object({
   email: z
