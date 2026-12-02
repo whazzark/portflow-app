@@ -201,4 +201,29 @@ mod tests {
         let other = sessions.find(&other).await.unwrap();
         assert_eq!(other, Some(session_of(ada)));
     }
+
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn a_deleted_session_is_not_found_again_and_the_others_are(pool: PgPool) {
+        let sessions = PgSessionStore::new(pool.clone());
+        let ada = insert_user(&pool, "ada@example.com", "active").await;
+        let deleted = sessions.open(&session_of(ada)).await.unwrap();
+        let other = sessions.open(&session_of(ada)).await.unwrap();
+
+        sessions.delete(&deleted).await.unwrap();
+        // The renewal of a request received before the deletion, written late.
+        let now = datetime!(2026-12-02 10:00:00 UTC);
+        sessions.renew(&deleted, now).await.unwrap();
+
+        assert_eq!(sessions.find(&deleted).await.unwrap(), None);
+        let other = sessions.find(&other).await.unwrap();
+        assert_eq!(other, Some(session_of(ada)));
+    }
+
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn deleting_a_session_that_does_not_exist_is_not_an_error(pool: PgPool) {
+        let sessions = PgSessionStore::new(pool);
+        let identifier = SessionIdentifier::new("never-issued".to_owned());
+
+        assert_eq!(sessions.delete(&identifier).await, Ok(()));
+    }
 }

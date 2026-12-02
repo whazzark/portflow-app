@@ -279,4 +279,22 @@ mod tests {
             assert_eq!(browser.is_logged_in_at(time).await, expected, "{time}");
         }
     }
+
+    #[tokio::test]
+    async fn an_expired_session_never_comes_back() {
+        let browser = Browser::of_ada().await;
+        assert!(!browser.is_logged_in_at(time!(16:00:01)).await);
+
+        // The renewal of a request received just before the expiry, written late.
+        browser
+            .sessions
+            .renew(&browser.identifier, today_at(time!(15:59:59)))
+            .await
+            .unwrap();
+
+        for time in [time!(16:00:02), time!(16:10), time!(19:00)] {
+            assert!(!browser.is_logged_in_at(time).await, "{time}");
+        }
+        assert!(browser.sessions.opened().is_empty());
+    }
 }
