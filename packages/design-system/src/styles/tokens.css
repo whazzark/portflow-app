@@ -88,6 +88,11 @@
   --cell-padding-y: 0.375rem;
   /* The width of every focus ring, whatever the control: one width side by side. */
   --focus-ring-width: 2px;
+  /* The typefaces: the system's, no web font to load on a weak network. The documentation
+     site reads them too. */
+  --type-family-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --type-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* The type that follows the role of the text: the title of a page and of a section, body
      text, the value of a control, a label. The documentation site reads them too. */
   --type-page-title-size: 1.5rem;

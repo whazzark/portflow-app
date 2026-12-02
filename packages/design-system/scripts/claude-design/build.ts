@@ -214,7 +214,7 @@ function typeTokens(values: Map<string, string>) {
   })
   return {
     fonts: [],
-    families: { sans: values.get('font-sans'), mono: values.get('font-mono') },
+    families: { sans: sized.get('type-family-sans'), mono: sized.get('type-family-mono') },
     groups: [
       {
         name: 'Headings',

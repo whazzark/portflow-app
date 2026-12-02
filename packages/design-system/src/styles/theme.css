@@ -100,10 +100,9 @@
 }
 
 @theme {
-  /* Type: the system typeface, no web font to load on a weak network. */
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Type: the typefaces of `tokens.css`, kept as theme variables for `var(--font-sans)`. */
+  --font-sans: var(--type-family-sans);
+  --font-mono: var(--type-family-mono);
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
   --text-sm: 0.875rem;
