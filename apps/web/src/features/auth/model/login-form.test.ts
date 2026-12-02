@@ -42,7 +42,7 @@ describe('the email of the login form', () => {
     { around: 'spaces', email: '  ada@example.com ' },
     { around: 'many spaces', email: `${' '.repeat(300)}ada@example.com` },
     { around: 'a tab and a line break', email: '\tada@example.com\n' },
-    { around: 'a space that does not break', email: ' ada@example.com' },
+    { around: 'a space that does not break', email: '\u00a0ada@example.com' },
     // A space for Rust, not for `String.prototype.trim`.
     { around: 'a next line character', email: 'ada@example.com\u0085' },
   ])('is accepted with $around around it, as the API does', ({ email }) => {
@@ -78,9 +78,9 @@ describe('the email of the login form', () => {
     // ignores the case can take for a K.
     'adà@example.com',
     'ada@exämple.com',
-    'Kada@example.com',
+    '\u212aada@example.com',
     // A space for `String.prototype.trim`, not for Rust.
-    '﻿ada@example.com',
+    '\ufeffada@example.com',
   ])('is refused when the API refuses it: %s', (email) => {
     expect(errorsOf({ email })).toEqual({ email: LOGIN_LABELS.emailInvalid })
   })
