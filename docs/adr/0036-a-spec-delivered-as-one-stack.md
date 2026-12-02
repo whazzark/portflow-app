@@ -2,6 +2,9 @@
 
 Status: accepted (2026-12-02)
 
+Superseded in part by ADR 0037: `/deliver-spec` is now `/develop-all`, `/deliver` is
+`/develop` and `/shape` is `/define`. The text below is kept as it was decided.
+
 Completes ADR 0025, which left undecided how to deliver every ticket of a spec in one run,
 and ADR 0011, whose checks in CI compare every pull request with `main`. The rest of both
 stands: one branch and one pull request per ticket, merged by the human, and judged by the
