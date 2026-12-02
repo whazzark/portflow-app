@@ -11,6 +11,8 @@ export const PROBLEM_LABELS: Record<ProblemCode, string> = {
   DATABASE_UNAVAILABLE: 'The database does not answer. Try again in a moment.',
   INTERNAL_ERROR: 'Something went wrong on the server. Try again in a moment.',
   VALIDATION_FAILED: 'Some fields are not valid. Correct them and try again.',
+  LOGIN_FAILED: 'The email or the password is incorrect. Check them and try again.',
+  UNAUTHENTICATED: 'Log in to continue.',
 }
 
 /**
