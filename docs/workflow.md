@@ -42,7 +42,7 @@ mock-up, `/implement`, `/test` and `/review <ticket>` for a ticket. Their steps 
 |---|---|---|---|
 | 1. Interview | The main session, with `product-owner` for the facts | `grill-with-docs` | The human's answers; `CONTEXT.md` and the ADRs in a docs pull request |
 | 2. Spec | The main session, then `product-owner` and `security-reviewer` | `to-spec` | The human's yes in the session; the issue is relabelled `spec` and its body becomes the spec |
-| 3. Mock-up, when the spec says `Mock-up: yes` | `designer` | `/design` | The design pull request, merged by the human |
+| 3. Mock-up, when the spec says `Mock-up: yes` | `designer` | `/design`: versions, the human's choice, then the chosen one in full (ADR 0032) | The version chosen in the session; the design pull request, merged by the human |
 | 4. Breakdown | `tech-lead` | `to-tickets` | The human's yes in the session; the tickets are published as sub-issues |
 
 The interview, the spec and the validation of the breakdown stay in the main session:
@@ -145,7 +145,8 @@ repository carry an `ORIGIN.md` and are never edited; a rule of Portflow prevail
 them (ADR 0025).
 
 The `designer` agent draws the mock-up in Claude Design, from the Portflow design
-system, which is generated from `packages/design-system` (ADR 0019).
+system, which is generated from `packages/design-system` (ADR 0019). It draws versions for
+the highest role, then the one the human chose in full, for every role (ADR 0032).
 
 ## Status
 

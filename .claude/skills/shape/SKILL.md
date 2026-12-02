@@ -170,8 +170,9 @@ sketch the seams of the tests, and check them with the human. Its step 3 is Port
 
 ## 3. Mock-up
 
-Read `.claude/skills/design/SKILL.md` and run it on the spec issue, in this session.
-It ends with the design pull request open and its handover. Then hand over (step 5)
+Read `.claude/skills/design/SKILL.md` and run it on the spec issue, in this session. It
+stops once for the human to choose among the versions of the mock-up (ADR 0032), then
+ends with the design pull request open and its handover. Then hand over (step 5)
 and stop: the human reviews the mock-up and merges, or asks for changes and runs
 `/design <n>`. After the merge, `/shape <n>` resumes at step 4.
 
