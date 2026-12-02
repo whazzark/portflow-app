@@ -8,7 +8,8 @@ import { STORYBOOK_URL } from '../constants.ts'
 // and no user exists yet (#204): these tests cover what anyone without an account observes
 // of the API, through the origin of the web app.
 
-const SESSION_PATH = '/api/session'
+const LOGIN_PATH = '/api/auth/login'
+const CURRENT_USER_PATH = '/api/auth/me'
 const PASSWORD = 'correct-horse'
 
 /** What a browser adds by itself to the requests of a page of Portflow. */
@@ -90,7 +91,7 @@ function logIn(
   data: Readonly<Record<string, string>>,
   headers: Headers = SAME_ORIGIN_HEADERS,
 ): Promise<APIResponse> {
-  return request.post(SESSION_PATH, { data, headers })
+  return request.post(LOGIN_PATH, { data, headers })
 }
 
 async function expectProblem(response: APIResponse, status: number, code: string): Promise<void> {
@@ -102,7 +103,7 @@ async function expectProblem(response: APIResponse, status: number, code: string
 /** No cookie is set, and the same client still has no session. */
 async function expectNoSession(request: APIRequestContext, response: APIResponse): Promise<void> {
   expect(response.headers()).not.toHaveProperty('set-cookie')
-  await expectProblem(await request.get(SESSION_PATH), 401, 'UNAUTHENTICATED')
+  await expectProblem(await request.get(CURRENT_USER_PATH), 401, 'UNAUTHENTICATED')
 }
 
 /** The whole response, without the headers that differ for every request. */
@@ -115,7 +116,7 @@ async function toComparable(response: APIResponse): Promise<ComparableResponse> 
 }
 
 test('refuses the session representation without a session', async ({ request }) => {
-  const response = await request.get(SESSION_PATH)
+  const response = await request.get(CURRENT_USER_PATH)
 
   await expectProblem(response, 401, 'UNAUTHENTICATED')
 })
@@ -125,7 +126,7 @@ test('gives the failed-login outcome to an unknown email sent from a page of Por
 }) => {
   await page.goto('/')
   const loginResponse = page.waitForResponse(
-    (response) => response.url().endsWith(SESSION_PATH) && response.request().method() === 'POST',
+    (response) => response.url().endsWith(LOGIN_PATH) && response.request().method() === 'POST',
   )
 
   // The browser adds the CSRF proof by itself: the request sets no header for it.
@@ -140,7 +141,7 @@ test('gives the failed-login outcome to an unknown email sent from a page of Por
 
       return fetchedBody
     },
-    { path: SESSION_PATH, body: JSON.stringify({ email: unknownEmail(), password: PASSWORD }) },
+    { path: LOGIN_PATH, body: JSON.stringify({ email: unknownEmail(), password: PASSWORD }) },
   )
 
   const response = await loginResponse
@@ -148,7 +149,7 @@ test('gives the failed-login outcome to an unknown email sent from a page of Por
   expect(problem).toMatchObject({ status: 401, code: 'LOGIN_FAILED' })
   expect(await response.headerValue('set-cookie')).toBeNull()
   expect(await page.context().cookies()).toEqual([])
-  await expectProblem(await page.request.get(SESSION_PATH), 401, 'UNAUTHENTICATED')
+  await expectProblem(await page.request.get(CURRENT_USER_PATH), 401, 'UNAUTHENTICATED')
 })
 
 test('gives the same response to every login that fails without an account', async ({
@@ -226,7 +227,7 @@ test('refuses a login without the CSRF proof', async ({ request }) => {
 
 test('refuses a login sent by a page of another origin', async ({ page, baseURL }) => {
   await page.goto(STORYBOOK_URL)
-  const loginUrl = new URL(SESSION_PATH, baseURL).href
+  const loginUrl = new URL(LOGIN_PATH, baseURL).href
   const loginResponse = page.waitForResponse(loginUrl)
 
   // A request the browser sends to another origin without asking first (no preflight).
