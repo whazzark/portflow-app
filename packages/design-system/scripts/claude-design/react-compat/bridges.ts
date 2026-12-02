@@ -26,7 +26,7 @@ type FunctionComponent = (props: Record<string, unknown>) => ReactModule.ReactNo
 type Config = (Record<string, unknown> & { ref?: unknown }) | null | undefined
 
 // What React 18 gives as the provider of a context: an object that names its context.
-type Provider = { $$typeof: symbol; _context: Context }
+type Provider = { $$typeof: symbol }
 
 const PROVIDER = Symbol.for('react.provider')
 
@@ -35,12 +35,22 @@ function isProvider(value: unknown): value is Provider {
 }
 
 function isThenable(value: unknown): value is PromiseLike<unknown> {
-  return typeof value === 'object' && value !== null && typeof Reflect.get(value, 'then') === 'function'
+  return (
+    typeof value === 'object' && value !== null && typeof Reflect.get(value, 'then') === 'function'
+  )
 }
 
 // A function component, as React 18 tells one from a class: no `isReactComponent`.
 function isFunctionComponent(type: unknown): type is FunctionComponent {
-  return typeof type === 'function' && Reflect.get(type.prototype ?? {}, 'isReactComponent') === undefined
+  return (
+    typeof type === 'function' &&
+    Reflect.get(type.prototype ?? {}, 'isReactComponent') === undefined
+  )
+}
+
+// The context a provider names, under the key React 18 gives it.
+function contextOf(value: unknown): Context {
+  return isProvider(value) ? (Reflect.get(value, '_context') as Context) : (value as Context)
 }
 
 function hasRef(config: Config): boolean {
@@ -55,15 +65,13 @@ export function withReact19Bridges(page: React): React {
     if (known !== undefined) {
       return known
     }
-    const wrapper = page.forwardRef((props: Record<string, unknown>, ref) => component({ ...props, ref }))
+    const wrapper = page.forwardRef((props: Record<string, unknown>, ref) =>
+      component({ ...props, ref }),
+    )
     Object.assign(wrapper, { displayName: component.name })
     forwarded.set(component, wrapper)
 
     return wrapper
-  }
-
-  function contextOf(value: unknown): Context {
-    return isProvider(value) ? value._context : (value as Context)
   }
 
   function createContext(defaultValue: unknown): unknown {
@@ -86,26 +94,44 @@ export function withReact19Bridges(page: React): React {
     return useContext(usable)
   }
 
-  function createElement(type: unknown, config: Config, ...children: ReactModule.ReactNode[]): unknown {
+  function createElement(
+    type: unknown,
+    config: Config,
+    ...children: ReactModule.ReactNode[]
+  ): unknown {
     const element = isFunctionComponent(type) && hasRef(config) ? forwarding(type) : type
 
     return Reflect.apply(page.createElement, page, [element, config, ...children])
   }
 
-  function cloneElement(element: ReactModule.ReactElement, config: Config, ...children: ReactModule.ReactNode[]): unknown {
+  function cloneElement(
+    element: ReactModule.ReactElement,
+    config: Config,
+    ...children: ReactModule.ReactNode[]
+  ): unknown {
     if (!isFunctionComponent(element.type) || !hasRef(config)) {
       return Reflect.apply(page.cloneElement, page, [element, config, ...children])
     }
     const props = element.props as Record<string, unknown>
     const ref: unknown = Reflect.get(element, 'ref')
-    const rewrapped = page.createElement(forwarding(element.type) as FunctionComponent, {
-      ...props,
-      key: element.key,
-      ref,
-    } as Record<string, unknown>)
+    const rewrapped = page.createElement(
+      forwarding(element.type) as FunctionComponent,
+      {
+        ...props,
+        key: element.key,
+        ref,
+      } as Record<string, unknown>,
+    )
 
     return Reflect.apply(page.cloneElement, page, [rewrapped, config, ...children])
   }
 
-  return { ...page, createContext, useContext, use, createElement, cloneElement } as unknown as React
+  return {
+    ...page,
+    createContext,
+    useContext,
+    use,
+    createElement,
+    cloneElement,
+  } as unknown as React
 }
