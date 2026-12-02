@@ -9,6 +9,7 @@ case "$1" in
   format:check) cargo fmt --all --check ;;
   test) cargo test ;;
   migrate) cargo run --quiet --package api -- migrate ;;
+  seed) cargo run --quiet --package api --bin seed ;;
   # Describes each `sqlx::query!` in .sqlx/, from the database of DATABASE_URL. It has its
   # own target folder, cleaned first: cargo does not expand again what it has compiled.
   sql)

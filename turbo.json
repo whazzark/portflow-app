@@ -15,7 +15,18 @@
     "test:e2e": {
       "dependsOn": ["^build"],
       "cache": false,
-      "passThroughEnv": ["DATABASE_URL", "API_ADDRESS", "API_URL", "LOG_FORMAT", "RUST_LOG", "CI"]
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "API_ADDRESS",
+        "API_URL",
+        "LOG_FORMAT",
+        "RUST_LOG",
+        "CI",
+        "SEED_ORGANIZATION_ADMIN_EMAIL",
+        "SEED_ORGANIZATION_ADMIN_FIRST_NAME",
+        "SEED_ORGANIZATION_ADMIN_LAST_NAME",
+        "SEED_ORGANIZATION_ADMIN_PASSWORD"
+      ]
     }
   }
 }

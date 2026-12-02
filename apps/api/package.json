@@ -7,6 +7,7 @@
     "format:check": "./scripts/cargo.sh format:check",
     "test": "./scripts/cargo.sh test",
     "migrate": "./scripts/cargo.sh migrate",
+    "seed": "./scripts/cargo.sh seed",
     "sql": "./scripts/cargo.sh sql",
     "openapi": "./scripts/cargo.sh openapi",
     "start": "./scripts/cargo.sh start"
