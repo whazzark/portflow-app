@@ -1,23 +1,33 @@
 import { useNavigate } from '@tanstack/react-router'
+import { useRef } from 'react'
 
 import { useAppForm } from '@portflow/design-system/molecules/form/use-app-form'
 
+import { showSubmitError } from '@/shared/form/submit-error'
+
 import { logIn } from './api/log-in'
 import { LOGIN_LABELS } from './constants'
-import { loginSchema, type LoginValues, toLoginBody } from './model/login-form'
+import { loginFieldOf, loginSchema, type LoginValues, toLoginBody } from './model/login-form'
 
 /** The login page: a user proves who they are with their user email and their password. */
 export function LoginPage() {
   const navigate = useNavigate()
+  const passwordRef = useRef<HTMLInputElement>(null)
   const form = useAppForm({
     defaultValues: { email: '', password: '' } satisfies LoginValues,
     validators: { onDynamic: loginSchema },
     // Submitting checks the values again. Without it, the first Enter in the password is refused
     // on the error it had, not shown, when the email lost the focus.
     canSubmitWhenInvalid: true,
-    onSubmit: async ({ value }) => {
-      await logIn(toLoginBody(value))
-      await navigate({ to: '/' })
+    onSubmit: async ({ value, formApi }) => {
+      try {
+        await logIn(toLoginBody(value))
+        await navigate({ to: '/' })
+      } catch (error) {
+        formApi.resetField('password')
+        showSubmitError(formApi, error, loginFieldOf)
+        passwordRef.current?.focus()
+      }
     },
   })
 
@@ -39,7 +49,7 @@ export function LoginPage() {
             <field.Field>
               <field.Label>{LOGIN_LABELS.password}</field.Label>
               <field.PasswordGroup>
-                <field.PasswordInput autoComplete="current-password" />
+                <field.PasswordInput ref={passwordRef} autoComplete="current-password" />
                 <field.PasswordToggle
                   showLabel={LOGIN_LABELS.showPassword}
                   hideLabel={LOGIN_LABELS.hidePassword}
