@@ -43,7 +43,7 @@
   /* The full Portflow logo of the app layout, navy for this theme (WebP with alpha, 544x160,
      more than twice its size on screen). The dark theme sets the white outlined one. */
   --access-logo-image: url('./access-logo-light.webp');
-  /* The Portflow mark alone, navy for this theme, for the access screens (56px high) and the
+  /* The Portflow mark alone, navy for this theme, for the access screens (56px) and the
      collapsed app layout (36px): the mark of the full logo, cut out of its file (WebP with
      alpha, 168x160, more than twice its largest size). The dark theme sets the white one. */
   --app-logo-image: url('./app-logo-light.webp');

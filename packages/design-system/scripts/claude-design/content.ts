@@ -1281,7 +1281,7 @@ each screen, its labels and its messages are the screen's.
 - Parts: \`AccessLayout\` (the \`main\` of the page, on \`surface\`, with its decorative
   picture: a background, no image, no name), \`AccessLayoutColumn\` (the content, no card),
   \`AccessLayoutHeader\` (its centred heading), with \`AccessLayoutProduct\` (the Portflow
-  mark, 56px high, navy or white by theme: one image named "Portflow", no content, no
+  mark, in a square of 56px, navy or white by theme: one image named "Portflow", no content, no
   heading), \`AccessLayoutTitle\` (the \`h1\`) and \`AccessLayoutDescription\`, both
   optional. The content of the screen follows the header in the column.
 - From 768px, two sides: the picture on the left (47% of the width), the column in the
