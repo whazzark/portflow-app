@@ -40,11 +40,8 @@
   --overlay: #18242d99;
   /* The colour of the shadows. The dark theme darkens it: this one would not show there. */
   --shadow-color: rgb(0 0 0 / 0.1);
-  /* The picture behind the access screens: a pale port map. Decorative, WebP, 1672x941
-     (`bg-access`, which dims it toward the page colour). */
-  --access-background-image: url('./access-background-light.webp');
-  /* The Portflow logo of the access screens, navy for this theme (WebP with alpha, 544x160,
-     twice its size on screen). The dark theme sets the white outlined one. */
+  /* The full Portflow logo of the app layout, navy for this theme (WebP with alpha, 544x160,
+     more than twice its size on screen). The dark theme sets the white outlined one. */
   --access-logo-image: url('./access-logo-light.webp');
   /* The Portflow mark alone, navy for this theme, for the access screens (56px high) and the
      collapsed app layout (36px): the mark of the full logo, cut out of its file (WebP with
@@ -78,7 +75,6 @@
   --skeleton: #2b333b;
   --overlay: #10151ab3;
   --shadow-color: rgb(0 0 0 / 0.5);
-  --access-background-image: url('./access-background-dark.webp');
   --access-logo-image: url('./access-logo-dark.webp');
   --app-logo-image: url('./app-logo-dark.webp');
 }
@@ -106,4 +102,7 @@
   --type-control-line-height: 1.25rem;
   --type-label-size: 0.875rem;
   --type-label-line-height: 1.25rem;
+  /* The picture beside the access screens: a port map at night, the same in both themes.
+     Decorative, nothing is read on it, WebP, 1672x941. */
+  --access-background-image: url('./access-background-dark.webp');
 }

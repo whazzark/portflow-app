@@ -3,14 +3,18 @@ import type { ComponentProps } from 'react'
 import { cn } from '@portflow/design-system/lib/utils'
 
 /**
- * The frame of the screens a user sees before the app layout: the `main` of the page,
- * its content centred on a decorative picture (a CSS background: no image, no name). Slots only: the screen puts the logo and the column inside.
+ * The frame of the screens a user sees before the app layout: the `main` of the page, on
+ * `surface`. From `md`, a decorative picture on the left (a CSS background: no image, no
+ * name, the same in both themes) and the column in the middle of the rest; below, the
+ * column alone. It grows with a content taller than the window. Slots only: the screen puts
+ * the column inside.
  */
 export function AccessLayout({ className, ...props }: ComponentProps<'main'>) {
   return (
     <main
       className={cn(
-        'flex min-h-svh w-full flex-col items-center justify-center gap-6 bg-background bg-access bg-cover bg-center p-4 text-text md:p-8',
+        'grid min-h-svh w-full grid-cols-1 items-center justify-items-center bg-surface text-text md:grid-cols-[47%_minmax(0,1fr)]',
+        'before:hidden before:place-self-stretch before:bg-(image:--access-background-image) before:bg-cover before:bg-center md:before:block',
         className,
       )}
       {...props}
@@ -19,9 +23,36 @@ export function AccessLayout({ className, ...props }: ComponentProps<'main'>) {
 }
 
 /**
- * The Portflow logo above the column: one image named "Portflow" (a `span` with the role
- * `img`, its picture a CSS background that follows the theme, so the name is written once
- * and read once). Not a heading: the title stays the only `h1`. It takes no content.
+ * The column: the heading, then the content, on the surface of the page, with no card. Up
+ * to 20rem of content between its gutters.
+ */
+export function AccessLayoutColumn({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      className={cn(
+        // 20rem of content, plus the gutters: 23rem with 1.5rem on each side, 24rem with 2rem.
+        'flex w-full max-w-92 min-w-0 flex-col gap-8 px-6 py-8 wrap-anywhere md:max-w-96 md:gap-10 md:px-8',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+/** The heading of the column, centred: the mark, the title and the description. */
+export function AccessLayoutHeader({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      className={cn('flex flex-col items-center gap-2 text-center text-balance', className)}
+      {...props}
+    />
+  )
+}
+
+/**
+ * The Portflow mark, first in the header: one image named "Portflow" (a `span` with the
+ * role `img`, its picture a CSS background that follows the theme, so the name is written
+ * once and read once). Not a heading: the title stays the only `h1`. It takes no content.
  */
 export function AccessLayoutProduct({
   className,
@@ -35,20 +66,7 @@ export function AccessLayoutProduct({
       role="img"
       aria-label="Portflow"
       className={cn(
-        'block aspect-[1138/335] h-24 max-w-full bg-(image:--access-logo-image) bg-contain bg-center bg-no-repeat',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-/** The column: a surface that holds the title, the description and the content. */
-export function AccessLayoutColumn({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      className={cn(
-        'flex w-full max-w-md min-w-0 flex-col gap-4 rounded-card border bg-surface p-6 text-text wrap-anywhere shadow-raised',
+        'block aspect-[168/160] h-14 bg-(image:--app-logo-image) bg-contain bg-center bg-no-repeat not-last:mb-4 md:not-last:mb-6',
         className,
       )}
       {...props}
