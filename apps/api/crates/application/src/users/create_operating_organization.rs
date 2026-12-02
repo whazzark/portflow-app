@@ -79,7 +79,12 @@ where
         admin: FirstOrganizationAdmin,
         password: Password,
     ) -> Result<OperatingOrganizationCreation, CreateOperatingOrganizationError> {
-        if self.organizations.find_first().await?.is_some() {
+        if let Some(existing) = self.organizations.find_first().await? {
+            let different = self.compare(&existing, &organization, &admin).await?;
+            if !different.is_empty() {
+                return Err(CreateOperatingOrganizationError::DifferentValues(different));
+            }
+
             return Ok(OperatingOrganizationCreation::AlreadyDone);
         }
 
@@ -96,6 +101,35 @@ where
             .await?;
 
         Ok(OperatingOrganizationCreation::Created)
+    }
+
+    /// The password is not compared: the organization admin may have changed it since.
+    async fn compare(
+        &self,
+        existing: &OperatingOrganization,
+        organization: &OperatingOrganization,
+        admin: &FirstOrganizationAdmin,
+    ) -> Result<Vec<DifferentValue>, UserRepositoryError> {
+        let mut different = Vec::new();
+
+        if existing.name != organization.name {
+            different.push(DifferentValue::OrganizationName);
+        }
+        if existing.site.name != organization.site.name {
+            different.push(DifferentValue::SiteName);
+        }
+        let has_this_identity = self
+            .users
+            .find_by_email(&admin.email)
+            .await?
+            .is_some_and(|user| {
+                user.first_name == admin.first_name && user.last_name == admin.last_name
+            });
+        if !has_this_identity {
+            different.push(DifferentValue::AdminIdentity);
+        }
+
+        Ok(different)
     }
 }
 
