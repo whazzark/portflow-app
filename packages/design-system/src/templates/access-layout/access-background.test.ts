@@ -15,27 +15,26 @@ function block(theme: string): string {
   return TOKENS.slice(start, TOKENS.indexOf('}', start))
 }
 
-test.each(THEMES)(
-  'the %s theme sets the picture of the access layout, a file of the package',
-  (theme) => {
-    const url = /--access-background-image:[^;]*url\('\.\/([\w-]+\.webp)'\)/.exec(block(theme))
+test('the picture of the access layout is the dark one, whatever the theme', () => {
+  const shared = /\n:root \{([^}]*)\}/.exec(TOKENS)?.[1] ?? ''
 
-    expect(url, 'url() of a webp beside tokens.css').not.toBeNull()
-    expect(existsSync(new URL(`../../styles/${url?.[1]}`, import.meta.url))).toBe(true)
-  },
-)
+  expect(shared).toContain("--access-background-image: url('./access-background-dark.webp');")
+  expect(existsSync(new URL('../../styles/access-background-dark.webp', import.meta.url))).toBe(
+    true,
+  )
+  for (const theme of THEMES) {
+    expect(block(theme)).not.toContain('--access-background-image')
+  }
+})
 
-test.each(THEMES)(
-  'the %s theme sets the logo of the access layout, a webp beside tokens.css',
-  (theme) => {
-    const url = /--access-logo-image:[^;]*url\('\.\/([\w-]+\.webp)'\)/.exec(block(theme))
+test.each(THEMES)('the %s theme sets the full logo, a webp beside tokens.css', (theme) => {
+  const url = /--access-logo-image:[^;]*url\('\.\/([\w-]+\.webp)'\)/.exec(block(theme))
 
-    expect(url, 'url() of a webp beside tokens.css').not.toBeNull()
-    expect(existsSync(new URL(`../../styles/${url?.[1]}`, import.meta.url))).toBe(true)
-  },
-)
+  expect(url, 'url() of a webp beside tokens.css').not.toBeNull()
+  expect(existsSync(new URL(`../../styles/${url?.[1]}`, import.meta.url))).toBe(true)
+})
 
-test('the two themes use two different logo files', () => {
+test('the two themes use two different full logo files', () => {
   const files = THEMES.map(
     (theme) => /--access-logo-image:[^;]*url\('\.\/([\w-]+\.webp)'\)/.exec(block(theme))?.[1],
   )
@@ -44,7 +43,7 @@ test('the two themes use two different logo files', () => {
 })
 
 test.each(THEMES)(
-  'the %s theme sets the logo of the app layout, a webp beside tokens.css',
+  'the %s theme sets the mark of both layouts, a webp beside tokens.css',
   (theme) => {
     const url = /--app-logo-image:[^;]*url\('\.\/([\w-]+\.webp)'\)/.exec(block(theme))
 
@@ -53,7 +52,7 @@ test.each(THEMES)(
   },
 )
 
-test('the two themes use two different app logo files', () => {
+test('the two themes use two different mark files', () => {
   const files = THEMES.map(
     (theme) => /--app-logo-image:[^;]*url\('\.\/([\w-]+\.webp)'\)/.exec(block(theme))?.[1],
   )
