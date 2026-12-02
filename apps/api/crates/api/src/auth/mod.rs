@@ -93,7 +93,7 @@ pub async fn log_in(
     }
 
     let logged_in = login.map_err(error_mapping::login_problem)?;
-    let cookie = session_cookie::set(&logged_in.session);
+    let cookie = session_cookie::set(&logged_in.session_identifier);
 
     Ok((
         StatusCode::NO_CONTENT,

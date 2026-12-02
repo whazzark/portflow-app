@@ -18,7 +18,7 @@ pub struct LogIn<C, P, S> {
 #[derive(Debug, PartialEq, Eq)]
 pub struct LoggedIn {
     pub user_id: UserId,
-    pub session: SessionIdentifier,
+    pub session_identifier: SessionIdentifier,
 }
 
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
@@ -73,9 +73,12 @@ where
         let (email, password) = read_credentials(email, password)?;
 
         let user_id = self.check(&email, &password).await?;
-        let session = self.sessions.open(&Session { user_id }).await?;
+        let session_identifier = self.sessions.open(&Session { user_id }).await?;
 
-        Ok(LoggedIn { user_id, session })
+        Ok(LoggedIn {
+            user_id,
+            session_identifier,
+        })
     }
 
     async fn check(&self, email: &UserEmail, password: &Password) -> Result<UserId, LogInError> {
