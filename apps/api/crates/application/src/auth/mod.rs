@@ -1,7 +1,7 @@
 //! Opening an authenticated session, and knowing who a session belongs to.
 
 #[cfg(test)]
-mod fakes;
+pub(crate) mod fakes;
 mod identify_current_user;
 mod log_in;
 
