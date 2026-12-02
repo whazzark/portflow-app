@@ -32,6 +32,10 @@ pub enum ProblemCode {
     InternalError,
     /// Some fields of the request body are not valid: `errors` names each of them.
     ValidationFailed,
+    /// The login is refused. The same for every reason, which stays on the server.
+    LoginFailed,
+    /// The operation needs a user, and the request carries no valid session.
+    Unauthenticated,
 }
 
 /// Why a field of the request body is refused. The web app maps each value to a label,
@@ -129,6 +133,33 @@ impl Problem {
             StatusCode::INTERNAL_SERVER_ERROR,
             ProblemCode::InternalError,
             INTERNAL_DETAIL,
+        )
+    }
+
+    /// A request that changes something and that no page of Portflow sent (`api::csrf`).
+    pub fn other_origin() -> Self {
+        Self::new(
+            StatusCode::FORBIDDEN,
+            ProblemCode::InvalidRequest,
+            "The request does not come from a page of Portflow: its Sec-Fetch-Site header must be same-origin",
+        )
+    }
+
+    /// Every failed login. It takes no argument on purpose: the reason stays on the server.
+    pub fn login_failed() -> Self {
+        Self::new(
+            StatusCode::UNAUTHORIZED,
+            ProblemCode::LoginFailed,
+            "The email or the password is incorrect",
+        )
+    }
+
+    /// Every missing or invalid session.
+    pub fn unauthenticated() -> Self {
+        Self::new(
+            StatusCode::UNAUTHORIZED,
+            ProblemCode::Unauthenticated,
+            "This operation needs an authenticated session",
         )
     }
 

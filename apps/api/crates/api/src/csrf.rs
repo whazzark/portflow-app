@@ -1,3 +1,38 @@
+//! The protection against requests that another site makes a browser send (CSRF), on
+//! every request that changes something, the login included (ADR 0006).
+//!
+//! The proof is the header `Sec-Fetch-Site`, which the browser writes itself and which no
+//! page can set: `same-origin` says that a page of Portflow sent the request. It exists
+//! before any session, and it does not depend on the `Host` header, which the servers of
+//! the web app rewrite (`apps/web/vite.config.ts`). A request without it is refused: a
+//! client that is not a browser has to send `Sec-Fetch-Site: same-origin`.
+
+use axum::extract::Request;
+use axum::http::HeaderName;
+use axum::middleware::Next;
+use axum::response::{IntoResponse, Response};
+
+use crate::problem::Problem;
+
+const SEC_FETCH_SITE: HeaderName = HeaderName::from_static("sec-fetch-site");
+
+/// Lets a request through when it only reads (`GET`, `HEAD`, `OPTIONS`), or when a page of
+/// Portflow sent it.
+pub async fn refuse_other_origins(request: Request, next: Next) -> Response {
+    if request.method().is_safe() || is_from_a_page_of_portflow(&request) {
+        return next.run(request).await;
+    }
+
+    Problem::other_origin().into_response()
+}
+
+fn is_from_a_page_of_portflow(request: &Request) -> bool {
+    request
+        .headers()
+        .get(SEC_FETCH_SITE)
+        .is_some_and(|site| site == "same-origin")
+}
+
 #[cfg(test)]
 mod tests {
     use axum::Router;

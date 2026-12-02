@@ -1,5 +1,7 @@
 //! HTTP routes, DTOs, the OpenAPI document and the composition root.
 
+pub mod auth;
+pub mod csrf;
 pub mod docs;
 pub mod extract;
 pub mod health;
@@ -11,6 +13,7 @@ pub mod state;
 use std::any::Any;
 
 use axum::Router;
+use axum::middleware;
 use axum::response::{IntoResponse, Response};
 use tower_http::catch_panic::CatchPanicLayer;
 
@@ -20,8 +23,11 @@ use crate::state::AppState;
 /// The whole router of the API, as the binary serves it and the tests call it.
 pub fn router(state: AppState) -> Router {
     let routes = Router::new()
+        .merge(auth::routes())
         .merge(health::routes())
         .merge(docs::routes())
+        // On every route that exists: a feature has nothing to add to be protected.
+        .route_layer(middleware::from_fn(csrf::refuse_other_origins))
         .with_state(state);
     logging::log_requests(respond_with_problems(routes))
 }

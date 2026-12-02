@@ -60,6 +60,218 @@
           }
         }
       }
+    },
+    "/api/session": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Read the session",
+        "description": "Who is logged in on this browser, and with which role.",
+        "operationId": "get_session",
+        "responses": {
+          "200": {
+            "description": "The logged-in user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "detail": "This operation needs an authenticated session",
+                  "status": 401,
+                  "title": "Unauthorized",
+                  "type": "about:blank"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "detail": "The server could not handle the request",
+                  "status": 500,
+                  "title": "Internal Server Error",
+                  "type": "about:blank"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Log in",
+        "description": "Opens an authenticated session for an active user. The session is held by a cookie,\nwhich the browser keeps until it closes. Every refused login returns the same problem,\nwhatever its reason.\n\nThe request must carry `Sec-Fetch-Site: same-origin`, which a browser adds by itself to\nthe requests of a page of Portflow.",
+        "operationId": "log_in",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The session is open",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The session cookie, for the browser only"
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not JSON",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "INVALID_REQUEST",
+                  "detail": "The body is not a login request",
+                  "status": 400,
+                  "title": "Bad Request",
+                  "type": "about:blank"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The login failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "LOGIN_FAILED",
+                  "detail": "The email or the password is incorrect",
+                  "status": 401,
+                  "title": "Unauthorized",
+                  "type": "about:blank"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request does not come from a page of Portflow",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "INVALID_REQUEST",
+                  "detail": "The request does not come from a page of Portflow: its Sec-Fetch-Site header must be same-origin",
+                  "status": 403,
+                  "title": "Forbidden",
+                  "type": "about:blank"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is too large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "INVALID_REQUEST",
+                  "detail": "The body is not a login request",
+                  "status": 413,
+                  "title": "Payload Too Large",
+                  "type": "about:blank"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not sent as JSON",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "INVALID_REQUEST",
+                  "detail": "The body is not a login request",
+                  "status": 415,
+                  "title": "Unsupported Media Type",
+                  "type": "about:blank"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The email or the password is missing, or the email is not an email address (`VALIDATION_FAILED`); or one of them is not a text (`INVALID_REQUEST`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "VALIDATION_FAILED",
+                  "detail": "Some fields of the request body are not valid",
+                  "errors": [
+                    {
+                      "code": "INVALID_FORMAT",
+                      "pointer": "/email"
+                    }
+                  ],
+                  "status": 422,
+                  "title": "Unprocessable Entity",
+                  "type": "about:blank"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "detail": "The server could not handle the request",
+                  "status": 500,
+                  "title": "Internal Server Error",
+                  "type": "about:blank"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -114,6 +326,26 @@
           }
         }
       },
+      "LoginRequest": {
+        "type": "object",
+        "description": "The credentials of a login.",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The user email, in any case, with or without spaces around it.",
+            "example": "name@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "description": "The password, exactly as typed."
+          }
+        }
+      },
       "Problem": {
         "type": "object",
         "description": "The body of every error response of the API.",
@@ -164,12 +396,47 @@
           "INVALID_REQUEST",
           "DATABASE_UNAVAILABLE",
           "INTERNAL_ERROR",
-          "VALIDATION_FAILED"
+          "VALIDATION_FAILED",
+          "LOGIN_FAILED",
+          "UNAUTHENTICATED"
         ]
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "organization_admin",
+          "operations_admin",
+          "operations_lead",
+          "observer"
+        ]
+      },
+      "SessionResponse": {
+        "type": "object",
+        "description": "The session representation: who is logged in.",
+        "required": [
+          "first_name",
+          "last_name",
+          "role"
+        ],
+        "properties": {
+          "first_name": {
+            "type": "string"
+          },
+          "last_name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
       }
     }
   },
   "tags": [
+    {
+      "name": "auth",
+      "description": "Login and authenticated session"
+    },
     {
       "name": "health",
       "description": "Health of the service"

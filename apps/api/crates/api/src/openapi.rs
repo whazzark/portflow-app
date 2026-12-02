@@ -9,8 +9,15 @@ use utoipa::OpenApi;
         title = "Portflow API",
         description = "Bulk discharge management for the operating organization of a port site"
     ),
-    paths(crate::health::get_health),
-    tags((name = "health", description = "Health of the service"))
+    paths(
+        crate::auth::log_in,
+        crate::auth::get_session,
+        crate::health::get_health
+    ),
+    tags(
+        (name = "auth", description = "Login and authenticated session"),
+        (name = "health", description = "Health of the service")
+    )
 )]
 struct ApiDoc;
 

@@ -11,6 +11,7 @@
 //! through the logs, on the standard output.
 
 use std::env;
+use std::net::SocketAddr;
 use std::process::ExitCode;
 
 use api::logging::{self, LogFormat};
@@ -74,7 +75,10 @@ async fn serve() -> Result<(), CommandError> {
 
     let listener = tokio::net::TcpListener::bind(&address).await?;
     tracing::info!(%address, "API listening");
-    axum::serve(listener, api::router(AppState::new(pool)))
+    // With the address of each connection, which the security logs record.
+    let service =
+        api::router(AppState::new(pool)).into_make_service_with_connect_info::<SocketAddr>();
+    axum::serve(listener, service)
         .with_graceful_shutdown(shutdown_signal())
         .await?;
     tracing::info!("API stopped");
