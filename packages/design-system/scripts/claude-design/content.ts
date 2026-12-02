@@ -1023,7 +1023,7 @@ one.
   focus back to the trigger.
 - It fades and zooms in; under reduced motion it only fades.
 - In the app, the user signed in opens one at the foot of the navigation
-  (\`AppLayoutNavUser\`).
+  (\`AppLayoutNavUser\` with menu items).
 `,
     `h(P.DropdownMenu, null,
       h(P.DropdownMenuTrigger, { asChild: true }, h(P.Button, { variant: 'outline' }, 'Account')),
@@ -1310,14 +1310,16 @@ the \`Sidebar\`.
   \`AppLayoutNavContent\` and its \`AppLayoutNavGroup\`s (a section: its \`label\` names
   its list), or \`AppLayoutNavList\` for a navigation with no sections,
   \`AppLayoutNavItem\`, \`AppLayoutNavLink\`, \`AppLayoutNavFooter\` with
-  \`AppLayoutNavUser\` (\`name\`, \`detail\`, its menu items \`AppLayoutNavUserItem\`),
+  \`AppLayoutNavUser\` (\`name\`, \`detail\`, and its menu items \`AppLayoutNavUserItem\`
+  when it has a menu),
   \`AppLayoutContent\` (the \`main\`), and at its top \`AppLayoutHeader\`:
   \`AppLayoutTrigger\`, then \`AppLayoutBreadcrumb\` with \`AppLayoutBreadcrumbLink\`s and
   \`AppLayoutBreadcrumbPage\`.
 - The user signed in sits at the foot of the navigation: a button with their initials in
   a \`secondary\` circle, their name and a second line (their role), that opens their
-  menu (Log out) beside the column, or above it on a phone. Collapsed, only the circle
-  shows.
+  menu (Log out) beside the column, or above it on a phone. With no menu item, the same
+  circle, name and second line are text at the same place: no chevron, no hover, no focus.
+  Collapsed, only the circle shows; the name and the second line are still read.
 - The title of the page is its breadcrumb, beside the trigger: the pages above as links,
   then the page itself, the \`h1\` of the page, in \`text-label\`.
 - The logo (\`AppLayoutNavLogo\`) is one image named "Portflow", not a heading, alone in the
