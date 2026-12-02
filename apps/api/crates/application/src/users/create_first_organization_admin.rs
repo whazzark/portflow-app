@@ -1,5 +1,8 @@
 use domain::auth::{AuthPortError, Password, PasswordHasher};
-use domain::users::{OrganizationAdminRepository, OrganizationAdminRepositoryError, UserIdentity};
+use domain::users::{
+    NewUser, OrganizationAdminRepository, OrganizationAdminRepositoryError, Role, UserAccessStatus,
+    UserIdentity,
+};
 
 /// Creates the first organization admin, active and with their password. An organization
 /// admin invites the other users, so the first one cannot be invited.
@@ -40,16 +43,24 @@ where
 
     pub async fn execute(
         &self,
-        _identity: UserIdentity,
-        _password: Password,
+        identity: UserIdentity,
+        password: Password,
     ) -> Result<FirstOrganizationAdmin, CreateFirstOrganizationAdminError> {
-        todo!()
+        let password_hash = self.passwords.hash(&password).await?;
+        let admin = NewUser {
+            identity,
+            role: Role::OrganizationAdmin,
+            access_status: UserAccessStatus::Active,
+        };
+        self.admins.create_first(&admin, &password_hash).await?;
+
+        Ok(FirstOrganizationAdmin::Created)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use domain::users::{NewUser, Role, UserAccessStatus, UserEmail};
+    use domain::users::UserEmail;
 
     use super::*;
     use crate::auth::fakes::hash_of;
