@@ -78,30 +78,41 @@ fn hash_of(identifier: &SessionIdentifier) -> Vec<u8> {
 mod tests {
     use std::collections::HashSet;
 
+    use time::macros::datetime;
+
     use crate::test_support::insert_user;
 
     use super::*;
 
+    /// A session of this user, opened at 08:00 and used until 09:00.
+    fn session_of(user_id: UserId) -> Session {
+        Session {
+            user_id,
+            logged_in_at: datetime!(2026-12-02 08:00:00 UTC),
+            last_activity_at: datetime!(2026-12-02 09:00:00 UTC),
+        }
+    }
+
     #[sqlx::test(migrator = "crate::database::MIGRATOR")]
-    async fn an_opened_session_is_found_by_its_identifier(pool: PgPool) {
+    async fn an_opened_session_is_found_by_its_identifier_with_its_dates(pool: PgPool) {
         let sessions = PgSessionStore::new(pool.clone());
         let ada = insert_user(&pool, "ada@example.com", "active").await;
         let bob = insert_user(&pool, "bob@example.com", "active").await;
 
-        let of_ada = sessions.open(&Session { user_id: ada }).await.unwrap();
-        let of_bob = sessions.open(&Session { user_id: bob }).await.unwrap();
+        let of_ada = sessions.open(&session_of(ada)).await.unwrap();
+        let of_bob = sessions.open(&session_of(bob)).await.unwrap();
 
         let found = sessions.find(&of_ada).await.unwrap();
-        assert_eq!(found, Some(Session { user_id: ada }));
+        assert_eq!(found, Some(session_of(ada)));
         let found = sessions.find(&of_bob).await.unwrap();
-        assert_eq!(found, Some(Session { user_id: bob }));
+        assert_eq!(found, Some(session_of(bob)));
     }
 
     #[sqlx::test(migrator = "crate::database::MIGRATOR")]
     async fn an_identifier_that_was_never_issued_finds_no_session(pool: PgPool) {
         let sessions = PgSessionStore::new(pool.clone());
         let ada = insert_user(&pool, "ada@example.com", "active").await;
-        sessions.open(&Session { user_id: ada }).await.unwrap();
+        sessions.open(&session_of(ada)).await.unwrap();
 
         for value in ["", "never-issued", &"0".repeat(64)] {
             let identifier = SessionIdentifier::new(value.to_owned());
@@ -117,7 +128,7 @@ mod tests {
         let mut identifiers = HashSet::new();
 
         for _ in 0..20 {
-            let identifier = sessions.open(&Session { user_id: ada }).await.unwrap();
+            let identifier = sessions.open(&session_of(ada)).await.unwrap();
             let value = identifier.expose().to_owned();
 
             assert_eq!(value.len(), 64);
@@ -134,7 +145,7 @@ mod tests {
         let sessions = PgSessionStore::new(pool.clone());
         let ada = insert_user(&pool, "ada@example.com", "active").await;
 
-        let identifier = sessions.open(&Session { user_id: ada }).await.unwrap();
+        let identifier = sessions.open(&session_of(ada)).await.unwrap();
 
         // The row as text, and the hash it holds when PostgreSQL computes it.
         let (row, expected): (String, String) =

@@ -4,11 +4,32 @@
 use std::sync::{Arc, Mutex};
 
 use domain::auth::{
-    AuthPortError, Credentials, CredentialsRepository, Password, PasswordHash, PasswordVerifier,
-    Session, SessionIdentifier, SessionStore,
+    AuthPortError, Clock, Credentials, CredentialsRepository, Password, PasswordHash,
+    PasswordVerifier, Session, SessionIdentifier, SessionStore,
 };
 use domain::shared::UserId;
 use domain::users::{User, UserEmail, UserRepository, UserRepositoryError};
+use time::OffsetDateTime;
+
+/// A clock that shows the time a test sets. Its clones show the same time.
+#[derive(Clone)]
+pub struct FakeClock(Arc<Mutex<OffsetDateTime>>);
+
+impl FakeClock {
+    pub fn at(now: OffsetDateTime) -> Self {
+        Self(Arc::new(Mutex::new(now)))
+    }
+
+    pub fn set(&self, now: OffsetDateTime) {
+        *self.0.lock().unwrap() = now;
+    }
+}
+
+impl Clock for FakeClock {
+    fn now(&self) -> OffsetDateTime {
+        *self.0.lock().unwrap()
+    }
+}
 
 /// One user, with their user email.
 #[derive(Clone)]

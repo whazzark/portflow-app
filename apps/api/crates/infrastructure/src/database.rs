@@ -50,7 +50,35 @@ pub async fn ping(pool: &PgPool) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use crate::test_support::insert_user;
+
     use super::*;
+
+    /// The last migration whose sessions have no date.
+    const SESSIONS_WITHOUT_DATES: i64 = 20_261_202_190_000;
+
+    /// Nobody knows when those sessions were opened: they cannot get a fresh 12 hours.
+    #[sqlx::test(migrations = false)]
+    async fn the_sessions_opened_before_they_had_dates_are_deleted(pool: PgPool) {
+        MIGRATOR
+            .run_to(SESSIONS_WITHOUT_DATES, &pool)
+            .await
+            .unwrap();
+        let ada = insert_user(&pool, "ada@example.com", "active").await;
+        sqlx::query("INSERT INTO sessions (identifier_hash, user_id) VALUES (sha256('1'), $1)")
+            .bind(ada.value())
+            .execute(&pool)
+            .await
+            .unwrap();
+
+        migrate(&pool).await.unwrap();
+
+        let sessions: i64 = sqlx::query_scalar("SELECT count(*) FROM sessions")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(sessions, 0);
+    }
 
     #[sqlx::test(migrator = "crate::database::MIGRATOR")]
     async fn ping_succeeds_when_postgresql_answers(pool: PgPool) {

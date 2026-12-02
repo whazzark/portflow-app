@@ -139,18 +139,21 @@ fn read_credentials(email: &str, password: String) -> Result<(UserEmail, Passwor
 mod tests {
     use domain::auth::Credentials;
     use domain::users::UserAccessStatus;
+    use time::OffsetDateTime;
+    use time::macros::datetime;
     use uuid::Uuid;
 
     use super::*;
     use crate::auth::fakes::{
-        InMemoryCredentials, InMemorySessions, RecordingVerifier, dummy_hash, hash_of,
+        FakeClock, InMemoryCredentials, InMemorySessions, RecordingVerifier, dummy_hash, hash_of,
     };
 
     const ADA: Uuid = Uuid::from_u128(7);
+    const EIGHT: OffsetDateTime = datetime!(2026-12-02 08:00:00 UTC);
 
-    /// The use case with Ada, whose password is `correct-horse`, and what it did.
+    /// The use case with Ada, whose password is `correct-horse`, at 08:00, and what it did.
     struct Scenario {
-        log_in: LogIn<InMemoryCredentials, RecordingVerifier, InMemorySessions>,
+        log_in: LogIn<InMemoryCredentials, RecordingVerifier, InMemorySessions, FakeClock>,
         verifier: RecordingVerifier,
         sessions: InMemorySessions,
     }
@@ -169,7 +172,12 @@ mod tests {
             let sessions = InMemorySessions::default();
 
             Self {
-                log_in: LogIn::new(credentials, verifier.clone(), sessions.clone()),
+                log_in: LogIn::new(
+                    credentials,
+                    verifier.clone(),
+                    sessions.clone(),
+                    FakeClock::at(EIGHT),
+                ),
                 verifier,
                 sessions,
             }
@@ -181,7 +189,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn an_active_user_with_their_password_gets_a_session() {
+    async fn an_active_user_with_their_password_gets_a_session_that_starts_at_their_login() {
         let scenario = Scenario::with_ada(UserAccessStatus::Active);
 
         let logged_in = scenario
@@ -191,7 +199,12 @@ mod tests {
 
         let ada = UserId::new(ADA);
         assert_eq!(logged_in.user_id, ada);
-        assert_eq!(scenario.sessions.opened(), [Session { user_id: ada }]);
+        let session = Session {
+            user_id: ada,
+            logged_in_at: EIGHT,
+            last_activity_at: EIGHT,
+        };
+        assert_eq!(scenario.sessions.opened(), [session]);
     }
 
     #[tokio::test]
@@ -255,6 +268,7 @@ mod tests {
             credentials,
             scenario.verifier.clone(),
             scenario.sessions.clone(),
+            FakeClock::at(EIGHT),
         );
 
         let error = scenario.submit("ada@example.com", "nothing").await;
