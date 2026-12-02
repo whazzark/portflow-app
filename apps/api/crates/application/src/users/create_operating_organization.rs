@@ -56,6 +56,10 @@ where
         admin: FirstOrganizationAdmin,
         password: Password,
     ) -> Result<OperatingOrganizationCreation, CreateOperatingOrganizationError> {
+        if self.organizations.find_first().await?.is_some() {
+            return Ok(OperatingOrganizationCreation::AlreadyDone);
+        }
+
         let password_hash = self.passwords.hash(&password).await?;
         let admin = NewUser {
             email: admin.email,
