@@ -42,6 +42,7 @@ decision, they draft a new ADR and stop for the human.
 | 0023 | Data tables with TanStack Table |
 | 0024 | The values of a form's controls |
 | 0025 | Delivery with imported skills, tickets and two commands |
+| 0026 | The user documentation as a Starlight site in apps/docs, behind the login |
 
 Domain decisions taken in the previous repository (immutable report snapshots,
 activity log scope, rotation corrections, capacity compliance, and others) are not
