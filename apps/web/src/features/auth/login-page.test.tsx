@@ -5,6 +5,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, test } from 'vitest'
 
 import { FIELD_ERROR_LABELS, UNREACHABLE_LABEL } from '@/shared/api/constants'
+import { problemResponse } from '@/test/problem-response'
 import { renderApp } from '@/test/render-app'
 import { server } from '@/test/server'
 
@@ -32,18 +33,8 @@ function acceptLogins(): ReadonlyArray<unknown> {
   return bodies
 }
 
-type RefusedField = Readonly<{ pointer: string; code: string }>
-
-/** A response of the API that refuses a login. */
-function problem(status: number, code: string, errors?: ReadonlyArray<RefusedField>) {
-  return HttpResponse.json(
-    { type: 'about:blank', title: 'Error', status, detail: 'For the developer', code, errors },
-    { status, headers: { 'Content-Type': 'application/problem+json' } },
-  )
-}
-
 function failLogin() {
-  return problem(401, 'LOGIN_FAILED')
+  return problemResponse(401, 'LOGIN_FAILED')
 }
 
 /** Logs in on the login page once the API refuses it with `response`. */
@@ -296,7 +287,7 @@ describe('a login the API could not check', () => {
 
   test('shows under its field an email the API refuses', async () => {
     const { email, password } = await logInRefused(() =>
-      problem(422, 'VALIDATION_FAILED', [{ pointer: '/email', code: 'INVALID_FORMAT' }]),
+      problemResponse(422, 'VALIDATION_FAILED', [{ pointer: '/email', code: 'INVALID_FORMAT' }]),
     )
 
     await waitFor(() =>
