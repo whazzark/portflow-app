@@ -1,7 +1,7 @@
 use domain::auth::{AuthPortError, Password, PasswordHasher};
 use domain::users::{
-    OperatingOrganization, OperatingOrganizationRepository, OperatingOrganizationRepositoryError,
-    UserEmail,
+    NewUser, OperatingOrganization, OperatingOrganizationRepository,
+    OperatingOrganizationRepositoryError, Role, UserAccessStatus, UserEmail,
 };
 
 /// Creates the operating organization, its site and its first organization admin, who can
@@ -44,17 +44,29 @@ where
 
     pub async fn execute(
         &self,
-        _organization: OperatingOrganization,
-        _admin: FirstOrganizationAdmin,
-        _password: Password,
+        organization: OperatingOrganization,
+        admin: FirstOrganizationAdmin,
+        password: Password,
     ) -> Result<(), CreateOperatingOrganizationError> {
-        todo!()
+        let password_hash = self.passwords.hash(&password).await?;
+        let admin = NewUser {
+            email: admin.email,
+            first_name: admin.first_name,
+            last_name: admin.last_name,
+            role: Role::OrganizationAdmin,
+            access_status: UserAccessStatus::Active,
+        };
+        self.organizations
+            .create_first(&organization, &admin, &password_hash)
+            .await?;
+
+        Ok(())
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use domain::users::{NewUser, Role, Site, UserAccessStatus};
+    use domain::users::Site;
 
     use super::*;
     use crate::auth::fakes::hash_of;
