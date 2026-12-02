@@ -37,7 +37,7 @@ pub enum CreateOperatingOrganizationError {
     /// It says which values are different, never what they are.
     #[error(
         "the operating organization already exists with different values, nothing was changed: {}",
-        .0.iter().map(ToString::to_string).collect::<Vec<_>>().join(", ")
+        names_of(.0)
     )]
     DifferentValues(Vec<DifferentValue>),
     #[error(transparent)]
@@ -57,6 +57,12 @@ pub enum DifferentValue {
     SiteName,
     #[error("the identity of the organization admin")]
     AdminIdentity,
+}
+
+fn names_of(different: &[DifferentValue]) -> String {
+    let names: Vec<String> = different.iter().map(DifferentValue::to_string).collect();
+
+    names.join(", ")
 }
 
 impl<O, U, P> CreateOperatingOrganization<O, U, P>
