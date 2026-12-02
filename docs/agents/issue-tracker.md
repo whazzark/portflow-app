@@ -14,6 +14,10 @@ Where this page and an imported skill disagree, this page prevails; where it and
 - **Read an issue**: `gh issue view <n> --json number,title,body,labels,comments`.
 - **Make an issue a sub-issue**: `gh issue create --parent <parent> ...`, or
   `gh issue edit <parent> --add-sub-issue <child>`.
+- **Milestone**: a feature carries the milestone of its slice, on its spec issue and on
+  each of its tickets (ADR 0028): `gh issue create --milestone "<title>" ...`, or
+  `gh issue edit <n> --milestone "<title>"`. Never create, rename or close a milestone
+  outside `/discover`: the slices are decided in `docs/product/story-map.md`.
 - **Blocking**: GitHub's native issue dependencies, with
   `gh issue create --blocked-by <n>,<n> ...` or
   `gh issue edit <child> --add-blocked-by <blocker>`. The ticket keeps its `Blocked by`
