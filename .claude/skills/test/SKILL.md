@@ -1,119 +1,94 @@
 ---
 name: test
-description: Have the QA agent write and run end-to-end and regression tests from the spec and the mock-up, independently of the implementation, and produce the test report. Sends the work back to development when a requirement fails. For a bug, writes the failing regression test first. Use when the user runs /test with an issue number.
-argument-hint: <issue-number>
+description: Have qa-engineer write and run the end-to-end tests of a feat ticket, from its spec and the approved mock-up, independently of the implementation; for a fix ticket, write the failing regression test first. Sends a gap back to development. Use when the user runs /test with a ticket number, or when /deliver runs it.
+argument-hint: <ticket-number>
 disable-model-invocation: true
 ---
 
-# /test <issue>
+# /test <ticket>
 
-The deliverables are, on the work branch: the end-to-end and regression tests under
-`packages/e2e/`, and `specs/<NNN>-<slug>/test-report.md` with one passing line per functional
-requirement. `<NNN>` is the issue number padded to three digits.
+The deliverables are, on the branch of the ticket, the end-to-end or regression tests
+under `packages/e2e/`, and the table of their results in the handover.
 
-The work branch is named after the label of the issue: `feat/<NNN>-<slug>` for a
-feature (label `feat`), `fix/<NNN>-<slug>` for a bug (label `fix`).
+The value of this step is independence: the tests come from the spec and the mock-up,
+not from the code. `qa-engineer` runs in its own context and never sees the work of
+`fullstack-developer`.
 
-The value of this stage is independence: the tests come from the spec, not from the
-code. Run it in a fresh session, not in the one that ran `/develop`.
+| Label | What `/test` does |
+|---|---|
+| `feat` | After `/implement`: the end-to-end tests of the acceptance criteria |
+| `fix` | Before `/implement`: the regression test, which must fail. After the fix, alone: it and the whole suite |
+| `chore`, `style`, `docs` | Not on the route: stop |
 
 ## 1. Preconditions
 
-- `$ARGUMENTS` must be one issue number. Otherwise stop and ask for it.
-- `git status --porcelain` must be empty. Otherwise stop.
-- `python3 scripts/conventions.py setup --fix` must pass: it activates the git hooks of
-  this checkout, a worktree included. If not, stop and give the human what it prints.
-- `git fetch origin`, then `gh issue view $ARGUMENTS --json labels,state,title --comments`.
-- For a bug (label `fix`), read "Bugs" at the end first.
-- Switch to the work branch. Stop if it does not exist: `/develop $ARGUMENTS` comes first.
-- Bring in what was merged since: if `git log HEAD..origin/main --oneline` is not empty,
-  `git merge origin/main`. On a conflict, stop and report.
-- Read the spec and the last issue comment starting with `## Handover: develop`. If it
-  says the front end is waiting for the design gate, stop: the feature is not complete.
-- Build and start the application as the rules of each area describe. If it does not
-  start, stop and report: that is a development problem.
+- Run the checks of "The ticket" in `.claude/skills/deliver/SKILL.md`.
+- `feat`: the branch must exist, with a last `## Handover: implement` whose result is
+  `done`. Otherwise stop: `/implement <ticket>` comes first. Switch to it and merge
+  `origin/main` as "The branch" says.
+- `fix`: when no branch exists, create it as "The branch" says, and go to "Bugs".
+- Build and start the application as `.claude/rules/testing.md` describes. If it does
+  not start, stop: that is a fault of development, sent back as a gap.
 
 ## 2. Write and run the tests
 
-Launch the `qa-engineer` agent. Give it the issue number, the spec, the mock-up
-folder when there is one, and `packages/contracts/openapi.json`. Do not give it `plan.md`, the
-development comments, or anything you know about the implementation.
+Launch `qa-engineer` with the ticket number, its parent spec issue, the paths of the
+mock-up its Mock-up section links to, and `packages/contracts/openapi.json`. Do not
+give it the handovers of `/implement`, the commits of the branch, or anything you know
+about the implementation.
 
-- **First run**: it derives the cases from every requirement, acceptance scenario and
-  edge case, writes the end-to-end tests under `packages/e2e/` only, and commits them
-  (`test(<context>): ...`).
-- **Later run** (tests of this issue already exist under `packages/e2e/`): it runs them as
-  they are. It adds a test only for a requirement that has none, or to reproduce a
-  new gap. It does not rewrite a test that failed.
+- **First run**: it derives its cases from the acceptance criteria of the ticket and
+  the acceptance scenarios they come from, writes the tests under `packages/e2e/`, and
+  commits them (`test(<context>): ...`).
+- **Later run** (tests of the ticket already exist): it runs them as they are. It adds
+  a test only for a criterion that has none, or to reproduce a new gap. It does not
+  rewrite a test that failed.
 
-It then runs the whole `packages/e2e/` suite and returns its table: requirement, test, result.
-
-Unit and integration tests are the developer's. For a requirement with nothing to
-see on screen, the QA agent finds the developer's test that references it, runs it,
-and names it in the table.
+It then runs the whole `packages/e2e/` suite and returns its table: criterion, test,
+result.
 
 ## 3. Sort the results
 
-Run the tests yourself once more and compare with the table. Then, for each line that
+Run the suite yourself once more and compare with the table. Then, for each line that
 does not pass:
 
-- **The application differs from the spec**: a gap. The test stays as it is.
+- **The application differs from the ticket or the spec**: a gap. The test stays as
+  it is.
 - **A test of another feature fails**: a regression, handled as a gap.
-- **The spec is ambiguous, untestable or contradicts itself**: a spec problem. Ask the
-  human; the answer goes through a spec pull request.
-- **The test is wrong** (it asserts something the spec does not say): the QA agent
-  fixes its test, and the change is written in the "Gaps" section of the report.
-  Never adjust a test to match the application.
-- **Not testable end to end** (needs hardware, a third party, production data): the
-  result is `not testable: <reason>`, the line names the developer's test that covers
-  the requirement at a lower level, and the human is told. A requirement that no test
-  covers at any level is a gap.
+- **The ticket or the spec is ambiguous, untestable or contradicts itself**: a
+  question for the human. Hand over with `Result: blocked`.
+- **The test is wrong** (it asserts something the spec does not say): `qa-engineer`
+  fixes its test, and the change is written in the handover. Never adjust a test to
+  match the application.
+- **Not testable end to end** (hardware, a third party, production data): the line
+  says `not testable: <reason>` and names the test of the developer under `apps/` that
+  covers the criterion. A criterion no test covers at any level is a gap.
 
-## 4a. If there is a gap: back to development
+## 4. Hand over
 
-- Push the tests. Do not write `test-report.md`.
-- Post one comment on the issue. Its first line is `## Handover: test`, its second
-  `Result: gaps`. Then, for each gap: the requirement, the failing test, what was
-  expected, what happened, and how to reproduce.
-- Stop and tell the human to run `/develop $ARGUMENTS` again, then `/test $ARGUMENTS`.
+Push the tests. Post one comment on the ticket with `gh issue comment`. Its first line
+is `## Handover: test`, its second `Result: pass`, `Result: gaps` or
+`Result: blocked`. Then:
 
-## 4b. If everything passes: write the report
+- the result table: criterion, test, result;
+- for each gap: the criterion, the failing test, what was expected, what happened,
+  and how to reproduce it;
+- the tests `qa-engineer` corrected, with the reason;
+- what was not tested, and why;
+- the commands run and their real result;
+- with `Result: blocked`, the question for the human.
 
-Write `specs/<NNN>-<slug>/test-report.md` from `specs/_TEMPLATE/test-report.md`. A line
-looks like:
-
-```markdown
-| FR-001 | packages/e2e/weighing.spec.ts: [12/FR-001] stores the net tonnage | pass |
-| FR-003 | apps/api/.../weighing.rs: imports_a_weighing (12/FR-003) | not testable: needs the weighing equipment |
-```
-
-One line per test; a requirement may have several. Then:
-
-- `python3 scripts/conventions.py specs` must pass: it checks the report.
-- `python3 scripts/conventions.py fr-coverage --issue $ARGUMENTS` must pass: every
-  requirement is referenced by a test, the `not testable` ones included.
-- Commit the report (`docs(<context>): test report`) and push.
-
-## 5. Hand over
-
-Post one comment on the issue. Its first line is `## Handover: test`, its second
-`Result: pass`. Then: the result table, the commands run and their real result, what
-was not tested, and the spec problems found. Then stop and report the same to the human.
-
-The next stage is `/doc $ARGUMENTS`.
+With gaps, the ticket goes back to `/implement`. Run alone, report the same to the
+human; the next step of the route is in `.claude/skills/deliver/SKILL.md`.
 
 ## Bugs
 
-A bug has no spec of its own and no `test-report.md`. The stage runs twice.
+**Before the fix**, when the branch has no regression test yet: launch `qa-engineer`
+with the ticket and, when there is one, the spec the bug contradicts. It writes the
+end-to-end test that reproduces the bug and commits it. Run it: it must fail, for the
+reason the ticket describes. If it passes, the bug is not reproduced: hand over with
+`Result: blocked`. Otherwise push, and hand over with
+`Result: regression test failing`, the test, and how it fails.
 
-**Before the fix**, when `fix/<NNN>-<slug>` does not exist: create it from
-`origin/main`. Launch the `qa-engineer` agent with the issue and the spec it quotes. It
-writes the end-to-end test that reproduces the bug, named after the requirement it
-protects when there is one (`[12/FR-002] ...`), and commits it. Run it: it must fail,
-for the reason the issue describes. If it passes, the bug is not reproduced: stop and
-ask the human. Push, post the handover (`Result: regression test written, failing`),
-and tell the human to run `/develop $ARGUMENTS`.
-
-**After the fix**: run the regression test and the whole `packages/e2e/` suite. Sort the
-results as in step 3. Write no report; post the handover with the result table, then
-the next stage is `/doc $ARGUMENTS`.
+**After the fix**, run alone: run the regression test and the whole `packages/e2e/`
+suite, sort the results as in step 3, and hand over as in step 4.

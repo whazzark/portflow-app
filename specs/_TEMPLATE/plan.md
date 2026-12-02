@@ -1,7 +1,7 @@
 # Plan: [title of the issue]
 
 <!--
-  Written by /develop before the code, one page at most. Not checked by a script:
+  No longer written since ADR 0025; kept until the specs folder is removed. Not checked by a script:
   the code reviewer and the human read it with the code.
   It is the link between the spec and the code for whoever comes next.
 -->
@@ -28,6 +28,6 @@
 
 ## Not done here
 
-<!-- What is left to the test and documentation stages, or to a later run of /develop. -->
+<!-- What is left to the test and documentation stages, or to a later run of /implement. -->
 
 - [what is left, and to which stage]

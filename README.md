@@ -127,23 +127,17 @@ A feature:
 ```
 (by hand)          roadmap in docs/product/, a docs/ PR   gate: product
 /shape <issue>     spec issue, mock-up, tickets           gates: spec, design, breakdown
-/develop <issue>   plan, code, unit and integration tests on the work branch
-/test <issue>      independent tests and the test report
-/doc <issue>       user documentation, code pull request
-/review <pr>       independent review                     gate 3: review
+/deliver <ticket>  code, tests, documentation, pull request  gate: review
 ```
 
 A bug has no spec and starts with its regression test:
 
 ```
-/test <issue>      failing regression test on a fix/ branch
-/develop <issue>   failing unit test, then the fix
-/test <issue>      the regression test and the whole suite pass
-/doc <issue>       documentation if it was wrong, code pull request
-/review <pr>       independent review                     gate 3: review
+/deliver <ticket>  regression test, fix, pull request       gate: review
 ```
 
-One skill per session, started by you. You merge at each gate. Each stage ends with a
+`/deliver` runs without you and stops at the pull request; its steps `/implement`,
+`/test` and `/review` can also be run one by one. One skill per session, started by you. You merge at each gate. Each stage ends with a
 handover comment on the issue. Details and status in `docs/workflow.md`.
 
 ## Changing the frame
@@ -162,7 +156,7 @@ checks, so review it closely.
    - one Rust endpoint, its OpenAPI contract in `packages/contracts/openapi.json`, the
      generated types, one React screen calling it, one Playwright test;
    - the exact commands to build, lint and test each area, written in
-     `.claude/rules/backend.md` and `.claude/rules/frontend.md`: `/develop` runs them;
+     `.claude/rules/backend.md` and `.claude/rules/frontend.md`: `/implement` runs them;
    - the command that starts the application and how a test creates its data, written
      in `.claude/rules/testing.md`: `/test` needs both;
    - the commands that export the contract and regenerate the types;

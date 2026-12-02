@@ -14,10 +14,10 @@ You are launched for one of two jobs. The prompt says which.
 
 A token, a theme, an atom, a molecule or a template to add or change.
 
-A style issue (label `style`) is launched by `/style` on its branch
-`style/<NNN>-<slug>`: commit there with the type `style`, or `test` for a test
-committed before what it covers. The skill checks your work, opens the pull request
-and writes the handover.
+A style ticket (label `style`) is launched by `/implement`, alone or through
+`/deliver`, on its branch `style/<NNN>-<slug>`: commit there with the type `style`,
+or `test` for a test committed before what it covers. `/implement` checks your work
+and writes the handover; `/review` opens the pull request.
 
 ### Before writing anything
 
