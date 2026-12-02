@@ -22,7 +22,7 @@ tickets (ADR 0025, ADR 0028).
   | Chore | `<Area>: <result>` | `CI: cache the Rust builds` |
   | Documentation | `<Area>: <result>` | `README: describe the setup of an existing repository` |
   | Style | `Design system: <result>` | `Design system: review the UI of the button` |
-  | Epic | A theme of the roadmap | `Rotations and weighings` |
+  | Epic | A theme of the roadmap, or `Design system` (ADR 0035) | `Rotations and weighings` |
 
 - The area is a part of the product in the words of `CONTEXT.md`, or a part of the
   repository (`README`, `CI`, `Skills`).
@@ -62,7 +62,8 @@ tickets (ADR 0025, ADR 0028).
   | Milestone | `<order> · <what the user can do>`, for example `3 · Prepare a discharge`. No due date. Created from the roadmap, after its pull request is merged |
   | Feature | Exactly one milestone, on its spec issue and on each of its tickets. A sub-issue of its epic |
   | Epic | No milestone: a theme may span several |
-  | Chore, bug, documentation, style | A milestone only when a feature of that milestone needs it |
+  | Chore, bug, documentation | A milestone only when a feature of that milestone needs it |
+  | Style | The milestone `Design system`, which is not a slice and stays open, and the epic `Design system` as its parent (ADR 0035). A `style` ticket cut from a spec keeps the spec issue as its parent. A ticket that needs a `style` issue is blocked by it |
 
   The project board (<https://github.com/users/whazzark/projects/6>) has a `Scope`
   field, `MVP` or `Post-MVP`, set on every feature and epic from where the roadmap ends

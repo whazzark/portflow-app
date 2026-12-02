@@ -147,7 +147,7 @@ borrows, and why the agent proposes it. Then ask, each with a proposed default:
 
 1. **The version**: D by default, or any other one drawn, with the changes to make. When it leaves a
    template, propose the `style` issue that adds or changes it: created after their yes,
-   it blocks the tickets that need it. A new set of versions is a possible answer too.
+   in the epic and the milestone `Design system` (ADR 0035), it blocks the tickets that need it. A new set of versions is a possible answer too.
 2. **The quick wins of behaviour** that the spec does not have: which ones to keep. One
    that is kept goes into the spec (step 6, "a gap in the spec") before the final version
    is drawn.

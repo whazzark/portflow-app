@@ -89,7 +89,8 @@ reason: "not on the route of a `<label>` ticket (ADR 0025)", or why it was skipp
    stop. Read the screens it names once, as `docs/conventions.md` says (Mock-ups, "Reading
    the screens of a mock-up"): `/implement`, `/test` and `/review` give the folder to their
    agents.
-10. When Parent is not `None`, read the parent: it carries the label `spec`, and its
+10. When the section Parent is not `None`, read the parent it names (a native parent that is
+    an epic is not one, ADR 0035): it carries the label `spec`, and its
     acceptance scenarios are the behaviour the ticket slices. Otherwise stop.
 
 Then read the comments of the ticket, the owner's only, and among them the handovers

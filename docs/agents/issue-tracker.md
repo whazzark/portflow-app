@@ -16,8 +16,9 @@ Where this page and an imported skill disagree, this page prevails; where it and
   `gh issue edit <parent> --add-sub-issue <child>`.
 - **Milestone**: a feature carries the milestone of its slice, on its spec issue and on
   each of its tickets (ADR 0029): `gh issue create --milestone "<title>" ...`, or
-  `gh issue edit <n> --milestone "<title>"`. Never create, rename or close a milestone
-  unless the human asks: the slices are decided in the roadmap of `docs/product/`.
+  `gh issue edit <n> --milestone "<title>"`. A `style` issue carries the milestone
+  `Design system` and is a sub-issue of the epic of the same name (ADR 0035). Never create,
+  rename or close a milestone unless the human asks: the slices are decided in the roadmap of `docs/product/`.
 - **Blocking**: GitHub's native issue dependencies, with
   `gh issue create --blocked-by <n>,<n> ...` or
   `gh issue edit <child> --add-blocked-by <blocker>`. The ticket keeps its `Blocked by`
