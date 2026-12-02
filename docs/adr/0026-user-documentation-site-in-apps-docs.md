@@ -9,7 +9,9 @@ user documentation lives and how it is published. ADR 0018 stands: the site is i
 English.
 
 Superseded in part by ADR 0028: a how-to guide goes in the folder of the theme of its
-epic, not of an activity of the story map. The text below is kept as it was decided.
+epic, not of an activity of the story map. Completed by ADR 0038: the API serves `/docs`
+and checks the session, without waiting for the hosting. The text below is kept as it was
+decided.
 
 ## Context
 
