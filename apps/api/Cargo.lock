@@ -41,6 +41,11 @@ dependencies = [
 [[package]]
 name = "application"
 version = "0.1.0"
+dependencies = [
+ "domain",
+ "thiserror",
+ "tokio",
+]
 
 [[package]]
 name = "argon2"

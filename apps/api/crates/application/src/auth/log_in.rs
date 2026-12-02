@@ -1,3 +1,134 @@
+use domain::auth::{
+    AuthPortError, CredentialsRepository, Password, PasswordError, PasswordVerifier, Session,
+    SessionIdentifier, SessionStore,
+};
+use domain::shared::UserId;
+use domain::users::{UserAccessStatus, UserEmail, UserEmailError};
+
+/// A login: an active user presents their user email and their password, and gets an
+/// authenticated session.
+#[derive(Debug, Clone)]
+pub struct LogIn<C, P, S> {
+    credentials: C,
+    passwords: P,
+    sessions: S,
+}
+
+/// A login that succeeded. The identifier opens the session: it goes to the browser only.
+#[derive(Debug, PartialEq, Eq)]
+pub struct LoggedIn {
+    pub user_id: UserId,
+    pub session: SessionIdentifier,
+}
+
+#[derive(Debug, PartialEq, Eq, thiserror::Error)]
+pub enum LogInError {
+    /// Nothing was checked: the request itself is wrong.
+    #[error("the credentials are malformed")]
+    Malformed(Vec<MalformedField>),
+    /// Nothing was checked, so it is not a failed login, though its outcome is the same.
+    #[error("the user email or the password is too long")]
+    TooLong,
+    /// The credentials were checked and refused.
+    #[error("the login failed")]
+    Failed(FailedLogin),
+    #[error(transparent)]
+    Unexpected(#[from] AuthPortError),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MalformedField {
+    EmailMissing,
+    EmailInvalid,
+    PasswordMissing,
+}
+
+/// The internal reason of a failed login. It goes to the security logs, never to the
+/// response, which is the same for all of them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FailedLogin {
+    UnknownEmail,
+    WrongPassword(UserId),
+    UserNotActive(UserId),
+}
+
+impl<C, P, S> LogIn<C, P, S>
+where
+    C: CredentialsRepository,
+    P: PasswordVerifier,
+    S: SessionStore,
+{
+    pub fn new(credentials: C, passwords: P, sessions: S) -> Self {
+        Self {
+            credentials,
+            passwords,
+            sessions,
+        }
+    }
+
+    /// Takes the credentials as they were typed. Every login whose credentials are
+    /// checked costs exactly one verification of a hash, so that the response time does
+    /// not say whether the user exists or is active.
+    pub async fn execute(&self, email: &str, password: String) -> Result<LoggedIn, LogInError> {
+        let (email, password) = read_credentials(email, password)?;
+
+        let user_id = self.check(&email, &password).await?;
+        let session = self.sessions.open(&Session { user_id }).await?;
+
+        Ok(LoggedIn { user_id, session })
+    }
+
+    async fn check(&self, email: &UserEmail, password: &Password) -> Result<UserId, LogInError> {
+        let credentials = self.credentials.find_by_user_email(email).await?;
+
+        let stored_hash = credentials
+            .as_ref()
+            .and_then(|credentials| credentials.password_hash.clone());
+        let has_a_password = stored_hash.is_some();
+        let hash = stored_hash.unwrap_or_else(|| self.passwords.dummy_hash());
+        // Before anything that depends on the user, and never skipped.
+        let matches = self.passwords.matches(password, &hash).await?;
+
+        let Some(credentials) = credentials else {
+            return Err(LogInError::Failed(FailedLogin::UnknownEmail));
+        };
+        let user_id = credentials.user_id;
+        if !has_a_password || !matches {
+            return Err(LogInError::Failed(FailedLogin::WrongPassword(user_id)));
+        }
+        if credentials.access_status != UserAccessStatus::Active {
+            return Err(LogInError::Failed(FailedLogin::UserNotActive(user_id)));
+        }
+
+        Ok(user_id)
+    }
+}
+
+/// Reads both credentials before refusing, so that the refusal names every malformed field.
+/// A malformed field prevails over an over-long one.
+fn read_credentials(email: &str, password: String) -> Result<(UserEmail, Password), LogInError> {
+    let email = UserEmail::parse(email);
+    let password = Password::new(password);
+
+    let mut malformed = Vec::new();
+    match email {
+        Err(UserEmailError::Empty) => malformed.push(MalformedField::EmailMissing),
+        Err(UserEmailError::Malformed) => malformed.push(MalformedField::EmailInvalid),
+        Err(UserEmailError::TooLong) | Ok(_) => {}
+    }
+    if password == Err(PasswordError::Empty) {
+        malformed.push(MalformedField::PasswordMissing);
+    }
+    if !malformed.is_empty() {
+        return Err(LogInError::Malformed(malformed));
+    }
+
+    match (email, password) {
+        (Ok(email), Ok(password)) => Ok((email, password)),
+        _ => Err(LogInError::TooLong),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use domain::auth::Credentials;
