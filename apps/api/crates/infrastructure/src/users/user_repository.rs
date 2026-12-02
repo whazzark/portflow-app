@@ -1,6 +1,5 @@
 use domain::shared::UserId;
 use domain::users::{User, UserEmail, UserRepository, UserRepositoryError};
-use sqlx::types::Uuid;
 
 use crate::database::PgPool;
 use crate::users::columns;
@@ -17,33 +16,9 @@ impl PgUserRepository {
     }
 }
 
-/// A row of the table `users`.
-struct UserRow {
-    id: Uuid,
-    email: String,
-    first_name: String,
-    last_name: String,
-    role: String,
-    access_status: String,
-}
-
-impl UserRow {
-    fn into_user(self) -> Result<User, UserRepositoryError> {
-        Ok(User {
-            id: UserId::new(self.id),
-            email: UserEmail::parse(&self.email).map_err(read_failed)?,
-            first_name: self.first_name,
-            last_name: self.last_name,
-            role: columns::role(&self.role).map_err(read_failed)?,
-            access_status: columns::access_status(&self.access_status).map_err(read_failed)?,
-        })
-    }
-}
-
 impl UserRepository for PgUserRepository {
     async fn find(&self, id: UserId) -> Result<Option<User>, UserRepositoryError> {
-        let row = sqlx::query_as!(
-            UserRow,
+        let row = sqlx::query!(
             "SELECT id, email, first_name, last_name, role, access_status
              FROM users
              WHERE id = $1",
@@ -53,22 +28,19 @@ impl UserRepository for PgUserRepository {
         .await
         .map_err(read_failed)?;
 
-        row.map(UserRow::into_user).transpose()
-    }
+        let Some(row) = row else {
+            return Ok(None);
+        };
+        let user = User {
+            id: UserId::new(row.id),
+            email: UserEmail::parse(&row.email).map_err(read_failed)?,
+            first_name: row.first_name,
+            last_name: row.last_name,
+            role: columns::role(&row.role).map_err(read_failed)?,
+            access_status: columns::access_status(&row.access_status).map_err(read_failed)?,
+        };
 
-    async fn find_by_email(&self, email: &UserEmail) -> Result<Option<User>, UserRepositoryError> {
-        let row = sqlx::query_as!(
-            UserRow,
-            "SELECT id, email, first_name, last_name, role, access_status
-             FROM users
-             WHERE email = $1",
-            email.as_str()
-        )
-        .fetch_optional(&self.pool)
-        .await
-        .map_err(read_failed)?;
-
-        row.map(UserRow::into_user).transpose()
+        Ok(Some(user))
     }
 }
 
@@ -79,8 +51,9 @@ fn read_failed(error: impl std::error::Error) -> UserRepositoryError {
 #[cfg(test)]
 mod tests {
     use domain::users::{Role, UserAccessStatus, UserEmail};
+    use sqlx::types::Uuid;
 
-    use crate::test_support::{insert_user, try_insert_user};
+    use crate::test_support::try_insert_user;
 
     use super::*;
 
@@ -112,26 +85,6 @@ mod tests {
         let users = PgUserRepository::new(pool);
 
         assert_eq!(users.find(UserId::new(Uuid::nil())).await.unwrap(), None);
-    }
-
-    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
-    async fn a_user_is_found_by_their_user_email(pool: PgPool) {
-        let users = PgUserRepository::new(pool.clone());
-        insert_user(&pool, "bob@example.com", "active").await;
-        let ada = insert_user(&pool, "ada@example.com", "active").await;
-
-        let found = users
-            .find_by_email(&UserEmail::parse("Ada@Example.com").unwrap())
-            .await
-            .unwrap();
-        let unknown = users
-            .find_by_email(&UserEmail::parse("nobody@example.com").unwrap())
-            .await
-            .unwrap();
-
-        assert_eq!(found, users.find(ada).await.unwrap());
-        assert_eq!(found.unwrap().id, ada);
-        assert_eq!(unknown, None);
     }
 
     #[sqlx::test(migrator = "crate::database::MIGRATOR")]

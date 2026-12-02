@@ -1,18 +1,13 @@
 use std::future::Future;
 
 use crate::shared::UserId;
-use crate::users::{User, UserEmail};
+use crate::users::User;
 
 /// Where the users are kept. A port: `infrastructure` implements it with PostgreSQL.
 pub trait UserRepository {
     fn find(
         &self,
         id: UserId,
-    ) -> impl Future<Output = Result<Option<User>, UserRepositoryError>> + Send;
-
-    fn find_by_email(
-        &self,
-        email: &UserEmail,
     ) -> impl Future<Output = Result<Option<User>, UserRepositoryError>> + Send;
 }
 
