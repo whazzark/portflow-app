@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, test } from 'vitest'
 
 import { renderApp } from '@/test/render-app'
@@ -11,6 +11,9 @@ import { LOGIN_LABELS } from './constants'
 const LOGIN_PAGE_PATH = '/login'
 const LOGIN_PATH = '/api/auth/login'
 const HEALTH_PATH = '/api/health'
+
+// The home page until the operations dashboard takes its place (#234).
+const HOME_TITLE = 'Service health'
 
 /** Lets every login succeed, and keeps the body of each login request. */
 function acceptLogins(): ReadonlyArray<unknown> {
@@ -138,5 +141,61 @@ describe('the login form, before anything is sent', () => {
     await user.type(email, 'ada@example.co')
     expect(email).toBeValid()
     expect(email).not.toHaveAccessibleDescription()
+  })
+})
+
+describe('a login', () => {
+  test('sends what the user typed, spaces around the email included', async () => {
+    const requests = acceptLogins()
+    const { user, email, password } = await openLoginPage()
+
+    await user.type(email, '  ada@example.com ')
+    await user.type(password, ' correct-horse{Enter}')
+
+    await waitFor(() => expect(requests).toHaveLength(1))
+    expect(requests[0]).toMatchObject({
+      email: expect.stringMatching(/^ *ada@example\.com *$/),
+      password: ' correct-horse',
+    })
+  })
+
+  test('leads to the home page, with no toast', async () => {
+    acceptLogins()
+    const { user, email, password, submit } = await openLoginPage()
+    await user.type(email, 'ada@example.com')
+    await user.type(password, 'correct-horse')
+
+    await user.click(submit)
+
+    expect(await screen.findByRole('heading', { level: 1, name: HOME_TITLE })).toBeVisible()
+    expect(screen.queryByLabelText(LOGIN_LABELS.password)).not.toBeInTheDocument()
+    const toasts = screen.getByRole('region', { name: /^Notifications/ })
+    expect(within(toasts).queryByRole('listitem')).not.toBeInTheDocument()
+  })
+
+  test('keeps the values and cannot be sent again while its request runs', async () => {
+    let requests = 0
+    server.use(
+      http.post(LOGIN_PATH, async () => {
+        requests += 1
+        await delay('infinite')
+
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const { user, email, password, submit } = await openLoginPage()
+    await user.type(email, 'ada@example.com')
+    await user.type(password, 'correct-horse')
+
+    await user.click(submit)
+
+    await waitFor(() => expect(submit).toHaveAttribute('aria-busy', 'true'))
+    expect(submit).toHaveAttribute('aria-disabled', 'true')
+    await waitFor(() => expect(requests).toBe(1))
+    await user.click(submit)
+    await user.type(password, '{Enter}')
+    expect(requests).toBe(1)
+    expect(email).toHaveValue('ada@example.com')
+    expect(password).toHaveValue('correct-horse')
   })
 })
