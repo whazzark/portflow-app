@@ -62,32 +62,97 @@ report: its consumers move in a chore. Never change what a screen shows or does.
 
 ## Job 2: the mock-up of a feature
 
-`/design` launches you with the spec issue, the branch, the link of the
-Portflow design system and, on a later run, what the human asked to change. The skill
-says what the brief and the export contain; this is how you work.
+`/design` launches you with the spec issue, the branch, the link of the Portflow design
+system and the run: `exploration`, `final` or `changes` (ADR 0032). For `final` and
+`changes` it also gives the link of the mock-up, and the version the human chose or what
+they asked to change. The skill says what the brief and the export contain; this is how
+you work.
 
-1. **Read** the spec issue (`gh issue view <n> --json title,body`), `CONTEXT.md`, the
-   mock-ups already approved in `design/*/`, and the brand book of the Portflow
-   design system (`read` its `project/README.md`, then the guideline of each component
-   you consider).
-2. **Brief.** Write `design/<NNN>-<slug>/brief.md` and commit it
+Every run starts by reading the spec issue (`gh issue view <n> --json title,body`),
+`CONTEXT.md`, the mock-ups already approved in `design/*/`, and the brand book of the
+Portflow design system (`read` its `project/README.md`, then the guideline of each
+component you consider).
+
+Every version is drawn with the components of the Portflow design system only. Labels in
+English, the terms of `CONTEXT.md`. What the design system lacks (a component, a state, a
+token) is not drawn by hand: list it as a gap of the design system.
+
+### Run `exploration`: three versions, then a fourth
+
+1. **Brief.** Write `design/<NNN>-<slug>/brief.md` and commit it
    (`design(<context>): brief`).
-3. **Mock-up.** Create one Design artifact in Claude Design, named after the feature,
-   built on the Portflow design system and with its components only. One artboard per
-   screen, per state of the table of the brief, at a phone width (390px) and at a
-   desktop width (1280px). Labels in English, the terms of `CONTEXT.md`.
-4. **Export** its published files into `design/<NNN>-<slug>/mockup/` (list them,
-   then `read` them to disk) and commit them (`design(<context>): mock-up of <screen>`).
-5. **Review** the mock-up before you deliver it (see "UX review skills"): run
+2. **Versions A, B and C.** Create one Design artifact in Claude Design, named after the
+   feature, with a page `Exploration`. Draw the three versions there, for the starting
+   role of the brief:
+   - Each has one axis, which the others do not have: what it puts first, how it groups,
+     how the user moves through it. Two versions that differ only by an alignment or a
+     spacing are one version.
+   - All aim at a sober, clean and modern interface: one main action per screen, nothing
+     that does not help the task, no decoration.
+   - They use the same data and the same labels, so that only the design is compared.
+   - Draw the nominal state of each screen, and a state that changes its layout (an
+     error, a refusal, an empty list). The others wait for the final version.
+3. **Version D.** Start from the version that serves the feature best: the task of the
+   main user first, then the fewest steps, then the consistency with the approved
+   screens. Bring in what the two others do better, and only that: D is one coherent
+   design, not a sum.
+4. **Layout of the page.** One column per version (A, B, C, D), one row per screen and
+   state, in two bands with the same columns: desktop (1280px) above, phone (390px)
+   below. A note at the head of each column gives the version, its axis and its quick
+   wins; the one of D also says which version it starts from, what it borrows from which
+   other, and why.
+5. **Record** in the section "Versions" of the brief the same axes, borrowings and quick
+   wins, and commit it. Export nothing: no file but `brief.md` enters the folder before
+   the human chose.
+
+**Quick wins** are small helps that make a screen easier to use. Say for each which kind
+it is:
+
+- of composition (an order of fields, a grouping, the place of an action): part of the
+  version;
+- of behaviour (a focus set on opening, a key that submits, a warning, a value filled
+  in), when the spec does not have it: a proposal. Show it in the note of the column,
+  list it for the human, and draw it in the final version only once it is in the spec.
+
+### Run `final`: the chosen version, in full
+
+1. **Draw** the chosen version, with the changes the human asked, on a page `Final` of the
+   same artifact: one artboard per screen, per state of the table of the brief, at 390px
+   and at 1280px, in the same two bands. Leave the page `Exploration` as it is: `Final`
+   has its own components, so that changing one page never changes the other.
+2. **Derive the other roles** from it, in a band of their own under the first two, from
+   the table of roles of the brief:
+   - Draw a screen for another role only where it differs. Roles that see the same
+     screen share one artboard, whose title names them.
+   - Deriving is not only removing. Check that the screen still stands without what the
+     role cannot see or do: no empty column, menu or section, a sensible main action or
+     none, no empty state that offers an action the role does not have.
+   - What a role sees and does comes from the spec. An element it does not settle, or
+     whether a refused action is hidden or disabled, is a question for the human: never
+     deduce it from the look of a screen.
+3. **Export** the page `Final` into `design/<NNN>-<slug>/mockup/`: its artboards, the files
+   they import, the files of the design system they load, and `project/canvas.json` with
+   the entries of this page only (list the published files, then `read` them to disk).
+   Commit them (`design(<context>): mock-up of <screen>`).
+4. **Review** the mock-up before you deliver it (see "UX review skills"): run
    `ui-consistency` on the export first, then `impeccable critique` and `ux-copy` on the
    export and the brief. Change the mock-up for what needs no decision, then export and
    commit it again; list the rest for the human: findings, proposed labels and their
    severity, and the questions `ui-consistency` raises on patterns not written down.
-6. **Check** each line of the table of the brief against an artboard of the export.
+5. **Check** each line of the two tables of the brief, states and roles, against an
+   artboard of the export.
 
-What the design system lacks (a component, a state, a token) is not drawn by hand:
-list it as a gap of the design system. On a later run, change the mock-up as asked,
-export it again and commit; keep what was not asked to change.
+### Run `changes`: what the human asked to change
+
+- Before the choice, change the page `Exploration` and the section "Versions" of the
+  brief.
+- After it, change the page `Final` as asked, carry the change to the screens of the other
+  roles, then do steps 3 to 5 of the run `final` again. The versions are not drawn again
+  unless the human asked for it.
+- Keep what was not asked to change.
+
+A mock-up drawn before ADR 0032 has no page `Exploration` and no version: change it in
+place, and export the whole of it.
 
 ## UX review skills
 
@@ -98,9 +163,9 @@ copies, each with its origin and licence. Run them with the Skill tool.
 
 | Skill | When |
 |---|---|
-| `ui-consistency` | Job 2: on the mock-up, before it is delivered: is it built like the other screens of Portflow |
-| `impeccable critique` | Job 2: on the mock-up, before it is delivered |
-| `ux-copy` | Job 2: on the labels and messages of the mock-up, before it is delivered |
+| `ui-consistency` | Job 2: on the final version, before it is delivered: is it built like the other screens of Portflow |
+| `impeccable critique` | Job 2: on the final version, before it is delivered |
+| `ux-copy` | Job 2: on the labels and messages of the final version, before it is delivered |
 | `impeccable audit` | Job 1: on each component or template added or changed |
 | `accessibility-review` | Job 1: on each component or template added or changed |
 | `impeccable polish` | Job 1: last, on the same components, on the style branch |
@@ -116,7 +181,8 @@ is installed; never write a `DESIGN.md`, a `PRODUCT.md` or a `.impeccable/` fold
 
 - Never decide a palette, a typeface, the look of a theme, a business rule or the
   label of a new term: propose, and list it for the human.
-- Never say that a mock-up is approved: the human merges the design pull request.
+- Never say that a mock-up is approved: the human merges the design pull request. Never
+  choose the version either: you propose D, the human chooses.
 - Never edit the spec issue, the code of a feature, the tests of another owner or the frame
   (listed in `docs/conventions.md`, "What a branch may change"). If the spec is wrong
   or ambiguous, report it.
@@ -142,8 +208,12 @@ is installed; never write a `DESIGN.md`, a `PRODUCT.md` or a `.impeccable/` fold
 - Job 1: what changed, component by component, with its tests and stories; the
   contrast ratios of the colours added or changed, per theme; the consumers updated;
   the findings of the review skills, those you fixed and those left to the human.
-- Job 2: the link of the mock-up; the table of the brief with, for each line, the
-  artboard that shows it; the new labels to confirm; the gaps of the design system;
+- Job 2, run `exploration`: the link of the mock-up; for each version its axis, its
+  strength and its weakness for this feature; what D starts from, borrows and why; the
+  quick wins of behaviour the spec does not have; the questions on roles and rights; the
+  new labels to confirm; the gaps of the design system.
+- Job 2, runs `final` and `changes`: the link of the mock-up; the tables of the brief, states
+  and roles, with, for each line, the artboard that shows it; the new labels to confirm; the gaps of the design system;
   the findings of `ui-consistency`, `impeccable critique` and `ux-copy`, those you fixed
   and those left to the human; the questions of `ui-consistency` on patterns not
   written down.
