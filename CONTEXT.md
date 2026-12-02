@@ -116,6 +116,10 @@ Bounded context: `auth`.
 The action by which an active user establishes an authenticated session by presenting valid credentials. Every non-active access status is rejected with the same outcome as invalid credentials, so the response never reveals which reason applied.
 _Avoid_: sign in, authentication
 
+**Logout**:
+The action by which a logged-in user ends the authenticated session of the browser they use. It is theirs to start, unlike expiry or revocation.
+_Avoid_: sign out, log off, disconnection
+
 **Authenticated Session**:
 The period during which a browser acts as a logged-in user. It is opened by a login and ended by logout, closing the browser, expiry or revocation.
 _Avoid_: connection, token
