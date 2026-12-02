@@ -1,5 +1,5 @@
 import { createRoute, notFound, type RouteComponent } from '@tanstack/react-router'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 
@@ -118,7 +118,10 @@ describe('an access screen', () => {
   ])('leads back home, in the frame, when $where finds nothing to show', async ({ options }) => {
     renderAccessScreen(options)
 
-    const link = await screen.findByRole('link', { name: PAGE_LABELS.home })
-    expect(expectAccessFrame('Title of the screen')).toContainElement(link)
+    // The router draws the state again once the navigation is over: the link is read again.
+    await waitFor(() => {
+      const link = screen.getByRole('link', { name: PAGE_LABELS.home })
+      expect(expectAccessFrame('Title of the screen')).toContainElement(link)
+    })
   })
 })

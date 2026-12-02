@@ -1,11 +1,12 @@
-import { type NotFoundRouteProps, useRouter } from '@tanstack/react-router'
+import { useMatch, useRouter } from '@tanstack/react-router'
 
 /**
  * The not-found state every route shares, `defaultNotFoundComponent` of the router, for a
  * shell that frames it. It is read from the router: `shared` never imports `app`.
  */
-export function DefaultNotFound(props: NotFoundRouteProps) {
+export function DefaultNotFound() {
   const { defaultNotFoundComponent: NotFound } = useRouter().options
+  const { routeId } = useMatch({ strict: false })
 
-  return NotFound === undefined ? null : <NotFound {...props} />
+  return NotFound === undefined ? null : <NotFound isNotFound routeId={routeId} />
 }

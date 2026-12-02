@@ -1,5 +1,5 @@
-import { type NotFoundRouteProps, Outlet, useMatches } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { CatchNotFound, Outlet } from '@tanstack/react-router'
+import type { PropsWithChildren } from 'react'
 
 import {
   AccessLayout,
@@ -10,25 +10,26 @@ import {
   AccessLayoutTitle,
 } from '@portflow/design-system/templates/access-layout'
 
-import { PAGE_LABELS } from '@/shared/lib/constants'
-
 import { DefaultNotFound } from './default-not-found'
+import { useTitledStaticData } from './use-titled-static-data'
 
-type AccessFrameProps = Readonly<{
-  title: string | undefined
-  description?: string | undefined
-  children: ReactNode
-}>
+/**
+ * The layout every access screen shares (the screens a user sees before they reach the
+ * application), around the route shown or its state (pending, error, not found). The title
+ * and the optional description are the `staticData` of the deepest route that has a title,
+ * so a route states them and no screen draws the layout.
+ */
+export function AccessShell({ children = <AccessOutlet /> }: PropsWithChildren) {
+  const staticData = useTitledStaticData()
 
-function AccessFrame({ title, description, children }: AccessFrameProps) {
   return (
     <AccessLayout>
       <AccessLayoutColumn>
         <AccessLayoutHeader>
           <AccessLayoutProduct />
-          <AccessLayoutTitle>{title}</AccessLayoutTitle>
-          {description !== undefined && (
-            <AccessLayoutDescription>{description}</AccessLayoutDescription>
+          <AccessLayoutTitle>{staticData?.title}</AccessLayoutTitle>
+          {staticData?.description !== undefined && (
+            <AccessLayoutDescription>{staticData.description}</AccessLayoutDescription>
           )}
         </AccessLayoutHeader>
         {children}
@@ -37,31 +38,31 @@ function AccessFrame({ title, description, children }: AccessFrameProps) {
   )
 }
 
-/**
- * The layout every access screen shares (the screens a user sees before they reach the
- * application), around the route shown or its pending or error state. The title and the
- * optional description are the `staticData` of the deepest route that has a title, so a
- * route states them and no screen draws the layout.
- */
-export function AccessShell() {
-  const matches = useMatches()
-  const staticData = matches.findLast((match) => match.staticData.title !== undefined)?.staticData
+function renderNotFound() {
+  return <DefaultNotFound />
+}
 
+/**
+ * The route shown, or the not-found state when its component finds nothing to show: the
+ * boundary of the layout route refuses that error, which the router marks as the one of the
+ * screen.
+ */
+function AccessOutlet() {
   return (
-    <AccessFrame title={staticData?.title} description={staticData?.description}>
+    <CatchNotFound fallback={renderNotFound}>
       <Outlet />
-    </AccessFrame>
+    </CatchNotFound>
   )
 }
 
 /**
- * The not-found state of an access screen, in the same layout: the router shows it in place
- * of the layout route, `AccessShell` included.
+ * `AccessShell` around the not-found state of a loader, which the router shows in place of
+ * the component of the layout route.
  */
-export function AccessShellNotFound(props: NotFoundRouteProps) {
+export function AccessShellNotFound() {
   return (
-    <AccessFrame title={PAGE_LABELS.notFound}>
-      <DefaultNotFound {...props} />
-    </AccessFrame>
+    <AccessShell>
+      <DefaultNotFound />
+    </AccessShell>
   )
 }
