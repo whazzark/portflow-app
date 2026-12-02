@@ -1,12 +1,31 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
 import { describe, expect, test } from 'vitest'
 
 import { renderApp } from '@/test/render-app'
+import { server } from '@/test/server'
 
 import { LOGIN_LABELS } from './constants'
 
 const LOGIN_PAGE_PATH = '/login'
+const LOGIN_PATH = '/api/auth/login'
+const HEALTH_PATH = '/api/health'
+
+/** Lets every login succeed, and keeps the body of each login request. */
+function acceptLogins(): ReadonlyArray<unknown> {
+  const bodies: unknown[] = []
+  server.use(
+    http.post(LOGIN_PATH, async ({ request }) => {
+      bodies.push(await request.json())
+
+      return new HttpResponse(null, { status: 204 })
+    }),
+    http.get(HEALTH_PATH, () => HttpResponse.json({ status: 'up', database: 'up' })),
+  )
+
+  return bodies
+}
 
 async function openLoginPage() {
   const user = userEvent.setup()
@@ -69,5 +88,54 @@ describe('the password of the login page', () => {
     expect(screen.getByRole('button', { name: LOGIN_LABELS.hidePassword })).toHaveFocus()
     await user.tab()
     expect(submit).toHaveFocus()
+  })
+})
+
+describe('the login form, before anything is sent', () => {
+  test('asks for an empty email when it is submitted', async () => {
+    const requests = acceptLogins()
+    const { user, email, password, submit } = await openLoginPage()
+    await user.type(password, 'correct-horse')
+
+    await user.click(submit)
+
+    await waitFor(() => expect(email).toHaveAccessibleDescription(LOGIN_LABELS.emailRequired))
+    expect(email).toBeInvalid()
+    expect(password).toBeValid()
+    expect(password).toHaveValue('correct-horse')
+    expect(requests).toEqual([])
+  })
+
+  test('asks for an empty password when it is submitted', async () => {
+    const requests = acceptLogins()
+    const { user, email, password, submit } = await openLoginPage()
+    await user.type(email, 'ada@example.com')
+
+    await user.click(submit)
+
+    await waitFor(() => expect(password).toHaveAccessibleDescription(LOGIN_LABELS.passwordRequired))
+    expect(password).toBeInvalid()
+    expect(email).toBeValid()
+    expect(requests).toEqual([])
+  })
+
+  test('refuses an invalid email once it loses the focus, until it is corrected', async () => {
+    const requests = acceptLogins()
+    const { user, email, password } = await openLoginPage()
+
+    await user.type(email, 'ada.example.com')
+    expect(email).toBeValid()
+    expect(email).not.toHaveAccessibleDescription()
+    await user.type(password, 'correct-horse')
+    expect(email).toBeInvalid()
+    expect(email).toHaveAccessibleDescription(LOGIN_LABELS.emailInvalid)
+    await user.keyboard('{Enter}')
+    expect(email).toBeInvalid()
+    expect(requests).toEqual([])
+
+    await user.clear(email)
+    await user.type(email, 'ada@example.co')
+    expect(email).toBeValid()
+    expect(email).not.toHaveAccessibleDescription()
   })
 })
