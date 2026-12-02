@@ -330,3 +330,27 @@ describe('the password, once the API has responded', () => {
     expect(cached(queryClient)).not.toContain('wrong')
   })
 })
+
+type RefusalCase = Readonly<{ when: string; response: () => Response }>
+
+describe('a login sent from the email', () => {
+  test.each<RefusalCase>([
+    { when: 'it fails', response: failLogin },
+    { when: 'the API cannot be reached', response: () => HttpResponse.error() },
+  ])('moves to the password, with no error under a field, when $when', async ({ response }) => {
+    server.use(http.post(LOGIN_PATH, response))
+    const { user, email, password, submit } = await openLoginPage()
+    await user.type(password, 'wrong')
+
+    await user.type(email, 'ada@example.com{Enter}')
+
+    await waitFor(() => expect(password).toHaveFocus())
+    await waitFor(() => expect(submit).not.toHaveAttribute('aria-disabled'))
+    expect(password).toHaveValue('')
+    expect(email).toHaveValue('ada@example.com')
+    for (const field of [email, password]) {
+      expect(field).not.toHaveAttribute('aria-invalid')
+      expect(field).not.toHaveAccessibleDescription()
+    }
+  })
+})
