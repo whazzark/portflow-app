@@ -13,6 +13,10 @@
   {
    "id": "final",
    "name": "Final"
+  },
+  {
+   "id": "components",
+   "name": "Components"
   }
  ],
  "boards": {
@@ -146,11 +150,11 @@
   },
   "FinalLogin.dc.html": {
    "x": 0,
-   "y": 8832,
+   "y": 0,
    "w": 1280,
    "h": 800,
-   "title": "Component: login page",
-   "page": "final"
+   "title": "Source of the login screens",
+   "page": "components"
   }
  },
  "order": [
@@ -278,22 +282,14 @@
    "page": "final",
    "size": "l"
   },
-  "final-band-components": {
-   "x": -960,
-   "y": 8572,
-   "text": "Component of this page",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final"
-  },
-  "final-row-component-login": {
-   "x": -960,
-   "y": 8832,
-   "text": "Login page",
-   "kind": "title1",
-   "maxW": 800,
-   "page": "final",
-   "size": "l"
+  "components-note": {
+   "x": 0,
+   "y": -300,
+   "w": 1280,
+   "size": "l",
+   "page": "components",
+   "fill": "gray",
+   "text": "Not a screen. The screens of the page Final are drawn from this file: changing it changes all of them."
   }
  },
  "designSystems": [

@@ -105,7 +105,9 @@ component, and only that page is exported in `mockup/`. The operations dashboard
 drawn, by decision of the human.
 
 The page has one row per state of the login page, the desktop (1280px) and the phone (390px)
-side by side. Under them, the component of the page.
+side by side. The file that the screens share, `FinalLogin`, is not a screen: it is on a page of
+its own, `Components`. The code has no such component: the page is built with the access
+template (#214) and the form.
 
 ### Third set, page `Exploration 3`
 
