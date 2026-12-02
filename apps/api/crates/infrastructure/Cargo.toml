@@ -20,6 +20,7 @@ getrandom = "0.4.3"
 sha2 = "0.11.3"
 sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "uuid", "time"] }
 thiserror = "2.0.21"
+# The time of the system clock.
 time = "0.3.55"
 # `spawn_blocking`, for the hashing of a password.
 tokio = { version = "1.54.1", features = ["rt"] }
