@@ -66,7 +66,7 @@ Slug: lowercase kebab-case. `main` is protected: no direct commit, no direct pus
 |---|---|
 | `spec/` | `specs/` and `CONTEXT.md` |
 | `design/` | The spec folder of its issue, spec included |
-| `docs/` | `docs/`, `packages/user-docs/`, `README.md`, `CONTEXT.md` |
+| `docs/` | `docs/`, `apps/docs/`, `README.md`, `CONTEXT.md` |
 | `feat/` | Everything except `specs/`, where it adds only `plan.md` and `test-report.md` to the folder of its issue |
 | `fix/` | Everything except `specs/` |
 | `style/` | `packages/design-system/`, `packages/e2e/tests/design-system.spec.ts`, `pnpm-lock.yaml` and `.claude/rules/design-system.md` (no other rule, no ADR) |
