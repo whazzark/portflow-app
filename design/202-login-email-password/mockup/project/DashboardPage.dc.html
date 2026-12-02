@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Operations dashboard</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/portflow/components/bundle.css">
+<script src="ds/portflow/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<x-import component-from-global-scope="Portflow.AppLayout">
+  <x-import component-from-global-scope="Portflow.AppLayoutNav" aria-label="Main navigation">
+    <x-import component-from-global-scope="Portflow.AppLayoutNavHeader">
+      <x-import component-from-global-scope="Portflow.AppLayoutNavLogo"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Portflow.AppLayoutNavContent"></x-import>
+    <x-import component-from-global-scope="Portflow.AppLayoutNavFooter">
+      <x-import component-from-global-scope="Portflow.AppLayoutNavUser" name="{{ userName }}" detail="{{ userRole }}"></x-import>
+    </x-import>
+  </x-import>
+  <x-import component-from-global-scope="Portflow.AppLayoutContent">
+    <x-import component-from-global-scope="Portflow.AppLayoutHeader">
+      <x-import component-from-global-scope="Portflow.AppLayoutTrigger" label="Toggle navigation"></x-import>
+      <x-import component-from-global-scope="Portflow.AppLayoutBreadcrumb">
+        <x-import component-from-global-scope="Portflow.AppLayoutBreadcrumbPage">Operations dashboard</x-import>
+      </x-import>
+    </x-import>
+    <p class="text-section-title" style="margin: 0">Welcome, {{ firstName }}.</p>
+  </x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Camille Martin"},"firstName":{"editor":"text","default":"Camille"},"userRole":{"editor":"enum","options":["Organization admin","Operations admin","Operations lead","Observer"],"default":"Operations lead"},"navOpen":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    // On a phone, open the sheet of the navigation with its own trigger, to show the user
+    // at its foot.
+    if (this.props.navOpen) {
+      setTimeout(() => {
+        const trigger = document.querySelector('[data-sidebar="trigger"]');
+        if (trigger) {
+          trigger.click();
+        }
+      }, 400);
+    }
+  }
+  renderVals() {
+    // Invented data.
+    return {
+      userName: this.props.userName ?? 'Camille Martin',
+      firstName: this.props.firstName ?? 'Camille',
+      userRole: this.props.userRole ?? 'Operations lead',
+    };
+  }
+}
+</script>
+</body>
+</html>

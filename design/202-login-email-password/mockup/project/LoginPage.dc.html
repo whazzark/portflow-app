@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Login page</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/portflow/components/bundle.css">
+<script src="ds/portflow/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<x-import component-from-global-scope="Portflow.AccessLayout">
+  <x-import component-from-global-scope="Portflow.AccessLayoutProduct"></x-import>
+  <x-import component-from-global-scope="Portflow.AccessLayoutColumn">
+    <x-import component-from-global-scope="Portflow.AccessLayoutTitle">Log in to Portflow</x-import>
+    <form>
+      <x-import component-from-global-scope="Portflow.FieldGroup">
+        <x-import component-from-global-scope="Portflow.Field">
+          <x-import component-from-global-scope="Portflow.FieldLabel" html-for="login-email">Email</x-import>
+          <x-import component-from-global-scope="Portflow.Input" id="login-email" type="email" auto-complete="username" default-value="{{ emailValue }}" aria-invalid="{{ emailInvalid }}" aria-describedby="login-email-error"></x-import>
+          <x-import component-from-global-scope="Portflow.FieldLiveError" id="login-email-error">
+            <sc-if value="{{ showEmptyEmail }}" hint-placeholder-val="{{ false }}">Enter your email</sc-if>
+            <sc-if value="{{ showInvalidEmail }}" hint-placeholder-val="{{ false }}">Enter an email address like name@example.com</sc-if>
+          </x-import>
+        </x-import>
+        <x-import component-from-global-scope="Portflow.Field">
+          <x-import component-from-global-scope="Portflow.FieldLabel" html-for="login-password">Password</x-import>
+          <x-import component-from-global-scope="Portflow.Input" id="login-password" type="password" auto-complete="current-password" default-value="{{ passwordValue }}" aria-invalid="{{ passwordInvalid }}" aria-describedby="login-password-error"></x-import>
+          <x-import component-from-global-scope="Portflow.FieldLiveError" id="login-password-error">
+            <sc-if value="{{ showEmptyPassword }}" hint-placeholder-val="{{ false }}">Enter your password</sc-if>
+          </x-import>
+        </x-import>
+        <x-import component-from-global-scope="Portflow.PendingButton" type="submit" pending="{{ pending }}" class="mt-2 self-stretch">Log in</x-import>
+      </x-import>
+    </form>
+  </x-import>
+</x-import>
+<x-import component-from-global-scope="Portflow.Toaster" toast-options="{{ toastOptions }}"></x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["empty","empty-email","invalid-email","empty-password","submitting","failed","throttled"],"default":"empty"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  variant() {
+    return this.props.variant ?? 'empty';
+  }
+  componentDidMount() {
+    // The failed-login and throttling messages: an error toast, as ADR 0021 shows an
+    // error that no field can show. Kept on screen for the drawing only.
+    const messages = {
+      failed: 'The email or the password is incorrect.',
+      throttled: 'Too many failed attempts. Wait a few minutes, then try again.',
+    };
+    const message = messages[this.variant()];
+    if (message) {
+      setTimeout(() => window.Portflow.showErrorToast(message), 200);
+    }
+  }
+  renderVals() {
+    const v = this.variant();
+    // Invented data.
+    const email = 'camille.martin@example.com';
+    const values = {
+      'empty': ['', ''],
+      'empty-email': ['', 'harbour-crane-42'],
+      'invalid-email': ['camille.example.com', ''],
+      'empty-password': [email, ''],
+      'submitting': [email, 'harbour-crane-42'],
+      'failed': [email, ''],
+      'throttled': [email, ''],
+    }[v] || ['', ''];
+    return {
+      emailValue: values[0],
+      passwordValue: values[1],
+      showEmptyEmail: v === 'empty-email',
+      showInvalidEmail: v === 'invalid-email',
+      showEmptyPassword: v === 'empty-password',
+      emailInvalid: v === 'empty-email' || v === 'invalid-email',
+      passwordInvalid: v === 'empty-password',
+      pending: v === 'submitting',
+      toastOptions: { duration: Infinity },
+    };
+  }
+}
+</script>
+</body>
+</html>

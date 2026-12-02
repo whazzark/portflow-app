@@ -1,0 +1,215 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-02T14:16:44Z"
+ },
+ "title": "Login and operations dashboard",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Login: Empty, desktop"
+  },
+  "Login-empty-email-desktop.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Login: Empty email, desktop"
+  },
+  "Login-invalid-email-desktop.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Login: Invalid email, desktop"
+  },
+  "Login-empty-password-desktop.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Login: Empty password, desktop"
+  },
+  "Login-submitting-desktop.dc.html": {
+   "x": 5440,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Login: Submitting, desktop"
+  },
+  "Login-failed-desktop.dc.html": {
+   "x": 6800,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Login: Failed login, desktop"
+  },
+  "Login-throttled-desktop.dc.html": {
+   "x": 8160,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Login: Throttled, desktop"
+  },
+  "Login-empty-phone.dc.html": {
+   "x": 0,
+   "y": 920,
+   "w": 390,
+   "h": 844,
+   "title": "Login: Empty, phone"
+  },
+  "Login-empty-email-phone.dc.html": {
+   "x": 1360,
+   "y": 920,
+   "w": 390,
+   "h": 844,
+   "title": "Login: Empty email, phone"
+  },
+  "Login-invalid-email-phone.dc.html": {
+   "x": 2720,
+   "y": 920,
+   "w": 390,
+   "h": 844,
+   "title": "Login: Invalid email, phone"
+  },
+  "Login-empty-password-phone.dc.html": {
+   "x": 4080,
+   "y": 920,
+   "w": 390,
+   "h": 844,
+   "title": "Login: Empty password, phone"
+  },
+  "Login-submitting-phone.dc.html": {
+   "x": 5440,
+   "y": 920,
+   "w": 390,
+   "h": 844,
+   "title": "Login: Submitting, phone"
+  },
+  "Login-failed-phone.dc.html": {
+   "x": 6800,
+   "y": 920,
+   "w": 390,
+   "h": 844,
+   "title": "Login: Failed login, phone"
+  },
+  "Login-throttled-phone.dc.html": {
+   "x": 8160,
+   "y": 920,
+   "w": 390,
+   "h": 844,
+   "title": "Login: Throttled, phone"
+  },
+  "Dashboard-desktop.dc.html": {
+   "x": 0,
+   "y": 2164,
+   "w": 1280,
+   "h": 800,
+   "title": "Operations dashboard: operations lead, desktop"
+  },
+  "Dashboard-admin-desktop.dc.html": {
+   "x": 1360,
+   "y": 2164,
+   "w": 1280,
+   "h": 800,
+   "title": "Operations dashboard: organization admin, desktop"
+  },
+  "Dashboard-phone.dc.html": {
+   "x": 2720,
+   "y": 2164,
+   "w": 390,
+   "h": 844,
+   "title": "Operations dashboard: phone"
+  },
+  "Dashboard-phone-navigation.dc.html": {
+   "x": 3190,
+   "y": 2164,
+   "w": 390,
+   "h": 844,
+   "title": "Operations dashboard: navigation open, phone"
+  },
+  "LoginPage.dc.html": {
+   "x": 0,
+   "y": 3408,
+   "w": 1280,
+   "h": 800,
+   "title": "Component: login page"
+  },
+  "DashboardPage.dc.html": {
+   "x": 1360,
+   "y": 3408,
+   "w": 1280,
+   "h": 800,
+   "title": "Component: operations dashboard"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Login-empty-email-desktop.dc.html",
+  "Login-invalid-email-desktop.dc.html",
+  "Login-empty-password-desktop.dc.html",
+  "Login-submitting-desktop.dc.html",
+  "Login-failed-desktop.dc.html",
+  "Login-throttled-desktop.dc.html",
+  "Login-empty-phone.dc.html",
+  "Login-empty-email-phone.dc.html",
+  "Login-invalid-email-phone.dc.html",
+  "Login-empty-password-phone.dc.html",
+  "Login-submitting-phone.dc.html",
+  "Login-failed-phone.dc.html",
+  "Login-throttled-phone.dc.html",
+  "Dashboard-desktop.dc.html",
+  "Dashboard-admin-desktop.dc.html",
+  "Dashboard-phone.dc.html",
+  "Dashboard-phone-navigation.dc.html",
+  "LoginPage.dc.html",
+  "DashboardPage.dc.html"
+ ],
+ "notes": {
+  "login": {
+   "x": 0,
+   "y": -300,
+   "text": "Login page (access layout)",
+   "kind": "title1",
+   "maxW": 9440
+  },
+  "dashboard": {
+   "x": 0,
+   "y": 1864,
+   "text": "Operations dashboard of slice 1 (app layout)",
+   "kind": "title1",
+   "maxW": 3580
+  },
+  "components": {
+   "x": 0,
+   "y": 3108,
+   "text": "Components of the artboards",
+   "kind": "title1",
+   "maxW": 2640
+  },
+  "gaps": {
+   "x": 3660,
+   "y": 2164,
+   "w": 560,
+   "color": "orange",
+   "text": "Gaps of the design system\n\n1. AppLayoutNavUser is always a button that opens a menu (chevron). The spec wants no user menu (logout is #203): drawn as it is, with no item. Needs a form that is not a button, or #203 first.\n\n2. No control to show the password: the input group has no button.\n\n3. No Alert inside a form: the failed-login and throttling messages are error toasts (ADR 0021). Drawn here to stay on screen; in the app a toast leaves after 4 seconds."
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Portflow",
+   "namespace": "portflow",
+   "artifact": "https://claude.ai/artifact/YCFSzihTejH5S2cz8raK65",
+   "version": "1796220659-2bf4",
+   "copiedAt": "2026-12-02T14:16:44Z"
+  }
+ ]
+}
