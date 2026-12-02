@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SettingsIcon, ShipIcon, TruckIcon } from 'lucide-react'
+import { createRef } from 'react'
+import type { ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { Mock } from 'vitest'
 
@@ -299,6 +301,111 @@ test('the user signed in opens a menu, whose Log out runs its action', async () 
   await userEvent.click(screen.getByRole('menuitem', { name: 'Log out' }))
   expect(onLogOut).toHaveBeenCalledOnce()
   expect(screen.queryByRole('menu')).toBeNull()
+})
+
+type AppWithUserProps = Readonly<{ user: ReactNode }>
+
+function AppWithUser({ user }: AppWithUserProps) {
+  return (
+    <AppLayout>
+      <AppLayoutNav aria-label="Sections">
+        <AppLayoutNavFooter>{user}</AppLayoutNavFooter>
+      </AppLayoutNav>
+      <AppLayoutContent>
+        <AppLayoutTrigger />
+      </AppLayoutContent>
+    </AppLayout>
+  )
+}
+
+test('with no menu item, the user signed in is text with their initials, no button', async () => {
+  stubWindowWidth(1280)
+  render(
+    <AppWithUser
+      user={<AppLayoutNavUser name="Camille Martin" detail="Operations lead" data-testid="user" />}
+    />,
+  )
+
+  const user = screen.getByTestId('user')
+  const trigger = screen.getByRole('button', { name: 'Toggle sidebar' })
+  expect(user).toContainElement(screen.getByText('Camille Martin'))
+  expect(user).toContainElement(screen.getByText('Operations lead'))
+  expect(within(user).getByText('CM')).toHaveAttribute('aria-hidden', 'true')
+  // No chevron.
+  expect(user.querySelector('svg')).toBeNull()
+  expect(screen.getAllByRole('button')).toEqual([trigger])
+
+  await userEvent.tab()
+  expect(trigger).toHaveFocus()
+})
+
+test.each<{ case: string; items: ReactNode }>([
+  { case: 'null', items: null },
+  { case: 'false', items: false },
+  { case: 'a list of items all left out', items: [false, null, undefined] },
+])('a menu whose items are $case is no menu', ({ items }) => {
+  stubWindowWidth(1280)
+  render(<AppWithUser user={<AppLayoutNavUser name="Camille Martin">{items}</AppLayoutNavUser>} />)
+
+  expect(screen.getByText('Camille Martin')).toBeVisible()
+  expect(screen.queryByRole('button', { name: /Camille Martin/ })).toBeNull()
+})
+
+test('one item among those left out is enough for the menu of the user', async () => {
+  stubWindowWidth(1280)
+  render(
+    <AppWithUser
+      user={
+        <AppLayoutNavUser name="Camille Martin">
+          {false}
+          <AppLayoutNavUserItem>Log out</AppLayoutNavUserItem>
+        </AppLayoutNavUser>
+      }
+    />,
+  )
+
+  await userEvent.click(screen.getByRole('button', { name: 'Camille Martin' }))
+  expect(screen.getByRole('menuitem', { name: 'Log out' })).toBeVisible()
+})
+
+test.each<{ case: string; items: ReactNode }>([
+  { case: 'without a menu', items: undefined },
+  { case: 'with a menu', items: <AppLayoutNavUserItem>Log out</AppLayoutNavUserItem> },
+])('the user signed in takes a class, a ref and attributes $case', ({ items }) => {
+  stubWindowWidth(1280)
+  const ref = createRef<HTMLElement>()
+  render(
+    <AppWithUser
+      user={
+        <AppLayoutNavUser ref={ref} name="Camille Martin" className="mt-4" data-testid="user">
+          {items}
+        </AppLayoutNavUser>
+      }
+    />,
+  )
+
+  const user = screen.getByTestId('user')
+  expect(user).toHaveClass('mt-4', 'h-12')
+  expect(user).toHaveTextContent('Camille Martin')
+  expect(ref.current).toBe(user)
+})
+
+// jsdom has no layout: what shows collapsed, and what is read, is checked in a browser
+// (packages/e2e/tests/design-system.spec.ts).
+test('collapsed, the name and the detail of a user without a menu are hidden but still read', async () => {
+  stubWindowWidth(1280)
+  render(
+    <AppWithUser
+      user={<AppLayoutNavUser name="Camille Martin" detail="Operations lead" data-testid="user" />}
+    />,
+  )
+  await userEvent.keyboard('{Control>}b{/Control}')
+  expect(navigationColumn()).toHaveAttribute('data-collapsible', 'icon')
+
+  const text = screen.getByText('Camille Martin').parentElement
+  expect(text).toContainElement(screen.getByText('Operations lead'))
+  expect(text).toHaveClass('group-data-[collapsible=icon]:sr-only')
+  expect(screen.getByText('CM')).not.toHaveClass('group-data-[collapsible=icon]:sr-only')
 })
 
 test('the breadcrumb beside the trigger leads to the page, whose name is the heading', () => {
