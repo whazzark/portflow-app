@@ -72,7 +72,8 @@ jobs:
             docs:
               - 'apps/docs/**'
               - 'CONTEXT.md'
-              - 'packages/design-system/src/styles/access-logo-*.webp'
+              - 'packages/design-system/src/styles/tokens.css'
+              - 'packages/design-system/src/styles/*.webp'
               - 'packages/design-system/public/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
