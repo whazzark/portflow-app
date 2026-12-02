@@ -117,6 +117,17 @@ of 448px) with more room inside (40px and 32px of padding, 32px under the headin
 between the fields). It keeps the structure of the template: only its sizes and its
 spacing change, in a style issue.
 
+**F, asked by the human** from a picture they gave: the dark port on the left (47% of the
+width, decorative, no text on it), the form on `surface` on the right, under the logo, the
+title and one line. Its fields are those of the design system. It shows a control to show
+the password, drawn by hand in the mock-up: it needs an `InputGroupButton` (see "Gaps of
+the design system"). The picture is the dark one in the light theme too: to decide. The
+title and the line are open.
+
+E and F show the Portflow mark alone (`--app-logo-image`, 56px), without the name and the
+tagline, asked by the human. The access template has the full logo only: a style issue,
+with a larger file of the mark (it is 72px wide today, made for 36px).
+
 ### Second set, page `Exploration 2`
 
 The first set was set aside: one centred card everywhere, its versions looked too much
