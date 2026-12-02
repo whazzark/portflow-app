@@ -1,6 +1,10 @@
 import { z } from 'zod'
 
+import type { components } from '@portflow/contracts'
+
 import { LOGIN_LABELS } from '../constants'
+
+type LoginRequest = components['schemas']['LoginRequest']
 
 // What a user email may be, as the API reads it (`UserEmail` of the API): the rule of the
 // email fields of HTML, with two labels at least in the domain, in ASCII. The spaces around
@@ -27,3 +31,20 @@ export const loginSchema = z.object({
 })
 
 export type LoginValues = z.input<typeof loginSchema>
+
+/** The body of the login request. Both go as typed: the API reads the email in any spelling. */
+export function toLoginBody({ email, password }: Readonly<LoginValues>): LoginRequest {
+  return { email, password }
+}
+
+/** The field of the form a JSON Pointer of the body names. */
+export function loginFieldOf(pointer: string): keyof LoginValues | undefined {
+  switch (pointer) {
+    case '/email':
+      return 'email'
+    case '/password':
+      return 'password'
+    default:
+      return undefined
+  }
+}
