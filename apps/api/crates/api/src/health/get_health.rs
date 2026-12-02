@@ -3,7 +3,7 @@ use axum::extract::State;
 use infrastructure::database;
 
 use crate::health::HealthResponse;
-use crate::problem::{PROBLEM_CONTENT_TYPE, Problem};
+use crate::http::problem::{PROBLEM_CONTENT_TYPE, Problem};
 use crate::state::AppState;
 
 /// Health of the service and of its database.

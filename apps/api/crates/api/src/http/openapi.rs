@@ -42,9 +42,9 @@ mod tests {
     use serde_json::{Value, json};
 
     use super::*;
-    use crate::problem::PROBLEM_CONTENT_TYPE;
+    use crate::http::problem::PROBLEM_CONTENT_TYPE;
 
-    const COMMITTED: &str = include_str!("../../../../../packages/contracts/openapi.json");
+    const COMMITTED: &str = include_str!("../../../../../../packages/contracts/openapi.json");
 
     const METHODS: [&str; 8] = [
         "get", "put", "post", "delete", "patch", "head", "options", "trace",

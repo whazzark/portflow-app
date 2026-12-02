@@ -1,7 +1,7 @@
 use axum::Json;
 
 use crate::auth::{AuthenticatedUser, SessionResponse};
-use crate::problem::{PROBLEM_CONTENT_TYPE, Problem};
+use crate::http::problem::{PROBLEM_CONTENT_TYPE, Problem};
 
 /// Read the session
 ///

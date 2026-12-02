@@ -5,7 +5,7 @@ use std::fmt::Display;
 use application::auth::{LogInError, MalformedField};
 use axum::http::StatusCode;
 
-use crate::problem::{FieldError, FieldErrorCode, Problem};
+use crate::http::problem::{FieldError, FieldErrorCode, Problem};
 
 /// A body that is not a login request, with the status code Axum chose.
 pub fn unreadable_login(status: StatusCode) -> Problem {

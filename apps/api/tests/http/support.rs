@@ -8,7 +8,7 @@
 
 use std::net::SocketAddr;
 
-use api::problem::PROBLEM_CONTENT_TYPE;
+use api::http::problem::PROBLEM_CONTENT_TYPE;
 use api::state::AppState;
 use axum::body::Body;
 use axum::extract::ConnectInfo;
@@ -59,7 +59,7 @@ pub async fn call(pool: PgPool, mut request: Request<Body>) -> ApiResponse {
         Value::Null
     };
 
-    let document = serde_json::to_value(api::openapi::document()).unwrap();
+    let document = serde_json::to_value(api::http::openapi::document()).unwrap();
     match declared_statuses(&document, &method, &path) {
         Some(declared) => assert!(
             declared.contains(&status.as_u16().to_string()),

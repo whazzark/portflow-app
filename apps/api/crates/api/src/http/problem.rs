@@ -136,7 +136,7 @@ impl Problem {
         )
     }
 
-    /// A request that changes something and that no page of Portflow sent (`api::csrf`).
+    /// A request that changes something and that no page of Portflow sent (`api::http::csrf`).
     pub fn other_origin() -> Self {
         Self::new(
             StatusCode::FORBIDDEN,

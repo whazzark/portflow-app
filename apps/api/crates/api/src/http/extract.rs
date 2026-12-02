@@ -11,7 +11,7 @@ use axum::extract::rejection::{JsonRejection, PathRejection, QueryRejection};
 use axum::extract::{ConnectInfo, FromRequest, FromRequestParts};
 use axum::http::request::Parts;
 
-use crate::problem::Problem;
+use crate::http::problem::Problem;
 
 /// The JSON body of a request.
 #[derive(Debug, FromRequest)]
@@ -77,7 +77,7 @@ mod tests {
     use tower::ServiceExt;
 
     use super::*;
-    use crate::problem::PROBLEM_CONTENT_TYPE;
+    use crate::http::problem::PROBLEM_CONTENT_TYPE;
 
     #[derive(Debug, Deserialize)]
     struct Truck {

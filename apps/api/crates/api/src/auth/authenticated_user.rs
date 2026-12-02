@@ -3,7 +3,7 @@ use axum::http::request::Parts;
 use domain::auth::CurrentUser;
 
 use crate::auth::{error_mapping, session_cookie};
-use crate::problem::Problem;
+use crate::http::problem::Problem;
 use crate::state::AppState;
 
 /// The user who sends the request, from the cookie of their session. A handler that takes

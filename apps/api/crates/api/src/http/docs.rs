@@ -10,8 +10,8 @@ use axum::middleware;
 use axum::response::{IntoResponse, Response};
 use utoipa_swagger_ui::SwaggerUi;
 
-use crate::openapi;
-use crate::problem::Problem;
+use crate::http::openapi;
+use crate::http::problem::Problem;
 use crate::state::AppState;
 
 pub fn routes() -> Router<AppState> {

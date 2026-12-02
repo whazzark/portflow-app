@@ -4,8 +4,8 @@ use axum::http::{StatusCode, header};
 use axum::response::{AppendHeaders, IntoResponse, Response};
 
 use crate::auth::{LoginRequest, error_mapping, security_log, session_cookie};
-use crate::extract::{ClientAddress, JsonBody};
-use crate::problem::{FieldError, FieldErrorCode, PROBLEM_CONTENT_TYPE, Problem};
+use crate::http::extract::{ClientAddress, JsonBody};
+use crate::http::problem::{FieldError, FieldErrorCode, PROBLEM_CONTENT_TYPE, Problem};
 use crate::state::AppState;
 
 /// Log in

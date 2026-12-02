@@ -14,7 +14,7 @@ use std::env;
 use std::net::SocketAddr;
 use std::process::ExitCode;
 
-use api::logging::{self, LogFormat};
+use api::http::logging::{self, LogFormat};
 use api::state::AppState;
 use infrastructure::database::{self, DatabaseError};
 
@@ -93,7 +93,7 @@ async fn migrate() -> Result<(), CommandError> {
 }
 
 fn write_openapi(file: &str) -> Result<(), CommandError> {
-    std::fs::write(file, api::openapi::to_json()?)?;
+    std::fs::write(file, api::http::openapi::to_json()?)?;
     tracing::info!(file, "OpenAPI document written");
     Ok(())
 }

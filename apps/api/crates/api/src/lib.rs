@@ -1,13 +1,8 @@
 //! HTTP routes, DTOs, the OpenAPI document and the composition root.
 
 pub mod auth;
-pub mod csrf;
-pub mod docs;
-pub mod extract;
 pub mod health;
-pub mod logging;
-pub mod openapi;
-pub mod problem;
+pub mod http;
 pub mod state;
 
 use std::any::Any;
@@ -17,7 +12,8 @@ use axum::middleware;
 use axum::response::{IntoResponse, Response};
 use tower_http::catch_panic::CatchPanicLayer;
 
-use crate::problem::Problem;
+use crate::http::problem::Problem;
+use crate::http::{csrf, docs, logging};
 use crate::state::AppState;
 
 /// The whole router of the API, as the binary serves it and the tests call it.
@@ -66,7 +62,7 @@ mod tests {
     use tower::ServiceExt;
 
     use super::*;
-    use crate::problem::PROBLEM_CONTENT_TYPE;
+    use crate::http::problem::PROBLEM_CONTENT_TYPE;
 
     async fn panicking_handler() {
         panic!("connection string postgres://user:secret@host");
