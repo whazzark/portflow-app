@@ -29,7 +29,7 @@ pub fn router(state: AppState) -> Router {
         // On every route that exists: a feature has nothing to add to be protected.
         .route_layer(middleware::from_fn(csrf::refuse_other_origins))
         .with_state(state);
-    logging::log_requests(respond_with_problems(routes))
+    logging::log_requests(auth::forbid_storage(respond_with_problems(routes)))
 }
 
 /// Makes the responses Axum produces by itself problems (ADR 0015): unknown route,

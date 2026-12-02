@@ -8,9 +8,9 @@ mod security_log;
 mod session_cookie;
 
 use application::auth::LogInError;
-use axum::extract::{DefaultBodyLimit, State};
+use axum::extract::{DefaultBodyLimit, Request, State};
 use axum::http::{HeaderValue, StatusCode, header};
-use axum::middleware;
+use axum::middleware::{self, Next};
 use axum::response::{AppendHeaders, IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
@@ -22,15 +22,16 @@ use crate::extract::{ClientAddress, JsonBody};
 use crate::problem::{FieldError, FieldErrorCode, PROBLEM_CONTENT_TYPE, Problem};
 use crate::state::AppState;
 
+const SESSION_PATH: &str = "/api/session";
+
 /// The largest body of a login, in bytes. The longest email and password that are read
 /// take less than 8 KiB, even when JSON escapes each of their characters.
 const MAX_LOGIN_BODY_BYTES: usize = 16 * 1024;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/api/session", get(get_session).post(log_in))
+        .route(SESSION_PATH, get(get_session).post(log_in))
         .layer(DefaultBodyLimit::max(MAX_LOGIN_BODY_BYTES))
-        .layer(middleware::map_response(forbid_storage))
 }
 
 /// Log in
@@ -120,11 +121,22 @@ pub async fn get_session(AuthenticatedUser(user): AuthenticatedUser) -> Json<Ses
     Json(SessionResponse::from(user))
 }
 
-/// No cache keeps these responses, the refusals included: they say who is logged in.
-async fn forbid_storage(mut response: Response) -> Response {
-    response
-        .headers_mut()
-        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+/// No cache keeps a response of `/api/session`, the refusals included: they say who is
+/// logged in. It wraps the whole router, not the routes above: a response written before
+/// the request reaches them (CSRF, wrong method) or after a panic carries the header too.
+pub fn forbid_storage(routes: Router) -> Router {
+    routes.layer(middleware::from_fn(add_no_store))
+}
+
+async fn add_no_store(request: Request, next: Next) -> Response {
+    let is_the_session = request.uri().path() == SESSION_PATH;
+    let mut response = next.run(request).await;
+
+    if is_the_session {
+        response
+            .headers_mut()
+            .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    }
 
     response
 }
