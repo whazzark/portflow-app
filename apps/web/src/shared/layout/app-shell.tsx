@@ -1,5 +1,5 @@
 import { type NotFoundRouteProps, Outlet, useMatches } from '@tanstack/react-router'
-import type { PropsWithChildren } from 'react'
+import type { ReactNode } from 'react'
 
 import {
   AppLayout,
@@ -9,17 +9,16 @@ import {
   AppLayoutHeader,
 } from '@portflow/design-system/templates/app-layout'
 
+import { PAGE_LABELS } from '@/shared/lib/constants'
+
 import { DefaultNotFound } from './default-not-found'
 
-/**
- * The layout every screen of the application shares, around the route shown or its state
- * (pending, error), or around the children given. The title is the `staticData.title` of the deepest route
- * that has one, so a route states its title and no screen draws the layout.
- */
-export function AppShell({ children = <Outlet /> }: PropsWithChildren) {
-  const matches = useMatches()
-  const title = matches.findLast((match) => match.staticData.title !== undefined)?.staticData.title
+type AppFrameProps = Readonly<{
+  title: string | undefined
+  children: ReactNode
+}>
 
+function AppFrame({ title, children }: AppFrameProps) {
   return (
     <AppLayout>
       <AppLayoutContent>
@@ -35,13 +34,29 @@ export function AppShell({ children = <Outlet /> }: PropsWithChildren) {
 }
 
 /**
- * The not-found state in the layout of the application. The router shows it in place of
- * the layout route, so it draws the layout again.
+ * The layout every screen of the application shares, around the route shown or its pending
+ * or error state. The title is the `staticData.title` of the deepest route that has one, so
+ * a route states its title and no screen draws the layout.
+ */
+export function AppShell() {
+  const matches = useMatches()
+  const title = matches.findLast((match) => match.staticData.title !== undefined)?.staticData.title
+
+  return (
+    <AppFrame title={title}>
+      <Outlet />
+    </AppFrame>
+  )
+}
+
+/**
+ * The not-found state of the application, in the same layout: the router shows it outside
+ * the layout route, and for a path that matches no route.
  */
 export function AppShellNotFound(props: NotFoundRouteProps) {
   return (
-    <AppShell>
+    <AppFrame title={PAGE_LABELS.notFound}>
       <DefaultNotFound {...props} />
-    </AppShell>
+    </AppFrame>
   )
 }
