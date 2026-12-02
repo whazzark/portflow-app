@@ -143,4 +143,25 @@ mod tests {
         let error = refused.unwrap_err().into_database_error().unwrap();
         assert!(error.is_check_violation());
     }
+
+    /// The check of the table only reads the start of the text.
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn a_corrupted_stored_hash_is_an_error_that_does_not_show_it(pool: PgPool) {
+        let repository = PgCredentialsRepository::new(pool.clone());
+        let ada = insert_user(&pool, "ada@example.com", "active").await;
+        sqlx::query(INSERT_CREDENTIALS)
+            .bind(ada.value())
+            .bind("$argon2id$corrupted")
+            .execute(&pool)
+            .await
+            .unwrap();
+
+        let error = repository
+            .find_by_user_email(&email("ada@example.com"))
+            .await
+            .unwrap_err();
+
+        assert!(matches!(error, AuthPortError::Storage(_)));
+        assert!(!error.to_string().contains("corrupted"), "{error}");
+    }
 }

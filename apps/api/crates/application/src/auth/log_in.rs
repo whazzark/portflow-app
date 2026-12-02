@@ -136,7 +136,7 @@ mod tests {
 
     use super::*;
     use crate::auth::fakes::{
-        DUMMY_HASH, InMemoryCredentials, InMemorySessions, RecordingVerifier, hash_of,
+        InMemoryCredentials, InMemorySessions, RecordingVerifier, dummy_hash, hash_of,
     };
 
     const ADA: i64 = 7;
@@ -218,7 +218,7 @@ mod tests {
 
         let expected = Err(LogInError::Failed(FailedLogin::UnknownEmail));
         assert_eq!(error, expected);
-        assert_eq!(scenario.verifier.verified(), [DUMMY_HASH]);
+        assert_eq!(scenario.verifier.verified(), [dummy_hash()]);
     }
 
     /// The fake accepts the password `nothing` for the dummy hash.
@@ -254,7 +254,7 @@ mod tests {
 
         let reason = FailedLogin::WrongPassword(UserId::new(ADA));
         assert_eq!(error, Err(LogInError::Failed(reason)));
-        assert_eq!(scenario.verifier.verified(), [DUMMY_HASH]);
+        assert_eq!(scenario.verifier.verified(), [dummy_hash()]);
         assert!(scenario.sessions.opened().is_empty());
     }
 
@@ -271,8 +271,7 @@ mod tests {
 
             let reason = FailedLogin::UserNotActive(UserId::new(ADA));
             assert_eq!(error, Err(LogInError::Failed(reason)), "{access_status:?}");
-            let verified = [hash_of("correct-horse").expose().to_owned()];
-            assert_eq!(scenario.verifier.verified(), verified);
+            assert_eq!(scenario.verifier.verified(), [hash_of("correct-horse")]);
             assert!(scenario.sessions.opened().is_empty());
         }
     }

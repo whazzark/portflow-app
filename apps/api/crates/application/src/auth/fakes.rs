@@ -28,22 +28,27 @@ impl CredentialsRepository for InMemoryCredentials {
     }
 }
 
-pub const DUMMY_HASH: &str = "hash of nothing";
-
-/// The hash that `RecordingVerifier` accepts for a password.
+/// The hash that `RecordingVerifier` accepts for a password: the form of a real one, with
+/// the password in hexadecimal in the place of the hash.
 pub fn hash_of(password: &str) -> PasswordHash {
-    PasswordHash::new(format!("hash of {password}"))
+    let digits: String = password.bytes().map(|b| format!("{b:02x}")).collect();
+
+    PasswordHash::parse(format!("$argon2id$v=19$m=19456,t=2,p=1$salt${digits}")).unwrap()
+}
+
+/// The dummy hash of `RecordingVerifier`: it accepts the password `nothing`.
+pub fn dummy_hash() -> PasswordHash {
+    hash_of("nothing")
 }
 
 /// Verifies a password without computing anything, and records each hash it was given.
-/// Its dummy hash matches the password `nothing`.
 #[derive(Clone, Default)]
 pub struct RecordingVerifier {
-    verified: Arc<Mutex<Vec<String>>>,
+    verified: Arc<Mutex<Vec<PasswordHash>>>,
 }
 
 impl RecordingVerifier {
-    pub fn verified(&self) -> Vec<String> {
+    pub fn verified(&self) -> Vec<PasswordHash> {
         self.verified.lock().unwrap().clone()
     }
 }
@@ -54,13 +59,13 @@ impl PasswordVerifier for RecordingVerifier {
         password: &Password,
         hash: &PasswordHash,
     ) -> Result<bool, AuthPortError> {
-        self.verified.lock().unwrap().push(hash.expose().to_owned());
+        self.verified.lock().unwrap().push(hash.clone());
 
         Ok(*hash == hash_of(password.expose()))
     }
 
-    fn dummy_hash(&self) -> PasswordHash {
-        PasswordHash::new(DUMMY_HASH.to_owned())
+    fn dummy_hash(&self) -> Result<PasswordHash, AuthPortError> {
+        Ok(dummy_hash())
     }
 }
 

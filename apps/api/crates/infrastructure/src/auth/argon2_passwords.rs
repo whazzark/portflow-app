@@ -128,7 +128,7 @@ mod tests {
     /// an unknown email costs what a known one costs.
     #[tokio::test]
     async fn the_dummy_hash_has_the_parameters_of_a_real_one_and_can_be_verified() {
-        let dummy = Argon2Passwords.dummy_hash();
+        let dummy = Argon2Passwords.dummy_hash().unwrap();
 
         assert!(dummy.expose().starts_with(OWASP_MINIMUM));
         let matches = Argon2Passwords
@@ -139,7 +139,9 @@ mod tests {
 
     #[tokio::test]
     async fn a_hash_that_cannot_be_read_is_an_error_that_does_not_show_it() {
-        let broken = PasswordHash::new("not-a-hash".to_owned());
+        // The form of a hash, with parts that Argon2 cannot read.
+        let text = "$argon2id$v=19$m=19456,t=2,p=1$not-a-salt$not-a-hash";
+        let broken = PasswordHash::parse(text.to_owned()).unwrap();
 
         let error = Argon2Passwords
             .matches(&password("correct-horse"), &broken)
@@ -147,6 +149,7 @@ mod tests {
             .unwrap_err();
 
         assert!(!error.to_string().contains("not-a-hash"));
+        assert!(!error.to_string().contains("not-a-salt"));
         assert!(!error.to_string().contains("correct-horse"));
     }
 }
