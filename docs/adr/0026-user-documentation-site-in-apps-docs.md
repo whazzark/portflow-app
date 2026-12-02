@@ -8,6 +8,9 @@ deployed, so it lives under `apps/`. Settles the point ADR 0025 left open on whe
 user documentation lives and how it is published. ADR 0018 stands: the site is in
 English.
 
+Superseded in part by ADR 0028: a how-to guide goes in the folder of the theme of its
+epic, not of an activity of the story map. The text below is kept as it was decided.
+
 ## Context
 
 ADR 0014 put the user documentation in `packages/user-docs/` as plain Markdown, to
