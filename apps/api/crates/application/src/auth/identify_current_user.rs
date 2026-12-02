@@ -260,4 +260,23 @@ mod tests {
         assert_eq!(identify.execute(&of_nobody).await, Ok(None));
         assert_eq!(sessions.opened(), before);
     }
+
+    #[tokio::test]
+    async fn a_session_expires_12_hours_after_the_login_even_when_it_is_used() {
+        for (time, expected) in [
+            (time!(19:59:59), true),
+            (time!(20:00:00), false),
+            (time!(20:00:01), false),
+        ] {
+            let browser = Browser::of_ada().await;
+            for hour in 8..20 {
+                for minute in [0, 10, 20, 30, 40, 50] {
+                    let used_at = Time::from_hms(hour, minute, 0).unwrap();
+                    assert!(browser.is_logged_in_at(used_at).await, "{used_at}");
+                }
+            }
+
+            assert_eq!(browser.is_logged_in_at(time).await, expected, "{time}");
+        }
+    }
 }
