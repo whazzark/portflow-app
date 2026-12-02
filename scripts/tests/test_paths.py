@@ -86,6 +86,57 @@ class PathTests(unittest.TestCase):
         run_git(repo, "checkout", "-q", "design/012-record-weighing")
         self.assertEqual(paths.changed_files("main"), ["design/012-record-weighing/brief.md"])
 
+    def test_a_stacked_branch_is_judged_on_its_own_files(self):
+        self.start_from_main()
+        self.stack("feat/012-record-weighing", "apps/api/src/main.rs")
+        self.stack("docs/013-checks-of-a-session", "docs/adr/0099-x.md")
+        self.assertEqual(paths.check_branch("docs/013-checks-of-a-session", "feat/012-record-weighing", "main"), 1)
+        # Against main, the files of the branch below are its own too: what CI says
+        # again once GitHub retargets the pull request.
+        with self.assertRaises(common.Failure):
+            paths.check_branch("docs/013-checks-of-a-session", "main", "main")
+
+    def test_the_base_cannot_carry_the_frame_or_a_mock_up(self):
+        for number, path in enumerate(("scripts/conventions.py", ".github/workflows/conventions.yml", MOCKUP + "brief.md")):
+            with self.subTest(path):
+                base, branch = f"chore/{number + 100}-base", f"feat/{number + 200}-above"
+                self.start_from_main()
+                self.stack(base, path)
+                self.stack(branch, "apps/api/src/main.rs")
+                with self.assertRaises(common.Failure) as ctx:
+                    paths.check_branch(branch, base, "main")
+                self.assertEqual(len(ctx.exception.problems), 1)
+                self.assertIn(path, ctx.exception.problems[0])
+
+    def test_a_forbidden_file_of_the_branch_itself_is_reported_once(self):
+        self.start_from_main()
+        self.stack("feat/012-record-weighing", "apps/api/src/main.rs")
+        self.stack("feat/013-correct-weighing", "scripts/conventions.py")
+        with self.assertRaises(common.Failure) as ctx:
+            paths.check_branch("feat/013-correct-weighing", "feat/012-record-weighing", "main")
+        self.assertEqual(len(ctx.exception.problems), 1)
+
+    def test_a_chore_branch_in_a_stack_may_change_everything(self):
+        self.start_from_main()
+        self.stack("feat/012-record-weighing", "apps/api/src/main.rs")
+        self.stack("chore/013-tooling", "scripts/conventions.py")
+        self.assertEqual(paths.check_branch("chore/013-tooling", "feat/012-record-weighing", "main"), 1)
+
+    def start_from_main(self):
+        if hasattr(self, "repo"):
+            run_git(self.repo, "checkout", "-q", "main")
+        else:
+            self.repo = make_repo(self)
+            enter(self, self.repo)
+
+    def stack(self, branch, path):
+        """Create a branch on top of the current one, with one file."""
+        run_git(self.repo, "checkout", "-q", "-b", branch)
+        (self.repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.repo / path).write_text(branch)
+        run_git(self.repo, "add", ".")
+        run_git(self.repo, "commit", "-q", "-m", "feat: x")
+
 
 if __name__ == "__main__":
     unittest.main()
