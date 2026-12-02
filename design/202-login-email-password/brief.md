@@ -40,7 +40,7 @@ the submit button. No "forgot password" (out of scope).
 | Empty email | Submitted with an empty email: the error under the email field, its border `danger`; nothing sent |
 | Invalid email | `ada.example.com`-like text typed, then the field lost focus: the error under the email field; nothing sent on submit |
 | Empty password | Submitted with an email and an empty password: the error under the password field; nothing sent |
-| Password shown | The control in the password field was pressed: the password is readable, the control now hides it |
+| Password shown (S13) | The control in the password field was pressed: the password is readable, the control now hides it |
 | Submitting | The request runs: the submit button pending (`PendingButton`: spinner, `aria-busy`, cannot be pressed again), the values kept |
 | Failed login | The failed-login message in an error toast (ADR 0021: an error no field can show), attached to no field; the email kept, the password field empty |
 | Throttled | The throttling message in an error toast, distinct wording, no waiting time; the email kept, the password field empty |
@@ -55,7 +55,7 @@ description and from the labels below.
 
 The navigation (`AppLayoutNav`): the logo alone in its header (`AppLayoutNavLogo`), no
 section and no link (no business entry in slice 1), the logged-in user at its foot
-(`AppLayoutNavFooter`: first and last name, then role, as text; see "Gaps of the design
+(`AppLayoutNavFooter`: the circle with the initials, first and last name, then role, with no menu; see "Gaps of the design
 system"). The content (`AppLayoutContent`): the header with the trigger of the navigation
 and the breadcrumb, whose one step is the title of the page, the `h1` "Operations dashboard";
 under it the welcome message with the first name. No data, no empty state with an
@@ -269,7 +269,7 @@ documentation contents) are checked through the API and change nothing that is d
 | S10 A browser that discards its session cookies is logged out | Login page | Empty | `Final-login-empty-desktop` |
 | S11 Another user logging in on the same browser takes it over | Operations dashboard | Nominal, the other user at the foot | Not drawn |
 | S12 The user documentation leads to the login page, then back | Login page | Empty | `Final-login-empty-desktop` |
-| (no scenario: the spec leaves it to the mock-up) | Login page | Password shown | `Final-login-password-shown-desktop`, `Final-login-password-shown-phone` |
+| S13 The password is shown, then hidden | Login page | Password shown | `Final-login-password-shown-desktop`, `Final-login-password-shown-phone` |
 
 ## Labels
 
@@ -291,10 +291,10 @@ New labels, each a proposal for the human to confirm:
 | Empty email | Enter your email | |
 | Invalid email | Enter a valid email, like name@example.com | Same word, "email", as the empty-email error |
 | Empty password | Enter your password | |
-| Failed-login message | The email or the password is incorrect. | The one message for every reason (unknown email, wrong password, user not active) |
-| Throttling message | Too many failed attempts. Wait a few minutes, then try again. | No waiting time is given; "a few minutes" is vague on purpose. Alternative without any duration: "Too many failed attempts. Try again later." |
+| Failed-login message | The email or the password is incorrect. Check them and try again. | The one message for every reason (unknown email, wrong password, user not active) |
+| Throttling message | Too many failed attempts. Try again later. | No waiting time (S6) |
 | Title of the operations dashboard (`h1`, breadcrumb) | Operations dashboard | The CONTEXT.md term |
-| Welcome message | Welcome, Noor. | The first name of the logged-in user, here an invented one |
+| Welcome message | Welcome, Noor | The first name of the logged-in user, here an invented one |
 | Accessible name of the navigation | Main navigation | Names the `nav` and the sheet on a phone |
 | Accessible name of the trigger | Toggle navigation | The default of the atom is "Toggle sidebar" |
 | Role, organization admin | Organization admin | The CONTEXT.md term, sentence case |
@@ -318,8 +318,8 @@ The data of the mock-up is invented: Noor Haddad, `noor.haddad@example.com`.
   the one action of the screen. `Toaster` and `showErrorToast` for the failed-login and
   throttling messages.
 - Operations dashboard: `AppLayout`, `AppLayoutNav`, `AppLayoutNavHeader`,
-  `AppLayoutNavLogo`, `AppLayoutNavContent` (empty), `AppLayoutNavFooter` (the name in
-  `text-label` and the role in `text-caption`, as text), `AppLayoutContent`,
+  `AppLayoutNavLogo`, `AppLayoutNavContent` (empty), `AppLayoutNavFooter`,
+  `AppLayoutNavUser` without a menu (#216), `AppLayoutContent`,
   `AppLayoutHeader`, `AppLayoutTrigger`, `AppLayoutBreadcrumb`, `AppLayoutBreadcrumbPage`.
 - Screens to stay consistent with: the route states of `apps/web/src/app/route-states/`
   and the app shell of `apps/web/src/shared/layout/app-shell.tsx`, which already titles
@@ -331,7 +331,9 @@ The data of the mock-up is invented: Noor Haddad, `noor.haddad@example.com`.
   shown once the field lost focus or the form was submitted, gone as soon as it is
   corrected; a refusal of the API that names no field in a toast with its label; the
   button cannot be pressed again while the request runs. The one exception the spec
-  makes: the password is cleared after a failed or throttled login.
+  makes: the password is cleared after a failed or throttled login, and takes the focus.
+- The email field has the focus when the login page opens (the spec). The mock-up shows no
+  focus ring: it is the one of the components.
 - No success toast after login (the spec).
 - Real elements: `<form>`, `<label>`, `<input>`, `<button>`; every control named.
 - Responsive: usable from a phone to a wide screen, with no horizontal scroll; the
@@ -345,20 +347,24 @@ The data of the mock-up is invented: Noor Haddad, `noor.haddad@example.com`.
 Each is a style issue, delivered before the ticket that needs it. The mock-up draws them by
 hand, with the tokens, until then.
 
-- **The access template has no two sides.** `AccessLayout` centres its content on the
+- **The access template has no two sides** (#214). `AccessLayout` centres its content on the
   picture. Version F needs the picture beside the form from `md`, and no
   picture below, where the form is centred; always the dark picture, with no dimming since nothing is read on
   it; the form on `surface`, in a column up to 20rem wide with no card. The invitation and
   password renewal screens to come use the same template.
-- **The access template has no mark alone.** `AccessLayoutProduct` is the full logo. Version
+- **The access template has no mark alone** (#214). `AccessLayoutProduct` is the full logo. Version
   F shows the mark at 56px, still one image named "Portflow". Its file is 72px wide, made
   for 36px: a larger one is needed.
-- **No control to show the password.** The input group leaves the button of shadcn/ui out
+- **No control to show the password** (#215). The input group leaves the button of shadcn/ui out
   (`InputGroupButton`): a button with an icon, its name "Show password" or "Hide password",
   the focus ring of the tokens, a target of 24px at least. The molecule of the form needs
   a password field that uses it.
-- **No user without a menu.** `AppLayoutNavUser` is always a menu button, and the spec has
-  no user menu (logout is #203). The name and the role are to show as text.
+- **No user without a menu** (#216). `AppLayoutNavUser` is always a menu button, and the spec has
+  no user menu (logout is #203). It keeps the circle with the
+  initials, so that the user is still there when the navigation is collapsed.
+- **The toasts cover the form on a small window** (#217). At 320x568 the toast at the bottom
+  hides the password to type again or the button. It goes to the top below `md`; the
+  mock-up still shows it at the bottom on a phone.
 
 ## Questions on the spec
 

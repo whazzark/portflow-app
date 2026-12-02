@@ -83,8 +83,8 @@ class Component extends DCLogic {
   componentDidMount() {
     // An error no field can show goes in a toast (ADR 0021). Kept on screen for the drawing only.
     const messages = {
-      failed: 'The email or the password is incorrect.',
-      throttled: 'Too many failed attempts. Wait a few minutes, then try again.',
+      failed: 'The email or the password is incorrect. Check them and try again.',
+      throttled: 'Too many failed attempts. Try again later.',
     };
     const message = messages[this.variant()];
     if (message) {
