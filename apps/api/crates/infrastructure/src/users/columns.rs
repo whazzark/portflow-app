@@ -31,3 +31,21 @@ pub fn access_status(text: &str) -> Result<UserAccessStatus, UnknownValue> {
         }),
     }
 }
+
+pub fn role_text(role: Role) -> &'static str {
+    match role {
+        Role::OrganizationAdmin => "organization_admin",
+        Role::OperationsAdmin => "operations_admin",
+        Role::OperationsLead => "operations_lead",
+        Role::Observer => "observer",
+    }
+}
+
+pub fn access_status_text(access_status: UserAccessStatus) -> &'static str {
+    match access_status {
+        UserAccessStatus::Pending => "pending",
+        UserAccessStatus::Active => "active",
+        UserAccessStatus::Deactivated => "deactivated",
+        UserAccessStatus::Cancelled => "cancelled",
+    }
+}
