@@ -180,8 +180,8 @@ The canvases of Claude Design (not checked):
 
 | Canvas | Name | Pages |
 |---|---|---|
-| Of a domain | `Portflow - <title of the epic>`, for example `Portflow - Login and passwords` | One per feature, `#<spec issue> <feature>`, for example `#202 Log in`, with the id `spec-<spec issue>`; and `Components`, the files the screens share, which are not screens |
-| Of the versions | `Portflow - #<spec issue> <feature> (exploration)` | `Exploration`, then `Exploration 2` and so on |
+| Of a domain | `Portflow - <title of the epic>`, for example `Portflow - Login and passwords` | One per feature, `<feature> #<spec issue>`, for example `Log in #202`, with the id `spec-<spec issue>`; and `Components`, the files the screens share, which are not screens |
+| Of the versions | `Portflow - <feature> #<spec issue> (exploration)` | `Exploration`, then `Exploration 2` and so on |
 
 The epic is the parent of the spec issue. In the canvas of a domain, the file of a screen
 is named `<NNN>-<screen>-<state>-desktop` or `-phone`. A canvas holds 512 files and 40 pages:

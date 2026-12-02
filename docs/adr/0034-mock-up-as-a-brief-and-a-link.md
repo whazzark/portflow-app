@@ -32,10 +32,10 @@ are what fills it.
   and the states; the canvas, for what they look like. When they disagree, the brief wins and
   the gap goes to the human.
 - **One canvas per domain, one page per feature.** The canvas of a domain is named
-  `Portflow - <title of the epic>`, and the page of a feature `#<spec issue> <feature>`. One
+  `Portflow - <title of the epic>`, and the page of a feature `<feature> #<spec issue>`. One
   more page, `Components`, holds the files the screens share, which are not screens.
 - **The versions are drawn in a canvas of their own**,
-  `Portflow - #<spec issue> <feature> (exploration)`. Only the version chosen enters the
+  `Portflow - <feature> #<spec issue> (exploration)`. Only the version chosen enters the
   canvas of the domain. Once it is chosen, the human may delete the exploration.
 - **The session gives the screens to the agents that cannot open Claude Design.** It saves
   the sources of the page outside the repository and passes them the folder.
