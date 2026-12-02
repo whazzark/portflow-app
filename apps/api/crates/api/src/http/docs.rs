@@ -2,7 +2,8 @@
 //! the API from a browser.
 //!
 //! The page reads `/api/docs/openapi.json`, built from the same document as
-//! `packages/contracts/openapi.json`. These routes are not part of the contract.
+//! `packages/contracts/openapi.json`. These routes are not part of the contract. They need an
+//! authenticated session.
 
 use axum::Router;
 use axum::http::StatusCode;
@@ -10,15 +11,21 @@ use axum::middleware;
 use axum::response::{IntoResponse, Response};
 use utoipa_swagger_ui::SwaggerUi;
 
+use crate::auth::AuthenticatedUser;
 use crate::http::openapi;
 use crate::http::problem::Problem;
 use crate::state::AppState;
 
-pub fn routes() -> Router<AppState> {
+/// The handlers are those of Swagger UI, so they cannot take an `AuthenticatedUser`: a layer
+/// asks for one before it calls any of them, even for a file that does not exist.
+pub fn routes(state: AppState) -> Router<AppState> {
     let swagger_ui: Router<AppState> = SwaggerUi::new("/api/docs")
         .url("/api/docs/openapi.json", openapi::document())
         .into();
-    swagger_ui.layer(middleware::map_response(unknown_file_as_problem))
+
+    swagger_ui
+        .layer(middleware::map_response(unknown_file_as_problem))
+        .route_layer(middleware::from_extractor_with_state::<AuthenticatedUser, _>(state))
 }
 
 /// Swagger UI returns an empty 404 for a file it does not have: make it a problem,

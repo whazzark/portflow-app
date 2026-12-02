@@ -17,7 +17,7 @@ pub fn router(state: AppState) -> Router {
     let routes = Router::new()
         .merge(auth::routes())
         .merge(health::routes())
-        .merge(docs::routes())
+        .merge(docs::routes(state.clone()))
         // On every route that exists: a feature has nothing to add to be protected.
         .route_layer(middleware::from_fn(csrf::refuse_other_origins))
         .with_state(state);
