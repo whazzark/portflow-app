@@ -110,8 +110,9 @@ The repository is public on GitHub. Its settings remain to be made, once:
    pull request touches no code (mock-ups, docs, the frame).
 
 The GitHub Project board shows the roadmap: one milestone per slice
-(ADR 0029, `docs/conventions.md`). Its columns, one per stage in ADR 0010 and 0011, are
-to be decided again (ADR 0025), and nothing reads or moves its cards yet.
+(ADR 0029, `docs/conventions.md`). Its columns, one per step of `/shape` and
+`/deliver`, are in `docs/workflow.md` (ADR 0030); you move the cards, and nothing
+reads or moves them yet.
 
 `.claude/settings.json` allows the agents to read only (git, `gh`, the convention
 checks). A skill therefore asks you to confirm each commit, push, pull request and

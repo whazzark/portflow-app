@@ -66,7 +66,9 @@ tickets (ADR 0025, ADR 0028).
 
   The project board (<https://github.com/users/whazzark/projects/6>) has a `Scope`
   field, `MVP` or `Post-MVP`, set on every feature and epic from where the roadmap ends
-  the MVP. It has no date and no iteration.
+  the MVP. It has no date and no iteration. Its `Status` field has one option per
+  column of the board: `new`, `spec`, `design`, `ready`, `dev`, `test`, `review`,
+  `done` (ADR 0030, `docs/workflow.md`, not checked).
 
 ## Branches
 

@@ -153,8 +153,22 @@ system, which is generated from `packages/design-system` (ADR 0019).
 |---|---|
 | `/shape`, `/design`, `/deliver`, `/implement`, `/test`, `/review` | Written, never run |
 
-A GitHub Project board shows the roadmap, one milestone per slice (ADR 0029). Its
-columns are to be decided again (ADR 0025): the skills do not read or move cards.
+A GitHub Project board shows the roadmap, one milestone per slice (ADR 0029), and
+whose turn it is on each issue, one column per step (ADR 0030):
+
+| Column | What is in it | Whose turn |
+|---|---|---|
+| `new` | A feature or a ticket that is written and not shaped | Human: triage |
+| `spec` | `/shape` in progress: interview, spec, and the breakdown when there is no mock-up | Human and the session |
+| `design` | Mock-up in progress, or design pull request open, then the breakdown | `designer`, then the human |
+| `ready` | A shaped ticket waiting for `/deliver` | Nobody: the queue |
+| `dev` | `/implement` | `fullstack-developer`, or `designer` for a `style` ticket |
+| `test` | `/test` | `qa-engineer` |
+| `review` | `/review`, then the code pull request open | Review agents, then the human |
+| `done` | Merged | Nobody |
+
+A spec issue waits in `dev` while its tickets are delivered. The human moves the
+cards: the skills do not read or move them, and a column never proves a gate.
 
 ## Limits
 
