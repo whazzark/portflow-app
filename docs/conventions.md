@@ -138,8 +138,8 @@ The templates are in `specs/_TEMPLATE/`: `spec.md`, `plan.md`, `test-report.md`.
 specs/<NNN>-<slug>/
   spec.md
   design/        brief.md and the mock-up export, only when ui_impact is yes
-  plan.md        written by /develop on the work branch (not checked)
-  test-report.md written by /test on the work branch of a feature
+  plan.md        no longer written: ADR 0025 (not checked)
+  test-report.md no longer written: ADR 0025
 ```
 
 - Front matter: `issue` (without leading zeros), `title`, `ui_impact` (yes/no),

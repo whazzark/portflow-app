@@ -26,10 +26,16 @@ production deployment: started by a human
 |---|---|---|---|---|
 | Shape | `/shape <issue>` | `product-owner`, `security-reviewer`, `designer` (through `/design`), `tech-lead` | The spec issue, the mock-up, the tickets | Spec and tickets published after the human's yes in the session; design PR merged by the human |
 | Design | `/design <issue>` | `designer` | `brief.md`, the mock-up in Claude Design and its export in `design/` | Design PR, merged by the human |
-| Development | `/develop <issue>` | `fullstack-developer` | `plan.md`, code, unit and integration tests | Branch pushed |
-| Test | `/test <issue>` | `qa-engineer` | End-to-end and regression tests, `test-report.md` | Branch pushed, or back to development |
-| Documentation | `/doc <issue>` | `technical-writer` | `apps/docs/` | Code PR opened |
-| Review | `/review <pr>` | The `code-review` skill, `security-reviewer` | Reports as PR comments | Code PR, merged by the human |
+| Deliver | `/deliver <ticket>`, which chains the three steps below by the route of the label | All of theirs | The pull request of the ticket | Code PR, merged by the human |
+| Implement | `/implement <ticket>` | `fullstack-developer`, then the two reviewers of `code-review`; `designer` for a `style` ticket | Code, unit and integration tests | Branch pushed |
+| Test | `/test <ticket>` | `qa-engineer` | End-to-end and regression tests | Branch pushed, or back to `/implement` |
+| Review | `/review <ticket>` | `technical-writer`, `security-reviewer` | `apps/docs/`, the security report | Code PR opened |
+
+`/deliver` runs without the human and stops at the open pull request or at a question
+only the human can settle. Its routes are in `.claude/skills/deliver/SKILL.md`
+(ADR 0025): `feat` goes through every step, `fix` starts with its failing regression
+test, `chore` is implemented and reviewed for code, `style` goes to `designer`, `docs`
+to `technical-writer`. A step the route leaves out is named in the pull request.
 
 Each skill ends with a handover comment on the issue, whose first line is
 `## Handover: <stage>`: what was done, what was not verified, what the next stage must
@@ -46,39 +52,40 @@ moved, for example after the design pull request.
 
 | When | What happens |
 |---|---|
-| `/test` finds a gap | No report is written. `/develop` fixes the application, never the test, then `/test` runs again |
-| `/review` finds a blocker | `/develop` fixes it and deletes the outdated `test-report.md`, then `/test`, then `/doc` updates the pull request, then `/review` again |
+| `code-review` finds a fault | `/implement` sends it back to `fullstack-developer` and reviews again, three rounds at most |
+| `/test` finds a gap | `/implement` fixes the application, never the test, then `/test` runs again. `/deliver` does it by itself |
+| `security-reviewer` finds a blocker | No pull request is opened. `/implement` fixes it, then the steps after it run again. `/deliver` does it by itself |
 | The spec is ambiguous or wrong | The human answers; the change goes through a spec pull request, and the work branch merges it. A code pull request cannot edit `spec.md` or `design/`: CI refuses it |
-| The design is merged after the back end | `/develop` runs again for the front end |
+| A ticket links a mock-up not merged yet | `/deliver` refuses the ticket until the design pull request is merged |
 
 ## Bugs
 
-A bug (issue form "Bug", label `fix`) has no spec of its own. Its branch is `fix/<NNN>-<slug>`.
+A bug (label `fix`) has no spec of its own. Its branch is `fix/<NNN>-<slug>`.
+`/deliver <ticket>` runs its route:
 
-1. `/test <issue>` creates the branch and commits the regression test that reproduces
-   the bug. It must fail.
-2. `/develop <issue>` writes a failing unit test at the level of the fault, then the fix.
-3. `/test <issue>` runs the regression test and the whole suite. No report is written.
-4. `/doc <issue>` corrects the documentation if it described the wrong behaviour, and
-   opens the pull request.
-5. `/review <pr>`, then the human reviews and merges.
+1. `/test` creates the branch and commits the regression test that reproduces the
+   bug. It must fail.
+2. `/implement` has `fullstack-developer` write a failing unit test at the level of
+   the fault, then the fix, and the code review; the regression test passes.
+3. `/review` has `security-reviewer` review the diff, then opens the pull request; the
+   human reviews and merges.
 
 ## Style
 
-A style issue (issue form "Style", label `style`) changes the visual layer of the
-design system: its tokens and themes, and the look of its atoms, molecules
-and templates. It has no spec and no mock-up: the issue and
-`.claude/rules/design-system.md` are its reference. Its branch is `style/<NNN>-<slug>`.
+A style ticket (label `style`) changes the visual layer of the design system: its
+tokens and themes, and the look of its atoms, molecules and templates. It has no spec
+and no mock-up: the ticket and `.claude/rules/design-system.md` are its reference. Its
+branch is `style/<NNN>-<slug>`.
 
-1. `/style <issue>` creates the branch and launches the `designer` agent, which works
-   the issue test first; the skill then checks the package, opens the pull request (`style(...)`,
-   `Closes #<issue>`) and posts the handover `## Handover: style`.
-2. The human reviews the result in Storybook and merges, or asks for changes and runs
-   `/style <issue>` again.
+1. `/deliver <ticket>` runs `/implement`, which launches `designer`, which works the
+   ticket test first, and checks the package; then `/review` opens the pull request
+   (`style(...)`, `Closes #<ticket>`).
+2. The human reviews the result in Storybook and merges, or asks for changes.
 
 ## Chores
 
-Chores have no skill: they are done on a `chore/` branch, by hand or on request. It is
+A chore (label `chore`) is delivered by `/deliver`, on a `chore/` branch, unless it
+changes the frame: that one is done with the human, by hand or on request. `chore/` is
 the only kind of branch that may change the frame (listed in `docs/conventions.md`),
 and the only one whose own checks run in CI: review it accordingly.
 
@@ -88,7 +95,7 @@ The stages are driven by Claude Code skills, run in an interactive session.
 
 | Skill | State |
 |---|---|
-| `/discover`, `/shape`, `/design`, `/develop`, `/test`, `/doc`, `/review`, `/style` | Written, never run |
+| `/discover`, `/shape`, `/design`, `/deliver`, `/implement`, `/test`, `/review` | Written, never run |
 
 A GitHub Project board with one column per stage is decided in ADR 0010 and 0011. It is not
 set up, and the skills do not read or move cards yet.
@@ -107,7 +114,7 @@ set up, and the skills do not read or move cards yet.
 
 The gates live in git: a feature is "spec approved" because its spec is on `main`.
 Between two gates, the progress of an issue is in its handover comments and on its
-work branch (`plan.md`, `test-report.md`). No session keeps state the next one needs.
+work branch. No session keeps state the next one needs.
 
 ## Roles
 
@@ -115,7 +122,7 @@ work branch (`plan.md`, `test-report.md`). No session keeps state the next one n
 |---|---|---|
 | `product-owner` | Discovery and spec | Read-only |
 | `security-reviewer` | Spec review, then review of the code pull request | Read-only |
-| `designer` | Design stage, and style issues (`/style`) | Writes `packages/design-system/` and its end-to-end test, and the brief and the mock-up export in `specs/<NNN>-<slug>/design/` |
+| `designer` | Design stage, and style tickets (`/implement`) | Writes `packages/design-system/` and its end-to-end test, and the brief and the mock-up export in `specs/<NNN>-<slug>/design/` |
 | `fullstack-developer` | Development, unit and integration tests first | Writes code and the tests under `apps/`; uses the design system, never edits it |
 | `qa-engineer` | End-to-end and regression tests, from the spec and the mock-up | Writes under `packages/e2e/` only, does not read the implementation first |
 | `technical-writer` | Documentation, once the tests are green | Writes documentation |
