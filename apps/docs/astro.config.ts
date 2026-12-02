@@ -6,6 +6,8 @@ import starlightLinksValidator from 'starlight-links-validator'
 // (ADR 0026). A broken internal link fails the build.
 export default defineConfig({
   base: '/docs',
+  // The public folder of the design system, as for its Storybook: the favicon of Portflow.
+  publicDir: '../../packages/design-system/public',
   trailingSlash: 'always',
   integrations: [
     starlight({
