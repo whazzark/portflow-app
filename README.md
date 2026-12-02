@@ -12,11 +12,14 @@ strict, checkable frame.
 Bootstrap. The repository contains the frame (conventions and their checks, guards,
 the pull request template, agents, skills, rules, architecture decisions) and the empty
 monorepo: workspaces, pinned toolchains, a local PostgreSQL, and CI for conventions
-and for code. The API (#10) and the web app (#11) are walking skeletons, with no
-feature yet: the API has its four crates, one health endpoint, the migrations and the
-generated contract; the web app shows the health of the service through the types
-generated from that contract; one end-to-end test runs the whole chain, from the
-browser to the database.
+and for code. The API (#10) and the web app (#11) started as walking skeletons: the API
+has its four crates, one health endpoint, the migrations and the generated contract; the
+web app shows the health of the service through the types generated from that contract;
+one end-to-end test runs the whole chain, from the browser to the database.
+
+The first feature, the login (#202), has started. The API opens an authenticated session
+with an email and a password, and says who is logged in (#230). The web app has no login
+page yet, and nothing creates a user outside the tests.
 
 ## Where things are
 

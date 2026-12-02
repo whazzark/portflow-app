@@ -11,3 +11,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+thiserror = "2.0.21"
+# The type of the identifiers. Without its features it only holds and writes a value:
+# PostgreSQL generates them.
+uuid = { version = "1.29.3", default-features = false }

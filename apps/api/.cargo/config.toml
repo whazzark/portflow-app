@@ -1,0 +1,5 @@
+# The SQL of `sqlx::query!` is checked when the API is compiled (ADR 0002), against the
+# descriptions committed in `.sqlx/`: a build needs no database. How to write them again
+# after a change is in `docs/architecture.md` (Back end).
+[env]
+SQLX_OFFLINE = "true"

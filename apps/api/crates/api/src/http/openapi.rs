@@ -9,8 +9,15 @@ use utoipa::OpenApi;
         title = "Portflow API",
         description = "Bulk discharge management for the operating organization of a port site"
     ),
-    paths(crate::health::get_health),
-    tags((name = "health", description = "Health of the service"))
+    paths(
+        crate::auth::log_in::log_in,
+        crate::auth::get_session::get_session,
+        crate::health::get_health::get_health
+    ),
+    tags(
+        (name = "auth", description = "Login and authenticated session"),
+        (name = "health", description = "Health of the service")
+    )
 )]
 struct ApiDoc;
 
@@ -35,9 +42,9 @@ mod tests {
     use serde_json::{Value, json};
 
     use super::*;
-    use crate::problem::PROBLEM_CONTENT_TYPE;
+    use crate::http::problem::PROBLEM_CONTENT_TYPE;
 
-    const COMMITTED: &str = include_str!("../../../../../packages/contracts/openapi.json");
+    const COMMITTED: &str = include_str!("../../../../../../packages/contracts/openapi.json");
 
     const METHODS: [&str; 8] = [
         "get", "put", "post", "delete", "patch", "head", "options", "trace",

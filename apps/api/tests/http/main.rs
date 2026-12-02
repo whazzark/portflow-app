@@ -9,4 +9,6 @@ mod docs;
 mod fallbacks;
 mod health;
 mod logging;
+mod session;
 mod support;
+mod users;

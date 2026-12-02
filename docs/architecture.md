@@ -53,6 +53,19 @@ The domain depends on nothing technical. The dependency rule is enforced by the
 crates' `Cargo.toml`: the `domain` crate does not declare `sqlx` or `axum`, so it
 cannot import them.
 
+The SQL is checked when the API is compiled (ADR 0002), against the descriptions of the
+queries committed in `apps/api/.sqlx/`, so a build needs no database. A query that has no
+description there does not compile. After a change of a query or of the schema, write
+them again, with the local PostgreSQL started:
+
+```bash
+pnpm --filter @portflow/api migrate   # after a new migration, before the queries that need it
+pnpm --filter @portflow/api sql       # after a change of a query or of the schema
+```
+
+The order matters: `migrate` compiles the API, so it fails while a query has no
+description.
+
 Bounded contexts, with the same module name in every crate:
 
 | Context | Owns |
@@ -70,6 +83,12 @@ read it through a port.
 Cross-cutting: the use case owns the transaction, receives the `CurrentUser`, writes
 the activity log and schedules jobs in that same transaction, and publishes events
 after commit for the real-time stream.
+
+Every route that changes something is protected against CSRF by one middleware of the
+`api` crate (ADR 0006): it refuses a request without `Sec-Fetch-Site: same-origin`, the
+header a browser adds by itself to the requests of a page of Portflow. A client that is
+not a browser has to send it. A route that needs a user takes the extractor
+`AuthenticatedUser`, which turns the session cookie into the `CurrentUser`.
 
 ## Contract
 

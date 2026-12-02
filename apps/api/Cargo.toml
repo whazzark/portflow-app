@@ -1,7 +1,6 @@
 # Cargo workspace of the API. The dependency direction of docs/architecture.md is
 # enforced by the manifests: a crate declares another crate of the workspace when it
-# first uses it, and only in that direction. `domain` and `application` stay empty
-# until the first feature.
+# first uses it, and only in that direction.
 [workspace]
 resolver = "3"
 members = ["crates/*"]
@@ -24,3 +23,10 @@ expect_used = "deny"
 print_stdout = "deny"
 print_stderr = "deny"
 dbg_macro = "deny"
+
+# Without optimisation, Argon2 takes about a second per hash: the tests log in many times.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3

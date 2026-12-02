@@ -10,7 +10,9 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+application = { path = "../application" }
 axum = { version = "0.8.9", features = ["macros"] }
+domain = { path = "../domain" }
 dotenvy = "0.15.7"
 infrastructure = { path = "../infrastructure" }
 serde = { version = "1.0.229", features = ["derive"] }
@@ -26,7 +28,7 @@ utoipa-swagger-ui = { version = "10.0.2", features = ["axum", "vendored"] }
 
 [dev-dependencies]
 http-body-util = "0.1.5"
-sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "uuid"] }
 tower = { version = "0.5.3", features = ["util"] }
 
 

@@ -1,14 +1,20 @@
-//! The extractors of the handlers. Each one wraps the extractor of Axum with the same
-//! behaviour, except that a rejected body or parameter is returned as a problem
-//! (ADR 0015) instead of the plain text of Axum.
+//! The extractors of the handlers, whose rejections are problems (ADR 0015).
 //!
-//! A handler takes `JsonBody`, `PathParams` and `QueryParams`, never `axum::Json`,
-//! `axum::extract::Path` or `axum::extract::Query` as an argument.
+//! `JsonBody`, `PathParams` and `QueryParams` wrap the extractors of Axum with the same
+//! behaviour, except that a rejected body or parameter is returned as a problem instead of
+//! the plain text of Axum. A handler takes them, never `axum::Json`, `axum::extract::Path`
+//! or `axum::extract::Query` as an argument.
+//!
+//! `ClientAddress` gives the address of the connection, which the server adds to each
+//! request.
+
+use std::net::{IpAddr, SocketAddr};
 
 use axum::extract::rejection::{JsonRejection, PathRejection, QueryRejection};
-use axum::extract::{FromRequest, FromRequestParts};
+use axum::extract::{ConnectInfo, FromRequest, FromRequestParts};
+use axum::http::request::Parts;
 
-use crate::problem::Problem;
+use crate::http::problem::Problem;
 
 /// The JSON body of a request.
 #[derive(Debug, FromRequest)]
@@ -24,6 +30,25 @@ pub struct PathParams<T>(pub T);
 #[derive(Debug, FromRequestParts)]
 #[from_request(via(axum::extract::Query), rejection(Problem))]
 pub struct QueryParams<T>(pub T);
+
+/// The network address of the connection the request came through. No header is read: a
+/// client writes what it wants in `X-Forwarded-For`.
+#[derive(Debug, Clone, Copy)]
+pub struct ClientAddress(pub IpAddr);
+
+impl<S: Send + Sync> FromRequestParts<S> for ClientAddress {
+    type Rejection = Problem;
+
+    async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
+        let Some(ConnectInfo(client)) = parts.extensions.get::<ConnectInfo<SocketAddr>>() else {
+            tracing::error!("the server does not give the address of the connection");
+            return Err(Problem::internal());
+        };
+
+        // An IPv4 address that comes through an IPv6 socket is written as IPv4.
+        Ok(Self(client.ip().to_canonical()))
+    }
+}
 
 impl From<JsonRejection> for Problem {
     fn from(rejection: JsonRejection) -> Self {
@@ -55,7 +80,7 @@ mod tests {
     use tower::ServiceExt;
 
     use super::*;
-    use crate::problem::PROBLEM_CONTENT_TYPE;
+    use crate::http::problem::PROBLEM_CONTENT_TYPE;
 
     #[derive(Debug, Deserialize)]
     struct Truck {
