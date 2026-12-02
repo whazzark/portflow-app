@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The repository and HTTP tests need PostgreSQL; the image is the one of
-    # compose.yaml. The credentials only exist inside this job: they are not secrets.
+    # docker-compose.yaml. The credentials only exist inside this job: they are not secrets.
     services:
       postgres:
         image: postgres:19.0-alpine

@@ -43,7 +43,7 @@ scripts/               convention checks and their tests
 |---|---|
 | `package.json`, `pnpm-workspace.yaml`, `turbo.json` | The workspaces and the commands that run on all of them |
 | `rust-toolchain.toml`, `.nvmrc` | Pinned versions of Rust and Node; pnpm is pinned in `package.json` |
-| `compose.yaml`, `.env.example` | The local PostgreSQL and the variables it needs |
+| `docker-compose.yaml`, `.env.example` | The local PostgreSQL and the variables it needs |
 | `CLAUDE.md` | What every session loads: the rules that always apply and where to read the others |
 | `CONTEXT.md` | The vocabulary of the domain. Its names are decided; the rules it mentions are notes |
 | `docs/workflow.md` | How a feature becomes tickets and a ticket a pull request: `/issue`, `/define`, `/develop`, the agents, the gates, going back |
