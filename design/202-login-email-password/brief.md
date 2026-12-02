@@ -29,7 +29,7 @@ new ones are listed in "Labels" for the human to confirm.
 
 ### 1. Login page (`AccessLayout`)
 
-The dark port on one side (a band at the top on a phone), decorative. On the other, on a
+The dark port on one side, decorative, not shown on a phone, where the form is centred. On the other, on a
 plain surface, one column: the Portflow mark alone, the title (the one `h1`), one line
 under it, then the login form: the email, the password with its control to show it, and
 the submit button. No "forgot password" (out of scope).
@@ -230,7 +230,7 @@ the focus after a failure, the title, the user as a button or as text.
 ## Widths
 
 Each state of the login page at a phone width (390px) and a desktop width (1280px). The access layout
-is one column on a phone, the picture a band of 160px at its top, and two sides from `md`
+is one column on a phone, centred, with no picture, and two sides from `md`
 (768px): 47% for the picture, the rest for the form, its column up to 20rem wide. The app layout is a column from
 `md` (768px) and a sheet below. The dashboard has no table, so no narrow form of a table.
 
@@ -346,8 +346,8 @@ Each is a style issue, delivered before the ticket that needs it. The mock-up dr
 hand, with the tokens, until then.
 
 - **The access template has no two sides.** `AccessLayout` centres its content on the
-  picture. Version F needs the picture beside the form from `md`, and as a band of 160px
-  at the top on a phone, always the dark picture, with no dimming since nothing is read on
+  picture. Version F needs the picture beside the form from `md`, and no
+  picture below, where the form is centred; always the dark picture, with no dimming since nothing is read on
   it; the form on `surface`, in a column up to 20rem wide with no card. The invitation and
   password renewal screens to come use the same template.
 - **The access template has no mark alone.** `AccessLayoutProduct` is the full logo. Version

@@ -12,9 +12,9 @@
 <helmet>
 <style>
 body{margin:0}
-.access{box-sizing:border-box;width:100%;min-height:100svh;display:grid;grid-template-rows:160px 1fr;background:var(--surface)}
-.picture{background:var(--access-background-image) center / cover no-repeat}
-.side{display:flex;justify-content:center;padding:32px 24px}
+.access{box-sizing:border-box;width:100%;min-height:100svh;display:grid;background:var(--surface)}
+.picture{display:none;background:var(--access-background-image) center / cover no-repeat}
+.side{display:flex;align-items:center;justify-content:center;padding:32px 24px}
 .column{display:flex;flex-direction:column;gap:32px;width:100%;max-width:320px}
 .heading{display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center}
 .heading>div:last-child{display:flex;flex-direction:column;gap:8px;text-wrap:balance}
@@ -23,8 +23,9 @@ body{margin:0}
 form [data-slot=field-group]{gap:24px}
 .eye{display:flex;padding:4px;border:0;background:none;cursor:pointer}
 @media (min-width:768px){
-.access{grid-template-rows:none;grid-template-columns:47fr 53fr}
-.side{align-items:center;padding:32px}
+.access{grid-template-columns:47fr 53fr}
+.picture{display:block}
+.side{padding:32px}
 .column{gap:40px}
 .heading{gap:32px}
 }
