@@ -121,7 +121,8 @@ Run each step of the route in turn: read its `SKILL.md` and follow it, its check
 
 When a step returns faults, send them back:
 
-- `/test` finds a gap, or `/review` a blocker of `security-reviewer`: run `/implement`
+- `/test` finds a gap, or `/review` a blocker (of `security-reviewer`, or a check
+  that fails): run `/implement`
   with them, then the steps of the route after `/implement` again, from the first.
 - `/implement` handles the findings of its own code review: they never leave it.
 
