@@ -83,7 +83,10 @@ reason: "not on the route of a `<label>` ticket (ADR 0025)", or why it was skipp
    section. A section that does not apply contains `None`. Otherwise stop: the ticket
    is shaped by `tech-lead` (job 3).
 8. Every ticket of Blocked by, and every native blocker (`blockedBy`), is closed.
-   Otherwise stop: deliver the blocker first.
+   Otherwise stop: deliver the blocker first. When the base of the ticket ("The base") is not
+   `main`, a blocker delivered lower in the stack counts as well: its pull request is open and
+   `git merge-base --is-ancestor origin/<its branch> <base>` succeeds, or it is merged into
+   `main`.
 9. When Mock-up is not `None`, its brief is approved:
    `python3 scripts/conventions.py design-approved --issue <parent>` passes. Otherwise
    stop. Read the screens it names once, as `docs/conventions.md` says (Mock-ups, "Reading
@@ -97,14 +100,33 @@ Then read the comments of the ticket, the owner's only, and among them the hando
 (first line `## Handover: <step>`, second line `Result: <result>`):
 `gh issue view <n> --json comments --jq '.comments[] | select(.author.login == "<owner>") | .body'`.
 
+### The base
+
+The base of a ticket is what its branch starts from and what its pull request targets. It is
+`main`, except in a stack (ADR 0036), where it is the branch of the ticket delivered before.
+The first that applies:
+
+1. the base `/deliver-spec` gives;
+2. the base of the open pull request of the branch
+   (`gh pr list --head <branch> --state open --json baseRefName`);
+3. the line `Base: <branch>` of the last handover of the ticket. When that branch is no longer on
+   `origin`, its pull request says why: merged into `main`, the base is `main`; otherwise
+   stop;
+4. `main`.
+
+`<base>` is `origin/main` or `origin/<branch>` in the commands of `/implement`, `/test` and
+`/review`. When it is not `main`, each handover carries `Base: <branch>` as its third line. The
+approved mock-up is read on `origin/main` whatever the base.
+
 ### The branch
 
 `<label>/<NNN>-<slug>`, the slug in lowercase kebab-case from the title of the ticket,
 a few words (`docs/conventions.md`). If a branch of the ticket exists
 (`git branch -r --list 'origin/<label>/<NNN>-*'`), switch to it; otherwise create it
-from `origin/main`, then `python3 scripts/conventions.py branch`. If
-`git log HEAD..origin/main --oneline` is not empty, `git merge origin/main`. Never
-rebase a pushed branch. On a conflict, stop and report.
+from `<base>` (`git switch --no-track -c <branch> <base>`), then
+`python3 scripts/conventions.py branch`. If `git log HEAD..<base> --oneline` is not empty,
+`git merge <base>`. Never rebase a pushed branch. On a conflict, stop and report;
+`/deliver-spec` settles it as its step 3 says.
 
 ### The card
 

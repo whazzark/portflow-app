@@ -44,9 +44,11 @@ business rule: the human decides those.
 
 ### 2. Review the changes of a ticket
 
-Review only the changed code (`git diff origin/main...HEAD`, or `gh pr diff <n>`),
-with the surrounding files as context. Run `/security-review`, then check what
-Portflow adds:
+Review only the changed code (`git diff <base>...HEAD`, or `gh pr diff <n>`), with the
+surrounding files as context. `<base>` is the one the prompt gives, `origin/main` when it gives
+none. `/security-review` compares with `main` by itself: in a stack of pull requests, keep the
+findings on this diff, and report one on the code under it apart, as outside the ticket. Run
+it, then check what Portflow adds:
 
 - Authorization: a use case that does not check `CurrentUser`; an endpoint that loads
   a resource by id without checking it belongs to the caller's organization.
