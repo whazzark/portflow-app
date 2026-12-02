@@ -5,6 +5,7 @@ use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
 use infrastructure::database::PgPool;
 
+use crate::session::FETCH_SITE;
 use crate::support::call;
 
 /// The only operations that need no session. Adding one is a decision of a spec.
@@ -42,7 +43,7 @@ async fn without_a_session_only_the_login_and_the_health_are_open(pool: PgPool) 
         let request = Request::builder()
             .method(method.clone())
             .uri(&path)
-            .header("sec-fetch-site", "same-origin")
+            .header(FETCH_SITE, "same-origin")
             .body(Body::empty())
             .unwrap();
 

@@ -10,7 +10,7 @@ use crate::support::{ApiResponse, call};
 use crate::users::{self, ADA, BOB, TestUser};
 
 /// What a browser sends with a request that a page of Portflow makes: the CSRF proof.
-const FETCH_SITE: &str = "sec-fetch-site";
+pub const FETCH_SITE: &str = "sec-fetch-site";
 
 pub fn login_request(body: &Value) -> Request<Body> {
     login_request_with_text(body.to_string())
