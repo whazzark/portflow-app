@@ -178,14 +178,22 @@ design/<NNN>-<slug>/brief.md   <NNN>: the spec issue, padded to three digits
 
 The canvases of Claude Design (not checked):
 
-| Canvas | Name | Pages |
-|---|---|---|
-| Of a domain | `Portflow - <title of the epic>`, for example `Portflow - Login and passwords` | One per feature, `<feature> #<spec issue>`, for example `Log in #202`, with the id `spec-<spec issue>`; and `Components`, the files the screens share, which are not screens |
-| Of the versions | `Portflow - <feature> #<spec issue> (exploration)` | `Exploration`, then `Exploration 2` and so on |
+- One canvas per domain, `Portflow - <title of the epic>`, for example
+  `Portflow - Login and passwords`. The epic is the parent of the spec issue. A feature has no
+  other canvas.
 
-The epic is the parent of the spec issue. In the canvas of a domain, the file of a screen
-is named `<NNN>-<screen>-<state>-desktop` or `-phone`. A canvas holds 512 files and 40 pages:
-before it is full, the next feature opens `Portflow - <title of the epic> 2`.
+| Page | Name | Id |
+|---|---|---|
+| Of a feature: its final version | `<feature> #<spec issue>`, for example `Log in #202` | `spec-<spec issue>` |
+| Of the files the screens share, which are not screens | `Components` | `components` |
+| Of the versions to compare, until the final version is drawn | `<feature> #<spec issue> (exploration)`, then `(exploration 2)` and so on | `explore-<spec issue>`, then `explore-<spec issue>-2` |
+
+- The file of a screen is named `<NNN>-<screen>-<state>-desktop` or `-phone`; the one of a
+  version, `<NNN>-explore-<letter>-<screen>-<state>`.
+- The versions are not kept: their pages and their files are removed once the final version
+  is drawn.
+- A canvas holds 512 files and 40 pages: before it is full, the next feature opens
+  `Portflow - <title of the epic> 2`.
 
 **Reading the screens of a mock-up.** Some agents cannot open Claude Design. The session
 that launches them gives them the screens:

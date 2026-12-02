@@ -3,8 +3,8 @@
 Status: accepted (2026-12-02)
 
 Supersedes in part ADR 0019, 0025 and 0032: the mock-up is no longer exported into the
-repository, and the version chosen is no longer drawn in the canvas of the versions. The
-gate does not change: the human merges the design pull request.
+repository, and the versions are no longer kept once the final one is drawn. The gate does
+not change: the human merges the design pull request.
 
 ## Context
 
@@ -34,9 +34,10 @@ are what fills it.
 - **One canvas per domain, one page per feature.** The canvas of a domain is named
   `Portflow - <title of the epic>`, and the page of a feature `<feature> #<spec issue>`. One
   more page, `Components`, holds the files the screens share, which are not screens.
-- **The versions are drawn in a canvas of their own**,
-  `Portflow - <feature> #<spec issue> (exploration)`. Only the version chosen enters the
-  canvas of the domain. Once it is chosen, the human may delete the exploration.
+- **Only the final version is kept.** The versions to compare are drawn on a page of the same
+  canvas, `<feature> #<spec issue> (exploration)`, removed with its files once the version
+  chosen is drawn in full. The brief says which version was chosen and why, not what the
+  others were.
 - **The session gives the screens to the agents that cannot open Claude Design.** It saves
   the sources of the page outside the repository and passes them the folder.
 
@@ -52,6 +53,8 @@ are what fills it.
 - **One canvas for the whole product**: full after some twenty features, and one mistake
   reaches every mock-up.
 - **One canvas per feature**: no limit to watch, dozens of links, no view of a domain.
+- **The versions kept in a canvas of their own**: a trace of the choice, which nobody reads
+  once the screen is approved, and a second link per feature.
 
 ## Consequences
 
@@ -64,4 +67,6 @@ are what fills it.
 - The pages of a domain share one copy of the design system. Updating it for a new feature
   changes the look of the older pages: they follow the design system, and are no longer
   exactly what was approved.
+- A version set aside is lost, but for the history of the canvas in Claude Design. Going back
+  to one means drawing it again.
 - A canvas near its limit is split by a new one, `Portflow - <title of the epic> 2`.
