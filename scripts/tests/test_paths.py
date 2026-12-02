@@ -29,14 +29,15 @@ class PathTests(unittest.TestCase):
 
     def test_docs_branch(self):
         self.assert_allowed("docs/003-product-discovery", "docs/product/vision.md", "README.md", "CONTEXT.md",
-                            "packages/user-docs/pesee.md")
+                            "apps/docs/src/content/docs/how-to/weighings/record-a-weighing.md")
+        self.assert_refused("docs/003-product-discovery", "apps/web/src/main.tsx")
         self.assert_refused("docs/003-product-discovery", "packages/e2e/weighing.spec.ts")
         self.assert_refused("docs/003-product-discovery", "apps/api/src/main.rs")
         self.assert_refused("docs/003-product-discovery", SPEC + "spec.md")
 
     def test_feat_branch_cannot_change_what_was_approved(self):
         self.assert_allowed("feat/012-record-weighing", "apps/api/src/main.rs", "packages/e2e/weighing.spec.ts",
-                            SPEC + "plan.md", SPEC + "test-report.md", "packages/user-docs/pesee.md", "README.md",
+                            SPEC + "plan.md", SPEC + "test-report.md", "apps/docs/src/content/docs/index.md", "README.md",
                             "packages/contracts/openapi.json", ".github/workflows/ci.yml")
         self.assert_refused("feat/012-record-weighing", SPEC + "spec.md")
         self.assert_refused("feat/012-record-weighing", SPEC + "design/a.html")
@@ -44,7 +45,7 @@ class PathTests(unittest.TestCase):
         self.assert_refused("feat/012-record-weighing", "specs/007-login/spec.md")
 
     def test_fix_branch_has_no_spec_folder(self):
-        self.assert_allowed("fix/031-negative-weight", "apps/api/src/main.rs", "packages/e2e/weighing.spec.ts", "packages/user-docs/pesee.md")
+        self.assert_allowed("fix/031-negative-weight", "apps/api/src/main.rs", "packages/e2e/weighing.spec.ts", "apps/docs/src/content/docs/index.md")
         self.assert_refused("fix/031-negative-weight", SPEC + "spec.md")
         self.assert_refused("fix/031-negative-weight", "specs/031-negative-weight/plan.md")
 

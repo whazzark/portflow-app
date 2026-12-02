@@ -136,9 +136,12 @@ The names shadcn/ui uses (`foreground`, `muted`, `accent`, `destructive`, `input
 
 **Type, radius and shadow by role.** A component names the role of its text, its corners
 and its shadow, never a step of a scale. Each type utility carries its size, line height
-and weight: no `font-medium` or `font-semibold` beside it. The sizes of `text-body`,
-`text-control` and `text-label` are variables of `tokens.css` (`--type-<role>-size` and
-`--type-<role>-line-height`).
+and weight: no `font-medium` or `font-semibold` beside it. The sizes of
+`text-page-title`, `text-section-title`, `text-body`, `text-control` and `text-label`
+are variables of `tokens.css` (`--type-<role>-size` and `--type-<role>-line-height`),
+as are the typefaces of `font-sans` and `font-mono` (`--type-family-sans`,
+`--type-family-mono`, the system's), which the documentation site reads too
+(`apps/docs`, ADR 0026).
 
 | Utility | Size | Weight | Use |
 |---|---|---|---|

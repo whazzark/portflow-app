@@ -1,0 +1,16 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/CONTEXT.md",
+        "$TURBO_ROOT$/packages/design-system/src/styles/tokens.css",
+        "$TURBO_ROOT$/packages/design-system/src/styles/*.webp",
+        "$TURBO_ROOT$/packages/design-system/public/**"
+      ],
+      "outputs": ["dist/**"]
+    }
+  }
+}

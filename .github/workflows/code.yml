@@ -28,6 +28,7 @@ jobs:
       api: ${{ github.event_name == 'push' || steps.filter.outputs.api == 'true' }}
       web: ${{ github.event_name == 'push' || steps.filter.outputs.web == 'true' }}
       e2e: ${{ github.event_name == 'push' || steps.filter.outputs.e2e == 'true' }}
+      docs: ${{ github.event_name == 'push' || steps.filter.outputs.docs == 'true' }}
     steps:
       - name: Find the parts the pull request touches
         id: filter
@@ -55,11 +56,25 @@ jobs:
               - '.nvmrc'
               - '.github/workflows/code.yml'
             e2e:
-              - 'apps/**'
+              - 'apps/api/**'
+              - 'apps/web/**'
               - 'packages/contracts/**'
               - 'packages/e2e/**'
               - 'packages/design-system/**'
               - 'rust-toolchain.toml'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+              - '.oxfmtrc.json'
+              - '.nvmrc'
+              - '.github/workflows/code.yml'
+            docs:
+              - 'apps/docs/**'
+              - 'CONTEXT.md'
+              - 'packages/design-system/src/styles/tokens.css'
+              - 'packages/design-system/src/styles/*.webp'
+              - 'packages/design-system/public/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
@@ -193,10 +208,32 @@ jobs:
 
       - run: pnpm exec turbo run format:check lint build test:e2e --filter=@portflow/e2e
 
+  # The user documentation site (ADR 0026). Its build generates the glossary from
+  # CONTEXT.md and fails on a broken internal link. Where it is deployed is not decided.
+  docs:
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run format:check lint build test --filter=@portflow/docs
+
   # The check to require on main. A skipped job counts as passed: a pull request that
   # touches no code gets a green check without building anything.
   code:
-    needs: [changes, api, web, e2e]
+    needs: [changes, api, web, e2e, docs]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

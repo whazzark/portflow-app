@@ -22,7 +22,7 @@ FRAME = (
     "specs/_TEMPLATE/",
 )
 CODE_ARTEFACTS = ("plan.md", "test-report.md")
-USER_DOCS = "packages/user-docs/"
+USER_DOCS = "apps/docs/"
 # A style branch changes the design system, its end-to-end test, the lockfile when an
 # atom pins a dependency, and the rule that documents the design system, so that a token
 # and its documentation move in the same pull request. No other rule, and no ADR.

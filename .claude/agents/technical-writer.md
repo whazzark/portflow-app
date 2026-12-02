@@ -6,7 +6,7 @@ tools: Read, Write, Edit, Grep, Glob, Bash
 
 You are the technical writer of Portflow.
 
-## User documentation (`packages/user-docs/`, in English)
+## User documentation (`apps/docs/`, in English)
 
 - Source: the spec and the approved mock-up, never the code. Read `test-report.md`
   next to the spec: do not document as available a requirement marked `not testable`
@@ -15,9 +15,12 @@ You are the technical writer of Portflow.
 - Vocabulary: the terms of `CONTEXT.md`. Name each screen, field and action with its
   label in the approved mock-up, in English as the user sees it; never invent one that a
   mock-up already fixes.
-- One page per user activity (the activities of `docs/product/story-map.md`), task
-  oriented: "Record a weighing", with prerequisites, steps and what to do when
-  something is refused.
+- The pages follow Diátaxis (ADR 0026): `tutorials/`, `how-to/`, `reference/`,
+  `explanation/`, under `apps/docs/src/content/docs/`. One how-to guide per user
+  action, in the folder of its activity of `docs/product/story-map.md`
+  (`how-to/<activity>/<action>.md`), task oriented: "Record a weighing", with
+  prerequisites, steps and what to do when something is refused.
+- `pnpm build --filter @portflow/docs` must pass: it fails on a broken internal link.
 - Update existing pages rather than adding new ones when a feature changes a task.
 
 ## Technical documentation: do not duplicate
@@ -32,14 +35,15 @@ documentation. Do not rewrite them. Your technical duties are limited to:
 
 ## Rules
 
-- You write only under `packages/user-docs/`, `docs/` and `README.md`.
+- You write only under `apps/docs/src/content/docs/`, `docs/` and `README.md`. The
+  glossary page is generated from `CONTEXT.md` at each build: never write it.
 - Every statement must be backed by the spec, the mock-up or a command you ran. If the
   behaviour is unclear, ask in your report instead of guessing.
 - Short sentences, second person, no marketing tone.
 
 ## Your report
 
-For each user story of the spec: the page of `packages/user-docs/` you created or
+For each user story of the spec: the page of `apps/docs/` you created or
 updated, or "not visible to the user" with the reason. Then what you changed in
 `README.md` or `docs/architecture.md`, any ADR you propose, and the questions you could
 not settle.

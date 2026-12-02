@@ -2,6 +2,9 @@
 
 Status: accepted (2026-12-02)
 
+Completed by ADR 0026: the user documentation is the site `apps/docs`, behind the
+login. The text below is kept as it was decided.
+
 Supersedes in part ADR 0008, 0009, 0010 and 0011: the spec is no longer a file merged
 by a pull request, an issue is no longer delivered by one code pull request, and the
 stages, the agents, the branch paths and the frame change accordingly. What those ADRs

@@ -214,15 +214,16 @@ function typeTokens(values: Map<string, string>) {
   })
   return {
     fonts: [],
-    families: { sans: values.get('font-sans'), mono: values.get('font-mono') },
+    families: { sans: sized.get('type-family-sans'), mono: sized.get('type-family-mono') },
     groups: [
       {
         name: 'Headings',
         family: 'sans',
         styles: [
-          role('page-title', 'text-page-title: the title of a page (h1).'),
-          role(
+          tokenised('page-title', 600, 'text-page-title: the title of a page (h1).'),
+          tokenised(
             'section-title',
+            600,
             'text-section-title: the title of a section, an empty state or a dialog.',
           ),
         ],
