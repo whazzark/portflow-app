@@ -43,6 +43,10 @@ where
             return Ok(None);
         };
         if session.record_activity(self.clock.now()).is_err() {
+            // Otherwise a simultaneous request, received just before the expiry, could still
+            // renew it.
+            self.sessions.delete(identifier).await?;
+
             return Ok(None);
         }
         let Some(user) = self.users.find(session.user_id).await? else {

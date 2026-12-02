@@ -90,22 +90,26 @@ impl PasswordVerifier for RecordingVerifier {
     }
 }
 
-/// The sessions, in the order they were opened: the identifier of each is its position.
+/// The sessions, in the order they were opened: the identifier of each is its position. A
+/// deleted one leaves `None` in its place.
 #[derive(Clone, Default)]
 pub struct InMemorySessions {
-    sessions: Arc<Mutex<Vec<Session>>>,
+    sessions: Arc<Mutex<Vec<Option<Session>>>>,
 }
 
 impl InMemorySessions {
+    /// The sessions that were opened and not deleted.
     pub fn opened(&self) -> Vec<Session> {
-        self.sessions.lock().unwrap().clone()
+        let sessions = self.sessions.lock().unwrap();
+
+        sessions.iter().flatten().cloned().collect()
     }
 }
 
 impl SessionStore for InMemorySessions {
     async fn open(&self, session: &Session) -> Result<SessionIdentifier, AuthPortError> {
         let mut sessions = self.sessions.lock().unwrap();
-        sessions.push(session.clone());
+        sessions.push(Some(session.clone()));
 
         Ok(SessionIdentifier::new((sessions.len() - 1).to_string()))
     }
@@ -114,7 +118,7 @@ impl SessionStore for InMemorySessions {
         let position = identifier.expose().parse::<usize>().ok();
         let sessions = self.sessions.lock().unwrap();
 
-        Ok(position.and_then(|position| sessions.get(position).cloned()))
+        Ok(position.and_then(|position| sessions.get(position).cloned().flatten()))
     }
 
     async fn renew(
@@ -123,7 +127,19 @@ impl SessionStore for InMemorySessions {
         last_activity_at: OffsetDateTime,
     ) -> Result<(), AuthPortError> {
         let position: usize = identifier.expose().parse().unwrap();
-        self.sessions.lock().unwrap()[position].last_activity_at = last_activity_at;
+        if let Some(session) = &mut self.sessions.lock().unwrap()[position] {
+            session.last_activity_at = last_activity_at;
+        }
+
+        Ok(())
+    }
+
+    async fn delete(&self, identifier: &SessionIdentifier) -> Result<(), AuthPortError> {
+        let position = identifier.expose().parse::<usize>().ok();
+        let mut sessions = self.sessions.lock().unwrap();
+        if let Some(session) = position.and_then(|position| sessions.get_mut(position)) {
+            *session = None;
+        }
 
         Ok(())
     }
@@ -149,6 +165,10 @@ impl SessionStore for UnavailableSessions {
         _identifier: &SessionIdentifier,
         _last_activity_at: OffsetDateTime,
     ) -> Result<(), AuthPortError> {
+        Err(AuthPortError::Storage("sessions are down".to_owned()))
+    }
+
+    async fn delete(&self, _identifier: &SessionIdentifier) -> Result<(), AuthPortError> {
         Err(AuthPortError::Storage("sessions are down".to_owned()))
     }
 }

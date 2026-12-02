@@ -26,4 +26,10 @@ pub trait SessionStore {
         identifier: &SessionIdentifier,
         last_activity_at: OffsetDateTime,
     ) -> impl Future<Output = Result<(), AuthPortError>> + Send;
+
+    /// Ends a session for good. One that does not exist is not an error.
+    fn delete(
+        &self,
+        identifier: &SessionIdentifier,
+    ) -> impl Future<Output = Result<(), AuthPortError>> + Send;
 }

@@ -76,6 +76,18 @@ impl SessionStore for PgSessionStore {
 
         Ok(())
     }
+
+    async fn delete(&self, identifier: &SessionIdentifier) -> Result<(), AuthPortError> {
+        sqlx::query!(
+            "DELETE FROM sessions WHERE identifier_hash = $1",
+            &hash_of(identifier)
+        )
+        .execute(&self.pool)
+        .await
+        .map_err(storage_failed)?;
+
+        Ok(())
+    }
 }
 
 /// A new identifier from the generator of the operating system, written in hexadecimal.
