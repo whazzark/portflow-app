@@ -109,9 +109,8 @@ The first that applies:
 1. the base `/deliver-spec` gives;
 2. the base of the open pull request of the branch
    (`gh pr list --head <branch> --state open --json baseRefName`);
-3. the line `Base: <branch>` of the last handover of the ticket. When that branch is no longer on
-   `origin`, its pull request says why: merged into `main`, the base is `main`; otherwise
-   stop;
+3. the last handover of the ticket has a line `Base: <branch>`: the ticket was started in a
+   stack that has grown since. Stop: `/deliver-spec <parent>` puts it on top;
 4. `main`.
 
 `<base>` is `origin/main` or `origin/<branch>` in the commands of `/implement`, `/test` and

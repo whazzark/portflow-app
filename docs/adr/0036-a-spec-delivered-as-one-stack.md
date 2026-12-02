@@ -2,16 +2,16 @@
 
 Status: accepted (2026-12-02)
 
-Completes ADR 0025, which left undecided how to deliver every ticket of a spec in one
-run, and ADR 0011, whose checks in CI compare every pull request with `main`. The rest of
-both stands: one branch and one pull request per ticket, merged by the human, and judged
-by the checks of `main`.
+Completes ADR 0025, which left undecided how to deliver every ticket of a spec in one run,
+and ADR 0011, whose checks in CI compare every pull request with `main`. The rest of both
+stands: one branch and one pull request per ticket, merged by the human, and judged by the
+checks of `main`.
 
 ## Context
 
-`/deliver` takes one ticket to one pull request and refuses a ticket whose blockers are
-not merged. A spec of ten tickets that depend on each other therefore needs the human ten
-times: start, review, merge, start the next one. The human wants to start once and review
+`/deliver` takes one ticket to one pull request and refuses a ticket whose blockers are not
+merged. A spec of ten tickets that depend on each other therefore needs the human ten times:
+start, review, merge, start the next one. The human wants to start once and review
 afterwards.
 
 A ticket that needs the code of another one can only start before its merge if its branch
@@ -61,16 +61,18 @@ on every line both changed, although nothing disagrees.
 
 - **A blocked ticket is left out** with those that depend on it. The next independent one
   starts from the last ticket delivered, never from the blocked branch. Once the human has
-  answered, its branch joins the top of the stack by a merge of that top.
+  answered, `/deliver-spec` takes it again: its branch joins the top of the stack by a merge
+  of that top. `/deliver` alone refuses it, since it would fork the stack.
 
-- **The state is in GitHub**: the plan, the pull requests and their bases, the handovers. Run
-  again, `/deliver-spec` first carries what changed up the stack, then delivers what is left.
+- **The state is in GitHub**: the plan, the pull requests and their bases, the handovers.
+  Run again, `/deliver-spec` first carries what changed up the stack, then delivers what is
+  left.
 
-- **Changes go up by merges only**, one branch at a time from the bottom: no rebase, no force
-  push. `main` enters the stack by its lowest branch only. For a pull request merged by
-  squash, that branch merges the head of the pull request, then `main` as it was just before
-  the squash, and records the squash commit with `git merge -s ours`: the branch already
-  holds all of its content. Only real disagreements conflict.
+- **Changes go up by merges only**, one branch at a time from the bottom: no rebase, no
+  force push. `main` enters the stack by its lowest branch only. For a pull request merged
+  by squash, that branch merges the head of the pull request, then `main` as it was just
+  before the squash, and records the squash commit with `git merge -s ours`: the branch
+  already holds all of its content. Only real disagreements conflict.
 
 - **What a change brought up reopens.** A branch whose files changed by the merge has its
   checks run again. A conflict resolved in it is new code: its ticket goes through the
@@ -90,19 +92,20 @@ on every line both changed, although nothing disagrees.
 
 ## Consequences
 
-- The human starts one run per spec and reviews a series of small pull requests, each showing
-  its own ticket only.
+- The human starts one run per spec and reviews a series of small pull requests, each
+  showing its own ticket only.
 - An error in a low ticket spreads to those above before anyone reviews it. A correction low
   in the stack costs a merge and a run of the checks for each branch above it.
 - Between a merge and the next run of `/deliver-spec`, the next pull request can show a
-  conflict, or fail its checks, because it still lacks the squash commit. The run settles it.
+  conflict, or fail its checks, because it still lacks the squash commit. The run settles
+  it.
 - Independent tickets wait for each other, in the run and at the merge.
 - A spec whose work for the human comes late in the order is delivered in part by `/deliver`
-  first, since the run does not pause. #202 is one: #230 is merged, then #204 is done with the
-  human, before the run.
+  first, since the run does not pause. #202 is one: #230 is merged, then #204 is done with
+  the human, before the run.
 - The workflow file itself is read by GitHub from the pull request merged into its base, as
-  it already was with `main`: a change to it is caught by the review of the human, not by the
-  check. Branch protection and the human remain the lock (ADR 0011).
+  it already was with `main`: a change to it is caught by the review of the human, not by
+  the check. Branch protection and the human remain the lock (ADR 0011).
 - `gh pr edit --base` stays blocked by the guard: a pull request gets its base when it is
   created, and only GitHub or the human changes it.
 

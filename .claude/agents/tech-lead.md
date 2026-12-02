@@ -134,7 +134,9 @@ Never close or edit the original ticket: say in your report what becomes of it.
 ### 5. Write the delivery plan of a spec already cut
 
 Its tickets are published and it has no plan, or its plan no longer fits them. Write the plan
-from the open tickets as they are in GitHub; change none of them. Return it; publish nothing.
+from the open tickets as they are in GitHub; change none of them. A plan that replaces another
+keeps its Order as far as it was delivered, merged tickets included: the next branches are
+already built on it. Return it; publish nothing.
 A dependency that is missing or wrong is a question for the human, not a line of the plan.
 
 ## Hard rules
