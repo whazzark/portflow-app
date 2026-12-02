@@ -6,7 +6,8 @@ Changed by ADR 0021: the states and the responsive table are atoms, since each i
 built on one primitive or none; the form is the one molecule. Changed by ADR 0022: the
 stories are shown in each of two themes, with one density and no density toolbar.
 Changed by ADR 0032: the `designer` draws versions of a mock-up, which may leave the
-templates, and the human chooses one before it is drawn in full. The text below is kept as it was decided.
+templates, and the human chooses one before it is drawn in full. Superseded in part by
+ADR 0034: the mock-up is not exported into the repository. The text below is kept as it was decided.
 
 Changes ADR 0012, which puts the tokens, atoms, molecules and templates in
 `apps/web/src/shared/`; ADR 0013, which keeps in `packages/` only what is not
