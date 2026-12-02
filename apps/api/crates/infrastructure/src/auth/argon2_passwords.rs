@@ -22,7 +22,7 @@ impl Argon2Passwords {
                 .hash_password(password.expose().as_bytes())
                 .map_err(hashing_failed)?;
 
-            Ok(PasswordHash::new(hash.to_string()))
+            PasswordHash::parse(hash.to_string()).map_err(hashing_failed)
         })
         .await
     }
@@ -47,8 +47,8 @@ impl domain::auth::PasswordVerifier for Argon2Passwords {
         .await
     }
 
-    fn dummy_hash(&self) -> PasswordHash {
-        PasswordHash::new(DUMMY_HASH.to_owned())
+    fn dummy_hash(&self) -> Result<PasswordHash, AuthPortError> {
+        PasswordHash::parse(DUMMY_HASH.to_owned()).map_err(hashing_failed)
     }
 }
 
@@ -68,7 +68,7 @@ where
         .map_err(|error| AuthPortError::PasswordHashing(error.to_string()))?
 }
 
-fn hashing_failed(error: HashError) -> AuthPortError {
+fn hashing_failed(error: impl std::error::Error) -> AuthPortError {
     AuthPortError::PasswordHashing(error.to_string())
 }
 

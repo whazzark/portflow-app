@@ -12,6 +12,6 @@ pub use auth_port_error::AuthPortError;
 pub use credentials::{Credentials, CredentialsRepository};
 pub use current_user::CurrentUser;
 pub use password::{Password, PasswordError};
-pub use password_hash::PasswordHash;
+pub use password_hash::{InvalidPasswordHash, PasswordHash};
 pub use password_verifier::PasswordVerifier;
 pub use session::{Session, SessionIdentifier, SessionStore};

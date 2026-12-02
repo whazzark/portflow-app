@@ -85,7 +85,10 @@ where
             .as_ref()
             .and_then(|credentials| credentials.password_hash.clone());
         let has_a_password = stored_hash.is_some();
-        let hash = stored_hash.unwrap_or_else(|| self.passwords.dummy_hash());
+        let hash = match stored_hash {
+            Some(hash) => hash,
+            None => self.passwords.dummy_hash()?,
+        };
         // Before anything that depends on the user, and never skipped.
         let matches = self.passwords.matches(password, &hash).await?;
 

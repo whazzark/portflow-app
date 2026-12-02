@@ -39,10 +39,16 @@ impl CredentialsRepository for PgCredentialsRepository {
         let Some(row) = row else {
             return Ok(None);
         };
+        // `transpose` turns an optional result into the result of an option, for the `?`.
+        let password_hash = row
+            .password_hash
+            .map(PasswordHash::parse)
+            .transpose()
+            .map_err(storage_failed)?;
         let credentials = Credentials {
             user_id: UserId::new(row.id),
             access_status: columns::access_status(&row.access_status).map_err(storage_failed)?,
-            password_hash: row.password_hash.map(PasswordHash::new),
+            password_hash,
         };
 
         Ok(Some(credentials))

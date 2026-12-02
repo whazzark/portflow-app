@@ -12,5 +12,5 @@ pub trait PasswordVerifier {
 
     /// The hash to verify when there is no user to verify: it costs what a real one
     /// costs, so that the response time does not say whether the user email exists.
-    fn dummy_hash(&self) -> PasswordHash;
+    fn dummy_hash(&self) -> Result<PasswordHash, AuthPortError>;
 }
