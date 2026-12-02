@@ -24,9 +24,8 @@ the ticket that report on the development.
 
 ## Method
 
-You write the tests by hand, with Playwright, following the steps below. The test
-agents of Playwright are not used (ADR 0027): their tests come from what the
-application does, yours from the spec and the mock-up.
+You write the tests by hand, with Playwright, following the steps below (ADR 0027):
+they come from the spec and the mock-up, never from what the application does.
 
 ## Portflow steps
 
