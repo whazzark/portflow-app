@@ -42,6 +42,10 @@ impl UserRepository for PgUserRepository {
 
         Ok(Some(user))
     }
+
+    async fn find_by_email(&self, _email: &UserEmail) -> Result<Option<User>, UserRepositoryError> {
+        todo!()
+    }
 }
 
 fn read_failed(error: impl std::error::Error) -> UserRepositoryError {
@@ -53,7 +57,7 @@ mod tests {
     use domain::users::{Role, UserAccessStatus, UserEmail};
     use sqlx::types::Uuid;
 
-    use crate::test_support::try_insert_user;
+    use crate::test_support::{insert_user, try_insert_user};
 
     use super::*;
 
@@ -85,6 +89,26 @@ mod tests {
         let users = PgUserRepository::new(pool);
 
         assert_eq!(users.find(UserId::new(Uuid::nil())).await.unwrap(), None);
+    }
+
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn a_user_is_found_by_their_user_email(pool: PgPool) {
+        let users = PgUserRepository::new(pool.clone());
+        insert_user(&pool, "bob@example.com", "active").await;
+        let ada = insert_user(&pool, "ada@example.com", "active").await;
+
+        let found = users
+            .find_by_email(&UserEmail::parse("Ada@Example.com").unwrap())
+            .await
+            .unwrap();
+        let unknown = users
+            .find_by_email(&UserEmail::parse("nobody@example.com").unwrap())
+            .await
+            .unwrap();
+
+        assert_eq!(found, users.find(ada).await.unwrap());
+        assert_eq!(found.unwrap().id, ada);
+        assert_eq!(unknown, None);
     }
 
     #[sqlx::test(migrator = "crate::database::MIGRATOR")]
