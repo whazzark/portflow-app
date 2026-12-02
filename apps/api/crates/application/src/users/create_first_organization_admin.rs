@@ -1,8 +1,5 @@
 use domain::auth::{AuthPortError, Password, PasswordHasher};
-use domain::users::{
-    NewUser, OrganizationAdminRepository, OrganizationAdminRepositoryError, Role, UserAccessStatus,
-    UserIdentity,
-};
+use domain::users::{OrganizationAdminRepository, OrganizationAdminRepositoryError, UserIdentity};
 
 /// Creates the first organization admin, active and with their password. An organization
 /// admin invites the other users, so the first one cannot be invited.
@@ -54,16 +51,11 @@ where
         password: Password,
     ) -> Result<FirstOrganizationAdmin, CreateFirstOrganizationAdminError> {
         let password_hash = self.passwords.hash(&password).await?;
-        let admin = NewUser {
-            identity,
-            role: Role::OrganizationAdmin,
-            access_status: UserAccessStatus::Active,
-        };
 
-        match self.admins.create_first(&admin, &password_hash).await {
+        match self.admins.create_first(&identity, &password_hash).await {
             Ok(()) => Ok(FirstOrganizationAdmin::Created),
             Err(OrganizationAdminRepositoryError::AlreadyExists) => {
-                self.compare_with_the_existing_ones(&admin.identity).await
+                self.compare_with_the_existing_ones(&identity).await
             }
             Err(OrganizationAdminRepositoryError::UserEmailTaken) => {
                 Err(CreateFirstOrganizationAdminError::AnotherRole)
@@ -90,7 +82,7 @@ where
 mod tests {
     use std::slice;
 
-    use domain::users::UserEmail;
+    use domain::users::{Role, UserAccessStatus, UserEmail};
 
     use super::*;
     use crate::auth::fakes::hash_of;
@@ -107,11 +99,9 @@ mod tests {
     /// Ada Lovelace, stored with the password `correct-horse`.
     fn ada(role: Role, access_status: UserAccessStatus) -> StoredUser {
         StoredUser {
-            user: NewUser {
-                identity: identity("ada@example.com", "Ada", "Lovelace"),
-                role,
-                access_status,
-            },
+            identity: identity("ada@example.com", "Ada", "Lovelace"),
+            role,
+            access_status,
             password_hash: hash_of("correct-horse"),
         }
     }
@@ -173,11 +163,11 @@ mod tests {
     #[tokio::test]
     async fn the_same_identity_is_looked_for_among_every_organization_admin() {
         let mut bob = ada(Role::OrganizationAdmin, UserAccessStatus::Active);
-        bob.user.identity = identity("bob@example.com", "Bob", "Martin");
+        bob.identity = identity("bob@example.com", "Bob", "Martin");
         let ada = ada(Role::OrganizationAdmin, UserAccessStatus::Active);
         let users = InMemoryUsers::holding(vec![bob, ada.clone()]);
 
-        let outcome = run(&users, ada.user.identity, "correct-horse").await;
+        let outcome = run(&users, ada.identity, "correct-horse").await;
 
         assert_eq!(outcome, Ok(FirstOrganizationAdmin::AlreadyExists));
     }
@@ -209,7 +199,7 @@ mod tests {
             let existing = ada(role, UserAccessStatus::Active);
             let users = InMemoryUsers::holding(vec![existing.clone()]);
 
-            let outcome = run(&users, existing.user.identity.clone(), "correct-horse").await;
+            let outcome = run(&users, existing.identity.clone(), "correct-horse").await;
 
             let expected = Err(CreateFirstOrganizationAdminError::AnotherRole);
             assert_eq!(outcome, expected);

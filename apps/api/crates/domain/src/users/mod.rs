@@ -1,6 +1,5 @@
 //! Who the users are: their identity, their role and their user access status.
 
-mod new_user;
 mod organization_admin_repository;
 mod role;
 mod user;
@@ -9,7 +8,6 @@ mod user_email;
 mod user_identity;
 mod user_repository;
 
-pub use new_user::NewUser;
 pub use organization_admin_repository::{
     OrganizationAdminRepository, OrganizationAdminRepositoryError,
 };

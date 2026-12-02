@@ -1,7 +1,7 @@
 use std::future::Future;
 
 use crate::auth::PasswordHash;
-use crate::users::{NewUser, UserIdentity};
+use crate::users::UserIdentity;
 
 /// What creating the first organization admin needs of the stored users. A port:
 /// `infrastructure` implements it with PostgreSQL.
@@ -11,12 +11,12 @@ pub trait OrganizationAdminRepository {
         &self,
     ) -> impl Future<Output = Result<Vec<UserIdentity>, OrganizationAdminRepositoryError>> + Send;
 
-    /// Creates a user with their password, unless an organization admin exists. The check
-    /// and the writing are one operation: it does everything or nothing, and of two
-    /// simultaneous calls that create an organization admin, one gets `AlreadyExists`.
+    /// Creates an active organization admin with their password, unless an organization
+    /// admin exists. The check and the writing are one operation: it does everything or
+    /// nothing, and of two simultaneous calls, one gets `AlreadyExists`.
     fn create_first(
         &self,
-        admin: &NewUser,
+        identity: &UserIdentity,
         password_hash: &PasswordHash,
     ) -> impl Future<Output = Result<(), OrganizationAdminRepositoryError>> + Send;
 }

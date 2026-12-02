@@ -1,8 +1,8 @@
 use domain::auth::PasswordHash;
 use domain::shared::UserId;
 use domain::users::{
-    NewUser, OrganizationAdminRepository, OrganizationAdminRepositoryError, Role, UserEmail,
-    UserIdentity,
+    OrganizationAdminRepository, OrganizationAdminRepositoryError, Role, UserAccessStatus,
+    UserEmail, UserIdentity,
 };
 
 use crate::auth::insert_credentials;
@@ -45,7 +45,7 @@ impl OrganizationAdminRepository for PgOrganizationAdminRepository {
 
     async fn create_first(
         &self,
-        admin: &NewUser,
+        identity: &UserIdentity,
         password_hash: &PasswordHash,
     ) -> Result<(), OrganizationAdminRepositoryError> {
         // Dropped before `commit`, at an early return, the transaction is rolled back.
@@ -72,11 +72,11 @@ impl OrganizationAdminRepository for PgOrganizationAdminRepository {
             "INSERT INTO users (email, first_name, last_name, role, access_status)
              VALUES ($1, $2, $3, $4, $5)
              RETURNING id",
-            admin.identity.email.as_str(),
-            admin.identity.first_name,
-            admin.identity.last_name,
-            columns::role_text(admin.role),
-            columns::access_status_text(admin.access_status)
+            identity.email.as_str(),
+            identity.first_name,
+            identity.last_name,
+            columns::role_text(Role::OrganizationAdmin),
+            columns::access_status_text(UserAccessStatus::Active)
         )
         .fetch_one(&mut *transaction)
         .await
@@ -108,7 +108,7 @@ fn storage_failed(error: impl std::error::Error) -> OrganizationAdminRepositoryE
 #[cfg(test)]
 mod tests {
     use domain::auth::{Credentials, CredentialsRepository as _};
-    use domain::users::{User, UserAccessStatus, UserRepository as _};
+    use domain::users::{User, UserRepository as _};
 
     use crate::auth::PgCredentialsRepository;
     use crate::test_support::{insert_user, try_insert_user};
@@ -116,15 +116,11 @@ mod tests {
 
     use super::*;
 
-    fn ada() -> NewUser {
-        NewUser {
-            identity: UserIdentity {
-                email: UserEmail::parse("ada@example.com").unwrap(),
-                first_name: "Ada".to_owned(),
-                last_name: "Lovelace".to_owned(),
-            },
-            role: Role::OrganizationAdmin,
-            access_status: UserAccessStatus::Active,
+    fn ada() -> UserIdentity {
+        UserIdentity {
+            email: UserEmail::parse("ada@example.com").unwrap(),
+            first_name: "Ada".to_owned(),
+            last_name: "Lovelace".to_owned(),
         }
     }
 
@@ -134,9 +130,9 @@ mod tests {
         PasswordHash::parse(text.to_owned()).unwrap()
     }
 
-    async fn credentials_of(pool: &PgPool, user: &NewUser) -> Option<Credentials> {
+    async fn credentials_of(pool: &PgPool, user: &UserIdentity) -> Option<Credentials> {
         PgCredentialsRepository::new(pool.clone())
-            .find_by_user_email(&user.identity.email)
+            .find_by_user_email(&user.email)
             .await
             .unwrap()
     }
@@ -156,7 +152,7 @@ mod tests {
             .unwrap();
         let expected = User {
             id: credentials.user_id,
-            email: ada().identity.email,
+            email: ada().email,
             first_name: "Ada".to_owned(),
             last_name: "Lovelace".to_owned(),
             role: Role::OrganizationAdmin,
@@ -165,7 +161,7 @@ mod tests {
         assert_eq!(user, Some(expected));
         assert_eq!(
             admins.find_identities().await.unwrap(),
-            [ada().identity],
+            [ada()],
             "the observer is not an organization admin"
         );
     }

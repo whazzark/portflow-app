@@ -5,7 +5,8 @@ use std::sync::{Arc, Mutex};
 
 use domain::auth::{AuthPortError, Password, PasswordHash, PasswordHasher};
 use domain::users::{
-    NewUser, OrganizationAdminRepository, OrganizationAdminRepositoryError, Role, UserIdentity,
+    OrganizationAdminRepository, OrganizationAdminRepositoryError, Role, UserAccessStatus,
+    UserIdentity,
 };
 
 use crate::auth::fakes::hash_of;
@@ -13,7 +14,9 @@ use crate::auth::fakes::hash_of;
 /// A stored user, with their password.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StoredUser {
-    pub user: NewUser,
+    pub identity: UserIdentity,
+    pub role: Role,
+    pub access_status: UserAccessStatus,
     pub password_hash: PasswordHash,
 }
 
@@ -37,17 +40,14 @@ impl InMemoryUsers {
 impl OrganizationAdminRepository for InMemoryUsers {
     async fn find_identities(&self) -> Result<Vec<UserIdentity>, OrganizationAdminRepositoryError> {
         let mut users = self.stored();
-        users.retain(|stored| stored.user.role == Role::OrganizationAdmin);
+        users.retain(|stored| stored.role == Role::OrganizationAdmin);
 
-        Ok(users
-            .into_iter()
-            .map(|stored| stored.user.identity)
-            .collect())
+        Ok(users.into_iter().map(|stored| stored.identity).collect())
     }
 
     async fn create_first(
         &self,
-        admin: &NewUser,
+        identity: &UserIdentity,
         password_hash: &PasswordHash,
     ) -> Result<(), OrganizationAdminRepositoryError> {
         if !self.find_identities().await?.is_empty() {
@@ -56,13 +56,15 @@ impl OrganizationAdminRepository for InMemoryUsers {
         let mut users = self.users.lock().unwrap();
         if users
             .iter()
-            .any(|stored| stored.user.identity.email == admin.identity.email)
+            .any(|stored| stored.identity.email == identity.email)
         {
             return Err(OrganizationAdminRepositoryError::UserEmailTaken);
         }
 
         users.push(StoredUser {
-            user: admin.clone(),
+            identity: identity.clone(),
+            role: Role::OrganizationAdmin,
+            access_status: UserAccessStatus::Active,
             password_hash: password_hash.clone(),
         });
 
