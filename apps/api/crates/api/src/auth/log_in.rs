@@ -27,7 +27,7 @@ use crate::state::AppState;
         (status = 400, description = "The body is not JSON", body = Problem, content_type = PROBLEM_CONTENT_TYPE,
             example = json!(error_mapping::unreadable_login(StatusCode::BAD_REQUEST))),
         (status = 401, description = "The login failed", body = Problem, content_type = PROBLEM_CONTENT_TYPE,
-            example = json!(Problem::login_failed())),
+            example = json!(error_mapping::login_failed())),
         (status = 403, description = "The request does not come from a page of Portflow", body = Problem, content_type = PROBLEM_CONTENT_TYPE,
             example = json!(Problem::other_origin())),
         (status = 413, description = "The body is too large", body = Problem, content_type = PROBLEM_CONTENT_TYPE,

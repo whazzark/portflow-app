@@ -20,7 +20,7 @@ impl FromRequestParts<AppState> for AuthenticatedUser {
         state: &AppState,
     ) -> Result<Self, Self::Rejection> {
         let identifier =
-            session_cookie::read(&parts.headers).ok_or_else(Problem::unauthenticated)?;
+            session_cookie::read(&parts.headers).ok_or_else(error_mapping::unauthenticated)?;
 
         state
             .identify_current_user
@@ -28,6 +28,6 @@ impl FromRequestParts<AppState> for AuthenticatedUser {
             .await
             .map_err(error_mapping::unexpected)?
             .map(Self)
-            .ok_or_else(Problem::unauthenticated)
+            .ok_or_else(error_mapping::unauthenticated)
     }
 }

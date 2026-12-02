@@ -145,24 +145,6 @@ impl Problem {
         )
     }
 
-    /// Every failed login. It takes no argument on purpose: the reason stays on the server.
-    pub fn login_failed() -> Self {
-        Self::new(
-            StatusCode::UNAUTHORIZED,
-            ProblemCode::LoginFailed,
-            "The email or the password is incorrect",
-        )
-    }
-
-    /// Every missing or invalid session.
-    pub fn unauthenticated() -> Self {
-        Self::new(
-            StatusCode::UNAUTHORIZED,
-            ProblemCode::Unauthenticated,
-            "This operation needs an authenticated session",
-        )
-    }
-
     /// A request body whose fields are refused, each named by its pointer (ADR 0021).
     pub fn validation_failed(errors: Vec<FieldError>) -> Self {
         Self {
