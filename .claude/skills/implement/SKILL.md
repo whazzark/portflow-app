@@ -25,6 +25,7 @@ tests belong to `/test`, the documentation and the pull request to `/review`.
   `/test <ticket>` comes first.
 - A `chore` that changes the frame (`docs/conventions.md`, "What a branch may change"):
   stop, it is done with the human.
+- Move the card to `dev`, as "The card" in `.claude/skills/deliver/SKILL.md` says.
 
 ### When the branch already has work
 
