@@ -158,6 +158,16 @@ describe('a login', () => {
     expect(requests[0]).toEqual({ email: 'ada@example.com', password: ' correct-horse' })
   })
 
+  test('is sent with Enter, from the password typed last', async () => {
+    const requests = acceptLogins()
+    const { user, email, password } = await openLoginPage()
+
+    await user.type(email, 'ada@example.com')
+    await user.type(password, 'correct-horse{Enter}')
+
+    await waitFor(() => expect(requests).toHaveLength(1))
+  })
+
   test('leads to the home page, with no toast', async () => {
     acceptLogins()
     const { user, email, password, submit } = await openLoginPage()
