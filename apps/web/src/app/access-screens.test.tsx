@@ -1,10 +1,12 @@
-import { createRoute } from '@tanstack/react-router'
+import { createRoute, notFound } from '@tanstack/react-router'
 import { screen, within } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, test, vi } from 'vitest'
 
 import { Route as AccessRoute } from '@/routes/-access'
 import { Route as RootRoute } from '@/routes/__root'
 import { Route as AppRoute } from '@/routes/_app'
+import { PAGE_LABELS } from '@/shared/lib/constants'
 import { renderApp } from '@/test/render-app'
 
 const ACCESS_SCREEN_PATH = '/access-screen-of-the-test'
@@ -58,5 +60,42 @@ describe('an access screen', () => {
     await screen.findByText('Content of the screen')
     const main = expectAccessFrame('Title of the screen')
     expect(within(main).getByText('Description of the screen')).toBeVisible()
+  })
+
+  test('says that it is loading, in the frame, while its loader waits', async () => {
+    renderAccessScreen({
+      description: 'Description of the screen',
+      loader: () => new Promise(() => {}),
+    })
+
+    const status = await screen.findByRole('status')
+    expect(status).toHaveTextContent(PAGE_LABELS.loading)
+    expect(expectAccessFrame('Title of the screen')).toContainElement(status)
+  })
+
+  test('says that something went wrong, in the frame, and tries again', async () => {
+    const loader = vi.fn<() => Promise<void>>()
+    loader.mockRejectedValueOnce(new Error('The loader failed')).mockResolvedValue()
+    renderAccessScreen({ loader })
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(PAGE_LABELS.unexpectedError)
+    expect(expectAccessFrame('Title of the screen')).toContainElement(alert)
+    await userEvent.click(screen.getByRole('button', { name: PAGE_LABELS.retry }))
+    expect(await screen.findByText('Content of the screen')).toBeVisible()
+  })
+
+  test('says that what it shows does not exist, in the frame, and leads home', async () => {
+    renderAccessScreen({
+      description: 'Description of the screen',
+      loader: async () => {
+        throw notFound()
+      },
+    })
+
+    const link = await screen.findByRole('link', { name: PAGE_LABELS.home })
+    const main = expectAccessFrame(PAGE_LABELS.notFound)
+    expect(main).toContainElement(link)
+    expect(within(main).queryByText('Description of the screen')).toBeNull()
   })
 })
