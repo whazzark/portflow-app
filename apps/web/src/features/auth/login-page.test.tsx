@@ -124,13 +124,14 @@ describe('the login form, before anything is sent', () => {
     const { user, email, password } = await openLoginPage()
 
     await user.type(email, 'ada.example.com')
-    expect(email).toBeValid()
+    // Not `toBeValid`: it reads the validity of the browser too, which the form does not use.
+    expect(email).not.toHaveAttribute('aria-invalid')
     expect(email).not.toHaveAccessibleDescription()
     await user.type(password, 'correct-horse')
-    expect(email).toBeInvalid()
+    expect(email).toHaveAttribute('aria-invalid', 'true')
     expect(email).toHaveAccessibleDescription(LOGIN_LABELS.emailInvalid)
     await user.keyboard('{Enter}')
-    expect(email).toBeInvalid()
+    expect(email).toHaveAccessibleDescription(LOGIN_LABELS.emailInvalid)
     expect(requests).toEqual([])
 
     await user.clear(email)
