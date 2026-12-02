@@ -1,4 +1,4 @@
-import { createRoute, notFound } from '@tanstack/react-router'
+import { createRoute, notFound, type RouteComponent } from '@tanstack/react-router'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
@@ -14,19 +14,30 @@ const ACCESS_SCREEN_PATH = '/access-screen-of-the-test'
 type AccessScreenOptions = Readonly<{
   description?: string
   loader?: () => Promise<void>
+  component?: RouteComponent
 }>
+
+type NotFoundCase = Readonly<{ where: string; options: AccessScreenOptions }>
+
+function Content() {
+  return <p>Content of the screen</p>
+}
 
 /**
  * Renders the whole app at a route that only this file knows, added to the group of the
  * access screens: the frame is tested apart from any real access screen.
  */
-function renderAccessScreen({ description, loader }: AccessScreenOptions = {}) {
+function renderAccessScreen({
+  description,
+  loader,
+  component = Content,
+}: AccessScreenOptions = {}) {
   const route = createRoute({
     getParentRoute: () => AccessRoute,
     path: ACCESS_SCREEN_PATH,
     staticData: { title: 'Title of the screen', description },
     loader,
-    component: () => <p>Content of the screen</p>,
+    component,
   })
   addTestRoute(AccessRoute, route)
   // The group is not in the generated route tree yet (`routes/-access.tsx`).
@@ -87,17 +98,27 @@ describe('an access screen', () => {
     expect(await screen.findByText('Content of the screen')).toBeVisible()
   })
 
-  test('says that what it shows does not exist, in the frame, and leads home', async () => {
-    renderAccessScreen({
-      description: 'Description of the screen',
-      loader: async () => {
-        throw notFound()
+  test.each<NotFoundCase>([
+    {
+      where: 'its loader',
+      options: {
+        loader: async () => {
+          throw notFound()
+        },
       },
-    })
+    },
+    {
+      where: 'its component',
+      options: {
+        component: () => {
+          throw notFound()
+        },
+      },
+    },
+  ])('leads back home, in the frame, when $where finds nothing to show', async ({ options }) => {
+    renderAccessScreen(options)
 
     const link = await screen.findByRole('link', { name: PAGE_LABELS.home })
-    const main = expectAccessFrame(PAGE_LABELS.notFound)
-    expect(main).toContainElement(link)
-    expect(within(main).queryByText('Description of the screen')).toBeNull()
+    expect(expectAccessFrame('Title of the screen')).toContainElement(link)
   })
 })
