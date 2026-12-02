@@ -6,8 +6,11 @@ Completed by ADR 0011: a second backward move of a card, `review` to `active`, a
 the card that stays in `design` while the back end is developed early. Changed by
 ADR 0013: the end-to-end tests are under `packages/e2e/`, not `e2e/`. Changed by
 ADR 0014: the user documentation is in `packages/user-docs/`, not `docs/user/`. Changed
-by ADR 0019: the design stage has an agent, `designer`. The text below is kept as it
-was decided.
+by ADR 0019: the design stage has an agent, `designer`. Superseded in part by ADR 0025:
+the stages, their skills, agents and deliverables, the handover comment between stages
+and the path of a bug are replaced by `/shape`, `/deliver` and the routes by label; the
+columns of the board, which followed the old stages, are not decided again yet. The
+text below is kept as it was decided.
 
 Completes ADR 0008, which states that orchestration is "Claude Code skills calling
 deterministic scripts" without naming the stages. Supersedes nothing.

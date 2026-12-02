@@ -7,8 +7,11 @@ code pull request; traceability is by functional requirement, not acceptance
 criterion; Spec Kit is not used, and `docs/spec-kit.md` no longer exists. Completed by
 ADR 0010, which names the delivery stages. A few conventions have no automatic check;
 `docs/conventions.md` marks them. Changed by ADR 0019: the `designer` agent draws a
-first mock-up at the design stage; the human still approves it. The text below is kept
-as it was decided.
+first mock-up at the design stage; the human still approves it. Superseded in part by
+ADR 0025: the spec is a GitHub issue validated in the conversation, not a file in the
+repository, so the spec gate is no longer a merged pull request; an issue is cut into
+tickets with one pull request each; the agents are the seven ADR 0025 lists; traceability
+to a test is no longer checked. The text below is kept as it was decided.
 
 ## Context
 
