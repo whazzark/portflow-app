@@ -57,7 +57,7 @@ impl CredentialsRepository for PgCredentialsRepository {
 
 #[cfg(test)]
 mod tests {
-    use domain::auth::Password;
+    use domain::auth::{Password, PasswordHasher as _};
     use domain::users::UserAccessStatus;
 
     use crate::auth::Argon2Passwords;

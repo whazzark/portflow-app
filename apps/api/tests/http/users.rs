@@ -1,6 +1,6 @@
 //! The users of the tests, written to the database: no operation of the API creates one yet.
 
-use domain::auth::Password;
+use domain::auth::{Password, PasswordHasher as _};
 use infrastructure::auth::Argon2Passwords;
 use infrastructure::database::PgPool;
 
