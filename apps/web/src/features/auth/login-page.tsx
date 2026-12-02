@@ -1,12 +1,13 @@
 import { useAppForm } from '@portflow/design-system/molecules/form/use-app-form'
 
 import { LOGIN_LABELS } from './constants'
-import type { LoginValues } from './model/login-form'
+import { loginSchema, type LoginValues } from './model/login-form'
 
 /** The login page: a user proves who they are with their user email and their password. */
 export function LoginPage() {
   const form = useAppForm({
     defaultValues: { email: '', password: '' } satisfies LoginValues,
+    validators: { onDynamic: loginSchema },
   })
 
   return (
