@@ -1,13 +1,17 @@
 /*
- * The colours and the type sizes of the documentation are the tokens of the design
- * system (ADR 0026): tokens.css is loaded before this file, and each colour and size of
- * Starlight is bound here to a token, never to a value. Starlight and the design system
- * both choose the theme by `data-theme` on `<html>`, so one block serves the light and
- * the dark theme. Starlight declares its own values in a cascade layer: these, outside
- * any layer, win.
+ * The colours, the typefaces and the type sizes of the documentation are the tokens of
+ * the design system (ADR 0026): tokens.css is loaded before this file, and each of these
+ * values of Starlight is bound here to a token, never to a value. Starlight and the
+ * design system both choose the theme by `data-theme` on `<html>`, so one block serves
+ * the light and the dark theme. Starlight declares its own values in a cascade layer:
+ * these, outside any layer, win.
  */
 
 :root {
+  /* The typefaces of the design system: the system's. */
+  --sl-font: var(--type-family-sans);
+  --sl-font-mono: var(--type-family-mono);
+
   /* The titles take the roles of the design system: the title of the page (h1), of a
      section (h2), and below it the size of a label, in the weight of the titles. These
      win over the larger sizes Starlight sets on wide screens. */
