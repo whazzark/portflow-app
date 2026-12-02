@@ -168,6 +168,7 @@ mod tests {
     /// A browser on which Ada logged in at 08:00.
     struct Browser {
         identify: IdentifyCurrentUser<InMemorySessions, InMemoryUsers, FakeClock>,
+        sessions: InMemorySessions,
         clock: FakeClock,
         identifier: SessionIdentifier,
     }
@@ -179,7 +180,8 @@ mod tests {
             let clock = clock();
 
             Self {
-                identify: IdentifyCurrentUser::new(sessions, ada_and_bob(), clock.clone()),
+                identify: IdentifyCurrentUser::new(sessions.clone(), ada_and_bob(), clock.clone()),
+                sessions,
                 clock,
                 identifier,
             }
@@ -205,5 +207,50 @@ mod tests {
 
             assert_eq!(browser.is_logged_in_at(time).await, expected, "{time}");
         }
+    }
+
+    #[tokio::test]
+    async fn activity_keeps_a_session_open() {
+        let browser = Browser::of_ada().await;
+
+        assert!(browser.is_logged_in_at(time!(15:00)).await);
+        assert!(browser.is_logged_in_at(time!(19:59)).await);
+    }
+
+    #[tokio::test]
+    async fn the_8_hours_count_from_the_last_request() {
+        for (time, expected) in [(time!(16:59:59), true), (time!(17:00:01), false)] {
+            let browser = Browser::of_ada().await;
+            browser.is_logged_in_at(time!(09:00)).await;
+
+            assert_eq!(browser.is_logged_in_at(time).await, expected, "{time}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_request_renews_the_last_activity_and_not_the_login_time() {
+        let browser = Browser::of_ada().await;
+        browser.is_logged_in_at(time!(09:00)).await;
+
+        browser.is_logged_in_at(time!(16:59:59)).await;
+
+        let session = Session {
+            user_id: UserId::new(Uuid::from_u128(7)),
+            logged_in_at: today_at(time!(08:00)),
+            last_activity_at: today_at(time!(16:59:59)),
+        };
+        assert_eq!(browser.sessions.opened(), [session]);
+    }
+
+    #[tokio::test]
+    async fn a_request_that_identifies_nobody_does_not_renew_the_session() {
+        let sessions = InMemorySessions::default();
+        let of_nobody = open(&sessions, 404).await;
+        let before = sessions.opened();
+        let clock = FakeClock::at(today_at(time!(09:00)));
+        let identify = IdentifyCurrentUser::new(sessions.clone(), ada_and_bob(), clock);
+
+        assert_eq!(identify.execute(&of_nobody).await, Ok(None));
+        assert_eq!(sessions.opened(), before);
     }
 }

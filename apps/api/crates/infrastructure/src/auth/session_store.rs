@@ -164,4 +164,23 @@ mod tests {
         assert!(!row.contains(identifier.expose()));
         assert!(row.contains(&expected), "{row}");
     }
+
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn renewing_a_session_changes_its_last_activity_only(pool: PgPool) {
+        let sessions = PgSessionStore::new(pool.clone());
+        let ada = insert_user(&pool, "ada@example.com", "active").await;
+        let renewed = sessions.open(&session_of(ada)).await.unwrap();
+        let other = sessions.open(&session_of(ada)).await.unwrap();
+        let now = datetime!(2026-12-02 16:59:59 UTC);
+
+        sessions.renew(&renewed, now).await.unwrap();
+
+        let expected = Session {
+            last_activity_at: now,
+            ..session_of(ada)
+        };
+        assert_eq!(sessions.find(&renewed).await.unwrap(), Some(expected));
+        let other = sessions.find(&other).await.unwrap();
+        assert_eq!(other, Some(session_of(ada)));
+    }
 }

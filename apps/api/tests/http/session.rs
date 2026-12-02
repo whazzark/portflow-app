@@ -451,3 +451,15 @@ async fn a_session_without_activity_for_8_hours_is_refused(pool: PgPool) {
 
     assert_unauthenticated(&read_session(&pool, &cookie).await);
 }
+
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn a_request_keeps_the_session_open(pool: PgPool) {
+    users::create(&pool, &ADA).await;
+    let cookie = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
+
+    for _ in 0..2 {
+        let_pass(&pool, "5 hours", "5 hours").await;
+
+        assert_eq!(read_session(&pool, &cookie).await.status, StatusCode::OK);
+    }
+}
