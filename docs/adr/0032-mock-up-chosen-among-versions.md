@@ -2,8 +2,9 @@
 
 Status: accepted (2026-12-02)
 
-Completes ADR 0019 and ADR 0025: how the `designer` agent draws a mock-up, and a choice
-of the human inside the mock-up step of `/shape`. The gate does not change: the human
+Supersedes in part ADR 0019: the versions of a mock-up may leave the templates of the
+design system. Completes ADR 0019 and ADR 0025: how the `designer` agent draws a mock-up,
+and a choice of the human inside the mock-up step of `/shape`. The gate does not change: the human
 merges the design pull request.
 
 ## Context
@@ -21,12 +22,27 @@ Nothing says either for which role a mock-up is drawn. The roles of `CONTEXT.md`
 nested: an organization admin has the permissions of an operations admin, who has those
 of an operations lead, who has those of an observer.
 
+A first try on the login of #202 showed what limits the versions. Drawn in the template of
+the access screens, one centred card, the four versions differed by the place of a message
+and of a logo, and the maintainer found them too alike to choose.
+
 ## Decision
 
 - **Every mock-up starts with an exploration.** The `designer` draws three versions, A, B
-  and C, from the same design system and with its components only. It then draws D, which
-  starts from the one it finds the most relevant to the feature and borrows from the two
-  others. The aim is the same for all: a sober, clean and modern interface.
+  and C, with the components and the tokens of the same design system. It then draws D,
+  which starts from the one it finds the most relevant to the feature and borrows from the
+  two others. The aim is the same for all: a sober, clean and modern interface.
+
+- **The versions differ by their structure**: reduced to grey blocks, no two can be
+  confused. Each starts from a reference, a structure seen in existing products, which
+  `/design` looks for on the web before the drawing. A structure is transposed; a brand, a
+  picture or a text is never copied.
+
+- **A version may leave the template, never the components nor the tokens.** Its page
+  structure is free where the template would make the versions alike. Choosing such a
+  version asks for a new or changed template: a `style` issue, delivered before the tickets
+  that need it. The layout of the application, `AppLayout`, stays: every screen lives in
+  it, so it changes by its own issue.
 
 - **The exploration shows the key states only**: the nominal state of each screen, and a
   state that changes its layout. The versions are compared on one page: one column per
@@ -36,6 +52,11 @@ of an operations lead, who has those of an observer.
 - **The human chooses in the conversation, before the rest is drawn.** `/design` stops
   after the exploration. The human confirms D, takes another version, or asks for
   changes. The choice is written in the brief.
+
+- **The issue gives access to the mock-up.** The spec issue links the artifact of the
+  mock-up in its Further Notes, from the exploration on, and the comment of `/design` says
+  what each version is. The artifact is private to its owner until shared from its page:
+  the export in the repository stays the reference everyone can read.
 
 - **Only the chosen version is drawn in full**, on a page of its own: every state of the
   brief, at both widths. The export in `design/<NNN>-<slug>/mockup/` holds this page only,
@@ -59,6 +80,8 @@ of an operations lead, who has those of an observer.
 
 - **The choice in the design pull request**, with D drawn in full before it: no stop, but
   everything is drawn again when the human prefers another version.
+- **Versions inside the templates only**: nothing to add to the design system, and versions
+  that look alike, as the first try on #202 showed.
 - **Versions for new screens only**: fewer drawings for a small change of an existing
   screen. The maintainer wants the comparison for every mock-up.
 - **Drawn for the main user of the screen**: the other roles would be derived by adding
@@ -74,4 +97,6 @@ of an operations lead, who has those of an observer.
   The brief names the main user, and the versions are judged on their task too.
 - The agents that read a mock-up (`tech-lead`, `fullstack-developer`, `qa-engineer`,
   `technical-writer`) do not change: they read the export.
-- The mock-up of #202, drawn before this ADR, keeps its one version.
+- A version that leaves the template costs a `style` issue before the code. The human knows
+  it when choosing.
+- The mock-up of #202, first drawn in one version, is the first one drawn again this way.
