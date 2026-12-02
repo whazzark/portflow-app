@@ -19,6 +19,12 @@ The crates, their dependency direction and the bounded contexts are in
   effects, and owns the transaction.
 - `infrastructure` only implements ports and queries. `api` holds no business rule.
 - `domain::shared` holds identifiers and tiny value objects, nothing else.
+- A `mod.rs` holds declarations and re-exports only, with its `//!` doc. In
+  `api/<context>/`, the list of routes is in `routes.rs`, and each route has its own file,
+  named after its handler (`log_in.rs`).
+- `api::http` holds the HTTP base that belongs to no context: problems, extractors, CSRF,
+  logs, OpenAPI document and its page.
+- Each port of `domain` has its own file, named after it (`auth/session_store.rs`).
 
 ## Modelling
 
@@ -55,7 +61,7 @@ The crates, their dependency direction and the bounded contexts are in
 - A change is backward compatible: a browser tab opened before a deployment still
   runs the previous front end against the new API. Removing or renaming a field takes
   two issues.
-- Every error is a problem (RFC 9457, ADR 0015), built with `api::problem::Problem`
+- Every error is a problem (RFC 9457, ADR 0015), built with `api::http::problem::Problem`
   and never with another body. A new error gets a new value of `ProblemCode`; a value
   is never renamed or removed in one issue.
 - Each operation declares, in its `#[utoipa::path]`: its success response with its
@@ -73,7 +79,7 @@ The crates, their dependency direction and the bounded contexts are in
   generic one.
 - The errors of a context are mapped to `Problem` in `api/<context>/error_mapping.rs`.
   An unexpected error becomes `Problem::internal()`, which carries no cause.
-- A handler takes its body and its parameters through `api::extract` (`JsonBody`,
+- A handler takes its body and its parameters through `api::http::extract` (`JsonBody`,
   `PathParams`, `QueryParams`), never through the extractors of Axum, whose rejection
   is plain text.
 
@@ -97,7 +103,7 @@ What an event is made of, in both formats:
 |---|---|---|
 | `timestamp`, `level`, `target` | `tracing` | UTC date, level, Rust module that logs |
 | `message` | the event | A fixed sentence in English, lowercase, with no value in it: `"database ping failed"` |
-| `method`, `path`, `request_id` | the span `request` of `api::logging` | Inherited by every event logged while a request is handled; never repeated by hand. In JSON they are under `span` |
+| `method`, `path`, `request_id` | the span `request` of `api::http::logging` | Inherited by every event logged while a request is handled; never repeated by hand. In JSON they are under `span` |
 | `status`, `duration_ms` | the request line only | |
 | `error` | an error event | The `Display` of the error: `tracing::error!(%error, "...")` |
 | anything else | the event | `snake_case`, an identifier named with the words of `CONTEXT.md` (`discharge_id`), never a whole object |
@@ -111,7 +117,7 @@ Who writes at each level:
 |---|---|---|
 | `error` | Someone must look: an unexpected technical error | The place where the error stops, once (see below) |
 | `warn` | Abnormal, but absorbed: the user got a response | The edges only: an adapter of `infrastructure` (a retry, a call slower than a threshold, a fallback), an extractor or a middleware of `api` |
-| `info` | What happened, one line per unit of work | The frame only: the request line (`api::logging`) and the life of the binary (`main.rs`). Never a feature, except the security logs |
+| `info` | What happened, one line per unit of work | The frame only: the request line (`api::http::logging`) and the life of the binary (`main.rs`). Never a feature, except the security logs |
 | `debug` | Diagnosis, off by default | Anyone in `api` and `infrastructure` |
 
 Rules:
