@@ -72,12 +72,24 @@ where
     /// Takes the credentials as they were typed. Every login whose credentials are
     /// checked costs exactly one verification of a hash, so that the response time does
     /// not say whether the user exists or is active.
-    pub async fn execute(&self, email: &str, password: String) -> Result<LoggedIn, LogInError> {
+    ///
+    /// `previous` is what the browser presents as its session, if anything. A login that
+    /// succeeds deletes that session, whoever it belongs to; another one leaves it as it is.
+    pub async fn execute(
+        &self,
+        email: &str,
+        password: String,
+        previous: Option<&SessionIdentifier>,
+    ) -> Result<LoggedIn, LogInError> {
         let (email, password) = read_credentials(email, password)?;
 
         let user_id = self.check(&email, &password).await?;
         let session = Session::open(user_id, self.clock.now());
         let session_identifier = self.sessions.open(&session).await?;
+        // Last, so that the browser keeps its session when anything before fails.
+        if let Some(previous) = previous {
+            self.sessions.delete(previous).await?;
+        }
 
         Ok(LoggedIn {
             user_id,
@@ -188,7 +200,7 @@ mod tests {
         }
 
         async fn submit(&self, email: &str, password: &str) -> Result<LoggedIn, LogInError> {
-            self.log_in.execute(email, password.to_owned()).await
+            self.log_in.execute(email, password.to_owned(), None).await
         }
     }
 
