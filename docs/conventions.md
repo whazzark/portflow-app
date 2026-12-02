@@ -168,9 +168,14 @@ A mock-up is a brief in the repository and a page in Claude Design (ADR 0034):
 design/<NNN>-<slug>/brief.md   <NNN>: the spec issue, padded to three digits
 ```
 
-- The brief holds the labels, the states, the roles, the line `Version chosen: <letter>` and,
-  last, the line `Mock-up: <link of the page>`. It is the only file of its folder, and only
-  the `design/` branch of the spec issue changes it (`paths`).
+- The brief says what the mock-up shows. Once approved, it holds only what the delivery reads:
+  the main user and the device in one line, the screens and their states, the roles, the table of the
+  scenarios and their artboards, the labels, the components and the template, the gaps of
+  the design system, the version chosen (`Version chosen: <letter>`, its structure and why) and,
+  last, the line `Mock-up: <link of the page>`. What only served to draw is removed before the
+  design pull request (`/design`, step 6).
+- It is the only file of its folder, and only the `design/` branch of the spec issue changes
+  it (`paths`).
 - The mock-up is approved once its brief is on `main` with these two lines
   (`design-approved`).
 - The brief is the reference for the labels and the states; the page, for what they look

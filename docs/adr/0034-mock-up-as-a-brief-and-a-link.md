@@ -38,6 +38,9 @@ are what fills it.
   canvas, `<feature> #<spec issue> (exploration)`, removed with its files once the version
   chosen is drawn in full. The brief says which version was chosen and why, not what the
   others were.
+- **The approved brief holds only what the delivery reads.** The notes that served to draw it
+  (context of use in detail, UX rules copied from the repository, widths, questions) are removed
+  once the mock-up is reviewed. An open question is answered by the human first.
 - **The session gives the screens to the agents that cannot open Claude Design.** It saves
   the sources of the page outside the repository and passes them the folder.
 

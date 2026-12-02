@@ -181,7 +181,9 @@ changes instead. It delivers:
   critique` and `ux-copy` on its screens (`.claude/agents/designer.md`, "UX review
   skills"). The agent changes the mock-up for what needs no decision and reports the
   other findings, each with its severity, and the questions `ui-consistency` raises on
-  patterns that are not written down. They propose, the human decides.
+  patterns that are not written down. They propose, the human decides;
+- the brief trimmed, after that review, to what `docs/conventions.md`, "Mock-ups", says an
+  approved brief holds.
 
 ## 6. Check
 
@@ -197,6 +199,8 @@ the brief of this branch) and run these yourself; do not rely on the report of t
 - The canvas holds no exploration page of this feature and none of their files, and the page
   of the feature no component: those are on the page `Components`. The other features of the canvas did not change, but for the design system
   when it was updated.
+- The brief holds nothing more than `docs/conventions.md`, "Mock-ups", says, and no open
+  question: put one that is left to the human, and write the answer in the spec or the brief.
 - `python3 scripts/conventions.py design-approved --issue $ARGUMENTS --ref HEAD` passes. On
   this branch it only proves the brief is complete: the gate itself is the merge.
 - `python3 scripts/conventions.py paths`.

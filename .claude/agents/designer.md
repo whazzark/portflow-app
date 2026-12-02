@@ -167,6 +167,11 @@ it is:
    severity, and the questions `ui-consistency` raises on patterns not written down.
 5. **Check** each line of the two tables of the brief, states and roles, against an
    artboard of the page.
+6. **Trim** the brief, after the review, which reads its context: keep only what
+   `docs/conventions.md`, "Mock-ups", says an approved brief holds. Before removing a
+   section, check that what the delivery needs from it is in a section you keep or in the spec. A
+   question still open is not removed: list it in your report. Commit it
+   (`design(<context>): trim the brief`).
 
 ### Run `changes`: what the human asked to change
 
@@ -175,7 +180,7 @@ it is:
   (`(exploration 2)`) and keep the first until the choice, for comparison. A version added takes the next
   free letter (E, F and so on): a letter never names two versions.
 - After it, change the page of the feature as asked, carry the change to the screens of the other
-  roles, then do steps 3 to 5 of the run `final` again. The versions are not drawn again
+  roles, then do steps 3 to 6 of the run `final` again. The versions are not drawn again
   unless the human asked for it.
 - Keep what was not asked to change.
 
