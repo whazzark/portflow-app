@@ -93,6 +93,23 @@ sees or does.
 
 ## Versions
 
+### Third set, page `Exploration 3`
+
+The second set was set aside by the human: not plain enough, B above all, and its failed
+login was not in a toast. The reference is now the login blocks of shadcn/ui
+(https://ui.shadcn.com/blocks/login). Decided by the human: the failed login is an error
+toast (ADR 0021), in every version. This set draws the login page alone, empty and failed,
+on a desktop; the phone and the other states come with the version chosen.
+
+| | A. Plain page | B. Card | C. Two halves | D. Proposed |
+|---|---|---|---|---|
+| Reference | `login-05` | `login-03` | `login-02` | `login-04` |
+| Structure | Logo, title and form centred on `surface`, no card, no picture | Logo above a card, on `background` | Logo in the corner, form centred on the left half, port on the right half | One card on `background`: logo, title and form on its left, port on its right |
+
+D takes the calm background and the card from B, the port from C, the logo close to the
+title from A. Each needs a style issue on the access template: the picture leaves the
+whole background, and the logo is drawn at 56px instead of 96px.
+
 ### Second set, page `Exploration 2`
 
 The first set was set aside: one centred card everywhere, its versions looked too much
