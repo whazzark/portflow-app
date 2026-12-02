@@ -82,6 +82,11 @@ application does, and never writes to the database:
 - assume nothing about the rest of the database: it is the local one of `pnpm db:up`,
   or a fresh one in CI, and it is not emptied between tests.
 
+The one exception is the first organization admin, whom the seed script created before the
+tests: log in with them through `readOrganizationAdmin()`
+(`support/organization-admin.ts`), and never change them, since every test shares them. A
+trace holds the password: a file that sends it sets `test.use({ trace: 'off' })`.
+
 A helper that several tests use goes in `packages/e2e/support/`; fixed values shared
 by several files, in `packages/e2e/constants.ts` (`UPPER_SNAKE_CASE`).
 
