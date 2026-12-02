@@ -11,9 +11,13 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+# Argon2id, for the stored passwords (ADR 0006).
+argon2 = "0.6.0"
 domain = { path = "../domain" }
 sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate"] }
 thiserror = "2.0.21"
+# `spawn_blocking`, for the hashing of a password.
+tokio = { version = "1.54.1", features = ["rt"] }
 tracing = "0.1.44"
 
 [dev-dependencies]

@@ -1,5 +1,81 @@
+use argon2::password_hash::Error as HashError;
+use argon2::{Algorithm, Argon2, Params, PasswordHasher, PasswordVerifier, Version};
+use domain::auth::{AuthPortError, Password, PasswordHash};
+
+/// The hash of a random password that nobody knows, with the parameters of
+/// `Argon2Passwords::hash`: the tests check that they stay the same. It opens nothing,
+/// so it is not a secret.
+const DUMMY_HASH: &str = "$argon2id$v=19$m=19456,t=2,p=1$qz61NMug2eQAo0Hx+PFhpg$56qm1vBUnqNhgog7IUWwS+8KHfOclnea9X7tN3hJZXk";
+
+/// Passwords hashed with Argon2id. The parameters are the defaults of the crate, the
+/// minimum of the OWASP recommendation: 19 MiB of memory, 2 iterations, 1 thread.
+#[derive(Debug, Clone, Copy)]
+pub struct Argon2Passwords;
+
+impl Argon2Passwords {
+    /// Hashes a password with a random salt, to store it.
+    pub async fn hash(&self, password: &Password) -> Result<PasswordHash, AuthPortError> {
+        let password = password.clone();
+
+        in_the_background(move || {
+            let hash = argon2id()
+                .hash_password(password.expose().as_bytes())
+                .map_err(hashing_failed)?;
+
+            Ok(PasswordHash::new(hash.to_string()))
+        })
+        .await
+    }
+}
+
+impl domain::auth::PasswordVerifier for Argon2Passwords {
+    async fn matches(
+        &self,
+        password: &Password,
+        hash: &PasswordHash,
+    ) -> Result<bool, AuthPortError> {
+        let password = password.clone();
+        let hash = hash.clone();
+
+        in_the_background(move || {
+            match argon2id().verify_password(password.expose().as_bytes(), hash.expose()) {
+                Ok(()) => Ok(true),
+                Err(HashError::PasswordInvalid) => Ok(false),
+                Err(error) => Err(hashing_failed(error)),
+            }
+        })
+        .await
+    }
+
+    fn dummy_hash(&self) -> PasswordHash {
+        PasswordHash::new(DUMMY_HASH.to_owned())
+    }
+}
+
+fn argon2id() -> Argon2<'static> {
+    Argon2::new(Algorithm::Argon2id, Version::V0x13, Params::DEFAULT)
+}
+
+/// Runs a computation on the threads that tokio keeps for blocking work: hashing takes
+/// tens of milliseconds, during which its thread would serve no other request.
+async fn in_the_background<T, F>(computation: F) -> Result<T, AuthPortError>
+where
+    T: Send + 'static,
+    F: FnOnce() -> Result<T, AuthPortError> + Send + 'static,
+{
+    tokio::task::spawn_blocking(computation)
+        .await
+        .map_err(|error| AuthPortError::PasswordHashing(error.to_string()))?
+}
+
+fn hashing_failed(error: HashError) -> AuthPortError {
+    AuthPortError::PasswordHashing(error.to_string())
+}
+
 #[cfg(test)]
 mod tests {
+    use domain::auth::PasswordVerifier as _;
+
     use super::*;
 
     /// What a stored hash starts with: Argon2id, then the memory in KiB, the iterations
