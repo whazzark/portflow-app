@@ -43,7 +43,7 @@ scripts/               convention checks and their tests
 | `compose.yaml`, `.env.example` | The local PostgreSQL and the variables it needs |
 | `CLAUDE.md` | What every session loads: the rules that always apply and where to read the others |
 | `CONTEXT.md` | The vocabulary of the domain. Its names are decided; the rules it mentions are notes |
-| `docs/workflow.md` | How a feature becomes tickets and a ticket a pull request: `/shape`, `/deliver`, the agents, the gates, going back |
+| `docs/workflow.md` | How a feature becomes tickets and a ticket a pull request: `/issue`, `/shape`, `/deliver`, the agents, the gates, going back |
 | `docs/conventions.md` | Issues, branches, commits, pull requests, mock-ups, and how each rule is checked |
 | `docs/architecture.md`, `docs/adr/` | Structure and decisions |
 | `design/` | The brief of the mock-up of each spec issue that has a screen, with its link in Claude Design |
@@ -125,6 +125,9 @@ with your account, and GitHub does not let you approve your own pull requests. T
 gate is that only you click "Merge" (see `docs/workflow.md`).
 
 ## How work flows
+
+When you do not know which command comes next, `/issue <issue>` reads where the issue
+stands and starts it.
 
 A feature:
 

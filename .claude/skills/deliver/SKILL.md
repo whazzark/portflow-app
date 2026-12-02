@@ -154,7 +154,8 @@ pull request of the branch (`gh pr list --head <branch> --state open`):
 |---|---|
 | A pull request open | Stop: it waits for the human. Report its link |
 | No handover | The first step of the route |
-| Last handover `Result: blocked` | Stop: report its question. The human answers, then runs `/deliver` again |
+| Last handover `Result: blocked`, no comment `## Answer: <step>` of the owner after it | Stop: report its question. The human answers with `/issue <n>`, which records the answer and runs `/deliver` again |
+| Last handover `Result: blocked`, then a comment `## Answer: <step>` of the owner | The step that blocked: give its agents the question and the answer. `/deliver` never writes an answer itself |
 | Last handover `Result: gaps` (`test`) or `Result: blockers` (`implement`, `review`) | `/implement`, with them |
 | Last handover `Result: done`, `Result: pass`, or `Result: regression test failing` | The step after it on the route |
 

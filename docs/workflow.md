@@ -2,7 +2,7 @@
 
 A feature goes from an idea to tickets with the human present, then each ticket goes
 to a pull request without them (ADR 0025). The human starts two commands, answers the
-questions, and merges every pull request.
+questions, and merges every pull request. `/issue <issue>` picks the command for them.
 
 ```
 feature issue (label feat, written by the maintainer)
@@ -28,6 +28,7 @@ design branches, the ticket for a code branch.
 
 | Command | Human | Steps | Ends with |
 |---|---|---|---|
+| `/issue <issue>` | Present | Reads where the issue stands and starts the command that comes next | What that command ends with |
 | `/shape <issue>` or `/shape <idea>` | Present | Interview, spec, mock-up when there is a screen, breakdown | Tickets published |
 | `/deliver <ticket>` | Absent | `/implement`, `/test`, `/review`, by the route of the label | Pull request of the ticket open |
 | `/deliver-spec <spec>` | Absent | `/deliver` for each open ticket, in the order of the delivery plan | One stack of pull requests open |
@@ -95,6 +96,9 @@ Each step ends with a comment on its issue whose first line is `## Handover: <st
 and second line `Result: <result>`: what was done, what was not verified, what the
 next step must know. Only the comments of the owner in `.github/CODEOWNERS` are read.
 
+The answer of the human to a `Result: blocked` is a comment too, whose first line is
+`## Answer: <step>`. `/issue` writes it; without it, the ticket stays blocked.
+
 Between two gates, the progress of an issue is in its handovers and on its work
 branch. No session keeps state the next one needs.
 
@@ -110,14 +114,15 @@ merge conflict or a review comment. It lifts no rule.
 | `code-review` finds a fault | `/implement` sends it back to `fullstack-developer` and reviews again, three rounds at most |
 | `/test` finds a gap | `/implement` fixes the application, never the test, then `/test` runs again. `/deliver` does it by itself, three returns at most |
 | `security-reviewer` finds a blocker | No pull request is opened. `/implement` fixes it, then the steps after it run again |
-| The spec is ambiguous or wrong | The ticket is blocked; the human answers and edits the spec issue, or asks for it in a `/shape` session |
+| The spec is ambiguous or wrong | The ticket is blocked; `/issue <ticket>` puts the question to the human, corrects the spec issue after their yes, records the answer and starts `/deliver` again |
 | The mock-up must change | `/design <issue>` again, and a new design pull request. A code pull request cannot change `design/`: CI refuses it |
 | A ticket is too large | `tech-lead` cuts it again, with the new delivery plan; the scope does not change |
 
 ## Issues the human writes by hand
 
 A bug, a chore, a style or documentation change is a ticket without a parent.
-`tech-lead` gives it its structure and its label (job 3), then `/deliver` takes it.
+`tech-lead` gives it its structure and its label (job 3), then `/deliver` takes it:
+`/issue <issue>` does both.
 
 - **Bug** (`fix`): `/test` commits the regression test that reproduces it, which must
   fail; `/implement` writes a failing unit test at the level of the fault, then the
@@ -176,7 +181,7 @@ The screens stay in Claude Design, one canvas per domain; the repository keeps t
 
 | Command | State |
 |---|---|
-| `/shape`, `/design`, `/deliver`, `/implement`, `/test`, `/review` | Written, never run |
+| `/issue`, `/shape`, `/design`, `/deliver`, `/implement`, `/test`, `/review` | Written, never run |
 | `/deliver-spec` | Written, never run; its merges were tried in a throwaway repository |
 
 A GitHub Project board shows the roadmap, one milestone per slice (ADR 0029), and
