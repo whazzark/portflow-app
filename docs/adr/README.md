@@ -46,6 +46,7 @@ decision, they draft a new ADR and stop for the human.
 | 0027 | End-to-end tests written by hand |
 | 0028 | A roadmap written by hand; /discover removed |
 | 0029 | The roadmap as milestones on the project board |
+| 0030 | The columns of the project board for /shape and /deliver |
 
 Domain decisions taken in the previous repository (immutable report snapshots,
 activity log scope, rotation corrections, capacity compliance, and others) are not

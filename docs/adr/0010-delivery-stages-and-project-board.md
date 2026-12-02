@@ -11,7 +11,8 @@ the stages, their skills, agents and deliverables, the handover comment between 
 and the path of a bug are replaced by `/shape`, `/deliver` and the routes by label; the
 columns of the board, which followed the old stages, are not decided again yet. The
 text below is kept as it was decided. Completed by ADR 0029: the board also shows the
-roadmap, one milestone per slice.
+roadmap, one milestone per slice. Superseded in part by ADR 0030: the columns of the
+board, the path of a bug on it and who moves a card.
 
 Completes ADR 0008, which states that orchestration is "Claude Code skills calling
 deterministic scripts" without naming the stages. Supersedes nothing.
