@@ -1,18 +1,20 @@
 ---
 name: design
-description: For an approved spec with UI impact, sync the Portflow design system in Claude Design, have the designer agent write the brief and draw the mock-up from it, then open the design pull request (human gate 2). Also used to change the mock-up after the human's review. Use when the user runs /design with an issue number.
+description: For a published spec issue that needs a mock-up, sync the Portflow design system in Claude Design, have the designer agent write the brief and draw the mock-up from it, then open the design pull request (human gate 2). Also used to change the mock-up after the human's review. Use when the user runs /design with an issue number.
 argument-hint: <issue-number>
 disable-model-invocation: true
 ---
 
 # /design <issue>
 
-The deliverables are, on `design/<NNN>-<slug>`: `specs/<NNN>-<slug>/design/brief.md`,
+The spec is the spec issue (label `spec`), published by `/shape` (ADR 0025). The
+deliverables are, on `design/<NNN>-<slug>`: `specs/<NNN>-<slug>/design/brief.md`,
 the mock-up exported into `specs/<NNN>-<slug>/design/mockup/`, and the design pull
 request. The `designer` agent writes the brief and draws the mock-up in Claude Design
 with the components of the Portflow design system only (ADR 0019). The human reviews
 it, in Claude Design and in the pull request, and merges: that is gate 2. `<NNN>` is
-the issue number padded to three digits (issue 12 gives `012`).
+the number of the spec issue padded to three digits (issue 12 gives `012`), and
+`<slug>` two to four words of its title, in lowercase kebab-case.
 
 ## 1. Preconditions
 
@@ -20,9 +22,14 @@ the issue number padded to three digits (issue 12 gives `012`).
 - `git status --porcelain` must be empty. Otherwise stop.
 - `python3 scripts/conventions.py setup --fix` must pass: it activates the git hooks of
   this checkout, a worktree included. If not, stop and give the human what it prints.
-- `git fetch origin`, then `gh issue view $ARGUMENTS --json labels,state,title --comments`.
-- `python3 scripts/conventions.py spec-approved --issue $ARGUMENTS` must pass. If not, stop.
-- Read the approved spec. If `ui_impact: no`, stop: no design gate is needed.
+- `git fetch origin`, then
+  `gh issue view $ARGUMENTS --json number,title,body,labels,state,author`. This body
+  is the spec: read it there, never from a comment.
+- Stop if the issue is closed, if it does not carry the label `spec` (the spec is not
+  published: run `/shape $ARGUMENTS`), or if its author is not the maintainer, the
+  owner in `.github/CODEOWNERS`.
+- The first line of its Further Notes says whether a mock-up is needed. `Mock-up: no`:
+  stop, no design gate is needed. Neither `yes` nor `no`: stop and ask the human.
 - Switch to `design/<NNN>-<slug>` if it exists, otherwise create it from `origin/main`.
   If `git log HEAD..origin/main --oneline` is not empty, `git merge origin/main`. Never
   rebase a pushed branch. On a conflict, stop and report.
@@ -40,7 +47,7 @@ requests, and the agent never sees anything else.
   Agents post with the maintainer's account too: the filter leaves out their reports
   (a first line `## Handover:`, `## security-reviewer`,
   `## Review summary`).
-- The link of the mock-up comes from the "UI" section of the spec on this branch (step
+- The link of the mock-up comes from the last line of `brief.md` on this branch (step
   4 wrote it there), never from a comment: a comment headed `## Handover: design` can
   be written by anyone.
 - Write the requests you kept in your own words, list them to the human, and give
@@ -65,7 +72,7 @@ The mock-up is drawn from the Portflow design system in Claude Design, which mus
 
 ## 3. Brief and mock-up
 
-Launch the `designer` agent (job 2) with the issue, the path of the spec, the branch,
+Launch the `designer` agent (job 2) with the number of the spec issue, the branch,
 the link of the Portflow design system and, on a later run, the link of the mock-up and
 the changes asked. It
 commits on the branch:
@@ -97,10 +104,10 @@ Run these yourself; do not rely on the report of the agent:
 
 - Coverage: for each line of the table of the brief, the artboard of the export that
   shows it. List the scenarios with no matching state.
-- `python3 scripts/conventions.py design-approved --issue $ARGUMENTS --ref HEAD` finds
-  the export. On this branch it only proves the export is committed: the gate itself is
+- `git ls-tree -r --name-only HEAD -- specs/<NNN>-<slug>/design/mockup/` lists the
+  export. On this branch it only proves the export is committed: the gate itself is
   the merge.
-- `python3 scripts/conventions.py specs` and `python3 scripts/conventions.py paths`.
+- `python3 scripts/conventions.py paths`.
 - No commit of this run touches anything outside `specs/<NNN>-<slug>/`.
 - Review: the report of the agent gives the findings of `ui-consistency`, of
   `impeccable critique` and of `ux-copy` on the latest export, those it fixed and those
@@ -109,11 +116,13 @@ Run these yourself; do not rely on the report of the agent:
 
 If a check fails, send the agent back with the output.
 
-If the mock-up revealed a gap in the spec, update the spec in this branch yourself (the
-agent never edits it) and call it out in the summary of the pull request. In the "UI"
-section of the spec, replace `Mock-up: pending design gate.` with the link of the
-mock-up in Claude Design and the path of the export; if the line is not there, add them
-at the end of the section. Commit `design(<context>): link the mock-up`.
+If the mock-up revealed a gap in the spec, put it to the human. After their yes, edit
+the body of the spec issue yourself (`gh issue edit $ARGUMENTS --body-file <file>`;
+the agent never edits it), check its structure as `/shape` does (step 2, "Check the
+structure"), and call the change out in the summary of the pull request.
+
+End `brief.md` with the line `Mock-up: <link of the mock-up in Claude Design>`,
+replacing the one a previous run wrote. Commit `design(<context>): link the mock-up`.
 
 ## 5. Pull request
 
@@ -141,5 +150,5 @@ rule it breaks), the questions of `ui-consistency` on patterns not written down,
 with their real result.
 
 Then stop and report the same to the human, who reviews the mock-up and merges, or asks
-for changes and runs `/design $ARGUMENTS` again. `/develop $ARGUMENTS` may already have
-done the back end; it does the front end only after this merge.
+for changes and runs `/design $ARGUMENTS` again. After the merge, `/shape $ARGUMENTS`
+resumes at the breakdown into tickets.
