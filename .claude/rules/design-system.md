@@ -359,7 +359,7 @@ never from a branch that changes the package.
 2. Build, with the path where the read saved it:
    `pnpm --filter @portflow/design-system run build:claude-design --index <path>`.
    It checks before it builds: `origin/main` up to date with GitHub (fetch first), and
-   the whole checkout the same as `origin/main` outside `specs/`, with nothing
+   the whole checkout the same as `origin/main` outside `design/`, with nothing
    uncommitted or untracked; then it installs from main's lockfile with no lifecycle
    script, since the bundle inlines the dependencies.
    Then it empties `packages/design-system/claude-design/` and writes `project/` there

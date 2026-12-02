@@ -22,15 +22,15 @@ and a document differ, the document is right.
 | The guidelines of the components | The use of each component, template and toast: `packages/design-system/scripts/claude-design/content.ts`, which is the brand book (`project/README.md`) and the guideline of each component in the Portflow design system of Claude Design |
 | `.claude/rules/frontend.md` | Sections Design system, Components, Forms, Mock-up, Responsive, UX rules |
 | `CONTEXT.md` | The terms of each bounded context |
-| `specs/*/design/` | The approved mock-ups: the reference for labels and for the screens to stay consistent with |
-| `specs/<NNN>-<slug>/design/brief.md` | For a mock-up: the actor and context of use, the template and components chosen |
+| `design/*/` | The approved mock-ups: the reference for labels and for the screens to stay consistent with |
+| `design/<NNN>-<slug>/brief.md` | For a mock-up: the actor and context of use, the template and components chosen |
 
 ## 1. The target
 
 `$ARGUMENTS` is one of:
 
 - **A mock-up.** The export of a Design artifact of Claude Design, in
-  `specs/<NNN>-<slug>/design/mockup/`, or the link of that artifact. Prefer the export
+  `design/<NNN>-<slug>/mockup/`, or the link of that artifact. Prefer the export
   on disk; with a link only, `read` it with the Artifact tool and never write to it.
   Read the brief of the same folder too.
 - **The code of a screen.** A route of `apps/web/src/routes/` or a folder of
@@ -56,7 +56,7 @@ the target shows or does; a point that does not apply (a screen with no form) is
 | 4 | **States.** Every list or page that reads data shows its loading, empty and error states (`LoadingState`, `EmptyState`, `ErrorState`), each with a way out: the action that fills an empty list, a way to try again | The guidelines of `LoadingState`, `EmptyState`, `ErrorState` and the brand book (Principles); `.claude/rules/frontend.md` (UX rules) |
 | 5 | **Forms.** Built with `useAppForm` and its field family; a `PendingButton` (or the submit button of the form) while it is sent; a success toast after; an error under its field, a toast only for an error no field can show | `.claude/rules/frontend.md` (Forms); the guidelines of `Form`, `PendingButton` and `Toaster` |
 | 6 | **Corrections.** An undo toast (`showUndoToast`) rather than a confirmation dialog | The guidelines of `Toaster` and `Dialog`; `.claude/rules/frontend.md` (UX rules) |
-| 7 | **Words.** The terms of `CONTEXT.md`; the labels of the approved mock-ups for what they already name; English | `CONTEXT.md`; `specs/*/design/`; `.claude/rules/frontend.md` (UX rules, Mock-up) |
+| 7 | **Words.** The terms of `CONTEXT.md`; the labels of the approved mock-ups for what they already name; English | `CONTEXT.md`; `design/*/`; `.claude/rules/frontend.md` (UX rules, Mock-up) |
 
 For check 7, list every label of the target that names a domain concept, and for each
 the term of `CONTEXT.md` and the label of an approved mock-up that matches, if any. A

@@ -19,14 +19,14 @@ paths:
 
 ## Rules
 
-- **Tests come from the spec.** Each functional requirement becomes a test at the
-  lowest level able to verify it. Most land in domain and use-case tests.
+- **Tests come from the spec.** Each acceptance criterion of the ticket, a slice of the
+  acceptance scenarios of its spec issue, becomes a test at the lowest level able to
+  verify it. Most land in domain and use-case tests.
 - **Red first.** Commit the failing tests before the implementation they cover: the
   history shows the `test(...)` commit before the code commit.
-- **Every requirement has a test under `apps/`**, unit or integration, including the
-  ones that cannot be tested end to end; the end-to-end tests come on top. Each test
-  names the requirement it covers as `N/FR-kkk`, in the format of `docs/conventions.md`
-  (Traceability).
+- **Every acceptance criterion has a test under `apps/`**, unit or integration,
+  including the ones that cannot be tested end to end; the end-to-end tests come on
+  top. The pull request maps each criterion to its test (Requirements covered).
 - **Weakening a test needs a reason.** Removing an assertion, loosening a matcher or
   skipping a test you own is written down, with its reason, in the "Tests" section of
   the pull request (in your report, when you do not open it).

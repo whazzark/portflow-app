@@ -84,7 +84,6 @@ The crates, their dependency direction and the bounded contexts are in
 - HTTP: integration tests of the whole router in `apps/api/tests/`. Each one calls the
   API through `support::call`, never the router directly: it fails when the status
   code is not declared by the operation, or when an error is not a problem.
-- Reference the covered requirement: `// covers 12/FR-001` above the test.
 
 ## Logging
 

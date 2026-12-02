@@ -74,9 +74,8 @@ Then read where the issue stands, and resume at the first step not done:
 To read it:
 
 - Design pull request: `gh pr list --state open --json number,url,headRefName --jq '.[] | select(.headRefName | startswith("design/<NNN>-"))'`.
-- Export of the mock-up on `origin/main`: the files of the folder where `/design`
-  exports it, `brief.md` left out
-  (`git ls-tree -r --name-only origin/main -- specs/ | grep -E '^specs/<NNN>-[a-z0-9-]+/design/' | grep -v '/brief\.md$'`).
+- Export of the mock-up on `origin/main`: `python3 scripts/conventions.py design-approved --issue <n>`
+  passes (the files of `design/<NNN>-<slug>/`, `brief.md` left out).
 
 ## 1. Interview
 
