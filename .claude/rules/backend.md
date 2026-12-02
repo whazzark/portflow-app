@@ -89,7 +89,7 @@ The crates, their dependency direction and the bounded contexts are in
 
 The API logs with `tracing`, on its standard output; whoever hosts it stores the lines.
 The request line is the log of a feature: **a feature adds no log as long as everything
-goes as expected.**
+goes as expected.** The security logs are the one exception (see the rules below).
 
 What an event is made of, in both formats:
 
@@ -111,7 +111,7 @@ Who writes at each level:
 |---|---|---|
 | `error` | Someone must look: an unexpected technical error | The place where the error stops, once (see below) |
 | `warn` | Abnormal, but absorbed: the user got a response | The edges only: an adapter of `infrastructure` (a retry, a call slower than a threshold, a fallback), an extractor or a middleware of `api` |
-| `info` | What happened, one line per unit of work | The frame only: the request line (`api::logging`) and the life of the binary (`main.rs`). Never a feature |
+| `info` | What happened, one line per unit of work | The frame only: the request line (`api::logging`) and the life of the binary (`main.rs`). Never a feature, except the security logs |
 | `debug` | Diagnosis, off by default | Anyone in `api` and `infrastructure` |
 
 Rules:
@@ -120,12 +120,6 @@ Rules:
   line says it.
 - An expected refusal (validation, policy, illegal state: a 4xx) is not logged: the
   status code of the request line is enough.
-  One exception, the security logs: each login whose credentials were checked is recorded,
-  successful or failed, at the level `info` with the target `security`, by
-  `api::auth::security_log` and nothing else. They hold the client address, the outcome,
-  the internal reason of a failure and the user identifier of a known user, never the
-  text that was submitted. A `RUST_LOG` that hides `info` must keep them
-  (`warn,security=info`).
 - An unexpected technical error is logged once, where it stops travelling: in
   `api/<context>/error_mapping.rs` when it becomes a 5xx, or in the adapter that
   absorbs it instead of returning it (`database::ping`). The layers it goes through
@@ -134,6 +128,11 @@ Rules:
 - `domain` and `application` do not log and do not depend on `tracing`: they return errors.
 - Never log a credential, a cookie, a header, a query string, a body of a request or
   of a response, or personal data.
+- The security logs are the one exception to these rules. `api::auth::security_log`, and
+  nothing else, records each login whose credentials were checked, successful or failed,
+  at the level `info` with the target `security`: the client address, the outcome, the
+  internal reason of a failure and the user identifier of a known user, never the text
+  that was submitted. A `RUST_LOG` that hides `info` must keep them (`warn,security=info`).
 
 Checked by clippy: `println!`, `eprintln!` and `dbg!` are refused outside tests. Checked
 by `apps/api/tests/http/logging.rs`: the request line, its identifier, and that no
