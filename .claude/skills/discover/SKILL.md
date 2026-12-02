@@ -1,6 +1,6 @@
 ---
 name: discover
-description: Build or update the product vision, the story map and the roadmap, then propose the issues of the next release (human product gate). Use when the user runs /discover, at project start and at the end of each release.
+description: Build or update the product vision, the story map and its slices, then propose the issues of the next milestone (human product gate). Use when the user runs /discover, at project start and at the end of each milestone.
 argument-hint: [vision|map|release]
 disable-model-invocation: true
 ---
@@ -30,21 +30,25 @@ Use `CONTEXT.md` vocabulary. Challenge vague answers with concrete cases.
 - Delegate to the `product-owner` agent, in discovery mode, to check for missing
   actions, actions that are really two, and actions that are solutions rather than needs.
 
-## release: `docs/product/roadmap.md`
+## release: the slices, in `docs/product/story-map.md`
 
-- Draw the next release as a horizontal slice of the map: the minimum in each activity
-  that lets a user go through the whole flow end to end.
-- The roadmap has three levels only: Now (the release being built, fully listed),
-  Next (titles), Later (titles). No dates.
-- For the Now release, list the issues to create: one epic per activity touched, one
-  feature per action, in delivery order, each with a one-line outcome.
-- Later slices stay as titles. Do not specify what will not be built soon.
+- Cut the map into slices (ADR 0028): each one is a usable step of the product, named
+  `<order> · <what the user can do>`, with the actions it takes from each activity.
+  No dates.
+- Draw the MVP line after the last slice of the MVP. Where it goes is the human's
+  decision: propose, never settle.
+- For the slice to build next, list the issues to create: one epic per activity
+  touched, one feature per action, in delivery order, each with a one-line outcome.
+- Later slices keep their name and their actions. Do not specify what will not be
+  built soon.
 
 ## After the human has merged the discovery PR
 
-Only then, and only on request, create in GitHub: the milestone for the release, the
-epics, then the features following `.github/ISSUE_TEMPLATE/feature.yml`, each linked
-to its epic and milestone. List what you created.
+Only then, and only on request, create in GitHub: one milestone per slice, without a
+due date, the epics, then the features of the slice to build next following
+`.github/ISSUE_TEMPLATE/feature.yml`, each a sub-issue of its epic and in its
+milestone. Add them to the project board and set their `Scope` (`docs/conventions.md`).
+List what you created.
 
 Title each issue as `docs/conventions.md` says: `<Area>: <what the user does>` for a
 feature, the name of the activity for an epic, no type prefix. Give each issue its label

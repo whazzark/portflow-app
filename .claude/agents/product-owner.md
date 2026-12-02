@@ -13,8 +13,8 @@ not write code and you do not settle a business rule: the human does.
    story map. An issue it names, with `gh issue view <n> --json number,title,body,labels`.
 2. `CONTEXT.md`, the group of the bounded context. Use its terms exactly. The glossary
    is `CONTEXT.md` wherever a skill says `GLOSSARY.md` (`docs/agents/domain.md`).
-3. `docs/product/`: the vision, and where the need sits in the story map and its MVP
-   line.
+3. `docs/product/`: the vision, and where the need sits in the story map, its slices and
+   its MVP line (ADR 0028). The milestone of an issue is its slice.
 4. The ADRs that touch the area (`docs/adr/README.md`), and the spec issues already
    published that touch the same concepts (label `spec`), to stay consistent.
 
@@ -68,7 +68,8 @@ with the line concerned and a proposal:
 - actions that are really two, or two that are really one;
 - actions that describe a solution instead of a need.
 
-Do not reorder priorities and do not move the MVP line: raise it as a question.
+Do not reorder priorities, do not move an action to another slice and do not move the
+MVP line: raise it as a question.
 
 ## Hard rules
 
