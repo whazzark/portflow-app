@@ -187,8 +187,7 @@ Verified:
   covered by `scripts/tests`: 69 tests, all passing.
 - Before ADR 0025, the steps of the CI workflow were replayed locally in a throwaway
   repository: a branch that weakened its own check and a branch that carried code
-  outside its type were refused. They have not been replayed since the checks of
-  `specs/` were removed.
+  outside its type were refused. They have not been replayed since.
 - The git guard was given 39 ways around it; the ones it let through were closed and
   are now tests.
 - The YAML of the CI workflows parses.

@@ -7,7 +7,7 @@ human. Do not add a rule here without saying how it is checked.
 
 ## Issues
 
-Free text: there is no issue form, and blank issues are allowed. The maintainer writes
+Free text, written in the editor of GitHub. The maintainer writes
 a feature issue (one user action, which becomes one spec) or a ticket without a parent
 (a bug, a chore, a style or documentation change); `tech-lead` gives a hand-written
 ticket its structure and its label, and `/shape` turns a feature into a spec and its
