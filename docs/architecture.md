@@ -162,7 +162,7 @@ with an update.
 
 The toolchains are pinned in the repository: Rust in `rust-toolchain.toml`, Node in
 `.nvmrc` and `engines`, pnpm in `packageManager`, Turborepo in `package.json`,
-PostgreSQL in `compose.yaml`. A local PostgreSQL runs in Docker (`pnpm db:up`).
+PostgreSQL in `docker-compose.yaml`. A local PostgreSQL runs in Docker (`pnpm db:up`).
 
 ## Open decisions
 

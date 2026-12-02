@@ -58,15 +58,19 @@ pnpm test:e2e -- tests/health.spec.ts                   # one file only
 
 **Starting the application.** `pnpm test:e2e` builds the API and the web app
 (Turborepo), then Playwright starts them itself (`webServer` in
-`packages/e2e/playwright.config.ts`): it applies the migrations, starts the API on
-`API_ADDRESS`, waits for `API_URL` + `/api/health`, then serves the built web app with
-`vite preview` on `http://127.0.0.1:4173`, which forwards `/api` to `API_URL`: the
-browser sees one origin, as in production. It also serves the built Storybook of the
-design system on `http://127.0.0.1:6007`, for `tests/design-system.spec.ts`. It never
+`packages/e2e/playwright.config.ts`): it applies the migrations, runs the seed script,
+which creates the first organization admin from the `SEED_ORGANIZATION_ADMIN_*` variables
+(`.env.example`), starts the API on `API_ADDRESS`, waits for `API_URL` + `/api/health`,
+then serves the built web app with `vite preview` on `http://127.0.0.1:4173`, which
+forwards `/api` to `API_URL`: the browser sees one origin, as in production. It also
+serves the built Storybook of the design system on `http://127.0.0.1:6007`, for
+`tests/design-system.spec.ts`. It never
 reuses a server already listening: stop your own API first, or give the suite other
 ports through the environment
 (`API_ADDRESS=127.0.0.1:38080 API_URL=http://127.0.0.1:38080 pnpm test:e2e`). The
 variables come from the environment, or from `.env`, which the environment overrides.
+The seed script never changes an existing password: after changing it in `.env`, use a new
+database.
 
 **Creating data.** A test creates the data it needs through the HTTP API, the way the
 application does, and never writes to the database:
@@ -77,6 +81,11 @@ application does, and never writes to the database:
   run in parallel, in any order, on a database that already holds data;
 - assume nothing about the rest of the database: it is the local one of `pnpm db:up`,
   or a fresh one in CI, and it is not emptied between tests.
+
+The one exception is the first organization admin, whom the seed script created before the
+tests: log in with them through `readOrganizationAdmin()`
+(`support/organization-admin.ts`), and never change them, since every test shares them. A
+trace holds the password: a file that sends it sets `test.use({ trace: 'off' })`.
 
 A helper that several tests use goes in `packages/e2e/support/`; fixed values shared
 by several files, in `packages/e2e/constants.ts` (`UPPER_SNAKE_CASE`).

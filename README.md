@@ -19,7 +19,8 @@ one end-to-end test runs the whole chain, from the browser to the database.
 
 The first feature, the login (#202), has started. The API opens an authenticated session
 with an email and a password, and says who is logged in (#230). The web app has no login
-page yet, and nothing creates a user outside the tests.
+page yet. The first organization admin is created by a seed script,
+`pnpm --filter @portflow/api seed` (#204); nothing creates another user yet.
 
 ## Where things are
 
@@ -43,7 +44,7 @@ scripts/               convention checks and their tests
 |---|---|
 | `package.json`, `pnpm-workspace.yaml`, `turbo.json` | The workspaces and the commands that run on all of them |
 | `rust-toolchain.toml`, `.nvmrc` | Pinned versions of Rust and Node; pnpm is pinned in `package.json` |
-| `compose.yaml`, `.env.example` | The local PostgreSQL and the variables it needs |
+| `docker-compose.yaml`, `.env.example` | The local PostgreSQL and the variables it needs |
 | `CLAUDE.md` | What every session loads: the rules that always apply and where to read the others |
 | `CONTEXT.md` | The vocabulary of the domain. Its names are decided; the rules it mentions are notes |
 | `docs/workflow.md` | How a feature becomes tickets and a ticket a pull request: `/issue`, `/define`, `/develop`, the agents, the gates, going back |

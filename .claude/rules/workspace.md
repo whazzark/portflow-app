@@ -9,7 +9,7 @@ paths:
   - "turbo.json"
   - "rust-toolchain.toml"
   - ".nvmrc"
-  - "compose.yaml"
+  - "docker-compose.yaml"
   - ".github/workflows/code.yml"
 ---
 

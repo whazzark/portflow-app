@@ -117,7 +117,7 @@ Who writes at each level:
 |---|---|---|
 | `error` | Someone must look: an unexpected technical error | The place where the error stops, once (see below) |
 | `warn` | Abnormal, but absorbed: the user got a response | The edges only: an adapter of `infrastructure` (a retry, a call slower than a threshold, a fallback), an extractor or a middleware of `api` |
-| `info` | What happened, one line per unit of work | The frame only: the request line (`api::http::logging`) and the life of the binary (`main.rs`). Never a feature, except the security logs |
+| `info` | What happened, one line per unit of work | The frame only: the request line (`api::http::logging`) and the life of the binaries (`main.rs`, `bin/seed.rs`). Never a feature, except the security logs |
 | `debug` | Diagnosis, off by default | Anyone in `api` and `infrastructure` |
 
 Rules:
@@ -163,6 +163,7 @@ pnpm build --filter @portflow/api          # cargo build --all-targets
 pnpm test --filter @portflow/api           # cargo test; needs pnpm db:up
 pnpm db:up                                 # local PostgreSQL
 pnpm --filter @portflow/api migrate        # apply the pending migrations
+pnpm --filter @portflow/api seed           # create the first organization admin
 pnpm --filter @portflow/api openapi        # write packages/contracts/openapi.json from the code
 pnpm --filter @portflow/api start          # serve the API on API_ADDRESS
 ```
@@ -171,6 +172,14 @@ Plain `cargo` commands work too, from `apps/api/`. `DATABASE_URL` and `API_ADDRE
 from the environment or from `.env` (copy `.env.example`). The API does not apply the
 migrations when it starts: run `migrate` first. `GET /api/health` tells whether the
 API and its database are up: 200, or a 503 problem when the database is down.
+
+`seed` creates the first organization admin, who can log in at once. Run it after
+`migrate`. It reads their user email, first name, last name and password from the four
+variables `SEED_ORGANIZATION_ADMIN_*` of `.env.example`, all required, and logs none of
+them. When an organization admin already has the same identity, it changes nothing, the
+password included, and succeeds. When the organization admins have another identity, or
+when the user email belongs to a user with another role, it changes nothing and exits
+with 1.
 
 To browse and try the API from a browser, start it and open `/api/docs` on
 `API_ADDRESS` (`http://127.0.0.1:8080/api/docs` with `.env.example`). The page is

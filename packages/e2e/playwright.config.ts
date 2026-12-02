@@ -11,8 +11,12 @@ import {
   WEB_PORT,
   WEB_URL,
 } from './constants.ts'
+import { readOrganizationAdmin } from './support/organization-admin.ts'
 
 const CI = Boolean(process.env.CI)
+
+// Fails before anything starts when a variable of the seed script is missing.
+readOrganizationAdmin()
 
 export default defineConfig({
   testDir: './tests',
@@ -43,7 +47,9 @@ export default defineConfig({
   // even another program's, as a ready server.
   webServer: [
     {
-      command: 'pnpm --filter @portflow/api migrate && pnpm --filter @portflow/api start',
+      // The seed script creates the first organization admin, or leaves the same one as is.
+      command:
+        'pnpm --filter @portflow/api migrate && pnpm --filter @portflow/api seed && pnpm --filter @portflow/api start',
       cwd: REPOSITORY_ROOT,
       url: `${API_URL}${HEALTH_PATH}`,
       reuseExistingServer: false,

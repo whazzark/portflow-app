@@ -1,6 +1,7 @@
 use domain::auth::{AuthPortError, Credentials, CredentialsRepository, PasswordHash};
 use domain::shared::UserId;
 use domain::users::UserEmail;
+use sqlx::PgConnection;
 
 use crate::auth::storage_failed;
 use crate::database::PgPool;
@@ -55,9 +56,26 @@ impl CredentialsRepository for PgCredentialsRepository {
     }
 }
 
+/// Stores the password of a user who has none, in the transaction that the caller owns.
+pub async fn insert_credentials(
+    connection: &mut PgConnection,
+    user_id: UserId,
+    password_hash: &PasswordHash,
+) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "INSERT INTO credentials (user_id, password_hash) VALUES ($1, $2)",
+        user_id.value(),
+        password_hash.expose()
+    )
+    .execute(connection)
+    .await?;
+
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
-    use domain::auth::Password;
+    use domain::auth::{Password, PasswordHasher as _};
     use domain::users::UserAccessStatus;
 
     use crate::auth::Argon2Passwords;

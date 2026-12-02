@@ -12,9 +12,8 @@ const DUMMY_HASH: &str = "$argon2id$v=19$m=19456,t=2,p=1$qz61NMug2eQAo0Hx+PFhpg$
 #[derive(Debug, Clone, Copy)]
 pub struct Argon2Passwords;
 
-impl Argon2Passwords {
-    /// Hashes a password with a random salt, to store it.
-    pub async fn hash(&self, password: &Password) -> Result<PasswordHash, AuthPortError> {
+impl domain::auth::PasswordHasher for Argon2Passwords {
+    async fn hash(&self, password: &Password) -> Result<PasswordHash, AuthPortError> {
         let password = password.clone();
 
         in_the_background(move || {
@@ -74,7 +73,7 @@ fn hashing_failed(error: impl std::error::Error) -> AuthPortError {
 
 #[cfg(test)]
 mod tests {
-    use domain::auth::PasswordVerifier as _;
+    use domain::auth::{PasswordHasher as _, PasswordVerifier as _};
 
     use super::*;
 

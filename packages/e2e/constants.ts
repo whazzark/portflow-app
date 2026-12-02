@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 export const REPOSITORY_ROOT = fileURLToPath(new URL('../..', import.meta.url))
 
 // The variables come from the environment, or from `.env` on a developer's machine.
-const ENV_FILE = `${REPOSITORY_ROOT}.env`
+export const ENV_FILE = `${REPOSITORY_ROOT}.env`
 if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE)
 
 /** The API, with its scheme (`API_URL` of `.env.example`). */

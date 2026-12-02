@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The repository and HTTP tests need PostgreSQL; the image is the one of
-    # compose.yaml. The credentials only exist inside this job: they are not secrets.
+    # docker-compose.yaml. The credentials only exist inside this job: they are not secrets.
     services:
       postgres:
         image: postgres:19.0-alpine
@@ -184,6 +184,12 @@ jobs:
       API_ADDRESS: 127.0.0.1:8080
       API_URL: http://127.0.0.1:8080
       LOG_FORMAT: pretty
+      # The organization admin that the seed script creates and the tests log in with.
+      # The identity is invented; the password is a secret of the repository.
+      SEED_ORGANIZATION_ADMIN_EMAIL: john.doe@example.com
+      SEED_ORGANIZATION_ADMIN_FIRST_NAME: John
+      SEED_ORGANIZATION_ADMIN_LAST_NAME: Doe
+      SEED_ORGANIZATION_ADMIN_PASSWORD: ${{ secrets.SEED_ORGANIZATION_ADMIN_PASSWORD }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

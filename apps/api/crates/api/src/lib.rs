@@ -3,6 +3,7 @@
 pub mod auth;
 pub mod health;
 pub mod http;
+pub mod startup;
 pub mod state;
 
 use axum::Router;
