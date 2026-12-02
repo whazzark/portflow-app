@@ -4,11 +4,14 @@ import { type APIRequestContext, type Cookie, expect, type Page, test } from '@p
 
 import { STORYBOOK_URL } from '../constants.ts'
 import {
+  type BrowserResponse,
+  type Credentials,
   CURRENT_USER_PATH,
   expectNoSession,
   expectProblem,
   type Headers,
   logIn,
+  logInFromPage,
   LOGIN_PATH,
   SAME_ORIGIN_HEADERS,
   toComparable,
@@ -24,10 +27,6 @@ import { readOrganizationAdmin } from '../support/organization-admin.ts'
 test.use({ trace: 'off' })
 
 const ORGANIZATION_ADMIN = readOrganizationAdmin()
-
-type Credentials = Readonly<{ email: string; password: string }>
-
-type BrowserResponse = Readonly<{ status: number; headers: Headers; body: string }>
 
 const CREDENTIALS: Credentials = {
   email: ORGANIZATION_ADMIN.email,
@@ -48,32 +47,6 @@ function swapCase(text: string): string {
   return Array.from(text, (character) =>
     character === character.toUpperCase() ? character.toLowerCase() : character.toUpperCase(),
   ).join('')
-}
-
-/** Logs in from the page. A password the response would repeat is hidden from the failures. */
-async function logInFromPage(page: Page, credentials: Credentials): Promise<BrowserResponse> {
-  const loginResponse = page.waitForResponse(
-    (response) => response.url().endsWith(LOGIN_PATH) && response.request().method() === 'POST',
-  )
-  const body = await page.evaluate(
-    async ({ path, data }) => {
-      const fetched = await fetch(path, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      })
-
-      return fetched.text()
-    },
-    { path: LOGIN_PATH, data: credentials },
-  )
-  const response = await loginResponse
-
-  return {
-    status: response.status(),
-    headers: await response.allHeaders(),
-    body: body.replaceAll(credentials.password, '[the password]'),
-  }
 }
 
 async function readSessionFromPage(page: Page): Promise<BrowserResponse> {
