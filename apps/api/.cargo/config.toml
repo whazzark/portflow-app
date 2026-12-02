@@ -1,0 +1,6 @@
+# The SQL of `sqlx::query!` is checked when the API is compiled (ADR 0002), against the
+# descriptions committed in `.sqlx/`: a build needs no database. After changing a query
+# or the schema, apply the migrations, then write them again:
+# `pnpm --filter @portflow/api migrate`, then `pnpm --filter @portflow/api sql`.
+[env]
+SQLX_OFFLINE = "true"
