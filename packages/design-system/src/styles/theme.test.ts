@@ -118,13 +118,16 @@ function block(selector: string, exact = false): Map<string, string> {
 describe('the type sizes of the tokens', () => {
   const sizes = block(':root', true)
 
-  test.each(['body', 'control', 'label'])('text-%s reads its size from the tokens', (role) => {
-    expect(rule(`text-${role}`)).toMatch(
-      new RegExp(String.raw`font-size: var\(--type-${role}-size\)`),
-    )
-    expect(sizes.get(`type-${role}-size`)).toBeDefined()
-    expect(sizes.get(`type-${role}-line-height`)).toBeDefined()
-  })
+  test.each(['page-title', 'section-title', 'body', 'control', 'label'])(
+    'text-%s reads its size from the tokens',
+    (role) => {
+      expect(rule(`text-${role}`)).toMatch(
+        new RegExp(String.raw`font-size: var\(--type-${role}-size\)`),
+      )
+      expect(sizes.get(`type-${role}-size`)).toBeDefined()
+      expect(sizes.get(`type-${role}-line-height`)).toBeDefined()
+    },
+  )
 
   test('no density is chosen on the document: the sizes are the same everywhere', () => {
     expect(TOKENS).not.toMatch(/data-density|pointer:\s*coarse/)
