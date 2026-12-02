@@ -1,12 +1,13 @@
-use domain::auth::{AuthPortError, CurrentUser, SessionIdentifier, SessionStore};
+use domain::auth::{AuthPortError, Clock, CurrentUser, SessionIdentifier, SessionStore};
 use domain::users::{UserRepository, UserRepositoryError};
 
 /// Tells which user a browser acts as, from the session identifier it presents. Every
 /// request that needs a user goes through it.
 #[derive(Debug, Clone)]
-pub struct IdentifyCurrentUser<S, U> {
+pub struct IdentifyCurrentUser<S, U, K> {
     sessions: S,
     users: U,
+    clock: K,
 }
 
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
@@ -17,23 +18,31 @@ pub enum IdentifyCurrentUserError {
     User(#[from] UserRepositoryError),
 }
 
-impl<S, U> IdentifyCurrentUser<S, U>
+impl<S, U, K> IdentifyCurrentUser<S, U, K>
 where
     S: SessionStore,
     U: UserRepository,
+    K: Clock,
 {
-    pub fn new(sessions: S, users: U) -> Self {
-        Self { sessions, users }
+    pub fn new(sessions: S, users: U, clock: K) -> Self {
+        Self {
+            sessions,
+            users,
+            clock,
+        }
     }
 
-    /// `None` when the identifier opens no session.
+    /// `None` when the identifier opens no session, or one that has expired.
     pub async fn execute(
         &self,
         identifier: &SessionIdentifier,
     ) -> Result<Option<CurrentUser>, IdentifyCurrentUserError> {
-        let Some(session) = self.sessions.find(identifier).await? else {
+        let Some(mut session) = self.sessions.find(identifier).await? else {
             return Ok(None);
         };
+        if session.record_activity(self.clock.now()).is_err() {
+            return Ok(None);
+        }
         let user = self.users.find(session.user_id).await?;
 
         Ok(user.map(|user| CurrentUser {

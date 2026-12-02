@@ -10,7 +10,7 @@ use infrastructure::users::PgUserRepository;
 pub struct AppState {
     pub pool: PgPool,
     pub log_in: LogIn<PgCredentialsRepository, Argon2Passwords, PgSessionStore, SystemClock>,
-    pub identify_current_user: IdentifyCurrentUser<PgSessionStore, PgUserRepository>,
+    pub identify_current_user: IdentifyCurrentUser<PgSessionStore, PgUserRepository, SystemClock>,
 }
 
 impl AppState {
@@ -27,6 +27,7 @@ impl AppState {
             identify_current_user: IdentifyCurrentUser::new(
                 sessions,
                 PgUserRepository::new(pool.clone()),
+                SystemClock,
             ),
             pool,
         }

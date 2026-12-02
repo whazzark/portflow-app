@@ -1,10 +1,13 @@
 use std::fmt;
 
-use time::OffsetDateTime;
+use time::{Duration, OffsetDateTime};
 
 use crate::shared::UserId;
 
-/// An authenticated session: a browser acts as this user.
+/// How long a session stays open without activity.
+const IDLE_LIMIT: Duration = Duration::hours(8);
+
+/// An authenticated session: a browser acts as this user, until the session expires.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Session {
     pub user_id: UserId,
@@ -21,7 +24,21 @@ impl Session {
             last_activity_at: now,
         }
     }
+
+    /// Renews the session for a request received now, or refuses it when it has expired.
+    pub fn record_activity(&mut self, now: OffsetDateTime) -> Result<(), SessionExpired> {
+        if now >= self.last_activity_at + IDLE_LIMIT {
+            return Err(SessionExpired);
+        }
+        self.last_activity_at = now;
+
+        Ok(())
+    }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[error("the session has expired")]
+pub struct SessionExpired;
 
 /// The secret that stands for a session: whoever presents it acts as its user. It exists
 /// only in the cookie of the browser. `Debug` hides it.

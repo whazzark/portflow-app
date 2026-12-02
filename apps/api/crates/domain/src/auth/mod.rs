@@ -21,5 +21,5 @@ pub use password::{Password, PasswordError};
 pub use password_hash::{InvalidPasswordHash, PasswordHash};
 pub use password_hasher::PasswordHasher;
 pub use password_verifier::PasswordVerifier;
-pub use session::{Session, SessionIdentifier};
+pub use session::{Session, SessionExpired, SessionIdentifier};
 pub use session_store::SessionStore;
