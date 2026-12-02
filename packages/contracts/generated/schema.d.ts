@@ -14,7 +14,7 @@ export interface paths {
         /**
          * Log in
          * @description Opens an authenticated session for an active user. The session is held by a cookie,
-         *     which the browser keeps until it closes. Every refused login returns the same problem,
+         *     which the browser keeps until it closes. Every failed login returns the same problem,
          *     whatever its reason.
          *
          *     The request must carry `Sec-Fetch-Site: same-origin`, which a browser adds by itself to

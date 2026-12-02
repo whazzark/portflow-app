@@ -12,7 +12,7 @@
           "auth"
         ],
         "summary": "Log in",
-        "description": "Opens an authenticated session for an active user. The session is held by a cookie,\nwhich the browser keeps until it closes. Every refused login returns the same problem,\nwhatever its reason.\n\nThe request must carry `Sec-Fetch-Site: same-origin`, which a browser adds by itself to\nthe requests of a page of Portflow.",
+        "description": "Opens an authenticated session for an active user. The session is held by a cookie,\nwhich the browser keeps until it closes. Every failed login returns the same problem,\nwhatever its reason.\n\nThe request must carry `Sec-Fetch-Site: same-origin`, which a browser adds by itself to\nthe requests of a page of Portflow.",
         "operationId": "log_in",
         "requestBody": {
           "content": {
