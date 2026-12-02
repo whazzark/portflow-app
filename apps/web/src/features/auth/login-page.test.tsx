@@ -145,18 +145,17 @@ describe('the login form, before anything is sent', () => {
 })
 
 describe('a login', () => {
-  test('sends what the user typed, spaces around the email included', async () => {
+  test('takes an email with spaces around it, and the password as typed', async () => {
     const requests = acceptLogins()
-    const { user, email, password } = await openLoginPage()
+    const { user, email, password, submit } = await openLoginPage()
 
     await user.type(email, '  ada@example.com ')
-    await user.type(password, ' correct-horse{Enter}')
+    await user.type(password, ' correct-horse')
+    await user.click(submit)
 
     await waitFor(() => expect(requests).toHaveLength(1))
-    expect(requests[0]).toMatchObject({
-      email: expect.stringMatching(/^ *ada@example\.com *$/),
-      password: ' correct-horse',
-    })
+    // The browser gives the value of an email input without the spaces around it.
+    expect(requests[0]).toEqual({ email: 'ada@example.com', password: ' correct-horse' })
   })
 
   test('leads to the home page, with no toast', async () => {
