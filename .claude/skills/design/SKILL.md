@@ -160,7 +160,8 @@ Run these yourself; do not rely on the report of the agent:
 - Coverage: for each line of the table of states of the brief, the artboard of the export
   that shows it. List the scenarios with no matching state.
 - Roles: for each line of the table of roles that differs from the starting role, the
-  artboard of the export that shows it. No line is still a question.
+  artboard of the export that shows it; a role with no access to the screen has none. No
+  line is still a question.
 - The export holds no artboard of the page `Exploration`.
 - `git ls-tree -r --name-only HEAD -- design/<NNN>-<slug>/mockup/` lists the
   export. On this branch it only proves the export is committed: the gate itself is
@@ -175,9 +176,9 @@ Run these yourself; do not rely on the report of the agent:
 If a check fails, send the agent back with the output.
 
 If the mock-up, or the choice of step 4, revealed a gap in the spec, put it to the
-human. After their yes, edit the body of the spec issue yourself (`gh issue edit
-$ARGUMENTS --body-file <file>`; the agent never edits it), check its structure as
-`/shape` does (step 2, "Check the structure"), and call the change out in the summary of
+human. After their yes, edit the body of the spec issue yourself
+(`gh issue edit $ARGUMENTS --body-file <file>`; the agent never edits it), check its
+structure as `/shape` does (step 2, "Check the structure"), and call the change out in the summary of
 the pull request.
 
 `brief.md` still ends with the line `Mock-up: <link of the mock-up in Claude Design>`:
@@ -187,9 +188,8 @@ write it again if a run lost it, and commit `design(<context>): link the mock-up
 
 - Push. Title `design(<context>): <screen name>`, without any number, body from
   `.github/pull_request_template.md` with `Refs #$ARGUMENTS` in Issue and `#$ARGUMENTS`
-  in Spec. The summary gives the link
-  of the mock-up, the version chosen and why, the roles drawn, the labels to confirm, the gaps of the design system and the
-  findings of the review and the questions of `ui-consistency` left to the human. Sections
+  in Spec. The summary gives the link of the mock-up, the version chosen and why, the
+  roles drawn, the labels to confirm, the gaps of the design system and the findings of the review and the questions of `ui-consistency` left to the human. Sections
   that do not apply contain `N/A`. In the checklist, the two items about tests are
   ticked: a design pull request changes no test and no code.
 - Validate title and body with `python3 scripts/conventions.py pr`, then create the
