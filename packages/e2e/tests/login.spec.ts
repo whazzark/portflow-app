@@ -1,19 +1,24 @@
 import { randomUUID } from 'node:crypto'
 
-import { type APIRequestContext, type APIResponse, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 import { STORYBOOK_URL } from '../constants.ts'
+import {
+  CURRENT_USER_PATH,
+  expectNoSession,
+  expectProblem,
+  type Headers,
+  logIn,
+  LOGIN_PATH,
+  toComparable,
+  unknownEmail,
+} from '../support/auth.ts'
 
-// Open a session with an email and a password (#230, spec #202). This ticket has no screen
-// and no user exists yet (#204): these tests cover what anyone without an account observes
-// of the API, through the origin of the web app.
+// Open a session with an email and a password (#230, spec #202). This ticket has no screen:
+// these tests cover what anyone without an account observes of the API, through the origin
+// of the web app. `login-organization-admin.spec.ts` covers the logins of an existing user.
 
-const LOGIN_PATH = '/api/auth/login'
-const CURRENT_USER_PATH = '/api/auth/me'
 const PASSWORD = 'correct-horse'
-
-/** What a browser adds by itself to the requests of a page of Portflow. */
-const SAME_ORIGIN_HEADERS = { 'Sec-Fetch-Site': 'same-origin' }
 
 const MAX_EMAIL_LENGTH = 254
 const MAX_PASSWORD_BYTES = 1024
@@ -24,11 +29,6 @@ const MAX_PASSWORD_BYTES = 1024
  */
 const OVERSIZED_PASSWORD_LENGTH = 64 * 1024
 
-/** The headers that differ for every request, whatever it is (.claude/rules/backend.md). */
-const PER_REQUEST_HEADERS: ReadonlyArray<string> = ['date', 'x-request-id']
-
-type Headers = Readonly<Record<string, string>>
-
 type FieldError = Readonly<{ pointer: string; code: string }>
 
 type MalformedLogin = Readonly<{
@@ -36,8 +36,6 @@ type MalformedLogin = Readonly<{
   body: Readonly<Record<string, string>>
   error: FieldError
 }>
-
-type ComparableResponse = Readonly<{ status: number; headers: Headers; body: string }>
 
 const MALFORMED_LOGINS: ReadonlyArray<MalformedLogin> = [
   {
@@ -72,10 +70,6 @@ const MALFORMED_LOGINS: ReadonlyArray<MalformedLogin> = [
   },
 ]
 
-function unknownEmail(): string {
-  return `nobody-${randomUUID()}@example.com`
-}
-
 /** A well-formed email address, one character over the limit. */
 function overLongEmail(): string {
   const start = `nobody-${randomUUID()}@`
@@ -84,35 +78,6 @@ function overLongEmail(): string {
   const padding = MAX_EMAIL_LENGTH + 1 - start.length - labels.length - end.length
 
   return `${start}${labels}${'b'.repeat(padding)}${end}`
-}
-
-function logIn(
-  request: APIRequestContext,
-  data: Readonly<Record<string, string>>,
-  headers: Headers = SAME_ORIGIN_HEADERS,
-): Promise<APIResponse> {
-  return request.post(LOGIN_PATH, { data, headers })
-}
-
-async function expectProblem(response: APIResponse, status: number, code: string): Promise<void> {
-  expect(response.status()).toBe(status)
-  expect(response.headers()['content-type']).toContain('application/problem+json')
-  expect(await response.json()).toMatchObject({ status, code })
-}
-
-/** No cookie is set, and the same client still has no session. */
-async function expectNoSession(request: APIRequestContext, response: APIResponse): Promise<void> {
-  expect(response.headers()).not.toHaveProperty('set-cookie')
-  await expectProblem(await request.get(CURRENT_USER_PATH), 401, 'UNAUTHENTICATED')
-}
-
-/** The whole response, without the headers that differ for every request. */
-async function toComparable(response: APIResponse): Promise<ComparableResponse> {
-  const headers = Object.fromEntries(
-    Object.entries(response.headers()).filter(([name]) => !PER_REQUEST_HEADERS.includes(name)),
-  )
-
-  return { status: response.status(), headers, body: await response.text() }
 }
 
 test('refuses the session representation without a session', async ({ request }) => {
