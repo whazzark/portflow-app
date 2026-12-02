@@ -465,7 +465,7 @@ test('the app layout keeps its navigation and its content reachable', async ({
 
 type Place = { x: number; y: number; width: number; height: number }
 
-/** Where an element of the user signed in is drawn, once the navigation stands still. */
+/** Where an element of the logged-in user is drawn, once the navigation stands still. */
 async function placeOf(page: Page, text: string): Promise<Place | null> {
   const element = page
     .getByRole('navigation', { name: 'Sections' })
@@ -480,7 +480,7 @@ async function placeOf(page: Page, text: string): Promise<Place | null> {
   return element.boundingBox()
 }
 
-test('the user signed in is at the same place without a menu, as text that takes no focus', async ({
+test('the logged-in user is at the same place without a menu, as text that takes no focus', async ({
   page,
 }, testInfo) => {
   const isPhone = testInfo.project.name === 'phone'

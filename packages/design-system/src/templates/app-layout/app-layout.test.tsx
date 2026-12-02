@@ -318,7 +318,7 @@ function AppWithUser({ user }: AppWithUserProps) {
   )
 }
 
-test('with no menu item, the user signed in is text with their initials, no button', async () => {
+test('with no menu item, the logged-in user is text with their initials, no button', async () => {
   stubWindowWidth(1280)
   render(
     <AppWithUser
@@ -371,7 +371,7 @@ test('one item among those left out is enough for the menu of the user', async (
 test.each<{ case: string; items: ReactNode }>([
   { case: 'without a menu', items: undefined },
   { case: 'with a menu', items: <AppLayoutNavUserItem>Log out</AppLayoutNavUserItem> },
-])('the user signed in takes a class, a ref and attributes $case', ({ items }) => {
+])('the logged-in user takes a class, a ref and attributes $case', ({ items }) => {
   stubWindowWidth(1280)
   const ref = createRef<HTMLElement>()
   render(

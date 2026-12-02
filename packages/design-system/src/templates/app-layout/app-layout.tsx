@@ -226,7 +226,7 @@ function NavUserText({ name, detail, className }: NavUserTextProps) {
 }
 
 /**
- * The user signed in, in `AppLayoutNavFooter`: their initials in a circle, then their name
+ * The logged-in user, in `AppLayoutNavFooter`: their initials in a circle, then their name
  * and a second line. With menu items, a button that opens their menu, beside the column on
  * a computer, above the button on a phone. With none, text at the same place: no chevron,
  * no hover, no focus. Collapsed, only the circle shows; the name and the second line are

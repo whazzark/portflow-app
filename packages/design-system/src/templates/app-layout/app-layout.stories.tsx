@@ -234,7 +234,7 @@ export const OnThePage: Story = {
 }
 
 /**
- * The same page while the user signed in has no menu: their circle, name and role are where
+ * The same page while the logged-in user has no menu: their circle, name and role are where
  * `On the page` shows them, as text. Switch between the two stories: nothing moves,
  * expanded, collapsed or in the sheet of a phone.
  */
