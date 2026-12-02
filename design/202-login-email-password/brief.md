@@ -16,6 +16,10 @@ new ones are listed in "Labels" for the human to confirm.
   of a working day, after the browser was closed, and after 8 hours without activity or
   12 hours after the last login. It must be fast to get through and say nothing about
   the accounts that exist.
+- **Main user.** The operations lead, who works in Portflow at every shift (`CONTEXT.md`).
+  The spec does not say which role logs in the most: a proposal, for the human to confirm.
+- **Starting role.** The login page has none: whoever opens it is a visitor. The operations
+  dashboard is seen by every role, so it is drawn for the highest, the organization admin.
 - **Templates.** The login page sits in the access layout (`AccessLayout`), the frame of
   the screens before the app layout. The operations dashboard sits in the app layout
   (`AppLayout`), the layout of the app once the user is logged in.
@@ -71,6 +75,65 @@ action (nothing can fill it in this slice), no success toast after login, no use
   No new label, so no artboard.
 - **The loading and error states of a route** (`RoutePending`, `RouteError`): the
   existing ones, inside the app layout.
+
+## Roles
+
+| Role | Login page | Operations dashboard | Foot of the navigation |
+|---|---|---|---|
+| Visitor (no authenticated session) | Shown | No access: sent to the login page (S8) | No access |
+| Organization admin (starting role) | No access with a session: sent on (S9) | Shown | First name, last name, "Organization admin" (S7) |
+| Operations admin | Same | Shown, the same | The same, "Operations admin" |
+| Operations lead | Same | Shown, the same | The same, "Operations lead" |
+| Observer | Same | Shown, the same | The same, "Observer" |
+
+Only the name and the role of the user change from one role to another: no role has an
+action, a business entry or a user menu in this spec. A user whose access status is not
+active never gets past the login page (S5). The spec leaves no point open on what a role
+sees or does.
+
+## Versions
+
+The page `Exploration` of the mock-up (link at the end) compares four versions, with the
+same data and the same labels but the title of the login page, which is undecided. It
+draws the key states only: the empty form, the failed login, the operations dashboard
+and, on a phone, its navigation open. The artboards named in "Scenario, screen and state"
+are those of the first mock-up, exported in `mockup/`.
+
+| | A. The form comes first | B. The answer comes first | C. Everything in one block | D. Proposed |
+|---|---|---|---|---|
+| Axis | The form is all there is, and nothing ever moves it | What Portflow has to say comes before what it asks, in a box of its own | The logo, the form and the answer share the card; the title and the welcome message share one line | A, with the best of B and C |
+| Logo | Above the card | Above the card | In the card | Above the card |
+| Title of the login page | Log in to Portflow | Log in to Portflow | Log in | Log in |
+| Failed login | Error toast (ADR 0021), 4 seconds | `ErrorState` between the logo and the card, lasting | `FieldError` under the button, lasting | `FieldError` between the title and the form, lasting |
+| Focus after a failure | Not moved | To the password | Not moved | To the password |
+| Welcome message | First line of the page | Title of an `EmptyState` | In the header, at the end of the line | First line of the page |
+| User in the navigation | `AppLayoutNavUser`, a button with no menu | `AppLayoutNavUser`, a button with no menu | Two lines of text | Two lines of text |
+
+**D starts from A**: the shortest way to log in, with the two templates used as they are
+documented, and a welcome message where the first data will come.
+
+- From B, the message lasts and is read before the fields: a toast can leave before it is
+  read, and the failure is what the user needs to try again.
+- From C, the message is one line inside the card, not a second box; the title is short,
+  as the logo above already names Portflow; the user is plain text, since the spec has no
+  user menu to open.
+
+Quick wins of composition, part of the versions:
+
+- A: one column, the button as wide as the fields.
+- B: the message is as wide as the form, on the way to the fields.
+- C: the answer is next to the action that caused it.
+- D: the message sits between the title and the fields, in the reading order.
+
+Quick wins of behaviour, which the spec does not have: proposals, for the human.
+
+- The email field has the focus when the login page opens (A, D).
+- After a failed or throttled login, the focus goes to the empty password (B, D).
+- The message leaves as soon as the user types again (C). With a lasting message, how it
+  ends is to be decided: at the next attempt, or as soon as the user types.
+
+The sides taken on the undecided points are proposals too: a toast or a lasting message,
+the focus after a failure, the title, the user as a button or as text.
 
 ## Widths
 
@@ -141,8 +204,11 @@ New labels, each a proposal for the human to confirm:
 | Role, operations lead | Operations lead | |
 | Role, observer | Observer | |
 
+The title "Log in" is the alternative to "Log in to Portflow" (versions C and D).
+
 The data of the mock-up is invented: Camille Martin, operations lead,
-`camille.martin@example.com`; Noor Haddad, organization admin.
+`camille.martin@example.com`; Noor Haddad, organization admin, `noor.haddad@example.com`.
+The versions are drawn with Noor Haddad, the welcome message being "Welcome, Noor."
 
 ## Components and template
 
@@ -159,6 +225,9 @@ The data of the mock-up is invented: Camille Martin, operations lead,
   `AppLayoutNavLogo`, `AppLayoutNavContent` (empty), `AppLayoutNavFooter`,
   `AppLayoutNavUser`, `AppLayoutContent`, `AppLayoutHeader`, `AppLayoutTrigger`,
   `AppLayoutBreadcrumb`, `AppLayoutBreadcrumbPage`.
+- What the versions add: `ErrorState` and `ErrorStateMessage`, `EmptyState` and
+  `EmptyStateTitle` (B), `FieldError` (C, D). In C and D, the user at the foot of the
+  navigation is two paragraphs in `AppLayoutNavFooter`, in `text-label` and `text-caption`.
 - Screens to stay consistent with: the route states of `apps/web/src/app/route-states/`
   and the app shell of `apps/web/src/shared/layout/app-shell.tsx`, which already titles
   each page with its breadcrumb.
@@ -192,6 +261,10 @@ The data of the mock-up is invented: Camille Martin, operations lead,
 - **No message attached to a form.** The failed-login and throttling messages go in a
   toast, the documented place for an error no field can show (ADR 0021). The design
   system has no `Alert` to show a lasting message inside the form, above its fields.
+  The versions B, C and D show a lasting message with what exists, outside the form: none
+  is documented for this use (`ErrorState` is for data that could not be read,
+  `FieldError` for a field). If a lasting message is chosen, an `Alert`, or a message of
+  the form in `useAppForm`, is the clean way: a style issue.
 
 ## Questions on the spec
 
@@ -201,3 +274,5 @@ The data of the mock-up is invented: Camille Martin, operations lead,
 - **The reason for a redirect.** After an expired session, the user lands on the login
   page with no word on why. The spec asks for none; a neutral line ("Your session has
   ended. Log in again.") would need a scenario.
+
+Mock-up: https://claude.ai/artifact/4dKrRLcnr7gKTDt4J4pZrW
