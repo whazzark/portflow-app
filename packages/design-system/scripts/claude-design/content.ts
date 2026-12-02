@@ -197,7 +197,7 @@ A text field, always named by a \`Label\` (\`htmlFor\` and \`id\`).
   card(
     'InputGroup',
     'Forms',
-    248,
+    264,
     `# InputGroup
 
 An input with an addon beside its value: a unit the value is counted in, a short text
@@ -647,7 +647,7 @@ parts, never configured through props.
   card(
     'Password',
     'Forms',
-    176,
+    192,
     `# Password
 
 A password the user can show, then hide again, to check what they typed: an \`InputGroup\`
