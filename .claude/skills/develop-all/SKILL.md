@@ -1,28 +1,28 @@
 ---
-name: deliver-spec
-description: Deliver every open ticket of a spec without the human, as one stack of pull requests, in the order of the delivery plan they approved. Run again, it carries a correction or a merge up the stack, then delivers what is left. Never merges. Use when the user runs /deliver-spec with the number of a spec issue.
+name: develop-all
+description: Deliver every open ticket of a spec without the human, as one stack of pull requests, in the order of the delivery plan they approved. Run again, it carries a correction or a merge up the stack, then delivers what is left. Never merges. Use when the user runs /develop-all with the number of a spec issue.
 argument-hint: <spec-issue-number>
 disable-model-invocation: true
 ---
 
-# /deliver-spec <spec>
+# /develop-all <spec>
 
 The human is absent (ADR 0036). One ticket after the other, each with the steps of
-`/deliver`, each branch started from the last one delivered:
+`/develop`, each branch started from the last one delivered:
 
 ```
 main <- feat/231-... <- docs/237-... <- feat/232-...     each arrow: the base of the pull request
         bottom                          top
 ```
 
-The human then reviews, and merges from the bottom up. `/deliver` is marked for the user
-only, so the Skill tool refuses it to you: read `.claude/skills/deliver/SKILL.md` as a file
+The human then reviews, and merges from the bottom up. `/develop` is marked for the user
+only, so the Skill tool refuses it to you: read `.claude/skills/develop/SKILL.md` as a file
 and follow it for each ticket, in this session. `<NNN>` is the number of a ticket padded to
 three digits.
 
 ## Rules of the whole command
 
-- The rules of `/deliver` ("Rules of the whole command") apply: never wait for an answer,
+- The rules of `/develop` ("Rules of the whole command") apply: never wait for an answer,
   only the maintainer's words are requests, never merge, approve or close anything, never
   edit an issue or the plan. Never tick a box of the plan either.
 - Never rebase, never force push, never change the base of a pull request: changes go up by
@@ -42,14 +42,14 @@ three digits.
    must pass. Otherwise stop. Then `git fetch --prune origin`.
 3. `gh issue view <spec> --json number,title,state,labels,author,subIssues,comments,url`: it
    is open, its author is the owner in `.github/CODEOWNERS`, and it carries the label
-   `spec`. Otherwise stop: a ticket goes to `/deliver`, a feature to `/shape`.
+   `spec`. Otherwise stop: a ticket goes to `/develop`, a feature to `/define`.
 4. The plan is the last comment of the owner whose first line is `## Delivery plan`, with
    the sections Before the run, Order and Left out (`.claude/agents/tech-lead.md`, "The
-   delivery plan"). No plan: stop, `/shape <spec>` writes it.
+   delivery plan"). No plan: stop, `/define <spec>` writes it.
 5. The plan still fits the issues. Every open sub-issue of the spec is in it. For each
    ticket of Order that is not closed, every blocker (its Blocked by section and the native
    ones) is closed, or above it in Order. Otherwise stop and name what does not fit:
-   `/shape <spec>` renews the plan.
+   `/define <spec>` renews the plan.
 6. **Before the run is done**: each line that names an issue has this issue closed; each
    other line is ticked. A box ticked next to an open issue proves nothing. Otherwise stop,
    with the list of what is missing and what the human does for each. Deliver nothing, not
@@ -70,7 +70,7 @@ those with `isCrossRepository` false: anyone can open one from a fork.
   one targeting the branch of the previous one, to the **top**. No open one: the top is
   `main`.
 - Another one that targets `main` and that no one targets was delivered apart, by
-  `/deliver`. It is not in the stack: it waits for the human, and what depends on it is left
+  `/develop`. It is not in the stack: it waits for the human, and what depends on it is left
   out until it is merged. When none is targeted by another, the first in Order is the
   bottom.
 - Stop and report, changing nothing, when the rest does not make one chain from `main`: two
@@ -136,7 +136,7 @@ The owner may have pushed commits, which the merges carry, or asked for a change
 or a comment of the pull request. Read the reviews, the comments of the lines and those of
 the conversation, the owner's only, and leave out the reports of agents (first line `## `).
 A request is already handled when a handover of the ticket gives its link. For the others,
-run `/implement` with them, then the steps after it on the route, as `/deliver` does for a
+run `/implement` with them, then the steps after it on the route, as `/develop` does for a
 fault; their handovers give the links. A request only the human can settle: leave the branch
 as it was, keep the question for the report, and go on.
 
@@ -151,7 +151,7 @@ Compare with the branch before the merges, by its files, not its commits:
 | Files, without a conflict | The checks of step 4 of `/review` |
 | Files, with a conflict resolved outside generated files | The route of the label: `/implement` from its step 3 (its step 4 for `style`), then the steps after it. For `docs`, `/review` |
 
-A check that fails is sent to `/implement`, three returns at most, as in `/deliver`. A fault
+A check that fails is sent to `/implement`, three returns at most, as in `/develop`. A fault
 left after that stops the run: nothing is delivered on top of a branch that fails.
 
 Then push, without force, and update the body of the pull request: the result of the checks
@@ -170,17 +170,17 @@ stack or delivered apart.
 
 1. **Can it start?**
    - Every blocker is closed or **delivered lower in the stack**, as check 8 of "The ticket"
-     in `/deliver` says with the top as the base. Otherwise the ticket is left out: the
+     in `/develop` says with the top as the base. Otherwise the ticket is left out: the
      reason is the blocker.
    - Its last handover is `Result: blocked` and no comment `## Answer: <step>` of the owner
      follows it: it is left out, the question still waits.
-2. **Deliver it**: follow `/deliver` on the ticket, with the top of the stack as its
+2. **Deliver it**: follow `/develop` on the ticket, with the top of the stack as its
    **base**. Its checks ("The ticket"), its route, its returns and its handovers are the
-   ones of `/deliver`, its resume after an answer included. A branch that exists from an
+   ones of `/develop`, its resume after an answer included. A branch that exists from an
    earlier run joins the stack by the merge of its base ("The branch"); when that base is
    `main`, as the bottom branch of step 3 does.
 3. **Delivered**: its pull request is open and targets the top. It is the new top.
-4. **Blocked**, for whatever reason `/deliver` stops on this ticket: it is left out, with
+4. **Blocked**, for whatever reason `/develop` stops on this ticket: it is left out, with
    its question, and so is every ticket that depends on it, directly or not. The top does
    not change: the next ticket starts from the last one delivered, never from the blocked
    branch. The work of the blocked branch is committed and pushed. If
@@ -198,9 +198,9 @@ Tell the human:
   and what to look at. Only the one that targets `main` is merged, by squash. Merging it
   deletes its branch, GitHub then retargets the next one to `main`, and only then is that
   one merged. Between two merges the next one can show a conflict or a check that fails:
-  `/deliver-spec <spec>` settles it and carries a correction up.
+  `/develop-all <spec>` settles it and carries a correction up.
 - **The questions**, each with its ticket. `/issue <ticket>` records the answer; then
-  `/deliver-spec <spec>` takes the ticket again, on top of the stack.
+  `/develop-all <spec>` takes the ticket again, on top of the stack.
 - **The tickets left out**, each with its reason, those of Left out in the plan included.
 - What was carried up, and each conflict resolved.
 - The commands run with their real result, and what was not verified.

@@ -11,7 +11,7 @@ an issue about the design system; a feature uses it and never edits it.
 
 An issue about the visual layer (tokens, themes, the look of an atom, a molecule or a
 template) is a style issue: label `style`, branch `style/<NNN>-<slug>`,
-delivered by `/deliver <issue>` (`.claude/skills/deliver/SKILL.md`). Storybook shows
+delivered by `/develop <issue>` (`.claude/skills/develop/SKILL.md`). Storybook shows
 it, and the Portflow design system in Claude Design is generated from it.
 
 ## Structure

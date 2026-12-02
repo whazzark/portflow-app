@@ -10,7 +10,7 @@ human. Do not add a rule here without saying how it is checked.
 Free text, written in the editor of GitHub. The maintainer writes
 a feature issue (one user action, which becomes one spec) or a ticket without a parent
 (a bug, a chore, a style or documentation change); `tech-lead` gives a hand-written
-ticket its structure and its label, and `/shape` turns a feature into a spec and its
+ticket its structure and its label, and `/define` turns a feature into a spec and its
 tickets (ADR 0025, ADR 0028).
 
 - Title: `<Area>: <result>`, in English, without a type prefix (not checked).
@@ -31,7 +31,7 @@ tickets (ADR 0025, ADR 0028).
 
   | Label | Issue | Work branch |
   |---|---|---|
-  | `feat` | A feature the maintainer wrote, before `/shape`; then a ticket of a spec | The feature: `docs/` for the interview, `design/` for the mock-up. The ticket: `feat/` |
+  | `feat` | A feature the maintainer wrote, before `/define`; then a ticket of a spec | The feature: `docs/` for the interview, `design/` for the mock-up. The ticket: `feat/` |
   | `spec` | A feature once its spec is published: replaces `feat` | None: its tickets are delivered |
   | `fix` | Bug | `fix/` |
   | `chore` | Chore | `chore/` |
@@ -40,8 +40,8 @@ tickets (ADR 0025, ADR 0028).
   | `epic` | Epic | None: it groups features |
 
   The labels must exist in the repository. The skills read the label to pick the
-  route and name the branch; `/shape` takes a `feat` issue that is not yet a ticket,
-  `/deliver` a ticket (`docs/agents/triage-labels.md`).
+  route and name the branch; `/define` takes a `feat` issue that is not yet a ticket,
+  `/develop` a ticket (`docs/agents/triage-labels.md`).
 
 - A spec issue has the sections Problem Statement, Solution, User Stories, Acceptance
   Scenarios, Implementation Decisions, Testing Decisions, Security Considerations, Out
@@ -54,7 +54,7 @@ tickets (ADR 0025, ADR 0028).
   is `## Delivery plan`, with the sections Before the run, Order, Left out
   (`.claude/agents/tech-lead.md`, not checked).
 - In a spec and in a ticket, every section is present and none is empty: one that does not apply
-  contains `None`. Checked by `/shape` and `/deliver` before they go on, not by
+  contains `None`. Checked by `/define` and `/develop` before they go on, not by
   `conventions.py`: an issue is not a file of the repository.
 
 - In GitHub, the roadmap of `docs/product/` is the milestones of the repository, one
@@ -94,7 +94,7 @@ tickets (ADR 0025, ADR 0028).
 
 Slug: lowercase kebab-case. `main` is protected: no direct commit, no direct push.
 
-A branch starts from `main`, or, under `/deliver-spec`, from the branch of the ticket delivered
+A branch starts from `main`, or, under `/develop-all`, from the branch of the ticket delivered
 before it, and its pull request targets that branch (ADR 0036). This is its base: the checks
 compare the branch with it.
 

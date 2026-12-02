@@ -1,13 +1,13 @@
 ---
-name: deliver
-description: Take a ticket to an open pull request without the human. Reads the label of the ticket, picks its route, chains /implement, /test and /review, sends a fault found by a test or a review back to the developer, and stops at the open pull request or when blocked. Use when the user runs /deliver with a ticket number.
+name: develop
+description: Take a ticket to an open pull request without the human. Reads the label of the ticket, picks its route, chains /implement, /test and /review, sends a fault found by a test or a review back to the developer, and stops at the open pull request or when blocked. Use when the user runs /develop with a ticket number.
 argument-hint: <ticket-number>
 disable-model-invocation: true
 ---
 
-# /deliver <ticket>
+# /develop <ticket>
 
-The human is absent (ADR 0025). `/deliver` chains three steps, each of which can also
+The human is absent (ADR 0025). `/develop` chains three steps, each of which can also
 be run alone:
 
 | Step | Agents | Ends with |
@@ -49,11 +49,11 @@ reason: "not on the route of a `<label>` ticket (ADR 0025)", or why it was skipp
   Moving its card on the project board is not editing it (ADR 0031).
   If a gate or a guard blocks you, stop and report: do not look for another way.
 - A chore that changes the frame (`docs/conventions.md`, "What a branch may change")
-  is not delivered by `/deliver`: the edit guard asks the human. Stop and say so.
+  is not delivered by `/develop`: the edit guard asks the human. Stop and say so.
 
 ## The ticket
 
-`/implement`, `/test` and `/review` run these checks first, alone or under `/deliver`.
+`/implement`, `/test` and `/review` run these checks first, alone or under `/develop`.
 
 1. `$ARGUMENTS` must be one issue number. Otherwise stop and ask for it.
 2. `git status --porcelain` must be empty. Otherwise stop.
@@ -65,7 +65,7 @@ reason: "not on the route of a `<label>` ticket (ADR 0025)", or why it was skipp
 5. The ticket must be open, and its author the owner in `.github/CODEOWNERS`.
    Otherwise stop.
 6. It carries exactly one label among `feat`, `fix`, `chore`, `docs`, `style`, and
-   not `spec`. Otherwise stop: a spec issue goes through `/shape`; a ticket without a
+   not `spec`. Otherwise stop: a spec issue goes through `/define`; a ticket without a
    known label is shaped by `tech-lead` (job 3).
 7. Its body has the sections of a ticket (`.claude/agents/tech-lead.md`), in this
    order, none empty. Write the body to a file outside the repository; both commands
@@ -106,11 +106,11 @@ The base of a ticket is what its branch starts from and what its pull request ta
 `main`, except in a stack (ADR 0036), where it is the branch of the ticket delivered before.
 The first that applies:
 
-1. the base `/deliver-spec` gives;
+1. the base `/develop-all` gives;
 2. the base of the open pull request of the branch
    (`gh pr list --head <branch> --state open --json baseRefName`);
 3. the last handover of the ticket has a line `Base: <branch>`: the ticket was started in a
-   stack that has grown since. Stop: `/deliver-spec <parent>` puts it on top;
+   stack that has grown since. Stop: `/develop-all <parent>` puts it on top;
 4. `main`.
 
 `<base>` is `origin/main` or `origin/<branch>` in the commands of `/implement`, `/test` and
@@ -125,7 +125,7 @@ a few words (`docs/conventions.md`). If a branch of the ticket exists
 from `<base>` (`git switch --no-track -c <branch> <base>`), then
 `python3 scripts/conventions.py branch`. If `git log HEAD..<base> --oneline` is not empty,
 `git merge <base>`. Never rebase a pushed branch. On a conflict, stop and report;
-`/deliver-spec` settles it as its step 3 says.
+`/develop-all` settles it as its step 3 says.
 
 ### The card
 
@@ -153,8 +153,8 @@ pull request of the branch (`gh pr list --head <branch> --state open`):
 |---|---|
 | A pull request open | Stop: it waits for the human. Report its link |
 | No handover | The first step of the route |
-| Last handover `Result: blocked`, no comment `## Answer: <step>` of the owner after it | Stop: report its question. The human answers with `/issue <n>`, which records the answer and runs `/deliver` again |
-| Last handover `Result: blocked`, then a comment `## Answer: <step>` of the owner | The step that blocked: give its agents the question and the answer. `/deliver` never writes an answer itself |
+| Last handover `Result: blocked`, no comment `## Answer: <step>` of the owner after it | Stop: report its question. The human answers with `/issue <n>`, which records the answer and runs `/develop` again |
+| Last handover `Result: blocked`, then a comment `## Answer: <step>` of the owner | The step that blocked: give its agents the question and the answer. `/develop` never writes an answer itself |
 | Last handover `Result: gaps` (`test`) or `Result: blockers` (`implement`, `review`) | `/implement`, with them |
 | Last handover `Result: done`, `Result: pass`, or `Result: regression test failing` | The step after it on the route |
 
@@ -170,13 +170,13 @@ When a step returns faults, send them back:
   with them, then the steps of the route after `/implement` again, from the first.
 - `/implement` handles the findings of its own code review: they never leave it.
 
-At most three returns to `/implement` in one run of `/deliver`. A fourth fault: hand
+At most three returns to `/implement` in one run of `/develop`. A fourth fault: hand
 over with `Result: blocked` and stop. A step that stops for a question also stops
-`/deliver`.
+`/develop`.
 
 ## 3. Report
 
-`/deliver` posts no handover of its own: the steps did. Report to the human:
+`/develop` posts no handover of its own: the steps did. Report to the human:
 
 - the route, and each step with its result;
 - the faults sent back to the developer, round by round;

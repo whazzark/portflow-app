@@ -1,6 +1,6 @@
 ---
 name: review
-description: Finish a ticket - technical-writer updates the user documentation, security-reviewer reviews the diff, then the pull request is opened or updated, with the steps the route left out named in its body. Sends a security blocker back to development. Never approves or merges. Use when the user runs /review with a ticket number, or when /deliver runs it.
+description: Finish a ticket - technical-writer updates the user documentation, security-reviewer reviews the diff, then the pull request is opened or updated, with the steps the route left out named in its body. Sends a security blocker back to development. Never approves or merges. Use when the user runs /review with a ticket number, or when /develop runs it.
 argument-hint: <ticket-number>
 disable-model-invocation: true
 ---
@@ -23,7 +23,7 @@ from the handovers of the branch.
 ## 1. Preconditions
 
 - Run the checks of "The ticket", "The base" and "The branch" in
-  `.claude/skills/deliver/SKILL.md`. `<base>` below is the one it gives: `origin/main`, or the
+  `.claude/skills/develop/SKILL.md`. `<base>` below is the one it gives: `origin/main`, or the
   branch under this one in a stack.
   A `docs` ticket may start its branch here; every other label needs the branch.
 - The steps of the route before `/review` are done, from the owner's handovers: for
@@ -32,7 +32,7 @@ from the handovers of the branch.
   `## Handover: implement` with `Result: done`. Otherwise stop: run the step missing.
 - If the merge of the base brought code changes since those handovers, stop:
   `/implement`'s checks, and `/test` for `feat`, must run again.
-- Move the card to `review`, as "The card" in `.claude/skills/deliver/SKILL.md` says.
+- Move the card to `review`, as "The card" in `.claude/skills/develop/SKILL.md` says.
 
 ## 2. Documentation
 

@@ -40,7 +40,7 @@ class GuardEditTests(unittest.TestCase):
         for path in (
             "/repo/apps/api/src/main.rs",
             "/repo/design/012-record-weighing/brief.md",
-            "/repo/.claude/skills/shape/SKILL.md",
+            "/repo/.claude/skills/define/SKILL.md",
             "/repo/.claude/agents/qa-engineer.md",
             "/repo/scripts/tests/test_paths.py",
             "/repo/docs/workflow.md",

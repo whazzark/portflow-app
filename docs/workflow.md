@@ -6,14 +6,14 @@ questions, and merges every pull request. `/issue <issue>` picks the command for
 
 ```
 feature issue (label feat, written by the maintainer)
-  |  /shape: interview, spec, mock-up, breakdown         -- human present
+  |  /define: interview, spec, mock-up, breakdown         -- human present
   |
   |-- docs PR        docs/<NNN>-<slug>     CONTEXT.md and ADRs of the interview
   |-- spec issue     label spec            -- gate: the human's yes in the session
   |-- design PR      design/<NNN>-<slug>   -- gate: the human merges the mock-up
   '-- tickets        sub-issues of the spec -- gate: the human's yes in the session
         |
-        |  /deliver <ticket>: implement, test, review     -- human absent
+        |  /develop <ticket>: implement, test, review     -- human absent
         v
       code PR        <label>/<NNN>-<slug>  -- gate: the human reviews and merges
         |
@@ -29,16 +29,18 @@ design branches, the ticket for a code branch.
 | Command | Human | Steps | Ends with |
 |---|---|---|---|
 | `/issue <issue>` | Present | Reads where the issue stands and starts the command that comes next | What that command ends with |
-| `/shape <issue>` or `/shape <idea>` | Present | Interview, spec, mock-up when there is a screen, breakdown | Tickets published |
-| `/deliver <ticket>` | Absent | `/implement`, `/test`, `/review`, by the route of the label | Pull request of the ticket open |
-| `/deliver-spec <spec>` | Absent | `/deliver` for each open ticket, in the order of the delivery plan | One stack of pull requests open |
+| `/define <issue>` or `/define <idea>` | Present | Interview, spec, mock-up when there is a screen, breakdown | Tickets published |
+| `/develop <ticket>` | Absent | `/implement`, `/test`, `/review`, by the route of the label | Pull request of the ticket open |
+| `/develop-all <spec>` | Absent | `/develop` for each open ticket, in the order of the delivery plan | One stack of pull requests open |
 
-`/shape`, `/deliver` and `/deliver-spec` resume from what they read in GitHub, so each can
+`/define`, `/develop` and `/develop-all` resume from what they read in GitHub, so each can
 be run again after a stop. The steps can also be run one by one: `/design <issue>` for the
 mock-up, `/implement`, `/test` and `/review <ticket>` for a ticket. Their steps are in
 `.claude/skills/<name>/SKILL.md`.
 
-### `/shape`
+The ADRs before ADR 0037 call them `/shape`, `/deliver` and `/deliver-spec`.
+
+### `/define`
 
 | Step | Led by | Method | Gate |
 |---|---|---|---|
@@ -50,7 +52,7 @@ mock-up, `/implement`, `/test` and `/review <ticket>` for a ticket. Their steps 
 The interview, the spec and the validation of the breakdown stay in the main session:
 an agent cannot ask the human a question, nor launch another agent.
 
-### `/deliver`
+### `/develop`
 
 The label of the ticket picks the route (ADR 0025):
 
@@ -62,7 +64,7 @@ The label of the ticket picks the route (ADR 0025):
 | `chore` | `fullstack-developer`, code review | `/implement`, `/review` |
 | `docs` | `technical-writer` | `/review` |
 
-`/deliver` runs without the human and stops at the open pull request, or at a question
+`/develop` runs without the human and stops at the open pull request, or at a question
 only the human can settle. A step the route leaves out is named in the pull request,
 with the reason. `security-reviewer` always runs on `feat` and `fix`.
 
@@ -70,15 +72,15 @@ It refuses a ticket that is not shaped (sections Parent, What to build, Mock-up,
 Acceptance criteria, Blocked by, none empty), whose blockers are open, or whose
 mock-up is not on `main`.
 
-### `/deliver-spec`
+### `/develop-all`
 
 It delivers the open tickets of a spec without the human, one after the other, as one stack of
 pull requests (ADR 0036). Each branch starts from the last ticket delivered, and its pull
 request targets that branch; the lowest one targets `main`.
 
 1. **The plan.** `tech-lead` writes the delivery plan with the breakdown: what must be done
-   before the run, the order, what is left out. The human approves it in `/shape`, which also
-   writes the plan of a spec already cut (`/shape <spec>`).
+   before the run, the order, what is left out. The human approves it in `/define`, which also
+   writes the plan of a spec already cut (`/define <spec>`).
 2. **Before the run.** The human does what the plan lists first. The run refuses to start while
    one is missing.
 3. **The run.** A ticket that is blocked is left out with those that depend on it; the others
@@ -86,7 +88,7 @@ request targets that branch; the lowest one targets `main`.
    questions, and the tickets left out.
 4. **The review.** The human merges, by squash, the pull request that targets `main`, and only
    that one. GitHub deletes its branch and retargets the next one to `main`.
-5. **Again.** After a merge, a correction or an answer, `/deliver-spec <spec>` carries the
+5. **Again.** After a merge, a correction or an answer, `/develop-all <spec>` carries the
    change up the stack, by merges only, then delivers what is left. Until then, the next
    pull request can show a conflict or a check that fails.
 
@@ -112,16 +114,16 @@ merge conflict or a review comment. It lifts no rule.
 | When | What happens |
 |---|---|
 | `code-review` finds a fault | `/implement` sends it back to `fullstack-developer` and reviews again, three rounds at most |
-| `/test` finds a gap | `/implement` fixes the application, never the test, then `/test` runs again. `/deliver` does it by itself, three returns at most |
+| `/test` finds a gap | `/implement` fixes the application, never the test, then `/test` runs again. `/develop` does it by itself, three returns at most |
 | `security-reviewer` finds a blocker | No pull request is opened. `/implement` fixes it, then the steps after it run again |
-| The spec is ambiguous or wrong | The ticket is blocked; `/issue <ticket>` puts the question to the human, corrects the spec issue after their yes, records the answer and starts `/deliver` again |
+| The spec is ambiguous or wrong | The ticket is blocked; `/issue <ticket>` puts the question to the human, corrects the spec issue after their yes, records the answer and starts `/develop` again |
 | The mock-up must change | `/design <issue>` again, and a new design pull request. A code pull request cannot change `design/`: CI refuses it |
 | A ticket is too large | `tech-lead` cuts it again, with the new delivery plan; the scope does not change |
 
 ## Issues the human writes by hand
 
 A bug, a chore, a style or documentation change is a ticket without a parent.
-`tech-lead` gives it its structure and its label (job 3), then `/deliver` takes it:
+`tech-lead` gives it its structure and its label (job 3), then `/develop` takes it:
 `/issue <issue>` does both.
 
 - **Bug** (`fix`): `/test` commits the regression test that reproduces it, which must
@@ -131,7 +133,7 @@ A bug, a chore, a style or documentation change is a ticket without a parent.
   and the look of its atoms, molecules and templates. No spec and no mock-up: the
   ticket and `.claude/rules/design-system.md` are its reference. `designer` works it
   test first; the human reviews it in Storybook.
-- **Chore** (`chore`): delivered by `/deliver`, unless it changes the frame (listed in
+- **Chore** (`chore`): delivered by `/develop`, unless it changes the frame (listed in
   `docs/conventions.md`): that one is done with the human, by hand or on request.
   `chore/` is the only kind of branch that may change the frame, and the only one
   whose own checks run in CI: review it accordingly.
@@ -143,9 +145,9 @@ A bug, a chore, a style or documentation change is a ticket without a parent.
 | Gate | What the human validates | How it is recorded | How it is enforced |
 |---|---|---|---|
 | Product | What to build and in which order | The roadmap in `docs/product/`, merged by a `docs/` pull request (ADR 0028) | Milestones and feature issues are created after the merge (ADR 0029) |
-| Spec | Stories, acceptance scenarios, what is out of scope | The spec issue, label `spec`, published after the human's yes | `/shape` publishes only after the yes; `/deliver` refuses a ticket whose parent has no label `spec` |
-| Design | Screens and states | The brief `design/<NNN>-<slug>/brief.md` on `main`, with the version chosen and the link of the mock-up (ADR 0034) | `conventions.py design-approved`, run by `/shape`; `/deliver` refuses a ticket whose brief is not on `main`; `conventions.py paths` keeps every other branch out of `design/` |
-| Breakdown | The tickets, their order and what is done before the run | The tickets, sub-issues of the spec, and the comment `## Delivery plan`, published after the human's yes | `/shape` publishes only after the yes |
+| Spec | Stories, acceptance scenarios, what is out of scope | The spec issue, label `spec`, published after the human's yes | `/define` publishes only after the yes; `/develop` refuses a ticket whose parent has no label `spec` |
+| Design | Screens and states | The brief `design/<NNN>-<slug>/brief.md` on `main`, with the version chosen and the link of the mock-up (ADR 0034) | `conventions.py design-approved`, run by `/define`; `/develop` refuses a ticket whose brief is not on `main`; `conventions.py paths` keeps every other branch out of `design/` |
+| Breakdown | The tickets, their order and what is done before the run | The tickets, sub-issues of the spec, and the comment `## Delivery plan`, published after the human's yes | `/define` publishes only after the yes |
 | Review | Code, tests and documentation of a ticket | Pull request merged | Branch protection; agents cannot merge |
 | Deploy | Going to production | Manual trigger | No agent has production access |
 
@@ -157,10 +159,10 @@ requests.
 
 | Agent | When | Access |
 |---|---|---|
-| `product-owner` | `/shape`: the facts of the interview, then the acceptance scenarios of the spec | Read-only |
-| `security-reviewer` | `/shape`: the Security Considerations of the spec; `/review`: the diff of a ticket | Read-only |
+| `product-owner` | `/define`: the facts of the interview, then the acceptance scenarios of the spec | Read-only |
+| `security-reviewer` | `/define`: the Security Considerations of the spec; `/review`: the diff of a ticket | Read-only |
 | `designer` | `/design`: the brief and the mock-up; `/implement`: a `style` ticket | Writes `packages/design-system/` and its end-to-end test, and `design/<NNN>-<slug>/` |
-| `tech-lead` | `/shape`: the breakdown into tickets and the delivery plan; a hand-written issue; a ticket too large | Reads the code; writes issues, no file |
+| `tech-lead` | `/define`: the breakdown into tickets and the delivery plan; a hand-written issue; a ticket too large | Reads the code; writes issues, no file |
 | `fullstack-developer` | `/implement`: code, unit and integration tests first | Writes code and its tests under `apps/`; uses the design system, never edits it |
 | `qa-engineer` | `/test`: end-to-end and regression tests, by hand, from the spec and the mock-up (ADR 0027) | Writes under `packages/e2e/` only; does not read the implementation first |
 | `technical-writer` | `/review`: the user documentation, once the tests pass | Writes `apps/docs/`, `README.md` and `docs/architecture.md` |
@@ -181,8 +183,8 @@ The screens stay in Claude Design, one canvas per domain; the repository keeps t
 
 | Command | State |
 |---|---|
-| `/issue`, `/shape`, `/design`, `/deliver`, `/implement`, `/test`, `/review` | Written, never run |
-| `/deliver-spec` | Written, never run; its merges were tried in a throwaway repository |
+| `/issue`, `/define`, `/design`, `/develop`, `/implement`, `/test`, `/review` | Written, never run |
+| `/develop-all` | Written, never run; its merges were tried in a throwaway repository |
 
 A GitHub Project board shows the roadmap, one milestone per slice (ADR 0029), and
 whose turn it is on each issue, one column per step (ADR 0030, ADR 0031):
@@ -190,16 +192,16 @@ whose turn it is on each issue, one column per step (ADR 0030, ADR 0031):
 | Column | What is in it | Whose turn |
 |---|---|---|
 | `new` | A feature or a ticket that is written and not shaped | Human: triage |
-| `spec` | `/shape` in progress: interview, spec, and the breakdown when there is no mock-up | Human and the session |
+| `spec` | `/define` in progress: interview, spec, and the breakdown when there is no mock-up | Human and the session |
 | `design` | Mock-up in progress, or design pull request open, then the breakdown | `designer`, then the human |
-| `ready` | A shaped ticket waiting for `/deliver` | Nobody: the queue |
+| `ready` | A shaped ticket waiting for `/develop` | Nobody: the queue |
 | `dev` | `/implement` | `fullstack-developer`, or `designer` for a `style` ticket |
 | `test` | `/test` | `qa-engineer` |
 | `review` | `/review`, then the code pull request open | Review agents, then the human |
 | `done` | Merged | Nobody |
 
 A spec issue waits in `dev` while its tickets are delivered. Each skill sets the
-column of the step it starts, through `scripts/board.py`: `/shape` sets `spec`, then
+column of the step it starts, through `scripts/board.py`: `/define` sets `spec`, then
 `ready` on the tickets it publishes and `dev` on their spec issue; `/design` sets
 `design`; `/implement`, `/test` and `/review` set `dev`, `test` and `review` (ADR 0031).
 The human triages a hand-written issue from `new` to `ready` and corrects a drift; the

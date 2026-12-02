@@ -1,11 +1,11 @@
 ---
-name: shape
-description: Take a feature from an idea to tickets with the human present: interview, spec issue, mock-up when there is a screen, breakdown into tickets. Resumes from the state it reads in GitHub. Use when the user runs /shape with an issue number or an idea.
+name: define
+description: Take a feature from an idea to tickets with the human present: interview, spec issue, mock-up when there is a screen, breakdown into tickets. Resumes from the state it reads in GitHub. Use when the user runs /define with an issue number or an idea.
 argument-hint: <issue-number> | <idea>
 disable-model-invocation: true
 ---
 
-# /shape <issue> | <idea>
+# /define <issue> | <idea>
 
 Four steps, each ending on a gate of the human (ADR 0025):
 
@@ -48,7 +48,7 @@ with the answers. `<NNN>` is the number of the spec issue padded to three digits
   one being shaped.
 - Move the cards on the project board where this page says, with
   `python3 scripts/board.py <issue> <column>` (ADR 0031). Moving a card is not editing
-  an issue. When the command fails, go on: `/shape` never stops, waits or retries for
+  an issue. When the command fails, go on: `/define` never stops, waits or retries for
   the board. Put what it printed in the next handover, with the other commands run.
   Never read the column of a card to decide anything.
 
@@ -71,12 +71,12 @@ Then read where the issue stands, and resume at the first step not done:
 |---|---|
 | Label `feat`, no `spec` | 1. Interview |
 | Label `spec`, no sub-issue, `Mock-up: yes` in Further Notes, no approved brief on `origin/main`, no design pull request open | 3. Mock-up |
-| Label `spec`, a design pull request open | Stop: the human reviews and merges it, or asks for changes and runs `/design <n>`. Then `/shape <n>` again |
+| Label `spec`, a design pull request open | Stop: the human reviews and merges it, or asks for changes and runs `/design <n>`. Then `/define <n>` again |
 | Label `spec`, no sub-issue, and `Mock-up: no`, or the approved brief on `origin/main` | 4. Breakdown |
-| Label `spec` and sub-issues | Compare the sub-issues with the last `## Handover: shape` breakdown; if the publication was interrupted, ask the human before step 4 publishes the rest. |
+| Label `spec` and sub-issues | Compare the sub-issues with the last `## Handover: define` breakdown (`## Handover: shape` before ADR 0037); if the publication was interrupted, ask the human before step 4 publishes the rest. |
 | The same, all published, some open, and no delivery plan, or one that fails check 1 of "The delivery plan" | 4. Breakdown, "The delivery plan" only |
 | The same, with such a plan, or every sub-issue closed | Done |
-| Any other label (`fix`, `chore`, `docs`, `style`, `epic`) or none | Stop: `/shape` takes a feature. A hand-written ticket is shaped by `tech-lead` (job 3) |
+| Any other label (`fix`, `chore`, `docs`, `style`, `epic`) or none | Stop: `/define` takes a feature. A hand-written ticket is shaped by `tech-lead` (job 3) |
 
 Going to step 1, move the card of the issue to `spec`:
 `python3 scripts/board.py <n> spec`. Step 3 moves it to `design` (`/design` does), and
@@ -177,7 +177,7 @@ Read `.claude/skills/design/SKILL.md` and run it on the spec issue, in this sess
 stops once for the human to choose among the versions of the mock-up (ADR 0032), then
 ends with the design pull request open and its handover. Then hand over (step 5)
 and stop: the human reviews the mock-up and merges, or asks for changes and runs
-`/design <n>`. After the merge, `/shape <n>` resumes at step 4.
+`/design <n>`. After the merge, `/define <n>` resumes at step 4.
 
 ## 4. Breakdown
 
@@ -224,7 +224,7 @@ else (ADR 0032).
 
 ### The delivery plan
 
-What `/deliver-spec` follows (ADR 0036). Its structure is in `.claude/agents/tech-lead.md`.
+What `/develop-all` follows (ADR 0036). Its structure is in `.claude/agents/tech-lead.md`.
 `tech-lead` returns it with the breakdown (job 1). For a spec already cut that has none, or whose
 plan no longer fits its tickets, launch it for the plan alone (job 5), then do the same.
 
@@ -240,9 +240,9 @@ plan no longer fits its tickets, launch it for the plan alone (job 5), then do t
 
 ## 5. Hand over
 
-Each time `/shape` stops, after step 1 when it proposes a split, after step 3 and
+Each time `/define` stops, after step 1 when it proposes a split, after step 3 and
 after step 4, post one comment on the issue with `gh issue comment`. Its first line is
-`## Handover: shape`. Then:
+`## Handover: define`. Then:
 
 - the step reached and the next one;
 - the decisions of the interview, one line each, and the link of the docs pull
@@ -254,5 +254,5 @@ after step 4, post one comment on the issue with `gh issue comment`. Its first l
 - the commands run with their real result, and what was not verified.
 
 Then report the same to the human. After step 4, once what the plan lists before the run is
-done, `/deliver-spec <n>` delivers the tickets in one run (ADR 0036); each ticket whose
-blockers are merged can also be delivered on its own (`/deliver <ticket>`, ADR 0025).
+done, `/develop-all <n>` delivers the tickets in one run (ADR 0036); each ticket whose
+blockers are merged can also be delivered on its own (`/develop <ticket>`, ADR 0025).

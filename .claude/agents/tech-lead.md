@@ -54,14 +54,14 @@ not exist: if one is missing, stop and report.
 
 ## The delivery plan
 
-What `/deliver-spec` follows to deliver the tickets of a spec without the human, one after
+What `/develop-all` follows to deliver the tickets of a spec without the human, one after
 the other, each on top of the last (ADR 0036). This is the one place its structure is written.
 It says in which order and what the human does first; it is not a technical plan of a ticket.
 
 ```markdown
 ## Delivery plan
 
-For `/deliver-spec <spec>`. The last comment with this title counts.
+For `/develop-all <spec>`. The last comment with this title counts.
 
 ### Before the run
 
@@ -80,14 +80,14 @@ For `/deliver-spec <spec>`. The last comment with this title counts.
 A section with nothing contains `None`. To fill it, read each open ticket, every blocker it has
 (its section and the native ones), and their blockers in turn, outside the spec too:
 
-- **Can `/deliver` take it without the human?** Not when it changes the frame
+- **Can `/develop` take it without the human?** Not when it changes the frame
   (`docs/conventions.md`, "What a branch may change"), needs a secret, an account, a setting or a
   purchase, leaves a decision to the human, or lacks the structure or the label of a ticket.
 - **Before the run**: what the human must do and that a ticket of Order needs, and everything that
   blocks it, in the order to do it. A ticket of the spec that blocks such work goes here too: it is
-  delivered alone by `/deliver` and merged. The run starts only once all of it is done.
+  delivered alone by `/develop` and merged. The run starts only once all of it is done.
 - **Order**: every other open ticket of the spec, and every open blocker outside the spec that
-  `/deliver` can take. A blocker always comes before what it blocks. Between independent
+  `/develop` can take. A blocker always comes before what it blocks. Between independent
   tickets: first the one the most tickets depend on, then the one that changes what the others
   would build on. A ticket is blocked by what is above it or closed, never by the one just above
   only because of the order.
