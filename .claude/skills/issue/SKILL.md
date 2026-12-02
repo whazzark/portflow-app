@@ -1,6 +1,6 @@
 ---
 name: issue
-description: Start the right command from an issue number. Reads where the issue stands in GitHub, says it in one line with what it starts, then runs /define, /design or /develop, has tech-lead shape a hand-written ticket, or puts the question that blocks a ticket to the human. Use when the user runs /issue with an issue number.
+description: Start the right command from an issue number. Reads where the issue stands in GitHub, says it in one line with what it starts, then runs /define, /design, /develop or /develop-all, has tech-lead shape a hand-written ticket, or puts the question that blocks a ticket to the human. Use when the user runs /issue with an issue number.
 argument-hint: <issue-number>
 disable-model-invocation: true
 ---
@@ -11,9 +11,9 @@ The entry point when the human does not know which command comes next. It only p
 the command: the checks of a command, its steps and where it resumes stay in that
 command. Every command can still be run directly.
 
-`/define`, `/design` and `/develop` are marked for the user only, so the Skill tool
-refuses them to you. To **start** one, read its `.claude/skills/<name>/SKILL.md` as a file
-and follow it from its first step, in this session, with the number of the issue as its
+`/define`, `/design`, `/develop` and `/develop-all` are marked for the user only, so the
+Skill tool refuses them to you. To **start** one, read its
+`.claude/skills/<name>/SKILL.md` as a file and follow it from its first step, in this session, with the number of the issue as its
 argument. When it stops, `/issue` stops too: its report is the report. `<NNN>` is the
 number of an issue padded to three digits (issue 12 gives `012`).
 
@@ -94,21 +94,14 @@ the pull request. When they say that they want changes, start `/design`, which r
 
 ## A spec with tickets
 
-1. Place each open sub-issue by the table above, its own comments and blockers read
-   (`gh issue view <t> --json number,title,body,state,author,labels,blockedBy,comments`).
-2. Show the human, in this order, each with its number, title and label:
-   - those that can be delivered: line 12, no blocker open, native or in its section
-     Blocked by. One whose branch exists (`git branch -a --list '*<label>/<NNN>-*'`) is
-     already started: say so, with its worktree if it has one;
-   - those that wait for the human: a pull request to review, a question to answer, a
-     chore of the frame, a ticket without its structure;
-   - those that wait for a blocker, with the blocker.
-3. When the last `## Handover: define` of the spec (`shape` before ADR 0037) does not list these tickets, say that
-   their publication may have been interrupted: `/define` checks it.
-4. Ask which one to go on with, by default the first that can be
-   delivered and is not started, and run
-   `/issue` on it from step 1. One ticket at a time. No open ticket: say that all are
-   closed and stop. The human closes the spec issue.
+1. No sub-issue open: say that all are closed and stop. The human closes the spec issue.
+2. No delivery plan, the last comment of the owner whose first line is `## Delivery plan`:
+   start `/define`, which writes it with the human. It also checks whether the publication of
+   the tickets was interrupted.
+3. Otherwise start `/develop-all`. It delivers the open tickets as one stack of pull requests,
+   or carries up what changed since its last run (ADR 0036). When it refuses to start, its
+   report says what is missing: a ticket to deliver alone first is taken by `/issue <ticket>`,
+   and a plan that no longer fits by `/define <n>`.
 
 ## A blocked ticket
 
