@@ -30,7 +30,7 @@ class PathTests(unittest.TestCase):
     def test_docs_branch(self):
         self.assert_allowed("docs/003-product-discovery", "docs/product/vision.md", "README.md", "CONTEXT.md",
                             "apps/docs/src/content/docs/how-to/weighings/record-a-weighing.md")
-        self.assert_refused("docs/003-product-discovery", "packages/user-docs/pesee.md")
+        self.assert_refused("docs/003-product-discovery", "apps/web/src/main.tsx")
         self.assert_refused("docs/003-product-discovery", "packages/e2e/weighing.spec.ts")
         self.assert_refused("docs/003-product-discovery", "apps/api/src/main.rs")
         self.assert_refused("docs/003-product-discovery", SPEC + "spec.md")
