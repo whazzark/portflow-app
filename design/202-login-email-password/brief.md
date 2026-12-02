@@ -215,8 +215,5 @@ hand, with the tokens, until then.
 - **No user without a menu** (#216). `AppLayoutNavUser` is always a menu button, and the spec has
   no user menu (logout is #203). It keeps the circle with the
   initials, so that the user is still there when the navigation is collapsed.
-- **The toasts cover the form on a small window** (#217). At 320x568 the toast at the bottom
-  hides the password to type again or the button. It goes to the top below `md`; the
-  mock-up still shows it at the bottom on a phone.
 
 Mock-up: https://claude.ai/artifact/Nv6BBveUKBtxoXJGrkWYqs#page-spec-202
