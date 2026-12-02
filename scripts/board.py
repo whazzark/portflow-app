@@ -89,6 +89,9 @@ def main(argv=None, run=gh):
     except Failure as failure:
         for problem in failure.problems:
             print(f"error: {problem}", file=sys.stderr)
+        if args.column not in COLUMNS:
+            return 1
+
         print(
             f"The card was not moved. Run `python3 scripts/board.py {args.issue} {args.column}` "
             f"again, or set {FIELD} of #{args.issue} to {args.column} by hand on {PROJECT_URL}",
