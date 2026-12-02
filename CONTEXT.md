@@ -6,7 +6,7 @@ This context covers discharge operations where material is unloaded from a vesse
 
 The terms are grouped by bounded context (`docs/architecture.md`). Each entry is the
 term in bold, its definition on the next line, then an `_Avoid_` line listing the
-words not to use for it. A new term is added by the docs pull request of the interview that needs it (`/shape`).
+words not to use for it. A new term is added by the docs pull request of the interview that needs it (`/define`).
 
 **What is decided here, and what is not.** The names and what they designate are
 decided: use them as they are. Many entries also state a rule ("cannot", "at most

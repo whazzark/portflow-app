@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 10
     env:
       BRANCH: ${{ github.head_ref }}
+      BASE: ${{ github.base_ref }}
       TITLE: ${{ github.event.pull_request.title }}
       BODY: ${{ github.event.pull_request.body }}
     steps:
@@ -25,7 +26,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      - name: Fetch main (ranges are always read from main)
+      - name: Fetch main (the checks and the gates are always read from main)
         run: git fetch origin main:refs/remotes/origin/main
 
       # The checks that judge a pull request are the ones of main, not the ones the
@@ -49,8 +50,17 @@ jobs:
       - name: Branch name
         run: python3 "$CHECKS/scripts/conventions.py" branch "$BRANCH"
 
+      # The base is main, or the branch under this one in a stack (ADR 0036). It is chosen
+      # by the author of the pull request: its name is checked before it is used, and
+      # `paths` compares the frame and the mock-ups with main whatever the base. When the
+      # pull request is retargeted to main, the event `edited` runs everything again.
+      - name: Base branch
+        run: |
+          python3 "$CHECKS/scripts/conventions.py" branch "$BASE"
+          git fetch origin "+refs/heads/$BASE:refs/remotes/origin/$BASE"
+
       - name: Files this type of branch may change
-        run: python3 "$CHECKS/scripts/conventions.py" paths --branch "$BRANCH" --base origin/main
+        run: python3 "$CHECKS/scripts/conventions.py" paths --branch "$BRANCH" --base "origin/$BASE"
 
       - name: Pull request title and body
         run: |
@@ -59,7 +69,7 @@ jobs:
             --body-file "$RUNNER_TEMP/body.md" --template "$CHECKS/.github/pull_request_template.md"
 
       - name: Commit messages
-        run: python3 "$CHECKS/scripts/conventions.py" commits origin/main..HEAD
+        run: python3 "$CHECKS/scripts/conventions.py" commits "origin/$BASE..HEAD"
 
       - name: ADR status
         run: python3 "$CHECKS/scripts/conventions.py" adrs

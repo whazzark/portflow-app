@@ -8,8 +8,10 @@ hand. Superseded in part by ADR 0028: `/discover` and the story map are removed;
 maintainer writes the roadmap by hand. Completed by ADR 0030: the columns of the
 project board, left undecided here. Completed by ADR 0032: the human chooses the
 mock-up among versions before it is drawn in full. Superseded in part by ADR 0034: the
-folder of a mock-up holds its brief only, with the link of its page in Claude Design. The
-text below is kept as it was decided.
+folder of a mock-up holds its brief only, with the link of its page in Claude Design.
+Completed by ADR 0036: every ticket of a spec in one run, left undecided here. Superseded
+in part by ADR 0037: `/shape` is now `/define` and `/deliver` is `/develop`. The text below
+is kept as it was decided.
 
 Supersedes in part ADR 0008, 0009, 0010 and 0011: the spec is no longer a file merged
 by a pull request, an issue is no longer delivered by one code pull request, and the

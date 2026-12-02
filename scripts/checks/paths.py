@@ -4,6 +4,10 @@ A gate is only worth something if what it approved cannot be changed afterwards 
 another kind of pull request: a code pull request does not edit the approved mock-up,
 a design pull request does not carry code, and the frame itself (guards, checks, the
 conventions workflow) changes only on a chore branch.
+
+A branch is judged on what it changes over its base: main, or the branch under it in a
+stack (ADR 0036). The base of a pull request is chosen by its author, so the files a gate
+protects are compared with main as well, whatever the base.
 """
 from .branches import parse_branch
 from .common import Failure, git, pad_issue
@@ -20,6 +24,7 @@ FRAME = (
     ".github/pull_request_template.md",
 )
 DESIGN = "design/"
+MAIN = "origin/main"
 USER_DOCS = "apps/docs/"
 # A style branch changes the design system, its end-to-end test, the lockfile when an
 # atom pins a dependency, and the rule that documents the design system, so that a token
@@ -57,13 +62,21 @@ def problem_for(btype, issue, path):
     return None
 
 
-def check_paths(branch, files):
+def check_paths(branch, files, inherited=()):
+    """Check the files of the branch, and the protected ones among those it inherits."""
     btype, issue, _ = parse_branch(branch)
+    protected = [f for f in inherited if f.startswith((*FRAME, DESIGN)) and f not in files]
     problems = []
-    for path in files:
+    for path in [*files, *protected]:
         reason = problem_for(btype, issue, path)
         if reason:
             problems.append(f"{path}: {reason}")
     if problems:
         raise Failure(problems)
     return len(files)
+
+
+def check_branch(branch, base, main=MAIN):
+    """Check what the current commit changes over its base, as the given branch."""
+    inherited = [] if base == main else changed_files(main)
+    return check_paths(branch, changed_files(base), inherited)

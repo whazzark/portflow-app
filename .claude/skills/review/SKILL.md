@@ -1,6 +1,6 @@
 ---
 name: review
-description: Finish a ticket - technical-writer updates the user documentation, security-reviewer reviews the diff, then the pull request is opened or updated, with the steps the route left out named in its body. Sends a security blocker back to development. Never approves or merges. Use when the user runs /review with a ticket number, or when /deliver runs it.
+description: Finish a ticket - technical-writer updates the user documentation, security-reviewer reviews the diff, then the pull request is opened or updated, with the steps the route left out named in its body. Sends a security blocker back to development. Never approves or merges. Use when the user runs /review with a ticket number, or when /develop runs it.
 argument-hint: <ticket-number>
 disable-model-invocation: true
 ---
@@ -22,22 +22,24 @@ from the handovers of the branch.
 
 ## 1. Preconditions
 
-- Run the checks of "The ticket" and "The branch" in `.claude/skills/deliver/SKILL.md`.
+- Run the checks of "The ticket", "The base" and "The branch" in
+  `.claude/skills/develop/SKILL.md`. `<base>` below is the one it gives: `origin/main`, or the
+  branch under this one in a stack.
   A `docs` ticket may start its branch here; every other label needs the branch.
 - The steps of the route before `/review` are done, from the owner's handovers: for
   `feat`, a last `## Handover: test` with `Result: pass` after the last
   `## Handover: implement`; for `fix`, `chore` and `style`, a last
   `## Handover: implement` with `Result: done`. Otherwise stop: run the step missing.
-- If the merge of `origin/main` brought code changes since those handovers, stop:
+- If the merge of the base brought code changes since those handovers, stop:
   `/implement`'s checks, and `/test` for `feat`, must run again.
-- Move the card to `review`, as "The card" in `.claude/skills/deliver/SKILL.md` says.
+- Move the card to `review`, as "The card" in `.claude/skills/develop/SKILL.md` says.
 
 ## 2. Documentation
 
 For `feat` and `docs`. Launch `technical-writer` with the ticket, its parent spec
 issue, the brief of the mock-up and the folder of the screens its Mock-up section names, and, for `feat`, the
 result table of the last `## Handover: test` and the files changed
-(`git diff --stat origin/main...HEAD`). For a `docs` ticket, the ticket is the work.
+(`git diff --stat <base>...HEAD`). For a `docs` ticket, the ticket is the work.
 
 It returns, for each user story or criterion the ticket covers, the page of
 `apps/docs/` it created or updated, or "not visible to the user" with the reason; what
@@ -54,8 +56,8 @@ keep the reasons for the pull request.
 
 ## 3. Security review
 
-For `feat` and `fix`. Launch `security-reviewer` (job 2) with the branch and the
-ticket. It reads only.
+For `feat` and `fix`. Launch `security-reviewer` (job 2) with the branch, its
+`<base>` and the ticket. It reads only.
 
 - A blocker: hand over with `Result: blockers`, each with its file and line. The
   ticket goes back to `/implement`; no pull request is opened.
@@ -69,8 +71,8 @@ run where it was opened:
 - the full checks of each area the branch touches, as `.claude/rules/workspace.md` and
   the rule of the area say; for `feat` and `fix`, the whole end-to-end suite
   (`.claude/rules/testing.md`);
-- `python3 scripts/conventions.py commits origin/main..HEAD`;
-- `python3 scripts/conventions.py paths`: the branch changed only what it may.
+- `python3 scripts/conventions.py commits <base>..HEAD`;
+- `python3 scripts/conventions.py paths --base <base>`: the branch changed only what it may.
 
 A failure is a fault: hand over with `Result: blockers`, the ticket goes back to
 `/implement`.
@@ -103,7 +105,9 @@ the pull request.
 Validate title and body with `python3 scripts/conventions.py pr --branch <branch>
 --title "<title>" --body-file <file>`. Push. If a pull request exists for the branch
 (`gh pr list --head <branch>`), update its title and body with `gh pr edit`; otherwise
-create it. Never merge it.
+create it, with the branch of `<base>` as its base
+(`gh pr create --base <main or the branch under it>`). Never merge it. In a stack, the first
+line of the Summary names the pull request under this one, to merge first.
 
 Post the report of `security-reviewer`, when it ran, as a comment of the pull request
 whose first line is `## security-reviewer`. Never `gh pr review --approve` or
