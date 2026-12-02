@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 
 import { STORYBOOK_URL } from '../constants.ts'
 import { expectNoHorizontalScroll } from '../support/layout.ts'
@@ -527,13 +527,199 @@ test('the logged-in user is at the same place without a menu, as text that takes
   await expect(isPhone ? navigation.getByRole('link', { name: 'Vessels' }) : trigger).toBeFocused()
 })
 
-test('the access layout centres its column, with one main and one title', async ({ page }) => {
+/** Opens the access layout alone, in a window of this size. */
+async function openAccessLayout(
+  page: Page,
+  viewport: { width: number; height: number },
+  theme: 'light' | 'dark' = 'light',
+): Promise<void> {
+  await page.setViewportSize(viewport)
+  await page.goto(
+    `${STORYBOOK_URL}/iframe.html?id=templates-access-layout--on-the-page&viewMode=story&globals=theme:${theme}`,
+  )
+  await expect(page.getByRole('main')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+}
+
+/** The picture of the access layout: `::before` of its `main`, decorative. */
+async function accessPicture(
+  page: Page,
+): Promise<{ shown: boolean; width: number; height: number; image: string }> {
+  return page.getByRole('main').evaluate((main) => {
+    const style = getComputedStyle(main, '::before')
+
+    return {
+      shown: style.display !== 'none',
+      width: Number.parseFloat(style.width),
+      height: Number.parseFloat(style.height),
+      image: style.backgroundImage,
+    }
+  })
+}
+
+async function boxOf(locator: Locator): Promise<Place> {
+  const box = await locator.boundingBox()
+  expect(box).not.toBeNull()
+
+  return box ?? { x: 0, y: 0, width: 0, height: 0 }
+}
+
+test('the access layout has one main, one title and one image named Portflow', async ({ page }) => {
   await openStory(page, 'templates-access-layout--on-the-page')
 
   await expect(page.getByRole('main')).toHaveCount(1)
+  await expect(page.getByRole('heading')).toHaveCount(1)
   await expect(page.getByRole('heading', { level: 1, name: 'Title of the screen' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Portflow' })).toBeVisible()
   await expect(page.getByRole('img')).toHaveCount(1)
   await expect(page.getByRole('button', { name: 'Action' })).toBeVisible()
   await expectNoHorizontalScroll(page)
+})
+
+for (const width of [768, 1280]) {
+  test(`at ${width}px the access layout shows its picture beside the content`, async ({ page }) => {
+    await openAccessLayout(page, { width, height: 800 })
+
+    const picture = await accessPicture(page)
+    expect(picture.shown).toBe(true)
+    expect(picture.width).toBeCloseTo(width * 0.47, 0)
+    expect(picture.height).toBeCloseTo(800, 0)
+
+    // The content: a column of 20rem, in the middle of what the picture leaves.
+    const field = await boxOf(page.getByRole('textbox', { name: 'Field' }))
+    expect(field.width).toBeCloseTo(320, 0)
+    expect(field.x + field.width / 2).toBeCloseTo(width * 0.735, 0)
+    const mark = await boxOf(page.getByRole('img', { name: 'Portflow' }))
+    const action = await boxOf(page.getByRole('button', { name: 'Action' }))
+    expect((mark.y + action.y + action.height) / 2).toBeCloseTo(400, 0)
+    await expectNoHorizontalScroll(page)
+  })
+}
+
+for (const width of [390, 767]) {
+  test(`at ${width}px the access layout shows its content alone, centred`, async ({ page }) => {
+    await openAccessLayout(page, { width, height: 844 })
+
+    expect((await accessPicture(page)).shown).toBe(false)
+    const field = await boxOf(page.getByRole('textbox', { name: 'Field' }))
+    expect(field.width).toBeCloseTo(320, 0)
+    expect(field.x + field.width / 2).toBeCloseTo(width / 2, 0)
+    const mark = await boxOf(page.getByRole('img', { name: 'Portflow' }))
+    const action = await boxOf(page.getByRole('button', { name: 'Action' }))
+    expect((mark.y + action.y + action.height) / 2).toBeCloseTo(422, 0)
+    await expectNoHorizontalScroll(page)
+  })
+}
+
+for (const { width, gap } of [
+  { width: 390, gap: 32 },
+  { width: 1280, gap: 40 },
+]) {
+  test(`at ${width}px the access layout leaves ${gap}px between its heading and its content`, async ({
+    page,
+  }) => {
+    await openAccessLayout(page, { width, height: 844 })
+
+    const description = await boxOf(page.getByText('A short description of the screen.'))
+    const content = await boxOf(page.getByTestId('content'))
+    expect(content.y - description.y - description.height).toBeCloseTo(gap, 0)
+  })
+}
+
+// 320px wide is the narrowest window; the others are shorter than the content, a phone
+// held sideways and a desktop zoomed in.
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 320, height: 200 },
+  { width: 740, height: 200 },
+  { width: 1280, height: 200 },
+]) {
+  test(`at ${viewport.width}x${viewport.height} the access layout cuts nothing`, async ({
+    page,
+  }) => {
+    await openAccessLayout(page, viewport)
+
+    const mark = page.getByRole('img', { name: 'Portflow' })
+    const action = page.getByRole('button', { name: 'Action' })
+    // From the top of the page: content centred past the top could not be scrolled to.
+    expect((await boxOf(mark)).y).toBeGreaterThanOrEqual(32)
+    await expect(mark).toBeInViewport({ ratio: 1 })
+    for (const part of [
+      mark,
+      page.getByRole('heading', { level: 1 }),
+      page.getByRole('textbox', { name: 'Field' }),
+      action,
+    ]) {
+      const box = await boxOf(part)
+      expect(box.x).toBeGreaterThanOrEqual(24)
+      expect(box.x + box.width).toBeLessThanOrEqual(viewport.width - 24)
+    }
+    await expectNoHorizontalScroll(page)
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect(action).toBeInViewport({ ratio: 1 })
+  })
+}
+
+test('the access layout keeps its dark picture in both themes, and its content follows the theme', async ({
+  page,
+}) => {
+  const styleOf = (locator: Locator, property: 'backgroundImage' | 'backgroundColor' | 'color') =>
+    locator.evaluate((element, name) => getComputedStyle(element)[name], property)
+  const read = async (theme: 'light' | 'dark') => {
+    await openAccessLayout(page, { width: 1280, height: 800 }, theme)
+
+    return {
+      picture: (await accessPicture(page)).image,
+      mark: await styleOf(page.getByRole('img', { name: 'Portflow' }), 'backgroundImage'),
+      surface: await styleOf(page.getByRole('main'), 'backgroundColor'),
+      title: await styleOf(page.getByRole('heading', { level: 1 }), 'color'),
+    }
+  }
+
+  const light = await read('light')
+  const dark = await read('dark')
+
+  // One picture and nothing over it: no gradient dims it.
+  expect(light.picture).toMatch(/^url\("[^"]*access-background-dark[^"]*"\)$/)
+  expect(dark.picture).toBe(light.picture)
+  expect(light.mark).toMatch(/app-logo-light/)
+  expect(dark.mark).toMatch(/app-logo-dark/)
+  expect(luminance(light.surface)).toBeGreaterThan(0.9)
+  expect(luminance(dark.surface)).toBeLessThan(0.1)
+  expect(contrast(light.title, light.surface)).toBeGreaterThanOrEqual(4.5)
+  expect(contrast(dark.title, dark.surface)).toBeGreaterThanOrEqual(4.5)
+})
+
+test.describe('on a screen of density 2', () => {
+  test.use({ deviceScaleFactor: 2 })
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`the mark of the access layout is 56px high and sharp, ${theme} theme`, async ({
+      page,
+    }) => {
+      await openAccessLayout(page, { width: 1280, height: 800 }, theme)
+
+      const mark = page.getByRole('img', { name: 'Portflow' })
+      const box = await boxOf(mark)
+      expect(box.height).toBeCloseTo(56, 0)
+
+      const file = await mark.evaluate(async (element) => {
+        const image = new Image()
+        image.src = /url\("([^"]+)"\)/.exec(getComputedStyle(element).backgroundImage)?.[1] ?? ''
+        await image.decode()
+
+        return {
+          width: image.naturalWidth,
+          height: image.naturalHeight,
+          density: window.devicePixelRatio,
+        }
+      })
+      expect(file.density).toBe(2)
+      // The file fills the box (no margin around the mark) and has a pixel for each of the screen.
+      expect(file.width / file.height).toBeCloseTo(box.width / box.height, 1)
+      expect(file.height).toBeGreaterThanOrEqual(box.height * file.density)
+      expect(file.width).toBeGreaterThanOrEqual(box.width * file.density)
+    })
+  }
 })
