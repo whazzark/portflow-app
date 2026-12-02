@@ -7,7 +7,8 @@ use domain::auth::{
     AuthPortError, Credentials, CredentialsRepository, Password, PasswordHash, PasswordVerifier,
     Session, SessionIdentifier, SessionStore,
 };
-use domain::users::UserEmail;
+use domain::shared::UserId;
+use domain::users::{User, UserEmail, UserRepository, UserRepositoryError};
 
 /// One user, with their user email.
 #[derive(Clone)]
@@ -88,5 +89,38 @@ impl SessionStore for InMemorySessions {
         let sessions = self.sessions.lock().unwrap();
 
         Ok(position.and_then(|position| sessions.get(position).cloned()))
+    }
+}
+
+/// Sessions whose storage does not respond.
+pub struct UnavailableSessions;
+
+impl SessionStore for UnavailableSessions {
+    async fn open(&self, _session: &Session) -> Result<SessionIdentifier, AuthPortError> {
+        Err(AuthPortError::Storage("sessions are down".to_owned()))
+    }
+
+    async fn find(
+        &self,
+        _identifier: &SessionIdentifier,
+    ) -> Result<Option<Session>, AuthPortError> {
+        Err(AuthPortError::Storage("sessions are down".to_owned()))
+    }
+}
+
+pub struct InMemoryUsers(pub Vec<User>);
+
+impl UserRepository for InMemoryUsers {
+    async fn find(&self, id: UserId) -> Result<Option<User>, UserRepositoryError> {
+        Ok(self.0.iter().find(|user| user.id == id).cloned())
+    }
+}
+
+/// Users whose storage does not respond.
+pub struct UnavailableUsers;
+
+impl UserRepository for UnavailableUsers {
+    async fn find(&self, _id: UserId) -> Result<Option<User>, UserRepositoryError> {
+        Err(UserRepositoryError("users are down".to_owned()))
     }
 }
