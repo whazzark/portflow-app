@@ -14,7 +14,7 @@ use std::env;
 use std::net::SocketAddr;
 use std::process::ExitCode;
 
-use api::http::logging::{self, LogFormat};
+use api::startup::{self, MissingVariable};
 use api::state::AppState;
 use infrastructure::database::{self, DatabaseError};
 
@@ -24,8 +24,8 @@ const DEFAULT_ADDRESS: &str = "127.0.0.1:8080";
 enum CommandError {
     #[error("usage: api [serve | migrate | openapi <file>]")]
     Usage,
-    #[error("{0} is not set: copy .env.example to .env")]
-    MissingVariable(&'static str),
+    #[error(transparent)]
+    MissingVariable(#[from] MissingVariable),
     #[error(transparent)]
     Database(#[from] DatabaseError),
     #[error("cannot generate the OpenAPI document: {0}")]
@@ -36,19 +36,8 @@ enum CommandError {
 
 #[tokio::main]
 async fn main() -> ExitCode {
-    // A missing .env is not an error: the variables may come from the environment.
-    let _ = dotenvy::dotenv();
-
-    match LogFormat::from_variable(env::var("LOG_FORMAT").ok().as_deref()) {
-        Ok(format) => logging::init(format),
-        Err(error) => {
-            // The one message that cannot be logged: the logs are not started yet.
-            #[allow(clippy::print_stderr)]
-            {
-                eprintln!("error: {error}");
-            }
-            return ExitCode::FAILURE;
-        }
+    if startup::start().is_err() {
+        return ExitCode::FAILURE;
     }
 
     let args: Vec<String> = env::args().skip(1).collect();
@@ -60,17 +49,11 @@ async fn main() -> ExitCode {
         _ => Err(CommandError::Usage),
     };
 
-    match result {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(error) => {
-            tracing::error!(%error, "command failed");
-            ExitCode::FAILURE
-        }
-    }
+    startup::exit_code(result)
 }
 
 async fn serve() -> Result<(), CommandError> {
-    let pool = database::connect(&database_url()?)?;
+    let pool = database::connect(&startup::variable("DATABASE_URL")?)?;
     let address = env::var("API_ADDRESS").unwrap_or_else(|_| DEFAULT_ADDRESS.to_owned());
 
     let listener = tokio::net::TcpListener::bind(&address).await?;
@@ -86,7 +69,7 @@ async fn serve() -> Result<(), CommandError> {
 }
 
 async fn migrate() -> Result<(), CommandError> {
-    let pool = database::connect(&database_url()?)?;
+    let pool = database::connect(&startup::variable("DATABASE_URL")?)?;
     database::migrate(&pool).await?;
     tracing::info!("migrations applied");
     Ok(())
@@ -96,10 +79,6 @@ fn write_openapi(file: &str) -> Result<(), CommandError> {
     std::fs::write(file, api::http::openapi::to_json()?)?;
     tracing::info!(file, "OpenAPI document written");
     Ok(())
-}
-
-fn database_url() -> Result<String, CommandError> {
-    env::var("DATABASE_URL").map_err(|_| CommandError::MissingVariable("DATABASE_URL"))
 }
 
 /// Resolves on Ctrl+C, so the server finishes the requests in progress before it stops.
