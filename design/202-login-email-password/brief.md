@@ -18,8 +18,8 @@ new ones are listed in "Labels" for the human to confirm.
   the accounts that exist.
 - **Main user.** The operations lead, who works in Portflow at every shift (`CONTEXT.md`).
   The spec does not say which role logs in the most: a proposal, for the human to confirm.
-- **Starting role.** None: whoever opens the login page is a visitor. Every role sees the
-  operations dashboard, which is not drawn (see "Screens and states").
+- **Starting role.** None to draw: whoever opens the login page is a visitor. Every role
+  sees the operations dashboard, which is not drawn (see "Screens and states").
 - **Templates.** The login page sits in the access layout (`AccessLayout`), the frame of
   the screens before the app layout, which version F changes (see "Gaps of the design
   system"). The operations dashboard sits in the app layout
@@ -86,7 +86,7 @@ action (nothing can fill it in this slice), no success toast after login, no use
 | Role | Login page | Operations dashboard | Foot of the navigation |
 |---|---|---|---|
 | Visitor (no authenticated session) | Shown | No access: sent to the login page (S8) | No access |
-| Organization admin (starting role) | No access with a session: sent on (S9) | Shown | First name, last name, "Organization admin" (S7) |
+| Organization admin | No access with a session: sent on (S9) | Shown | First name, last name, "Organization admin" (S7) |
 | Operations admin | Same | Shown, the same | The same, "Operations admin" |
 | Operations lead | Same | Shown, the same | The same, "Operations lead" |
 | Observer | Same | Shown, the same | The same, "Observer" |
@@ -100,14 +100,19 @@ sees or does.
 
 Version chosen: F, with the text 1 ("Log in to Portflow", "Your site's discharges, from
 vessel to warehouse."), the Portflow mark alone, the error in a toast and the control to
-show the password. The login page is drawn in full on the page `Final`, with its own
-component, and only that page is exported in `mockup/`. The operations dashboard is not
-drawn, by decision of the human.
+show the password. The login page is drawn in full on the page `Log in #202` of the canvas
+`Portflow - Login and passwords` (link at the end). The operations dashboard is not drawn,
+by decision of the human.
 
 The page has one row per state of the login page, the desktop (1280px) and the phone (390px)
-side by side. The file that the screens share, `FinalLogin`, is not a screen: it is on a page of
+side by side. The file that the screens share, `LoginPage`, is not a screen: it is on a page of
 its own, `Components`. The code has no such component: the page is built with the access
 template (#214) and the form.
+
+The versions compared below are in a canvas of their own, `Portflow - Log in #202
+(exploration)`: https://claude.ai/artifact/4dKrRLcnr7gKTDt4J4pZrW. What follows tells how
+version F was chosen. Where it differs from the rest of this brief, the rest of the brief
+is right.
 
 ### Third set, page `Exploration 3`
 
@@ -137,7 +142,8 @@ spacing change, in a style issue.
 width, decorative, no text on it), the form on `surface` on the right, under the logo, the
 title and one line. Its fields are those of the design system. It shows a control to show
 the password, drawn by hand in the mock-up: it needs an `InputGroupButton` (see "Gaps of
-the design system"). The picture is the dark one in the light theme too: to decide.
+the design system"). The picture is the dark one in the light theme
+too, decided by the human.
 
 E and F show the Portflow mark alone (`--app-logo-image`, 56px), without the name and the
 tagline, asked by the human. The access template has the full logo only: a style issue,
@@ -172,9 +178,9 @@ undecided points.
 
 Quick wins of composition: nothing of the form sits on the picture (A); the title and the
 first field start on one line (B); on a phone, the form is under the thumb (C); one line
-to read, and the form above the keyboard (D). Quick wins of behaviour, proposals the spec
-does not have, for any version: the focus on the email when the page opens, and on the
-empty password after a failed or throttled login.
+to read, and the form above the keyboard (D). Quick wins of behaviour, now in the spec:
+the focus on the email when the page opens, and on the empty password after a failed or
+throttled login.
 
 What each needs from the design system, a style issue if it is chosen:
 
@@ -188,7 +194,7 @@ What each needs from the design system, a style issue if it is chosen:
 
 ### First set, page `Exploration`
 
-The page `Exploration` of the mock-up (link at the end) compares four versions, with the
+The page `Exploration` compares four versions, with the
 same data and the same labels but the title of the login page, which is undecided. It
 draws the key states only: the empty form, the failed login, the operations dashboard
 and, on a phone, its navigation open.
@@ -219,15 +225,12 @@ Quick wins of composition, part of the versions:
 - C: the answer is next to the action that caused it.
 - D: the message sits between the title and the fields, in the reading order.
 
-Quick wins of behaviour, which the spec does not have: proposals, for the human.
+Quick wins of behaviour. The first two are now in the spec; the third left with the lasting
+message, as the failure is in a toast.
 
 - The email field has the focus when the login page opens (A, D).
 - After a failed or throttled login, the focus goes to the empty password (B, D).
-- The message leaves as soon as the user types again (C). With a lasting message, how it
-  ends is to be decided: at the next attempt, or as soon as the user types.
-
-The sides taken on the undecided points are proposals too: a toast or a lasting message,
-the focus after a failure, the title, the user as a button or as text.
+- The message leaves as soon as the user types again (C).
 
 ## Widths
 
@@ -251,31 +254,31 @@ documentation contents) are checked through the API and change nothing that is d
 |---|---|---|---|
 | S1 An active user logs in (operations dashboard, no success toast) | Operations dashboard | Nominal | Not drawn |
 | S1 The first organization admin of the seed can log in | Operations dashboard | Nominal (role Organization admin) | Not drawn |
-| S2 Email matched whatever its case or surrounding spaces | Login page | Submitting, then Operations dashboard | `Final-login-submitting-desktop`, `Final-login-submitting-phone`; the dashboard: not drawn |
-| S3 An empty email is refused before sending | Login page | Empty email | `Final-login-empty-email-desktop`, `Final-login-empty-email-phone` |
-| S3 An empty password is refused before sending | Login page | Empty password | `Final-login-empty-password-desktop`, `Final-login-empty-password-phone` |
-| S3 An invalid email address is refused before sending | Login page | Invalid email | `Final-login-invalid-email-desktop`, `Final-login-invalid-email-phone` |
-| S3 Errors wait for the field to lose focus, and go away once corrected | Login page | Empty, then Invalid email | `Final-login-empty-desktop`, `Final-login-empty-phone`, `Final-login-invalid-email-*` |
-| S3 An email with spaces around it passes the form | Login page | Submitting | `Final-login-submitting-*` |
-| S4 A wrong password gets the failed-login outcome | Login page | Failed login | `Final-login-failed-desktop`, `Final-login-failed-phone` |
-| S4 After a failure, the email is kept and the password cleared | Login page | Failed login | `Final-login-failed-*` |
-| S4 The failure is attached to no field | Login page | Failed login | `Final-login-failed-*` |
-| S5 A user who is not active is refused like wrong credentials | Login page | Failed login | `Final-login-failed-*` |
-| S6 The web app shows the throttling message | Login page | Throttled | `Final-login-throttled-desktop`, `Final-login-throttled-phone` |
+| S2 Email matched whatever its case or surrounding spaces | Login page | Submitting, then Operations dashboard | `202-login-submitting-desktop`, `202-login-submitting-phone`; the dashboard: not drawn |
+| S3 An empty email is refused before sending | Login page | Empty email | `202-login-empty-email-desktop`, `202-login-empty-email-phone` |
+| S3 An empty password is refused before sending | Login page | Empty password | `202-login-empty-password-desktop`, `202-login-empty-password-phone` |
+| S3 An invalid email address is refused before sending | Login page | Invalid email | `202-login-invalid-email-desktop`, `202-login-invalid-email-phone` |
+| S3 Errors wait for the field to lose focus, and go away once corrected | Login page | Empty, then Invalid email | `202-login-empty-desktop`, `202-login-empty-phone`, `202-login-invalid-email-*` |
+| S3 An email with spaces around it passes the form | Login page | Submitting | `202-login-submitting-*` |
+| S4 A wrong password gets the failed-login outcome | Login page | Failed login | `202-login-failed-desktop`, `202-login-failed-phone` |
+| S4 After a failure, the email is kept and the password cleared | Login page | Failed login | `202-login-failed-*` |
+| S4 The failure is attached to no field | Login page | Failed login | `202-login-failed-*` |
+| S5 A user who is not active is refused like wrong credentials | Login page | Failed login | `202-login-failed-*` |
+| S6 The web app shows the throttling message | Login page | Throttled | `202-login-throttled-desktop`, `202-login-throttled-phone` |
 | S7 The operations dashboard shows who is logged in | Operations dashboard | Nominal | Not drawn |
 | S7 Each role is shown | Operations dashboard | Nominal, one role per user | Not drawn |
 | S7 The operations dashboard holds no data and offers no logout | Operations dashboard | Nominal | Not drawn |
-| S8 A protected page leads to the login page | Login page | Empty | `Final-login-empty-desktop`, `Final-login-empty-phone` |
-| S8 A deep link comes back after login; the return path survives a failure | Login page, then the page | Empty, Failed login | `Final-login-empty-desktop`, `Final-login-failed-*` (the page itself is not drawn) |
-| S8 An expired session leads back to the login page | Login page | Empty | `Final-login-empty-desktop`, `Final-login-empty-phone` |
-| S8 An unknown path leads to the login page, then the not-found page | Login page, then not-found | Empty; existing route state | `Final-login-empty-desktop`; not-found not drawn (reused) |
+| S8 A protected page leads to the login page | Login page | Empty | `202-login-empty-desktop`, `202-login-empty-phone` |
+| S8 A deep link comes back after login; the return path survives a failure | Login page, then the page | Empty, Failed login | `202-login-empty-desktop`, `202-login-failed-*` (the page itself is not drawn) |
+| S8 An expired session leads back to the login page | Login page | Empty | `202-login-empty-desktop`, `202-login-empty-phone` |
+| S8 An unknown path leads to the login page, then the not-found page | Login page, then not-found | Empty; existing route state | `202-login-empty-desktop`; not-found not drawn (reused) |
 | S8 The health page of the web app is gone | (none) | No screen | Not drawn |
 | S9 A logged-in user is sent on from the login page | Operations dashboard | Nominal | Not drawn |
-| S9 With an expired session, the login form | Login page | Empty | `Final-login-empty-desktop` |
-| S10 A browser that discards its session cookies is logged out | Login page | Empty | `Final-login-empty-desktop` |
+| S9 With an expired session, the login form | Login page | Empty | `202-login-empty-desktop` |
+| S10 A browser that discards its session cookies is logged out | Login page | Empty | `202-login-empty-desktop` |
 | S11 Another user logging in on the same browser takes it over | Operations dashboard | Nominal, the other user at the foot | Not drawn |
-| S12 The user documentation leads to the login page, then back | Login page | Empty | `Final-login-empty-desktop` |
-| S13 The password is shown, then hidden | Login page | Password shown | `Final-login-password-shown-desktop`, `Final-login-password-shown-phone` |
+| S12 The user documentation leads to the login page, then back | Login page | Empty | `202-login-empty-desktop` |
+| S13 The password is shown, then hidden | Login page | Password shown | `202-login-password-shown-desktop`, `202-login-password-shown-phone` |
 
 ## Labels
 
@@ -381,4 +384,4 @@ hand, with the tokens, until then.
   page with no word on why. The spec asks for none; a neutral line ("Your session has
   ended. Log in again.") would need a scenario.
 
-Mock-up: https://claude.ai/artifact/4dKrRLcnr7gKTDt4J4pZrW
+Mock-up: https://claude.ai/artifact/Nv6BBveUKBtxoXJGrkWYqs#page-spec-202
