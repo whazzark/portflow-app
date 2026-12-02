@@ -40,6 +40,7 @@ import { FieldError } from './field-error'
 import { NumberInput, TextInput, TimeInput } from './field-input'
 import { FieldInputGroup, FieldUnit } from './field-input-group'
 import { FieldLabel } from './field-label'
+import { FieldPasswordGroup, FieldPasswordInput, FieldPasswordToggle } from './field-password'
 import { FieldRadio, FieldRadioCard, FieldRadioGroup, FieldRadioItem } from './field-radio'
 import { FieldSelect, FieldSelectTrigger } from './field-select'
 import { FieldSet, FieldSetDescription } from './field-set'
@@ -65,6 +66,9 @@ const { useAppForm: useBaseAppForm } = createFormHook({
     TextArea,
     InputGroup: FieldInputGroup,
     Unit: FieldUnit,
+    PasswordGroup: FieldPasswordGroup,
+    PasswordInput: FieldPasswordInput,
+    PasswordToggle: FieldPasswordToggle,
     DatePicker: FieldDatePicker,
     DatePickerTrigger: FieldDatePickerTrigger,
     DatePickerCalendar: FieldDatePickerCalendar,
@@ -112,7 +116,8 @@ const { useAppForm: useBaseAppForm } = createFormHook({
 /**
  * The form of a screen: `form.AppForm`, `form.Form`, `form.AppField` with the field
  * family (`Field`, `Label`, `Content`, `Title`, `Description`, `TextInput`,
- * `NumberInput`, `InputGroup` around an input and its `Unit`, `TextArea`, `DatePicker` with its
+ * `NumberInput`, `InputGroup` around an input and its `Unit`, `PasswordGroup` around a
+ * `PasswordInput` and its `PasswordToggle`, `TextArea`, `DatePicker` with its
  * `DatePickerTrigger` and `DatePickerCalendar`, `TimeInput`, `Checkbox` and its `CheckboxCard`,
  * `Select` with its `SelectTrigger`,
  * `SelectValue`, `SelectContent`, `SelectGroup`, `SelectLabel`, `SelectItem` and
