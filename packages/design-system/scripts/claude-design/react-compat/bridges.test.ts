@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 
 import type * as ReactModule from 'react'
 import type * as ReactDomModule from 'react-dom'
@@ -17,10 +18,12 @@ type PageGlobals = { React?: typeof ReactModule; ReactDOM?: PageReactDom }
 
 const require = createRequire(import.meta.url)
 
-// The UMD builds, as the canvas loads them: each assigns a global of the page.
-function loadUmd(path: string) {
+// The UMD builds, as the canvas loads them: each assigns a global of the page. Their
+// packages export no `umd/` path, so the file is found beside their `package.json`.
+function loadUmd(pkg: string, file: string) {
+  const folder = dirname(require.resolve(`${pkg}/package.json`))
   // oxlint-disable-next-line no-eval -- the script of a UMD build, read from node_modules
-  ;(0, eval)(readFileSync(require.resolve(path), 'utf8'))
+  ;(0, eval)(readFileSync(join(folder, file), 'utf8'))
 }
 
 const page = globalThis as PageGlobals
@@ -29,8 +32,8 @@ let React: typeof ReactModule
 let ReactDOM: PageReactDom
 
 beforeAll(() => {
-  loadUmd('react-18/umd/react.production.min.js')
-  loadUmd('react-dom-18/umd/react-dom.production.min.js')
+  loadUmd('react-18', 'umd/react.production.min.js')
+  loadUmd('react-dom-18', 'umd/react-dom.production.min.js')
   if (page.React === undefined || page.ReactDOM === undefined) {
     throw new Error('the UMD builds of React 18 assigned no global')
   }
