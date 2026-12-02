@@ -98,6 +98,9 @@ const DARK_INPUT_PAIRS: [string, string, number][] = [
   ['text-muted', 'surface', TEXT],
   ['text', 'background', TEXT],
   ['text', 'surface', TEXT],
+  // The focus ring drawn on the fill: that of the button of an input group.
+  ['ring', 'background', NON_TEXT],
+  ['ring', 'surface', NON_TEXT],
 ]
 
 /*

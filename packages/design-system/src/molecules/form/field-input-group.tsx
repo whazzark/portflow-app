@@ -6,6 +6,7 @@ import {
   InputGroupText,
 } from '@portflow/design-system/atoms/input-group'
 
+import { useFieldContext } from './contexts'
 import { useFieldIds } from './field-ids-context'
 import { useFieldUnit } from './field-unit-context'
 import { InInputGroupContext, useInInputGroup } from './in-input-group-context'
@@ -15,12 +16,23 @@ type FieldInputGroupProps = ComponentProps<typeof InputGroup>
 /**
  * The input group atom around the input of the field: the caller puts its
  * `field.NumberInput` (or `field.TextInput`) and its `field.Unit` inside. The group draws
- * the control; the input inside draws none of its own.
+ * the control; the input inside draws none of its own. The field is left when the focus
+ * leaves the group: moving from the input to a button of the group does not check it.
  */
-export function FieldInputGroup(props: FieldInputGroupProps) {
+export function FieldInputGroup({ onBlur, ...props }: FieldInputGroupProps) {
+  const field = useFieldContext<unknown>()
+
   return (
     <InInputGroupContext value={true}>
-      <InputGroup {...props} />
+      <InputGroup
+        onBlur={(event) => {
+          onBlur?.(event)
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            field.handleBlur()
+          }
+        }}
+        {...props}
+      />
     </InInputGroupContext>
   )
 }
