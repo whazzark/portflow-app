@@ -22,6 +22,17 @@ describe('a path that matches no route', () => {
     await userEvent.click(screen.getByRole('link', { name: PAGE_LABELS.home }))
     expect(await screen.findByRole('table')).toBeVisible()
   })
+
+  test('says so in the frame of the application, below an access screen too', async () => {
+    renderApp('/login/nowhere')
+
+    expect(await screen.findByRole('link', { name: PAGE_LABELS.home })).toBeVisible()
+    expect(screen.getAllByRole('main')).toHaveLength(1)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 1, name: PAGE_LABELS.notFound })).toBeVisible()
+    // The mark of Portflow is the one image of the access frame.
+    expect(screen.queryByRole('img', { name: 'Portflow' })).not.toBeInTheDocument()
+  })
 })
 
 describe('a screen of the application that finds nothing to show', () => {
