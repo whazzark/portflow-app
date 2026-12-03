@@ -290,6 +290,7 @@ describe('a failed login', () => {
     expect(await screen.findByRole('heading', { level: 1, name: HOME_TITLE })).toBeVisible()
     expect(requests).toEqual([{ email: 'ada@example.com', password: 'correct-horse' }])
   })
+
   test('leaves a password shown readable, until the user hides it', async () => {
     server.use(http.post(LOGIN_PATH, failLogin))
     const { user, email, password, submit } = await openLoginPage()
