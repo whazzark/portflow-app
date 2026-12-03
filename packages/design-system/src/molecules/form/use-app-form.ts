@@ -130,7 +130,13 @@ const { useAppForm: useBaseAppForm } = createFormHook({
  * choice takes the parts of its atom inside, all from this family: a screen imports no
  * atom for its form.
  * Its schema goes in `validators.onDynamic`; when it runs is decided here, never by a
- * screen.
+ * screen. Submitting always runs it (`canSubmitWhenInvalid`): by default, TanStack Form
+ * refuses a first submission while any field has an error, without checking the values
+ * again, and the fields not checked since would show no error.
  */
 export const useAppForm: typeof useBaseAppForm = (options) =>
-  useBaseAppForm({ ...options, validationLogic: formValidationLogic })
+  useBaseAppForm({
+    ...options,
+    validationLogic: formValidationLogic,
+    canSubmitWhenInvalid: true,
+  })
