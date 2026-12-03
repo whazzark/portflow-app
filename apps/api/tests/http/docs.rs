@@ -6,7 +6,9 @@ use axum::http::{Request, StatusCode};
 use infrastructure::database::PgPool;
 use serde_json::{Value, json};
 
-use crate::session::{FETCH_SITE, get_with_cookie, log_in, never_issued_cookie, session_cookie};
+use crate::session::{
+    FETCH_SITE, assert_not_stored, get_with_cookie, log_in, never_issued_cookie, session_cookie,
+};
 use crate::support::{ApiResponse, call};
 use crate::users::{self, ADA};
 
@@ -153,16 +155,6 @@ async fn a_session_that_cannot_be_checked_opens_nothing_of_the_docs(pool: PgPool
 }
 
 // --- No cache keeps a response under `/api/docs` (ADR 0038)
-
-fn assert_not_stored(response: &ApiResponse, request: &str) {
-    let cache_control = response.headers.get(CACHE_CONTROL);
-
-    assert!(
-        cache_control.is_some_and(|value| value == "no-store"),
-        "the {} of {request} has {cache_control:?}",
-        response.status
-    );
-}
 
 #[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
 async fn nothing_of_the_docs_given_to_a_logged_in_user_may_be_stored(pool: PgPool) {

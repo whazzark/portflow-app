@@ -62,6 +62,17 @@ pub fn never_issued_cookie(cookie: &str) -> String {
     format!("{name}={}", "0".repeat(64))
 }
 
+/// No cache keeps the response to a request of this path.
+pub fn assert_not_stored(response: &ApiResponse, path: &str) {
+    let cache_control = response.headers.get(CACHE_CONTROL);
+
+    assert!(
+        cache_control.is_some_and(|value| value == "no-store"),
+        "the {} of {path} has {cache_control:?}",
+        response.status
+    );
+}
+
 fn assert_failed_login(response: &ApiResponse) {
     assert_eq!(response.status, StatusCode::UNAUTHORIZED);
     assert_eq!(response.body["code"], "LOGIN_FAILED");
@@ -249,14 +260,12 @@ async fn no_refusal_of_the_session_operations_may_be_stored(pool: PgPool) {
         (login("{}".to_owned()), StatusCode::UNPROCESSABLE_ENTITY),
         (login("[1]".to_owned()), StatusCode::UNPROCESSABLE_ENTITY),
     ] {
+        let path = request.uri().path().to_owned();
+
         let response = call(pool.clone(), request).await;
 
         assert_eq!(response.status, status);
-        let cache_control = response.headers.get(CACHE_CONTROL);
-        assert!(
-            cache_control.is_some_and(|value| value == "no-store"),
-            "the {status} has {cache_control:?}"
-        );
+        assert_not_stored(&response, &path);
     }
 
     pool.close().await;
