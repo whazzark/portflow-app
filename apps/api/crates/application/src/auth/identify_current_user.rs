@@ -198,12 +198,11 @@ mod tests {
             }
         }
 
-        /// Whether a request sent at this time is one of a logged-in user.
-        async fn is_logged_in_at(&self, time: &str) -> bool {
+        /// Sends a request at this time, and returns the user it acts as.
+        async fn send_request_at(&self, time: &str) -> Option<CurrentUser> {
             self.clock.set(today_at(time));
-            let user = self.identify.execute(&self.identifier).await.unwrap();
 
-            user.is_some()
+            self.identify.execute(&self.identifier).await.unwrap()
         }
     }
 
@@ -212,7 +211,9 @@ mod tests {
         for (time, expected) in [("15:59:59", true), ("16:00:00", false), ("16:00:01", false)] {
             let browser = Browser::of_ada().await;
 
-            assert_eq!(browser.is_logged_in_at(time).await, expected, "{time}");
+            let user = browser.send_request_at(time).await;
+
+            assert_eq!(user.is_some(), expected, "{time}");
         }
     }
 
@@ -220,26 +221,28 @@ mod tests {
     async fn activity_keeps_a_session_open() {
         let browser = Browser::of_ada().await;
 
-        assert!(browser.is_logged_in_at("15:00:00").await);
-        assert!(browser.is_logged_in_at("19:59:00").await);
+        assert!(browser.send_request_at("15:00:00").await.is_some());
+        assert!(browser.send_request_at("19:59:00").await.is_some());
     }
 
     #[tokio::test]
     async fn the_8_hours_count_from_the_last_request() {
         for (time, expected) in [("16:59:59", true), ("17:00:01", false)] {
             let browser = Browser::of_ada().await;
-            browser.is_logged_in_at("09:00:00").await;
+            browser.send_request_at("09:00:00").await;
 
-            assert_eq!(browser.is_logged_in_at(time).await, expected, "{time}");
+            let user = browser.send_request_at(time).await;
+
+            assert_eq!(user.is_some(), expected, "{time}");
         }
     }
 
     #[tokio::test]
     async fn a_request_renews_the_last_activity_and_not_the_login_time() {
         let browser = Browser::of_ada().await;
-        browser.is_logged_in_at("09:00:00").await;
+        browser.send_request_at("09:00:00").await;
 
-        browser.is_logged_in_at("16:59:59").await;
+        browser.send_request_at("16:59:59").await;
 
         let session = Session {
             user_id: UserId::new(Uuid::from_u128(7)),
@@ -268,18 +271,23 @@ mod tests {
             for hour in 8..20 {
                 for minute in [0, 10, 20, 30, 40, 50] {
                     let used_at = format!("{hour:02}:{minute:02}:00");
-                    assert!(browser.is_logged_in_at(&used_at).await, "{used_at}");
+                    assert!(
+                        browser.send_request_at(&used_at).await.is_some(),
+                        "{used_at}"
+                    );
                 }
             }
 
-            assert_eq!(browser.is_logged_in_at(time).await, expected, "{time}");
+            let user = browser.send_request_at(time).await;
+
+            assert_eq!(user.is_some(), expected, "{time}");
         }
     }
 
     #[tokio::test]
     async fn an_expired_session_never_comes_back() {
         let browser = Browser::of_ada().await;
-        assert!(!browser.is_logged_in_at("16:00:01").await);
+        assert!(browser.send_request_at("16:00:01").await.is_none());
 
         // The renewal of a request received just before the expiry, written late.
         browser
@@ -289,7 +297,7 @@ mod tests {
             .unwrap();
 
         for time in ["16:00:02", "16:10:00", "19:00:00"] {
-            assert!(!browser.is_logged_in_at(time).await, "{time}");
+            assert!(browser.send_request_at(time).await.is_none(), "{time}");
         }
         assert!(browser.sessions.opened().is_empty());
     }
@@ -303,10 +311,10 @@ mod tests {
             sessions: browser_a.sessions.clone(),
             clock: browser_a.clock.clone(),
         };
-        assert!(browser_b.is_logged_in_at("15:00:00").await);
+        assert!(browser_b.send_request_at("15:00:00").await.is_some());
 
-        assert!(!browser_a.is_logged_in_at("16:00:01").await);
+        assert!(browser_a.send_request_at("16:00:01").await.is_none());
 
-        assert!(browser_b.is_logged_in_at("16:00:02").await);
+        assert!(browser_b.send_request_at("16:00:02").await.is_some());
     }
 }
