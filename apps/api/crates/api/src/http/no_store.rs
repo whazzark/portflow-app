@@ -5,30 +5,38 @@ use axum::middleware::{self, Next};
 use axum::response::Response;
 
 use crate::auth::AUTH_PATH;
+use crate::http::docs::DOCS_PATH;
 
-/// No cache keeps a response of the paths under `AUTH_PATH`, the refusals included: they
-/// say who is logged in. It wraps the whole router, not the routes of the context: a
-/// response written before the request reaches them (CSRF, wrong method) or after a panic
-/// carries the header too.
+/// No cache keeps the responses that depend on the session, the refusals included: those of
+/// `/api/auth` say who is logged in, those of `/api/docs` are for a logged-in user only (ADR
+/// 0038). It wraps the whole router, not the routes of these paths: a response written before
+/// the request reaches them (CSRF, wrong method) or after a panic carries the header too.
 pub fn forbid_storage(routes: Router) -> Router {
     routes.layer(middleware::from_fn(add_no_store))
 }
 
 async fn add_no_store(request: Request, next: Next) -> Response {
-    let is_under_auth = request
-        .uri()
-        .path()
-        .strip_prefix(AUTH_PATH)
-        .is_some_and(|rest| rest.starts_with('/'));
+    let is_storage_forbidden = is_storage_forbidden(request.uri().path());
     let mut response = next.run(request).await;
 
-    if is_under_auth {
+    if is_storage_forbidden {
         response
             .headers_mut()
             .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
     }
 
     response
+}
+
+/// `/api/docs` itself redirects to the page; `/api/auth` itself is not a route.
+fn is_storage_forbidden(path: &str) -> bool {
+    path == DOCS_PATH || is_below(path, DOCS_PATH) || is_below(path, AUTH_PATH)
+}
+
+/// `/api/docs/openapi.json` is below `/api/docs`; `/api/docsearch` is not.
+fn is_below(path: &str, parent: &str) -> bool {
+    path.strip_prefix(parent)
+        .is_some_and(|rest| rest.starts_with('/'))
 }
 
 #[cfg(test)]

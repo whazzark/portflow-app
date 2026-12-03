@@ -16,10 +16,13 @@ use crate::http::openapi;
 use crate::http::problem::Problem;
 use crate::state::AppState;
 
+/// The address of the page. Its files and the contract are under it.
+pub const DOCS_PATH: &str = "/api/docs";
+
 /// The handlers are those of Swagger UI, so they cannot take an `AuthenticatedUser`: a layer
 /// asks for one before it calls any of them, even for a file that does not exist.
 pub fn routes(state: AppState) -> Router<AppState> {
-    let swagger_ui: Router<AppState> = SwaggerUi::new("/api/docs")
+    let swagger_ui: Router<AppState> = SwaggerUi::new(DOCS_PATH)
         .url("/api/docs/openapi.json", openapi::document())
         .into();
 
