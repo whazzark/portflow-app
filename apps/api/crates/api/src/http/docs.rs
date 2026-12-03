@@ -23,7 +23,7 @@ pub const DOCS_PATH: &str = "/api/docs";
 /// asks for one before it calls any of them, even for a file that does not exist.
 pub fn routes(state: AppState) -> Router<AppState> {
     let swagger_ui: Router<AppState> = SwaggerUi::new(DOCS_PATH)
-        .url("/api/docs/openapi.json", openapi::document())
+        .url(format!("{DOCS_PATH}/openapi.json"), openapi::document())
         .into();
 
     swagger_ui
