@@ -205,6 +205,68 @@ mod tests {
         assert!(row.contains(&expected), "{row}");
     }
 
+    async fn count(pool: &PgPool) -> i64 {
+        sqlx::query_scalar("SELECT count(*) FROM sessions")
+            .fetch_one(pool)
+            .await
+            .unwrap()
+    }
+
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn opening_a_session_deletes_the_one_it_replaces_and_no_other(pool: PgPool) {
+        let sessions = PgSessionStore::new(pool.clone());
+        let ada = insert_user(&pool, "ada@example.com", "active").await;
+        let replaced = sessions.open(&session_of(ada), None).await.unwrap();
+        let other = sessions.open(&session_of(ada), None).await.unwrap();
+
+        let new = sessions
+            .open(&session_of(ada), Some(&replaced))
+            .await
+            .unwrap();
+
+        assert_eq!(sessions.find(&replaced).await.unwrap(), None);
+        for kept in [other, new] {
+            let found = sessions.find(&kept).await.unwrap();
+            assert_eq!(found, Some(session_of(ada)));
+        }
+    }
+
+    /// Reads the table on purpose: nobody gets the identifier of a session left by a failure.
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn no_session_is_opened_when_the_replaced_one_cannot_be_deleted(pool: PgPool) {
+        let sessions = PgSessionStore::new(pool.clone());
+        let ada = insert_user(&pool, "ada@example.com", "active").await;
+        let replaced = sessions.open(&session_of(ada), None).await.unwrap();
+        // A row that refers to the session makes PostgreSQL refuse to delete it.
+        for statement in [
+            "CREATE TABLE references_to_sessions (hash bytea REFERENCES sessions)",
+            "INSERT INTO references_to_sessions SELECT identifier_hash FROM sessions",
+        ] {
+            sqlx::query(statement).execute(&pool).await.unwrap();
+        }
+
+        let opened = sessions.open(&session_of(ada), Some(&replaced)).await;
+
+        assert!(opened.is_err());
+        assert_eq!(count(&pool).await, 1);
+        let found = sessions.find(&replaced).await.unwrap();
+        assert_eq!(found, Some(session_of(ada)));
+    }
+
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn no_session_is_deleted_when_the_new_one_cannot_be_opened(pool: PgPool) {
+        let sessions = PgSessionStore::new(pool.clone());
+        let ada = insert_user(&pool, "ada@example.com", "active").await;
+        let nobody = UserId::new(sqlx::types::Uuid::nil());
+        let kept = sessions.open(&session_of(ada), None).await.unwrap();
+
+        let opened = sessions.open(&session_of(nobody), Some(&kept)).await;
+
+        assert!(opened.is_err());
+        let found = sessions.find(&kept).await.unwrap();
+        assert_eq!(found, Some(session_of(ada)));
+    }
+
     #[sqlx::test(migrator = "crate::database::MIGRATOR")]
     async fn renewing_a_session_changes_its_last_activity_only(pool: PgPool) {
         let sessions = PgSessionStore::new(pool.clone());
