@@ -16,9 +16,6 @@ export function LoginPage() {
   const form = useAppForm({
     defaultValues: { email: '', password: '' } satisfies LoginValues,
     validators: { onDynamic: loginSchema },
-    // Submitting checks the values again. Without it, the first Enter in the password is refused
-    // on the error it had, not shown, when the email lost the focus.
-    canSubmitWhenInvalid: true,
     onSubmit: async ({ value, formApi }) => {
       try {
         await logIn(toLoginBody(value))
