@@ -56,29 +56,6 @@ where
             role: user.role,
         }))
     }
-
-    /// The session of this identifier, with the activity of this request, not stored yet. An
-    /// expired one is deleted: otherwise a simultaneous request, received just before the
-    /// expiry, could still renew it.
-    async fn find_open_session(
-        &self,
-        identifier: &SessionIdentifier,
-    ) -> Result<Option<Session>, AuthPortError> {
-        let now = self.clock.now();
-
-        while let Some(mut session) = self.sessions.find(identifier).await? {
-            if session.record_activity(now).is_ok() {
-                return Ok(Some(session));
-            }
-            // A simultaneous request may have renewed the session since it was read. It is then
-            // kept, and read again: with its new activity, it may be open.
-            self.sessions
-                .delete_if_unused_since(identifier, session.last_activity_at)
-                .await?;
-        }
-
-        Ok(None)
-    }
 }
 
 #[cfg(test)]
