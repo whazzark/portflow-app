@@ -170,6 +170,23 @@ describe('the login form, before anything is sent', () => {
     expect(email).toBeValid()
     expect(email).not.toHaveAccessibleDescription()
   })
+
+  test('keeps the error of the email while it is still wrong, until it is valid', async () => {
+    const { user, email, password } = await openLoginPage()
+    await user.type(email, 'ada@example')
+    await user.click(password)
+    expect(email).toHaveAccessibleDescription(LOGIN_LABELS.emailInvalid)
+
+    await user.type(email, '.')
+    expect(email).toHaveValue('ada@example.')
+    expect(email).toHaveAttribute('aria-invalid', 'true')
+    expect(email).toHaveAccessibleDescription(LOGIN_LABELS.emailInvalid)
+
+    await user.type(email, 'c')
+    expect(email).toHaveValue('ada@example.c')
+    expect(email).not.toHaveAttribute('aria-invalid')
+    expect(email).not.toHaveAccessibleDescription()
+  })
 })
 
 describe('a login', () => {
