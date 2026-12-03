@@ -127,7 +127,7 @@ describe('the login page', () => {
   test('shows in the frame of the access screens, under its title', async () => {
     renderApp('/login')
 
-    await screen.findByRole('heading', { level: 1, name: 'Log in to Portflow' })
-    expectAccessFrame('Log in to Portflow')
+    const title = await screen.findByRole('heading', { level: 1, name: 'Log in to Portflow' })
+    expect(expectAccessFrame('Log in to Portflow')).toContainElement(title)
   })
 })
