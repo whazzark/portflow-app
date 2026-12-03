@@ -10,6 +10,13 @@ import { addTestRoute } from '@/test/add-test-route'
 import { renderApp } from '@/test/render-app'
 import { server } from '@/test/server'
 
+/** One frame around the state: one `main`, one `h1`, the title. */
+function expectOneFrame(title: string) {
+  expect(screen.getAllByRole('main')).toHaveLength(1)
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  expect(screen.getByRole('heading', { level: 1, name: title })).toBeVisible()
+}
+
 describe('a path that matches no route', () => {
   test('says that the page does not exist and leads back home', async () => {
     server.use(http.get('/api/health', () => HttpResponse.json({ status: 'up', database: 'up' })))
@@ -27,9 +34,7 @@ describe('a path that matches no route', () => {
     renderApp('/login/nowhere')
 
     expect(await screen.findByRole('link', { name: PAGE_LABELS.home })).toBeVisible()
-    expect(screen.getAllByRole('main')).toHaveLength(1)
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('heading', { level: 1, name: PAGE_LABELS.notFound })).toBeVisible()
+    expectOneFrame(PAGE_LABELS.notFound)
     // The mark of Portflow is the one image of the access frame.
     expect(screen.queryByRole('img', { name: 'Portflow' })).not.toBeInTheDocument()
   })
@@ -50,8 +55,6 @@ describe('a screen of the application that finds nothing to show', () => {
     renderApp('/nothing-to-show')
 
     expect(await screen.findByRole('link', { name: PAGE_LABELS.home })).toBeVisible()
-    expect(screen.getAllByRole('main')).toHaveLength(1)
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('heading', { level: 1, name: 'Title of the screen' })).toBeVisible()
+    expectOneFrame('Title of the screen')
   })
 })
