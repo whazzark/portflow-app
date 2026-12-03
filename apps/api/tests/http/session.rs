@@ -56,7 +56,7 @@ pub fn session_cookie(response: &ApiResponse) -> String {
 
 /// The same cookie with a session identifier that the API never issued. The name comes from a
 /// real cookie: with a wrong one, the API would see no session at all.
-pub fn never_issued(cookie: &str) -> String {
+pub fn never_issued_cookie(cookie: &str) -> String {
     let (name, _value) = cookie.split_once('=').unwrap();
 
     format!("{name}={}", "0".repeat(64))
@@ -150,7 +150,7 @@ async fn the_session_is_found_among_the_other_cookies_of_the_browser(pool: PgPoo
 async fn every_login_creates_a_new_session_identifier(pool: PgPool) {
     users::create(&pool, &ADA).await;
     let first = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
-    let never_issued = never_issued(&first);
+    let never_issued = never_issued_cookie(&first);
     let mut request = login_request(&json!({
         "email": "ada@example.com",
         "password": "correct-horse"

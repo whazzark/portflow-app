@@ -6,7 +6,7 @@ use axum::http::{Request, StatusCode};
 use infrastructure::database::PgPool;
 use serde_json::{Value, json};
 
-use crate::session::{get_with_cookie, log_in, never_issued, session_cookie};
+use crate::session::{get_with_cookie, log_in, never_issued_cookie, session_cookie};
 use crate::support::{ApiResponse, call};
 use crate::users::{self, ADA};
 
@@ -130,7 +130,7 @@ async fn without_a_session_nothing_of_the_docs_is_given(pool: PgPool) {
 
 #[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
 async fn an_invalid_session_opens_nothing_of_the_docs(pool: PgPool) {
-    let never_issued = never_issued(&logged_in_cookie(&pool).await);
+    let never_issued = never_issued_cookie(&logged_in_cookie(&pool).await);
 
     for path in ["/api/docs/", "/api/docs/openapi.json"] {
         let response = get_with_cookie(&pool, path, &never_issued).await;
