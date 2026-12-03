@@ -295,6 +295,24 @@ mod tests {
         assert_eq!(other, Some(session_of(ada)));
     }
 
+    /// Two simultaneous requests: the one received first writes last.
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn an_earlier_activity_does_not_replace_a_later_one(pool: PgPool) {
+        let sessions = PgSessionStore::new(pool.clone());
+        let ada = insert_user(&pool, "ada@example.com", "active").await;
+        let identifier = sessions.open(&session_of(ada), None).await.unwrap();
+        let later = today_at("10:00:01");
+
+        sessions.renew(&identifier, later).await.unwrap();
+        sessions
+            .renew(&identifier, today_at("10:00:00"))
+            .await
+            .unwrap();
+
+        let session = sessions.find(&identifier).await.unwrap().unwrap();
+        assert_eq!(session.last_activity_at, later);
+    }
+
     #[sqlx::test(migrator = "crate::database::MIGRATOR")]
     async fn a_deleted_session_is_not_found_again_and_the_others_are(pool: PgPool) {
         let sessions = PgSessionStore::new(pool.clone());
