@@ -3,8 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 
-import { Route as AccessRoute } from '@/routes/-access'
-import { Route as RootRoute } from '@/routes/__root'
+import { Route as AccessRoute } from '@/routes/_access'
 import { PAGE_LABELS } from '@/shared/lib/constants'
 import { addTestRoute } from '@/test/add-test-route'
 import { renderApp } from '@/test/render-app'
@@ -40,8 +39,6 @@ function renderAccessScreen({
     component,
   })
   addTestRoute(AccessRoute, route)
-  // The group is not in the generated route tree yet (`routes/-access.tsx`).
-  addTestRoute(RootRoute, AccessRoute)
 
   return renderApp(ACCESS_SCREEN_PATH)
 }
@@ -123,5 +120,14 @@ describe('an access screen', () => {
       const link = screen.getByRole('link', { name: PAGE_LABELS.home })
       expect(expectAccessFrame('Title of the screen')).toContainElement(link)
     })
+  })
+})
+
+describe('the login page', () => {
+  test('shows in the frame of the access screens, under its title', async () => {
+    renderApp('/login')
+
+    const title = await screen.findByRole('heading', { level: 1, name: 'Log in to Portflow' })
+    expect(expectAccessFrame('Log in to Portflow')).toContainElement(title)
   })
 })
