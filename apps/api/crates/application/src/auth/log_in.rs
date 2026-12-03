@@ -204,6 +204,28 @@ mod tests {
         async fn submit(&self, email: &str, password: &str) -> Result<LoggedIn, LogInError> {
             self.log_in.execute(email, password.to_owned(), None).await
         }
+
+        /// Opens a session for Ada at 07:00, as if an earlier login had.
+        async fn open_earlier_session(&self) -> OpenedSession {
+            let opened_at = "2026-12-02T07:00:00Z".parse().unwrap();
+            let session = Session::open(UserId::new(ADA), opened_at);
+            let identifier = self.sessions.open(&session).await.unwrap();
+
+            OpenedSession {
+                identifier,
+                session,
+            }
+        }
+
+        async fn find(&self, identifier: &SessionIdentifier) -> Option<Session> {
+            self.sessions.find(identifier).await.unwrap()
+        }
+    }
+
+    /// A session of the store, with the identifier that its browser presents.
+    struct OpenedSession {
+        identifier: SessionIdentifier,
+        session: Session,
     }
 
     #[tokio::test]
@@ -359,5 +381,62 @@ mod tests {
         }
 
         assert!(scenario.verifier.verified().is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_login_replaces_the_session_of_the_browser_and_no_other() {
+        let scenario = Scenario::with_ada(UserAccessStatus::Active);
+        let previous = scenario.open_earlier_session().await;
+        let other_browser = scenario.open_earlier_session().await;
+
+        let logged_in = scenario
+            .log_in
+            .execute(
+                "ada@example.com",
+                "correct-horse".to_owned(),
+                Some(&previous.identifier),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(scenario.find(&previous.identifier).await, None);
+        assert_eq!(
+            scenario.find(&other_browser.identifier).await,
+            Some(other_browser.session)
+        );
+        let new = scenario.find(&logged_in.session_identifier).await;
+        assert_eq!(new, Some(Session::open(UserId::new(ADA), login_time())));
+    }
+
+    #[tokio::test]
+    async fn a_login_that_does_not_succeed_keeps_the_session_of_the_browser() {
+        let long_password = "a".repeat(1025);
+
+        for (access_status, email, password) in [
+            (UserAccessStatus::Active, "ada@example.com", "wrong"),
+            (UserAccessStatus::Active, "nobody@example.com", "any"),
+            (
+                UserAccessStatus::Deactivated,
+                "ada@example.com",
+                "correct-horse",
+            ),
+            (UserAccessStatus::Active, "ada@example.com", ""),
+            (
+                UserAccessStatus::Active,
+                "ada@example.com",
+                long_password.as_str(),
+            ),
+        ] {
+            let scenario = Scenario::with_ada(access_status);
+            let previous = scenario.open_earlier_session().await;
+
+            let refused = scenario
+                .log_in
+                .execute(email, password.to_owned(), Some(&previous.identifier))
+                .await;
+
+            assert!(refused.is_err(), "{email} {access_status:?}");
+            assert_eq!(scenario.sessions.opened(), [previous.session]);
+        }
     }
 }
