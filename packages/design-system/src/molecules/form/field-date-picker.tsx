@@ -10,6 +10,7 @@ import { clearServerError } from './clear-server-error'
 import { useFieldContext } from './contexts'
 import { dateOfValue, formatDate, valueOfDate } from './date-value'
 import { useFieldIds } from './field-ids-context'
+import { useCheckLeftLater } from './use-check-left-later'
 import { useControlState } from './use-control-state'
 
 /** Whether the calendar is open, and the id of the text that shows the date on the trigger. */
@@ -125,8 +126,9 @@ type FieldDatePickerCalendarProps = Omit<
  */
 export function FieldDatePickerCalendar({ container, ...props }: FieldDatePickerCalendarProps) {
   const field = useFieldContext<string>()
-  const { input, label } = useFieldIds()
+  const { label } = useFieldIds()
   const { setOpen } = useDatePicker('DatePickerCalendar')
+  const checkLeftLater = useCheckLeftLater()
   const selected = dateOfValue(field.state.value)
 
   return (
@@ -144,15 +146,7 @@ export function FieldDatePickerCalendar({ container, ...props }: FieldDatePicker
           target.querySelector<HTMLElement>('[role=grid] button[tabindex="0"]')?.focus()
         }
       }}
-      onCloseAutoFocus={() => {
-        // Closed by a click or a focus outside, the focus does not come back to the trigger:
-        // the field has been left. Radix moves it back after this call, when it does.
-        setTimeout(() => {
-          if (document.activeElement?.id !== input) {
-            field.handleBlur()
-          }
-        })
-      }}
+      onCloseAutoFocus={checkLeftLater}
     >
       <Calendar
         mode="single"
