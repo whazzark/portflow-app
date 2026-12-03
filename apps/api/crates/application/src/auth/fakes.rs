@@ -149,8 +149,16 @@ impl SessionStore for InMemorySessions {
         Ok(())
     }
 
-    async fn delete(&self, identifier: &SessionIdentifier) -> Result<(), AuthPortError> {
-        self.0.lock().unwrap().sessions.remove(identifier.expose());
+    async fn delete_if_unused_since(
+        &self,
+        identifier: &SessionIdentifier,
+        last_activity_at: DateTime<Utc>,
+    ) -> Result<(), AuthPortError> {
+        let mut table = self.0.lock().unwrap();
+        let session = table.sessions.get(identifier.expose());
+        if session.is_some_and(|session| session.last_activity_at <= last_activity_at) {
+            table.sessions.remove(identifier.expose());
+        }
 
         Ok(())
     }
@@ -187,8 +195,14 @@ impl SessionStore for SessionsRenewedMeanwhile {
         self.sessions.renew(identifier, last_activity_at).await
     }
 
-    async fn delete(&self, identifier: &SessionIdentifier) -> Result<(), AuthPortError> {
-        self.sessions.delete(identifier).await
+    async fn delete_if_unused_since(
+        &self,
+        identifier: &SessionIdentifier,
+        last_activity_at: DateTime<Utc>,
+    ) -> Result<(), AuthPortError> {
+        self.sessions
+            .delete_if_unused_since(identifier, last_activity_at)
+            .await
     }
 }
 
@@ -219,7 +233,11 @@ impl SessionStore for UnavailableSessions {
         Err(AuthPortError::Storage("sessions are down".to_owned()))
     }
 
-    async fn delete(&self, _identifier: &SessionIdentifier) -> Result<(), AuthPortError> {
+    async fn delete_if_unused_since(
+        &self,
+        _identifier: &SessionIdentifier,
+        _last_activity_at: DateTime<Utc>,
+    ) -> Result<(), AuthPortError> {
         Err(AuthPortError::Storage("sessions are down".to_owned()))
     }
 }

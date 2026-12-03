@@ -95,10 +95,15 @@ impl SessionStore for PgSessionStore {
         Ok(())
     }
 
-    async fn delete(&self, identifier: &SessionIdentifier) -> Result<(), AuthPortError> {
+    async fn delete_if_unused_since(
+        &self,
+        identifier: &SessionIdentifier,
+        last_activity_at: DateTime<Utc>,
+    ) -> Result<(), AuthPortError> {
         sqlx::query!(
-            "DELETE FROM sessions WHERE identifier_hash = $1",
-            &hash_of(identifier)
+            "DELETE FROM sessions WHERE identifier_hash = $1 AND last_activity_at <= $2",
+            &hash_of(identifier),
+            last_activity_at
         )
         .execute(&self.pool)
         .await

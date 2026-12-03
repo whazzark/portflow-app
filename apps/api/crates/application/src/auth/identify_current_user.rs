@@ -1,4 +1,4 @@
-use domain::auth::{AuthPortError, Clock, CurrentUser, SessionIdentifier, SessionStore};
+use domain::auth::{AuthPortError, Clock, CurrentUser, Session, SessionIdentifier, SessionStore};
 use domain::users::{UserRepository, UserRepositoryError};
 
 /// Tells which user a browser acts as, from the session identifier it presents. Every
@@ -39,16 +39,9 @@ where
         &self,
         identifier: &SessionIdentifier,
     ) -> Result<Option<CurrentUser>, IdentifyCurrentUserError> {
-        let Some(mut session) = self.sessions.find(identifier).await? else {
+        let Some(session) = self.find_open_session(identifier).await? else {
             return Ok(None);
         };
-        if session.record_activity(self.clock.now()).is_err() {
-            // Otherwise a simultaneous request, received just before the expiry, could still
-            // renew it.
-            self.sessions.delete(identifier).await?;
-
-            return Ok(None);
-        }
         let Some(user) = self.users.find(session.user_id).await? else {
             return Ok(None);
         };
@@ -63,12 +56,34 @@ where
             role: user.role,
         }))
     }
+
+    /// The session of this identifier, with the activity of this request, not stored yet. An
+    /// expired one is deleted: otherwise a simultaneous request, received just before the
+    /// expiry, could still renew it.
+    async fn find_open_session(
+        &self,
+        identifier: &SessionIdentifier,
+    ) -> Result<Option<Session>, AuthPortError> {
+        let now = self.clock.now();
+
+        while let Some(mut session) = self.sessions.find(identifier).await? {
+            if session.record_activity(now).is_ok() {
+                return Ok(Some(session));
+            }
+            // A simultaneous request may have renewed the session since it was read. It is then
+            // kept, and read again: with its new activity, it may be open.
+            self.sessions
+                .delete_if_unused_since(identifier, session.last_activity_at)
+                .await?;
+        }
+
+        Ok(None)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use chrono::{DateTime, Utc};
-    use domain::auth::Session;
     use domain::shared::UserId;
     use domain::users::{Role, User, UserAccessStatus, UserEmail};
     use uuid::Uuid;
