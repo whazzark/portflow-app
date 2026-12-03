@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE sessions\n             SET last_activity_at = $2\n             WHERE identifier_hash = $1 AND last_activity_at < $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "77bf49014b2c403e9671921cf42a9fd82b96998bef437c65ff80b78e48044707"
+}

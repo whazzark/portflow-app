@@ -82,7 +82,9 @@ impl SessionStore for PgSessionStore {
         last_activity_at: DateTime<Utc>,
     ) -> Result<(), AuthPortError> {
         sqlx::query!(
-            "UPDATE sessions SET last_activity_at = $2 WHERE identifier_hash = $1",
+            "UPDATE sessions
+             SET last_activity_at = $2
+             WHERE identifier_hash = $1 AND last_activity_at < $2",
             &hash_of(identifier),
             last_activity_at
         )

@@ -143,7 +143,7 @@ impl SessionStore for InMemorySessions {
     ) -> Result<(), AuthPortError> {
         let mut table = self.0.lock().unwrap();
         if let Some(session) = table.sessions.get_mut(identifier.expose()) {
-            session.last_activity_at = last_activity_at;
+            session.last_activity_at = session.last_activity_at.max(last_activity_at);
         }
 
         Ok(())

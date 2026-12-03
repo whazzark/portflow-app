@@ -23,8 +23,9 @@ pub trait SessionStore {
         identifier: &SessionIdentifier,
     ) -> impl Future<Output = Result<Option<Session>, AuthPortError>> + Send;
 
-    /// Changes the last activity of a session, and nothing else. A session that was deleted
-    /// meanwhile stays deleted: this is not an error.
+    /// Changes the last activity of a session, and nothing else. It only moves forwards: a
+    /// later activity, written meanwhile by a simultaneous request, is kept. A session that was
+    /// deleted meanwhile stays deleted. Neither is an error.
     fn renew(
         &self,
         identifier: &SessionIdentifier,
