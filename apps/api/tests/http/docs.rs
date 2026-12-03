@@ -1,12 +1,12 @@
 //! The page of `/api/docs`, its files and the contract it serves.
 
 use axum::body::Body;
-use axum::http::header::{CONTENT_TYPE, LOCATION};
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, COOKIE, LOCATION};
 use axum::http::{Request, StatusCode};
 use infrastructure::database::PgPool;
 use serde_json::{Value, json};
 
-use crate::session::{get_with_cookie, log_in, never_issued_cookie, session_cookie};
+use crate::session::{FETCH_SITE, get_with_cookie, log_in, never_issued_cookie, session_cookie};
 use crate::support::{ApiResponse, call};
 use crate::users::{self, ADA};
 
@@ -150,4 +150,83 @@ async fn a_session_that_cannot_be_checked_opens_nothing_of_the_docs(pool: PgPool
         assert_eq!(response.status, StatusCode::INTERNAL_SERVER_ERROR, "{path}");
         assert_eq!(response.body["code"], "INTERNAL_ERROR", "{path}");
     }
+}
+
+// --- No cache keeps a response under `/api/docs` (ADR 0038)
+
+fn assert_not_stored(response: &ApiResponse, request: &str) {
+    let cache_control = response.headers.get(CACHE_CONTROL);
+
+    assert!(
+        cache_control.is_some_and(|value| value == "no-store"),
+        "the {} of {request} has {cache_control:?}",
+        response.status
+    );
+}
+
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn nothing_of_the_docs_given_to_a_logged_in_user_may_be_stored(pool: PgPool) {
+    let cookie = logged_in_cookie(&pool).await;
+    let files = FILES_OF_THE_PAGE.map(|file| (format!("/api/docs/{file}"), StatusCode::OK));
+    let others = [
+        ("/api/docs", StatusCode::SEE_OTHER),
+        ("/api/docs/", StatusCode::OK),
+        ("/api/docs/openapi.json", StatusCode::OK),
+        ("/api/docs/nope.txt", StatusCode::NOT_FOUND),
+    ]
+    .map(|(path, status)| (path.to_owned(), status));
+
+    for (path, status) in others.iter().chain(&files) {
+        let response = get_with_cookie(&pool, path, &cookie).await;
+
+        assert_eq!(response.status, *status, "{path}");
+        assert_not_stored(&response, path);
+    }
+}
+
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn no_refusal_of_the_docs_may_be_stored(pool: PgPool) {
+    let cookie = logged_in_cookie(&pool).await;
+    let paths = ["/api/docs", "/api/docs/", "/api/docs/openapi.json"];
+
+    for path in paths {
+        let without_a_session = Request::get(path).body(Body::empty()).unwrap();
+        let [from_another_origin, with_a_wrong_method] =
+            ["cross-site", "same-origin"].map(|site| {
+                Request::post(path)
+                    .header(FETCH_SITE, site)
+                    .header(COOKIE, &cookie)
+                    .body(Body::empty())
+                    .unwrap()
+            });
+
+        for (request, status) in [
+            (without_a_session, StatusCode::UNAUTHORIZED),
+            (from_another_origin, StatusCode::FORBIDDEN),
+            (with_a_wrong_method, StatusCode::METHOD_NOT_ALLOWED),
+        ] {
+            let response = call(pool.clone(), request).await;
+
+            assert_eq!(response.status, status, "{path}");
+            assert_not_stored(&response, path);
+        }
+    }
+
+    pool.close().await;
+    for path in paths {
+        let response = get_with_cookie(&pool, path, &cookie).await;
+
+        assert_eq!(response.status, StatusCode::INTERNAL_SERVER_ERROR, "{path}");
+        assert_not_stored(&response, path);
+    }
+}
+
+#[sqlx::test(migrator = "infrastructure::database::MIGRATOR")]
+async fn a_path_that_only_starts_like_the_docs_is_not_under_them(pool: PgPool) {
+    let request = Request::get("/api/docsearch").body(Body::empty()).unwrap();
+
+    let response = call(pool, request).await;
+
+    assert_eq!(response.status, StatusCode::NOT_FOUND);
+    assert!(!response.headers.contains_key(CACHE_CONTROL));
 }

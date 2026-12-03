@@ -30,3 +30,39 @@ async fn add_no_store(request: Request, next: Next) -> Response {
 
     response
 }
+
+#[cfg(test)]
+mod tests {
+    use axum::body::Body;
+    use axum::http::StatusCode;
+    use axum::routing::get;
+    use tower::ServiceExt;
+
+    use super::*;
+    use crate::http::fallbacks::respond_with_problems;
+
+    async fn panicking_handler() {
+        panic!("the handler panics");
+    }
+
+    /// No route of the API panics on demand: these two stand for one of each path.
+    #[tokio::test]
+    async fn the_response_after_a_panic_may_not_be_stored() {
+        for path in ["/api/auth/panic", "/api/docs/panic"] {
+            let routes = Router::new().route(path, get(panicking_handler));
+            let request = Request::get(path).body(Body::empty()).unwrap();
+
+            let response = forbid_storage(respond_with_problems(routes))
+                .oneshot(request)
+                .await
+                .unwrap();
+
+            assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+            let cache_control = response.headers().get(header::CACHE_CONTROL);
+            assert!(
+                cache_control.is_some_and(|value| value == "no-store"),
+                "{path} has {cache_control:?}"
+            );
+        }
+    }
+}
