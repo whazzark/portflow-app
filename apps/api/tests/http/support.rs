@@ -21,12 +21,13 @@ use tower::ServiceExt;
 /// The address every request of the tests comes from.
 pub const CLIENT_ADDRESS: &str = "203.0.113.7";
 
-/// What the API returned: the status code, the headers and the JSON body (`Null` when
-/// the body is empty or is not JSON).
+/// What the API returned: the status code, the headers, the JSON body (`Null` when
+/// the body is empty or is not JSON) and the same body as text, whatever its type.
 pub struct ApiResponse {
     pub status: StatusCode,
     pub headers: HeaderMap,
     pub body: Value,
+    pub text: String,
 }
 
 /// Calls the whole router, as the binary serves it, and checks the response against
@@ -67,11 +68,11 @@ pub async fn call(pool: PgPool, mut request: Request<Body>) -> ApiResponse {
              (declared: {declared:?}): add the response to its `#[utoipa::path]`"
         ),
         // No operation: only the responses of an unknown route or of a wrong method,
-        // and what the docs page serves.
+        // and those of the docs page, whose errors are checked below.
         None => assert!(
             status == StatusCode::NOT_FOUND
                 || status == StatusCode::METHOD_NOT_ALLOWED
-                || (is_the_docs_page(&path) && !is_an_error(status)),
+                || is_the_docs_page(&path),
             "{method} {path} is not in the OpenAPI document and returned {status}"
         ),
     }
@@ -95,6 +96,7 @@ pub async fn call(pool: PgPool, mut request: Request<Body>) -> ApiResponse {
         status,
         headers,
         body,
+        text: String::from_utf8_lossy(&bytes).into_owned(),
     }
 }
 

@@ -10,6 +10,7 @@ mod docs;
 mod fallbacks;
 mod health;
 mod logging;
+mod protected_surface;
 mod seed;
 mod session;
 mod support;

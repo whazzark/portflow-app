@@ -23,7 +23,7 @@ The crates, their dependency direction and the bounded contexts are in
   `api/<context>/`, the list of routes is in `routes.rs`, and each route has its own file,
   named after its handler (`log_in.rs`).
 - `api::http` holds the HTTP base that belongs to no context: problems, fallbacks,
-  extractors, CSRF, logs, OpenAPI document and its page.
+  extractors, CSRF, responses that no cache keeps, logs, OpenAPI document and its page.
 - Each port of `domain` has its own file, named after it (`auth/session_store.rs`).
 
 ## Modelling
@@ -184,11 +184,13 @@ with 1.
 To browse and try the API from a browser, start it and open `/api/docs` on
 `API_ADDRESS` (`http://127.0.0.1:8080/api/docs` with `.env.example`). The page is
 Swagger UI, served by the API from the same document as
-`packages/contracts/openapi.json`. It is exposed in production too, without
-authentication: the contract is public, the endpoints are protected by their own
-authentication (decided in #22). The routes of the page are not operations of the
-document; their errors are problems all the same, and `support::call` accepts their
-responses.
+`packages/contracts/openapi.json`. It is exposed in production too, only with an
+authenticated session: without one, the page, each of its files and the contract it
+serves return the unauthenticated problem (decided in #202). Every response under
+`/api/docs`, the refusals included, carries `Cache-Control: no-store` (ADR 0038). Log in
+first, on the same host: the browser sends the session cookie to no other. The routes of
+the page are not operations of the document; their errors are problems all the same, and
+`support::call` accepts their responses.
 
 The logs go to the standard output. `LOG_FORMAT` chooses how they are written:
 `pretty`, one readable line per event, which `.env.example` sets for local development;

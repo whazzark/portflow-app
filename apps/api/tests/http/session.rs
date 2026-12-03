@@ -10,7 +10,7 @@ use crate::support::{ApiResponse, call};
 use crate::users::{self, ADA, BOB, TestUser};
 
 /// What a browser sends with a request that a page of Portflow makes: the CSRF proof.
-const FETCH_SITE: &str = "sec-fetch-site";
+pub const FETCH_SITE: &str = "sec-fetch-site";
 
 pub fn login_request(body: &Value) -> Request<Body> {
     login_request_with_text(body.to_string())
@@ -31,14 +31,19 @@ pub async fn log_in(pool: &PgPool, email: &str, password: &str) -> ApiResponse {
     call(pool.clone(), login_request(&body)).await
 }
 
-/// Reads the session representation with the cookies of a browser.
-pub async fn read_session(pool: &PgPool, cookie: &str) -> ApiResponse {
-    let request = Request::get("/api/auth/me")
+/// Reads a path with the cookies of a browser.
+pub async fn get_with_cookie(pool: &PgPool, path: &str, cookie: &str) -> ApiResponse {
+    let request = Request::get(path)
         .header(COOKIE, cookie)
         .body(Body::empty())
         .unwrap();
 
     call(pool.clone(), request).await
+}
+
+/// Reads the session representation with the cookies of a browser.
+pub async fn read_session(pool: &PgPool, cookie: &str) -> ApiResponse {
+    get_with_cookie(pool, "/api/auth/me", cookie).await
 }
 
 /// The `name=value` of the cookie that a response sets: what the browser sends back.
@@ -47,6 +52,25 @@ pub fn session_cookie(response: &ApiResponse) -> String {
     let (cookie, _attributes) = set_cookie.split_once(';').unwrap();
 
     cookie.to_owned()
+}
+
+/// The same cookie with a session identifier that the API never issued. The name comes from a
+/// real cookie: with a wrong one, the API would see no session at all.
+pub fn never_issued_cookie(cookie: &str) -> String {
+    let (name, _value) = cookie.split_once('=').unwrap();
+
+    format!("{name}={}", "0".repeat(64))
+}
+
+/// No cache keeps the response to a request of this path.
+pub fn assert_not_stored(response: &ApiResponse, path: &str) {
+    let cache_control = response.headers.get(CACHE_CONTROL);
+
+    assert!(
+        cache_control.is_some_and(|value| value == "no-store"),
+        "the {} of {path} has {cache_control:?}",
+        response.status
+    );
 }
 
 fn assert_failed_login(response: &ApiResponse) {
@@ -137,8 +161,7 @@ async fn the_session_is_found_among_the_other_cookies_of_the_browser(pool: PgPoo
 async fn every_login_creates_a_new_session_identifier(pool: PgPool) {
     users::create(&pool, &ADA).await;
     let first = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
-    let (name, _value) = first.split_once('=').unwrap();
-    let never_issued = format!("{name}={}", "0".repeat(64));
+    let never_issued = never_issued_cookie(&first);
     let mut request = login_request(&json!({
         "email": "ada@example.com",
         "password": "correct-horse"
@@ -237,14 +260,12 @@ async fn no_refusal_of_the_session_operations_may_be_stored(pool: PgPool) {
         (login("{}".to_owned()), StatusCode::UNPROCESSABLE_ENTITY),
         (login("[1]".to_owned()), StatusCode::UNPROCESSABLE_ENTITY),
     ] {
+        let path = request.uri().path().to_owned();
+
         let response = call(pool.clone(), request).await;
 
         assert_eq!(response.status, status);
-        let cache_control = response.headers.get(CACHE_CONTROL);
-        assert!(
-            cache_control.is_some_and(|value| value == "no-store"),
-            "the {status} has {cache_control:?}"
-        );
+        assert_not_stored(&response, &path);
     }
 
     pool.close().await;
