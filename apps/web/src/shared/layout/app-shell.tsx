@@ -1,4 +1,4 @@
-import { Outlet } from '@tanstack/react-router'
+import { Outlet, useMatch } from '@tanstack/react-router'
 import type { PropsWithChildren } from 'react'
 
 import {
@@ -12,12 +12,15 @@ import {
 import { DefaultNotFound } from './default-not-found'
 import { useTitledStaticData } from './use-titled-static-data'
 
+type AppShellProps = PropsWithChildren<{ title?: string }>
+
 /**
  * The layout every screen of the application shares, around the route shown or its state
  * (pending, error, not found). The title is the `staticData.title` of the deepest route
- * that has one, so a route states its title and no screen draws the layout.
+ * that has one, so a route states its title and no screen draws the layout. `title`
+ * replaces it.
  */
-export function AppShell({ children = <Outlet /> }: PropsWithChildren) {
+export function AppShell({ title, children = <Outlet /> }: AppShellProps) {
   const staticData = useTitledStaticData()
 
   return (
@@ -25,7 +28,7 @@ export function AppShell({ children = <Outlet /> }: PropsWithChildren) {
       <AppLayoutContent>
         <AppLayoutHeader>
           <AppLayoutBreadcrumb>
-            <AppLayoutBreadcrumbPage>{staticData?.title}</AppLayoutBreadcrumbPage>
+            <AppLayoutBreadcrumbPage>{title ?? staticData?.title}</AppLayoutBreadcrumbPage>
           </AppLayoutBreadcrumb>
         </AppLayoutHeader>
         {children}
@@ -34,10 +37,17 @@ export function AppShell({ children = <Outlet /> }: PropsWithChildren) {
   )
 }
 
-/** `AppShell` around the not-found state, which the router shows outside the layout route. */
+/**
+ * `AppShell` around the not-found state, which the router shows in place of the layout
+ * route. The title is the one of the route that shows the state, when it has one: the root
+ * route, for a path that matches no route, even below a screen (`/login/nowhere`). A screen
+ * that finds nothing keeps its own.
+ */
 export function AppShellNotFound() {
+  const { staticData } = useMatch({ strict: false })
+
   return (
-    <AppShell>
+    <AppShell title={staticData.title}>
       <DefaultNotFound />
     </AppShell>
   )

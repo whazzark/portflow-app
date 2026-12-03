@@ -23,6 +23,9 @@ export function createAppRouter(queryClient: QueryClient) {
     defaultPendingComponent: RoutePending,
     defaultErrorComponent: RouteError,
     defaultNotFoundComponent: RouteNotFound,
+    // The root route shows a path that matches no route, even below a screen that exists
+    // (`/login/nowhere`), not the group of that screen.
+    notFoundMode: 'root',
     // The router keeps no data of its own, so a preload always runs the loader; the
     // data is cached once, by TanStack Query, which `ensureQueryData` reads first.
     defaultPreloadStaleTime: 0,
