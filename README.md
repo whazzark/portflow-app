@@ -19,9 +19,10 @@ one end-to-end test runs the whole chain, from the browser to the database.
 
 The first feature, the login (#202), has started. The API opens an authenticated session
 with an email and a password, and says who is logged in (#230); it ends the session when
-it expires or when a new login on the same browser replaces it (#231). The web app has no
-login page yet. The first organization admin is created by a seed script,
-`pnpm --filter @portflow/api seed` (#204); nothing creates another user yet.
+it expires or when a new login on the same browser replaces it (#231). The web app has its
+login page, at `/login` (#233); no page of it requires a session yet. The first organization
+admin is created by a seed script, `pnpm --filter @portflow/api seed` (#204); nothing
+creates another user yet.
 
 ## Where things are
 

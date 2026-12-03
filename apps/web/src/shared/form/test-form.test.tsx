@@ -11,6 +11,7 @@ import { useAppForm } from '@portflow/design-system/molecules/form/use-app-form'
 
 import { unwrap } from '@/shared/api/client'
 import { FIELD_ERROR_LABELS, PROBLEM_LABELS, UNREACHABLE_LABEL } from '@/shared/api/constants'
+import { problemResponse } from '@/test/problem-response'
 import { server } from '@/test/server'
 
 import { showSubmitError } from './submit-error'
@@ -104,16 +105,6 @@ function WeighingForm() {
   )
 }
 
-/** An entry of `errors` as the API sends it, with any code. */
-type ProblemFieldError = { pointer: string; code: string }
-
-function problem(status: number, code: string, errors?: ProblemFieldError[]) {
-  return HttpResponse.json(
-    { type: 'about:blank', title: 'Error', status, detail: 'For the developer', code, errors },
-    { status, headers: { 'Content-Type': 'application/problem+json' } },
-  )
-}
-
 async function fillAndRecord() {
   const user = userEvent.setup()
   render(
@@ -174,7 +165,9 @@ describe('a form', () => {
   test('shows the fields a 422 names under those fields, and keeps the values', async () => {
     server.use(
       http.post(PATH, () =>
-        problem(422, 'VALIDATION_FAILED', [{ pointer: '/grossWeightKg', code: 'OUT_OF_RANGE' }]),
+        problemResponse(422, 'VALIDATION_FAILED', [
+          { pointer: '/grossWeightKg', code: 'OUT_OF_RANGE' },
+        ]),
       ),
     )
 
@@ -192,7 +185,7 @@ describe('a form', () => {
   test('shows a 422 whose pointer names no field of the form in a toast', async () => {
     server.use(
       http.post(PATH, () =>
-        problem(422, 'VALIDATION_FAILED', [{ pointer: '/berth', code: 'REQUIRED' }]),
+        problemResponse(422, 'VALIDATION_FAILED', [{ pointer: '/berth', code: 'REQUIRED' }]),
       ),
     )
 
@@ -204,7 +197,7 @@ describe('a form', () => {
   })
 
   test('shows a 422 that names no field in a toast with the label of its code', async () => {
-    server.use(http.post(PATH, () => problem(422, 'INVALID_REQUEST')))
+    server.use(http.post(PATH, () => problemResponse(422, 'INVALID_REQUEST')))
 
     await fillAndRecord()
 
@@ -212,7 +205,7 @@ describe('a form', () => {
   })
 
   test('shows another error of the API in a toast with the label of its code', async () => {
-    server.use(http.post(PATH, () => problem(500, 'INTERNAL_ERROR')))
+    server.use(http.post(PATH, () => problemResponse(500, 'INTERNAL_ERROR')))
 
     const { tonnage } = await fillAndRecord()
 

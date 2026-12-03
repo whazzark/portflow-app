@@ -1,6 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-/** A placeholder: the login page (#233) replaces it. */
+import { LOGIN_LABELS } from '@/features/auth/constants'
+import { LoginPage } from '@/features/auth/login-page'
+
 export const Route = createFileRoute('/_access/login')({
-  staticData: { title: 'Log in to Portflow' },
+  staticData: { title: LOGIN_LABELS.title, description: LOGIN_LABELS.description },
+  component: LoginPage,
 })

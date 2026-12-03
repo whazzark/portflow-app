@@ -6,8 +6,6 @@ import {
   type ReactNode,
   use,
   useId,
-  useLayoutEffect,
-  useRef,
   useState,
 } from 'react'
 
@@ -24,6 +22,7 @@ import { cn } from '@portflow/design-system/lib/utils'
 import { clearServerError } from './clear-server-error'
 import { useFieldContext } from './contexts'
 import { useFieldIds } from './field-ids-context'
+import { useCheckLeftLater } from './use-check-left-later'
 import { useControlState } from './use-control-state'
 
 /**
@@ -234,32 +233,6 @@ export function FieldComboboxValue({
   )
 }
 
-/**
- * Runs `check` a moment after it is asked to, unless the component has been removed by then.
- * Asked once the component is removed, it starts nothing: Radix tells that a list has closed
- * from a timer of its own, which outlives the field.
- */
-function useCheckLater(check: () => void): () => void {
-  const mounted = useRef(false)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-
-  // A layout effect: its cleanup runs as the component is removed, before any timer can.
-  useLayoutEffect(() => {
-    mounted.current = true
-
-    return () => {
-      mounted.current = false
-      clearTimeout(timer.current)
-    }
-  }, [])
-
-  return () => {
-    if (mounted.current) {
-      timer.current = setTimeout(check)
-    }
-  }
-}
-
 type FieldComboboxContentProps = Omit<ComponentProps<typeof Command>, 'label'> &
   Pick<
     ComponentProps<typeof PopoverContent>,
@@ -284,16 +257,9 @@ export function FieldComboboxContent({
   className,
   ...props
 }: FieldComboboxContentProps) {
-  const field = useFieldContext<unknown>()
   const ids = useFieldIds()
   const { contentId } = useCombobox('ComboboxContent')
-  // This component stays while its list is closed, unlike the content of the popover: closing
-  // the list does not cancel the check, removing the field does.
-  const checkLeftLater = useCheckLater(() => {
-    if (document.activeElement?.id !== ids.input) {
-      field.handleBlur()
-    }
-  })
+  const checkLeftLater = useCheckLeftLater()
 
   return (
     <PopoverContent
@@ -305,8 +271,6 @@ export function FieldComboboxContent({
       onOpenAutoFocus={onOpenAutoFocus}
       container={container}
       className="w-(--radix-popover-trigger-width) min-w-48 p-0"
-      // Closed by a click or a focus outside, the focus does not come back to the trigger:
-      // the field has been left. Radix moves it back after this call, when it does.
       onCloseAutoFocus={checkLeftLater}
     >
       <Command label={label} className={className} {...props} />
