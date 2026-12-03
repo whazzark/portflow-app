@@ -23,6 +23,9 @@ export function createAppRouter(queryClient: QueryClient) {
     defaultPendingComponent: RoutePending,
     defaultErrorComponent: RouteError,
     defaultNotFoundComponent: RouteNotFound,
+    // The root route shows a path that matches no route, even below a screen that exists
+    // (`/login/nowhere`), not the group of that screen.
+    notFoundMode: 'root',
     // The router keeps no data of its own, so a preload always runs the loader; the
     // data is cached once, by TanStack Query, which `ensureQueryData` reads first.
     defaultPreloadStaleTime: 0,
@@ -31,10 +34,12 @@ export function createAppRouter(queryClient: QueryClient) {
 }
 
 declare module '@tanstack/react-router' {
-  // The title of a route, in the breadcrumb of the layout: the `h1` of its screen.
+  // The title of a route, which its layout shows: the `h1` of its screen. An access screen
+  // may have a description too, the line under its title.
   // oxlint-disable-next-line typescript/consistent-type-definitions
   interface StaticDataRouteOption {
     title?: string
+    description?: string
   }
 
   // Module augmentation merges declarations, which only an interface does.
