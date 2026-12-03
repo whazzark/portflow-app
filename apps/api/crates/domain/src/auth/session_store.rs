@@ -9,9 +9,13 @@ use crate::auth::{AuthPortError, Session, SessionIdentifier};
 pub trait SessionStore {
     /// Keeps a session under a new random identifier, and returns that identifier: the
     /// store cannot give it again.
+    ///
+    /// The session it replaces, if any, is deleted with it: when one of the two fails, neither
+    /// is done. Replacing a session that does not exist is not an error.
     fn open(
         &self,
         session: &Session,
+        replaced: Option<&SessionIdentifier>,
     ) -> impl Future<Output = Result<SessionIdentifier, AuthPortError>> + Send;
 
     fn find(

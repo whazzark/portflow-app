@@ -112,13 +112,20 @@ impl InMemorySessions {
 }
 
 impl SessionStore for InMemorySessions {
-    async fn open(&self, session: &Session) -> Result<SessionIdentifier, AuthPortError> {
+    async fn open(
+        &self,
+        session: &Session,
+        replaced: Option<&SessionIdentifier>,
+    ) -> Result<SessionIdentifier, AuthPortError> {
         let mut table = self.0.lock().unwrap();
         let identifier = SessionIdentifier::new(table.issued.to_string());
         table.issued += 1;
         table
             .sessions
             .insert(identifier.expose().to_owned(), session.clone());
+        if let Some(replaced) = replaced {
+            table.sessions.remove(replaced.expose());
+        }
 
         Ok(identifier)
     }
@@ -153,7 +160,11 @@ impl SessionStore for InMemorySessions {
 pub struct UnavailableSessions;
 
 impl SessionStore for UnavailableSessions {
-    async fn open(&self, _session: &Session) -> Result<SessionIdentifier, AuthPortError> {
+    async fn open(
+        &self,
+        _session: &Session,
+        _replaced: Option<&SessionIdentifier>,
+    ) -> Result<SessionIdentifier, AuthPortError> {
         Err(AuthPortError::Storage("sessions are down".to_owned()))
     }
 

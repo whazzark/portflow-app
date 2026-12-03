@@ -85,11 +85,7 @@ where
 
         let user_id = self.check(&email, &password).await?;
         let session = Session::open(user_id, self.clock.now());
-        let session_identifier = self.sessions.open(&session).await?;
-        // Last, so that the browser keeps its session when anything before fails.
-        if let Some(previous) = previous {
-            self.sessions.delete(previous).await?;
-        }
+        let session_identifier = self.sessions.open(&session, previous).await?;
 
         Ok(LoggedIn {
             user_id,
@@ -209,7 +205,7 @@ mod tests {
         async fn open_earlier_session(&self) -> OpenedSession {
             let opened_at = "2026-12-02T07:00:00Z".parse().unwrap();
             let session = Session::open(UserId::new(ADA), opened_at);
-            let identifier = self.sessions.open(&session).await.unwrap();
+            let identifier = self.sessions.open(&session, None).await.unwrap();
 
             OpenedSession {
                 identifier,

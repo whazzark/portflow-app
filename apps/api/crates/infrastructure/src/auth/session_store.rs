@@ -24,7 +24,11 @@ impl PgSessionStore {
 }
 
 impl SessionStore for PgSessionStore {
-    async fn open(&self, session: &Session) -> Result<SessionIdentifier, AuthPortError> {
+    async fn open(
+        &self,
+        session: &Session,
+        replaced: Option<&SessionIdentifier>,
+    ) -> Result<SessionIdentifier, AuthPortError> {
         let identifier = random_identifier()?;
 
         sqlx::query!(
@@ -38,6 +42,9 @@ impl SessionStore for PgSessionStore {
         .execute(&self.pool)
         .await
         .map_err(storage_failed)?;
+        if let Some(replaced) = replaced {
+            self.delete(replaced).await?;
+        }
 
         Ok(identifier)
     }
@@ -139,8 +146,8 @@ mod tests {
         let ada = insert_user(&pool, "ada@example.com", "active").await;
         let bob = insert_user(&pool, "bob@example.com", "active").await;
 
-        let of_ada = sessions.open(&session_of(ada)).await.unwrap();
-        let of_bob = sessions.open(&session_of(bob)).await.unwrap();
+        let of_ada = sessions.open(&session_of(ada), None).await.unwrap();
+        let of_bob = sessions.open(&session_of(bob), None).await.unwrap();
 
         let found = sessions.find(&of_ada).await.unwrap();
         assert_eq!(found, Some(session_of(ada)));
@@ -152,7 +159,7 @@ mod tests {
     async fn an_identifier_that_was_never_issued_finds_no_session(pool: PgPool) {
         let sessions = PgSessionStore::new(pool.clone());
         let ada = insert_user(&pool, "ada@example.com", "active").await;
-        sessions.open(&session_of(ada)).await.unwrap();
+        sessions.open(&session_of(ada), None).await.unwrap();
 
         for value in ["", "never-issued", &"0".repeat(64)] {
             let identifier = SessionIdentifier::new(value.to_owned());
@@ -168,7 +175,7 @@ mod tests {
         let mut identifiers = HashSet::new();
 
         for _ in 0..20 {
-            let identifier = sessions.open(&session_of(ada)).await.unwrap();
+            let identifier = sessions.open(&session_of(ada), None).await.unwrap();
             let value = identifier.expose().to_owned();
 
             assert_eq!(value.len(), 64);
@@ -185,7 +192,7 @@ mod tests {
         let sessions = PgSessionStore::new(pool.clone());
         let ada = insert_user(&pool, "ada@example.com", "active").await;
 
-        let identifier = sessions.open(&session_of(ada)).await.unwrap();
+        let identifier = sessions.open(&session_of(ada), None).await.unwrap();
 
         // The row as text, and the hash it holds when PostgreSQL computes it.
         let (row, expected): (String, String) =
@@ -202,8 +209,8 @@ mod tests {
     async fn renewing_a_session_changes_its_last_activity_only(pool: PgPool) {
         let sessions = PgSessionStore::new(pool.clone());
         let ada = insert_user(&pool, "ada@example.com", "active").await;
-        let renewed = sessions.open(&session_of(ada)).await.unwrap();
-        let other = sessions.open(&session_of(ada)).await.unwrap();
+        let renewed = sessions.open(&session_of(ada), None).await.unwrap();
+        let other = sessions.open(&session_of(ada), None).await.unwrap();
         let now = today_at("16:59:59");
 
         sessions.renew(&renewed, now).await.unwrap();
@@ -221,8 +228,8 @@ mod tests {
     async fn a_deleted_session_is_not_found_again_and_the_others_are(pool: PgPool) {
         let sessions = PgSessionStore::new(pool.clone());
         let ada = insert_user(&pool, "ada@example.com", "active").await;
-        let deleted = sessions.open(&session_of(ada)).await.unwrap();
-        let other = sessions.open(&session_of(ada)).await.unwrap();
+        let deleted = sessions.open(&session_of(ada), None).await.unwrap();
+        let other = sessions.open(&session_of(ada), None).await.unwrap();
 
         sessions.delete(&deleted).await.unwrap();
         // The renewal of a request received before the deletion, written late.

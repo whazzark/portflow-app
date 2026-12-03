@@ -111,7 +111,7 @@ mod tests {
         let user_id = UserId::new(Uuid::from_u128(user_id));
         let session = Session::open(user_id, today_at("08:00:00"));
 
-        sessions.open(&session).await.unwrap()
+        sessions.open(&session, None).await.unwrap()
     }
 
     #[tokio::test]
