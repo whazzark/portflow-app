@@ -4,7 +4,7 @@ use axum::http::{HeaderValue, header};
 use axum::middleware::{self, Next};
 use axum::response::Response;
 
-use crate::auth::routes::AUTH_PATH;
+use crate::auth::AUTH_PATH;
 
 /// No cache keeps a response of the paths under `AUTH_PATH`, the refusals included: they
 /// say who is logged in. It wraps the whole router, not the routes of the context: a
