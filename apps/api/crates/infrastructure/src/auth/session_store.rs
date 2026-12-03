@@ -30,6 +30,8 @@ impl SessionStore for PgSessionStore {
         replaced: Option<&SessionIdentifier>,
     ) -> Result<SessionIdentifier, AuthPortError> {
         let identifier = random_identifier()?;
+        // Dropped before `commit`, at an early return, the transaction is rolled back.
+        let mut transaction = self.pool.begin().await.map_err(storage_failed)?;
 
         sqlx::query!(
             "INSERT INTO sessions (identifier_hash, user_id, logged_in_at, last_activity_at)
@@ -39,12 +41,19 @@ impl SessionStore for PgSessionStore {
             session.logged_in_at,
             session.last_activity_at
         )
-        .execute(&self.pool)
+        .execute(&mut *transaction)
         .await
         .map_err(storage_failed)?;
         if let Some(replaced) = replaced {
-            self.delete(replaced).await?;
+            sqlx::query!(
+                "DELETE FROM sessions WHERE identifier_hash = $1",
+                &hash_of(replaced)
+            )
+            .execute(&mut *transaction)
+            .await
+            .map_err(storage_failed)?;
         }
+        transaction.commit().await.map_err(storage_failed)?;
 
         Ok(identifier)
     }
