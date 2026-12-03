@@ -75,7 +75,8 @@ mod tests {
 
     use super::*;
     use crate::auth::fakes::{
-        FakeClock, InMemorySessions, InMemoryUsers, UnavailableSessions, UnavailableUsers,
+        FakeClock, InMemorySessions, InMemoryUsers, SessionsRenewedMeanwhile, UnavailableSessions,
+        UnavailableUsers,
     };
 
     fn user(id: u128, first_name: &str, role: Role) -> User {
@@ -316,5 +317,50 @@ mod tests {
         assert!(browser_a.send_request_at("16:00:01").await.is_none());
 
         assert!(browser_b.send_request_at("16:00:02").await.is_some());
+    }
+
+    /// Ada logged in at 08:00. A request received at `now` reads their session, then another
+    /// one, received at `renewed_at`, renews it before the first one goes on.
+    async fn send_simultaneous_requests(now: &str, renewed_at: &str) -> SimultaneousRequests {
+        let sessions = InMemorySessions::default();
+        let identifier = open(&sessions, 7).await;
+        let renewed_meanwhile = SessionsRenewedMeanwhile {
+            sessions: sessions.clone(),
+            renewed_at: today_at(renewed_at),
+        };
+        let clock = FakeClock::at(today_at(now));
+        let identify = IdentifyCurrentUser::new(renewed_meanwhile, ada_and_bob(), clock);
+
+        SimultaneousRequests {
+            user: identify.execute(&identifier).await.unwrap(),
+            sessions: sessions.opened(),
+        }
+    }
+
+    /// The user that the first request acts as, and the sessions left after both.
+    struct SimultaneousRequests {
+        user: Option<CurrentUser>,
+        sessions: Vec<Session>,
+    }
+
+    #[tokio::test]
+    async fn a_session_renewed_since_it_was_read_as_idle_is_still_open() {
+        let requests = send_simultaneous_requests("16:00:01", "15:59:59").await;
+
+        assert_eq!(requests.user.unwrap().first_name, "Ada");
+        let session = Session {
+            user_id: UserId::new(Uuid::from_u128(7)),
+            logged_in_at: today_at("08:00:00"),
+            last_activity_at: today_at("16:00:01"),
+        };
+        assert_eq!(requests.sessions, [session]);
+    }
+
+    #[tokio::test]
+    async fn a_session_renewed_since_it_was_read_still_ends_12_hours_after_the_login() {
+        let requests = send_simultaneous_requests("20:00:01", "19:59:59").await;
+
+        assert_eq!(requests.user, None);
+        assert!(requests.sessions.is_empty());
     }
 }

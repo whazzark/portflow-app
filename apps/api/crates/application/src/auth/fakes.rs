@@ -156,6 +156,42 @@ impl SessionStore for InMemorySessions {
     }
 }
 
+/// Sessions that another request, received at `renewed_at`, renews just after each reading.
+#[derive(Clone)]
+pub struct SessionsRenewedMeanwhile {
+    pub sessions: InMemorySessions,
+    pub renewed_at: DateTime<Utc>,
+}
+
+impl SessionStore for SessionsRenewedMeanwhile {
+    async fn open(
+        &self,
+        session: &Session,
+        replaced: Option<&SessionIdentifier>,
+    ) -> Result<SessionIdentifier, AuthPortError> {
+        self.sessions.open(session, replaced).await
+    }
+
+    async fn find(&self, identifier: &SessionIdentifier) -> Result<Option<Session>, AuthPortError> {
+        let session = self.sessions.find(identifier).await?;
+        self.sessions.renew(identifier, self.renewed_at).await?;
+
+        Ok(session)
+    }
+
+    async fn renew(
+        &self,
+        identifier: &SessionIdentifier,
+        last_activity_at: DateTime<Utc>,
+    ) -> Result<(), AuthPortError> {
+        self.sessions.renew(identifier, last_activity_at).await
+    }
+
+    async fn delete(&self, identifier: &SessionIdentifier) -> Result<(), AuthPortError> {
+        self.sessions.delete(identifier).await
+    }
+}
+
 /// Sessions whose storage does not respond.
 pub struct UnavailableSessions;
 
