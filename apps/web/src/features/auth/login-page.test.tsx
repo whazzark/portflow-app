@@ -290,6 +290,24 @@ describe('a failed login', () => {
     expect(await screen.findByRole('heading', { level: 1, name: HOME_TITLE })).toBeVisible()
     expect(requests).toEqual([{ email: 'ada@example.com', password: 'correct-horse' }])
   })
+  test('leaves a password shown readable, until the user hides it', async () => {
+    server.use(http.post(LOGIN_PATH, failLogin))
+    const { user, email, password, submit } = await openLoginPage()
+    await user.type(email, 'ada@example.com')
+    await user.type(password, 'wrong')
+    await user.click(screen.getByRole('button', { name: LOGIN_LABELS.showPassword }))
+
+    await user.click(submit)
+
+    await waitFor(() => expect(password).toHaveValue(''))
+    await user.type(password, 'correct-horse')
+    expect(password).toHaveValue('correct-horse')
+    expect(password).toHaveAttribute('type', 'text')
+
+    await user.click(screen.getByRole('button', { name: LOGIN_LABELS.hidePassword }))
+    expect(password).toHaveAttribute('type', 'password')
+    expect(password).toHaveValue('correct-horse')
+  })
 })
 
 describe('a login the API could not check', () => {
