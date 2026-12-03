@@ -9,12 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AccessRouteImport } from './routes/_access'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as AccessLoginRouteImport } from './routes/_access/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 
+const AccessRoute = AccessRouteImport.update({
+  id: '/_access',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AccessLoginRoute = AccessLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AccessRoute,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
@@ -24,35 +35,54 @@ const AppIndexRoute = AppIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/login': typeof AccessLoginRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
+  '/login': typeof AccessLoginRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/_access': typeof AccessRouteWithChildren
   '/_app': typeof AppRouteWithChildren
+  '/_access/login': typeof AccessLoginRoute
   '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/login'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/_app' | '/_app/'
+  to: '/' | '/login'
+  id: '__root__' | '/_access' | '/_app' | '/_access/login' | '/_app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  AccessRoute: typeof AccessRouteWithChildren
   AppRoute: typeof AppRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_access': {
+      id: '/_access'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app': {
       id: '/_app'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_access/login': {
+      id: '/_access/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof AccessLoginRouteImport
+      parentRoute: typeof AccessRoute
     }
     '/_app/': {
       id: '/_app/'
@@ -63,6 +93,17 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AccessRouteChildren {
+  AccessLoginRoute: typeof AccessLoginRoute
+}
+
+const AccessRouteChildren: AccessRouteChildren = {
+  AccessLoginRoute: AccessLoginRoute,
+}
+
+const AccessRouteWithChildren =
+  AccessRoute._addFileChildren(AccessRouteChildren)
 
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
@@ -75,6 +116,7 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  AccessRoute: AccessRouteWithChildren,
   AppRoute: AppRouteWithChildren,
 }
 export const routeTree = rootRouteImport
