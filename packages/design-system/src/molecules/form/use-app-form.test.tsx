@@ -121,6 +121,251 @@ test('an error goes away as soon as the field is corrected', async () => {
   expect(name).toBeValid()
 })
 
+test('an error that shows stays while its value is still wrong, and goes before the field is left', async () => {
+  const user = userEvent.setup()
+  const { tonnage } = renderForm()
+  await user.type(tonnage, 'abc')
+  await user.tab()
+  expect(tonnage).toHaveAccessibleDescription('Enter a number')
+
+  await user.type(tonnage, '{Backspace}')
+  expect(tonnage).toHaveValue('ab')
+  expect(tonnage).toHaveAccessibleDescription('Enter a number')
+  expect(tonnage).toBeInvalid()
+
+  // Still wrong, for another reason: the error says the one of the value.
+  await user.clear(tonnage)
+  expect(tonnage).toHaveAccessibleDescription('Enter a tonnage')
+  await user.type(tonnage, '0')
+  expect(tonnage).toHaveAccessibleDescription('Enter a tonnage above zero')
+  await user.type(tonnage, '.')
+  expect(tonnage).toHaveAccessibleDescription('Enter a tonnage above zero')
+
+  await user.type(tonnage, '5')
+  expect(tonnage).toHaveFocus()
+  expect(tonnage).not.toHaveAccessibleDescription()
+  expect(tonnage).toBeValid()
+})
+
+test('Enter in the last field sends a valid form at the first press', async () => {
+  const user = userEvent.setup()
+  const onSubmit = vi.fn<SubmitHandler>()
+  const { name, tonnage } = renderForm(onSubmit)
+  await user.type(name, 'Hold 1')
+  await user.tab()
+  expect(tonnage).toHaveFocus()
+
+  await user.keyboard('12{Enter}')
+
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
+  expect(onSubmit.mock.calls[0]?.[0].value).toEqual({ name: 'Hold 1', tonnage: '12' })
+  expect(tonnage).not.toHaveAccessibleDescription()
+})
+
+test('a field typed for the first time shows no error because another field has one', async () => {
+  const user = userEvent.setup()
+  const { name, tonnage } = renderForm()
+  await user.click(name)
+  await user.tab()
+  expect(name).toHaveAccessibleDescription('Enter a name')
+
+  for (const key of ['a', 'b', '{Backspace}', '{Backspace}']) {
+    await user.keyboard(key)
+    expect(tonnage).not.toHaveAccessibleDescription()
+    expect(tonnage).toBeValid()
+    expect(name).toHaveAccessibleDescription('Enter a name')
+  }
+})
+
+test('after an empty form is submitted, the error of each field follows its own value', async () => {
+  const user = userEvent.setup()
+  const { name, tonnage, save } = renderForm()
+  await user.click(save)
+  expect(name).toHaveAccessibleDescription('Enter a name')
+  expect(tonnage).toHaveAccessibleDescription('Enter a tonnage')
+
+  // A space is no name: still wrong, and the other field keeps its error.
+  await user.type(name, ' ')
+  expect(name).toHaveAccessibleDescription('Enter a name')
+  expect(tonnage).toHaveAccessibleDescription('Enter a tonnage')
+
+  await user.type(name, 'H')
+  expect(name).not.toHaveAccessibleDescription()
+  expect(tonnage).toHaveAccessibleDescription('Enter a tonnage')
+
+  await user.type(tonnage, '-')
+  expect(tonnage).toHaveAccessibleDescription('Enter a number')
+  await user.type(tonnage, '1')
+  expect(tonnage).toHaveAccessibleDescription('Enter a tonnage above zero')
+  expect(name).not.toHaveAccessibleDescription()
+
+  await user.type(tonnage, '{Home}{Delete}')
+  expect(tonnage).toHaveValue('1')
+  expect(tonnage).not.toHaveAccessibleDescription()
+})
+
+test('a field that shows no error is checked when it is left, not while it is typed', async () => {
+  const user = userEvent.setup()
+  const { tonnage } = renderForm()
+  await user.type(tonnage, '12')
+  await user.tab()
+
+  await user.type(tonnage, 'x')
+  expect(tonnage).not.toHaveAccessibleDescription()
+
+  await user.tab()
+  expect(tonnage).toHaveAccessibleDescription('Enter a number')
+})
+
+test('Enter shows the error of every field as it is now, the one being typed included', async () => {
+  const user = userEvent.setup()
+  const onSubmit = vi.fn<SubmitHandler>()
+  const { name, tonnage } = renderForm(onSubmit)
+  await user.click(name)
+  await user.tab()
+
+  await user.keyboard('abc{Enter}')
+
+  await vi.waitFor(() => expect(tonnage).toHaveAccessibleDescription('Enter a number'))
+  expect(name).toHaveAccessibleDescription('Enter a name')
+  expect(onSubmit).not.toHaveBeenCalled()
+})
+
+test('an error set by the server stays while another field changes', async () => {
+  const user = userEvent.setup()
+  const { name, tonnage, save } = renderForm(({ formApi }) => {
+    formApi.setErrorMap({ onServer: { fields: { tonnage: 'This value is out of range.' } } })
+  })
+  await user.type(name, 'Hold 1')
+  await user.type(tonnage, '9999')
+  await user.click(save)
+
+  await user.type(name, '2')
+
+  expect(tonnage).toHaveAccessibleDescription('This value is out of range.')
+  expect(name).not.toHaveAccessibleDescription()
+})
+
+const holdsSchema = z.object({
+  truck: z.object({ name: z.string().trim().min(1, 'Enter a name') }),
+  holds: z.array(z.object({ tonnage: z.string().regex(/^\d+$/, 'Enter a number') })),
+})
+
+/** A form whose fields are in an object and in a list. */
+function HoldsForm() {
+  const form = useAppForm({
+    defaultValues: { truck: { name: '' }, holds: [{ tonnage: '' }, { tonnage: '' }] },
+    validators: { onDynamic: holdsSchema },
+  })
+
+  return (
+    <form.AppForm>
+      <form.Form aria-label="Holds">
+        <form.AppField name="truck.name">
+          {(field) => (
+            <field.Field>
+              <field.Label>Truck</field.Label>
+              <field.TextInput />
+              <field.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+        <form.AppField name="holds[1].tonnage">
+          {(field) => (
+            <field.Field>
+              <field.Label>Hold 2</field.Label>
+              <field.NumberInput />
+              <field.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+test('the error of a field in an object or in a list follows its value too', async () => {
+  const user = userEvent.setup()
+  render(<HoldsForm />)
+  const truck = screen.getByRole('textbox', { name: 'Truck' })
+  const hold = screen.getByRole('textbox', { name: 'Hold 2' })
+  await user.click(truck)
+  await user.tab()
+  await user.tab()
+
+  await user.type(truck, ' ')
+  expect(truck).toHaveAccessibleDescription('Enter a name')
+  await user.type(truck, 'T')
+  expect(truck).not.toHaveAccessibleDescription()
+
+  await user.type(hold, 'a')
+  expect(hold).toHaveAccessibleDescription('Enter a number')
+  await user.type(hold, '{Backspace}1')
+  expect(hold).not.toHaveAccessibleDescription()
+})
+
+type NameValues = Readonly<{ name: string }>
+
+type NameFormProps = Readonly<{
+  onSubmit: () => void
+  validate?: (form: Readonly<{ value: NameValues }>) => unknown
+}>
+
+/** A form with no schema, or whose values a function checks, as in Claude Design. */
+function NameForm({ onSubmit, validate }: NameFormProps) {
+  const form = useAppForm({
+    defaultValues: { name: '' },
+    validators: validate === undefined ? undefined : { onDynamic: validate },
+    onSubmit,
+  })
+
+  return (
+    <form.AppForm>
+      <form.Form aria-label="Name">
+        <form.AppField name="name">
+          {(field) => (
+            <field.Field>
+              <field.Label>Name</field.Label>
+              <field.TextInput />
+              <field.Error />
+            </field.Field>
+          )}
+        </form.AppField>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+test('a form with no schema is typed into and sent', async () => {
+  const user = userEvent.setup()
+  const onSubmit = vi.fn<() => void>()
+  render(<NameForm onSubmit={onSubmit} />)
+
+  await user.type(screen.getByRole('textbox', { name: 'Name' }), 'H{Enter}')
+
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
+})
+
+test('a function in place of the schema checks the values at the same times', async () => {
+  const user = userEvent.setup()
+  render(
+    <NameForm
+      onSubmit={() => {}}
+      validate={({ value }) =>
+        value.name.length < 2 ? { fields: { name: 'Enter two letters' } } : undefined
+      }
+    />,
+  )
+  const name = screen.getByRole('textbox', { name: 'Name' })
+  await user.click(name)
+  await user.tab()
+
+  await user.type(name, 'H')
+  expect(name).toHaveAccessibleDescription('Enter two letters')
+  await user.type(name, 'o')
+  expect(name).not.toHaveAccessibleDescription()
+})
+
 test('submitting shows the errors of every field and sends nothing', async () => {
   const user = userEvent.setup()
   const onSubmit = vi.fn<SubmitHandler>()
