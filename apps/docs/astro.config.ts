@@ -23,6 +23,8 @@ export default defineConfig({
       // The tokens of the design system, then the colours of Starlight bound to them.
       customCss: ['../../packages/design-system/src/styles/tokens.css', './src/styles/theme.css'],
       head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' } }],
+      // The titles of the groups made from the folders of the pages.
+      routeMiddleware: './src/sidebar-titles.ts',
       plugins: [starlightLinksValidator({ errorOnLocalLinks: true })],
       sidebar: [
         { label: 'Tutorials', items: [{ autogenerate: { directory: 'tutorials' } }] },
