@@ -322,14 +322,38 @@ mod tests {
         let deleted = sessions.open(&session_of(ada), None).await.unwrap();
         let other = sessions.open(&session_of(ada), None).await.unwrap();
 
-        sessions.delete(&deleted).await.unwrap();
+        sessions
+            .delete_if_unused_since(&deleted, today_at("09:00:00"))
+            .await
+            .unwrap();
         // The renewal of a request received before the deletion, written late.
-        let now = today_at("10:00:00");
-        sessions.renew(&deleted, now).await.unwrap();
+        sessions
+            .renew(&deleted, today_at("10:00:00"))
+            .await
+            .unwrap();
 
         assert_eq!(sessions.find(&deleted).await.unwrap(), None);
         let other = sessions.find(&other).await.unwrap();
         assert_eq!(other, Some(session_of(ada)));
+    }
+
+    /// Two simultaneous requests: one read the session as idle, the other renewed it since.
+    #[sqlx::test(migrator = "crate::database::MIGRATOR")]
+    async fn a_session_renewed_since_it_was_read_is_not_deleted(pool: PgPool) {
+        let sessions = PgSessionStore::new(pool.clone());
+        let ada = insert_user(&pool, "ada@example.com", "active").await;
+        let identifier = sessions.open(&session_of(ada), None).await.unwrap();
+        let read = sessions.find(&identifier).await.unwrap().unwrap();
+        let renewed_at = today_at("16:59:59");
+        sessions.renew(&identifier, renewed_at).await.unwrap();
+
+        sessions
+            .delete_if_unused_since(&identifier, read.last_activity_at)
+            .await
+            .unwrap();
+
+        let session = sessions.find(&identifier).await.unwrap().unwrap();
+        assert_eq!(session.last_activity_at, renewed_at);
     }
 
     #[sqlx::test(migrator = "crate::database::MIGRATOR")]
@@ -337,6 +361,10 @@ mod tests {
         let sessions = PgSessionStore::new(pool);
         let identifier = SessionIdentifier::new("never-issued".to_owned());
 
-        assert_eq!(sessions.delete(&identifier).await, Ok(()));
+        let deleted = sessions
+            .delete_if_unused_since(&identifier, today_at("09:00:00"))
+            .await;
+
+        assert_eq!(deleted, Ok(()));
     }
 }
