@@ -1,9 +1,9 @@
 use std::fmt::Write;
 
+use chrono::{DateTime, Utc};
 use domain::auth::{AuthPortError, Session, SessionIdentifier, SessionStore};
 use domain::shared::UserId;
 use sha2::{Digest, Sha256};
-use time::OffsetDateTime;
 
 use crate::auth::storage_failed;
 use crate::database::PgPool;
@@ -63,7 +63,7 @@ impl SessionStore for PgSessionStore {
     async fn renew(
         &self,
         identifier: &SessionIdentifier,
-        last_activity_at: OffsetDateTime,
+        last_activity_at: DateTime<Utc>,
     ) -> Result<(), AuthPortError> {
         sqlx::query!(
             "UPDATE sessions SET last_activity_at = $2 WHERE identifier_hash = $1",
@@ -115,18 +115,21 @@ fn hash_of(identifier: &SessionIdentifier) -> Vec<u8> {
 mod tests {
     use std::collections::HashSet;
 
-    use time::macros::datetime;
-
     use crate::test_support::insert_user;
 
     use super::*;
+
+    /// This time of the day of the tests, such as `09:00:00`.
+    fn today_at(time: &str) -> DateTime<Utc> {
+        format!("2026-12-02T{time}Z").parse().unwrap()
+    }
 
     /// A session of this user, opened at 08:00 and used until 09:00.
     fn session_of(user_id: UserId) -> Session {
         Session {
             user_id,
-            logged_in_at: datetime!(2026-12-02 08:00:00 UTC),
-            last_activity_at: datetime!(2026-12-02 09:00:00 UTC),
+            logged_in_at: today_at("08:00:00"),
+            last_activity_at: today_at("09:00:00"),
         }
     }
 
@@ -201,7 +204,7 @@ mod tests {
         let ada = insert_user(&pool, "ada@example.com", "active").await;
         let renewed = sessions.open(&session_of(ada)).await.unwrap();
         let other = sessions.open(&session_of(ada)).await.unwrap();
-        let now = datetime!(2026-12-02 16:59:59 UTC);
+        let now = today_at("16:59:59");
 
         sessions.renew(&renewed, now).await.unwrap();
 
@@ -223,7 +226,7 @@ mod tests {
 
         sessions.delete(&deleted).await.unwrap();
         // The renewal of a request received before the deletion, written late.
-        let now = datetime!(2026-12-02 10:00:00 UTC);
+        let now = today_at("10:00:00");
         sessions.renew(&deleted, now).await.unwrap();
 
         assert_eq!(sessions.find(&deleted).await.unwrap(), None);

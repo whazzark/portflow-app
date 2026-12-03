@@ -13,19 +13,18 @@ workspace = true
 [dependencies]
 # Argon2id, for the stored passwords (ADR 0006).
 argon2 = "0.6.0"
+# The dates of the sessions; its feature `now` is the time of the system clock.
+chrono = { version = "0.4.45", default-features = false, features = ["now"] }
 domain = { path = "../domain" }
 # The random session identifiers, from the generator of the operating system.
 getrandom = "0.4.3"
 # SHA-256, for the hash of a session identifier.
 sha2 = "0.11.3"
-sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "uuid", "time"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "uuid", "chrono"] }
 thiserror = "2.0.21"
-# The time of the system clock.
-time = "0.3.55"
 # `spawn_blocking`, for the hashing of a password.
 tokio = { version = "1.54.1", features = ["rt"] }
 tracing = "0.1.44"
 
 [dev-dependencies]
-time = { version = "0.3.55", features = ["macros"] }
 tokio = { version = "1.54.1", features = ["macros", "rt"] }

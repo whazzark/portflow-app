@@ -3,30 +3,30 @@
 
 use std::sync::{Arc, Mutex};
 
+use chrono::{DateTime, Utc};
 use domain::auth::{
     AuthPortError, Clock, Credentials, CredentialsRepository, Password, PasswordHash,
     PasswordVerifier, Session, SessionIdentifier, SessionStore,
 };
 use domain::shared::UserId;
 use domain::users::{User, UserEmail, UserRepository, UserRepositoryError};
-use time::OffsetDateTime;
 
 /// A clock that shows the time a test sets. Its clones show the same time.
 #[derive(Clone)]
-pub struct FakeClock(Arc<Mutex<OffsetDateTime>>);
+pub struct FakeClock(Arc<Mutex<DateTime<Utc>>>);
 
 impl FakeClock {
-    pub fn at(now: OffsetDateTime) -> Self {
+    pub fn at(now: DateTime<Utc>) -> Self {
         Self(Arc::new(Mutex::new(now)))
     }
 
-    pub fn set(&self, now: OffsetDateTime) {
+    pub fn set(&self, now: DateTime<Utc>) {
         *self.0.lock().unwrap() = now;
     }
 }
 
 impl Clock for FakeClock {
-    fn now(&self) -> OffsetDateTime {
+    fn now(&self) -> DateTime<Utc> {
         *self.0.lock().unwrap()
     }
 }
@@ -124,7 +124,7 @@ impl SessionStore for InMemorySessions {
     async fn renew(
         &self,
         identifier: &SessionIdentifier,
-        last_activity_at: OffsetDateTime,
+        last_activity_at: DateTime<Utc>,
     ) -> Result<(), AuthPortError> {
         let position: usize = identifier.expose().parse().unwrap();
         if let Some(session) = &mut self.sessions.lock().unwrap()[position] {
@@ -163,7 +163,7 @@ impl SessionStore for UnavailableSessions {
     async fn renew(
         &self,
         _identifier: &SessionIdentifier,
-        _last_activity_at: OffsetDateTime,
+        _last_activity_at: DateTime<Utc>,
     ) -> Result<(), AuthPortError> {
         Err(AuthPortError::Storage("sessions are down".to_owned()))
     }

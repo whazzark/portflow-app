@@ -1,6 +1,6 @@
 use std::future::Future;
 
-use time::OffsetDateTime;
+use chrono::{DateTime, Utc};
 
 use crate::auth::{AuthPortError, Session, SessionIdentifier};
 
@@ -24,7 +24,7 @@ pub trait SessionStore {
     fn renew(
         &self,
         identifier: &SessionIdentifier,
-        last_activity_at: OffsetDateTime,
+        last_activity_at: DateTime<Utc>,
     ) -> impl Future<Output = Result<(), AuthPortError>> + Send;
 
     /// Ends a session for good. One that does not exist is not an error.

@@ -11,9 +11,9 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-thiserror = "2.0.21"
 # The type of an instant. Without its features it cannot read the time: the port `Clock` does.
-time = { version = "0.3.55", default-features = false }
+chrono = { version = "0.4.45", default-features = false }
+thiserror = "2.0.21"
 # The type of the identifiers. Without its features it only holds and writes a value:
 # PostgreSQL generates them.
 uuid = { version = "1.29.3", default-features = false }

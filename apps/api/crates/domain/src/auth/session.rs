@@ -1,26 +1,26 @@
 use std::fmt;
 
-use time::{Duration, OffsetDateTime};
+use chrono::{DateTime, TimeDelta, Utc};
 
 use crate::shared::UserId;
 
 /// How long a session stays open without activity.
-const IDLE_LIMIT: Duration = Duration::hours(8);
+const IDLE_LIMIT: TimeDelta = TimeDelta::hours(8);
 
 /// How long a session stays open after the login, whatever its activity.
-const ABSOLUTE_LIMIT: Duration = Duration::hours(12);
+const ABSOLUTE_LIMIT: TimeDelta = TimeDelta::hours(12);
 
 /// An authenticated session: a browser acts as this user, until the session expires.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Session {
     pub user_id: UserId,
-    pub logged_in_at: OffsetDateTime,
-    pub last_activity_at: OffsetDateTime,
+    pub logged_in_at: DateTime<Utc>,
+    pub last_activity_at: DateTime<Utc>,
 }
 
 impl Session {
     /// The session of a user who logs in now. The login is its first activity.
-    pub fn open(user_id: UserId, now: OffsetDateTime) -> Self {
+    pub fn open(user_id: UserId, now: DateTime<Utc>) -> Self {
         Self {
             user_id,
             logged_in_at: now,
@@ -29,7 +29,7 @@ impl Session {
     }
 
     /// Renews the session for a request received now, or refuses it when it has expired.
-    pub fn record_activity(&mut self, now: OffsetDateTime) -> Result<(), SessionExpired> {
+    pub fn record_activity(&mut self, now: DateTime<Utc>) -> Result<(), SessionExpired> {
         let is_idle = now >= self.last_activity_at + IDLE_LIMIT;
         let is_too_old = now >= self.logged_in_at + ABSOLUTE_LIMIT;
         if is_idle || is_too_old {

@@ -153,10 +153,9 @@ fn read_credentials(email: &str, password: String) -> Result<(UserEmail, Passwor
 
 #[cfg(test)]
 mod tests {
+    use chrono::{DateTime, Utc};
     use domain::auth::Credentials;
     use domain::users::UserAccessStatus;
-    use time::OffsetDateTime;
-    use time::macros::datetime;
     use uuid::Uuid;
 
     use super::*;
@@ -165,7 +164,10 @@ mod tests {
     };
 
     const ADA: Uuid = Uuid::from_u128(7);
-    const EIGHT: OffsetDateTime = datetime!(2026-12-02 08:00:00 UTC);
+
+    fn login_time() -> DateTime<Utc> {
+        "2026-12-02T08:00:00Z".parse().unwrap()
+    }
 
     /// The use case with Ada, whose password is `correct-horse`, at 08:00, and what it did.
     struct Scenario {
@@ -192,7 +194,7 @@ mod tests {
                     credentials,
                     verifier.clone(),
                     sessions.clone(),
-                    FakeClock::at(EIGHT),
+                    FakeClock::at(login_time()),
                 ),
                 verifier,
                 sessions,
@@ -217,8 +219,8 @@ mod tests {
         assert_eq!(logged_in.user_id, ada);
         let session = Session {
             user_id: ada,
-            logged_in_at: EIGHT,
-            last_activity_at: EIGHT,
+            logged_in_at: login_time(),
+            last_activity_at: login_time(),
         };
         assert_eq!(scenario.sessions.opened(), [session]);
     }
@@ -284,7 +286,7 @@ mod tests {
             credentials,
             scenario.verifier.clone(),
             scenario.sessions.clone(),
-            FakeClock::at(EIGHT),
+            FakeClock::at(login_time()),
         );
 
         let error = scenario.submit("ada@example.com", "nothing").await;

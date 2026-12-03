@@ -67,11 +67,10 @@ where
 
 #[cfg(test)]
 mod tests {
+    use chrono::{DateTime, Utc};
     use domain::auth::Session;
     use domain::shared::UserId;
     use domain::users::{Role, User, UserAccessStatus, UserEmail};
-    use time::macros::{date, time};
-    use time::{OffsetDateTime, Time};
     use uuid::Uuid;
 
     use super::*;
@@ -97,19 +96,20 @@ mod tests {
         ])
     }
 
-    fn today_at(time: Time) -> OffsetDateTime {
-        date!(2026 - 12 - 02).with_time(time).assume_utc()
+    /// This time of the day of the tests, such as `08:00:00`.
+    fn today_at(time: &str) -> DateTime<Utc> {
+        format!("2026-12-02T{time}Z").parse().unwrap()
     }
 
     /// The clock of the tests that are not about time.
     fn clock() -> FakeClock {
-        FakeClock::at(today_at(time!(08:00)))
+        FakeClock::at(today_at("08:00:00"))
     }
 
     /// Opens a session at 08:00 for the user with this identifier.
     async fn open(sessions: &InMemorySessions, user_id: u128) -> SessionIdentifier {
         let user_id = UserId::new(Uuid::from_u128(user_id));
-        let session = Session::open(user_id, today_at(time!(08:00)));
+        let session = Session::open(user_id, today_at("08:00:00"));
 
         sessions.open(&session).await.unwrap()
     }
@@ -199,7 +199,7 @@ mod tests {
         }
 
         /// Whether a request sent at this time is one of a logged-in user.
-        async fn is_logged_in_at(&self, time: Time) -> bool {
+        async fn is_logged_in_at(&self, time: &str) -> bool {
             self.clock.set(today_at(time));
             let user = self.identify.execute(&self.identifier).await.unwrap();
 
@@ -209,11 +209,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_session_expires_after_8_hours_without_activity() {
-        for (time, expected) in [
-            (time!(15:59:59), true),
-            (time!(16:00:00), false),
-            (time!(16:00:01), false),
-        ] {
+        for (time, expected) in [("15:59:59", true), ("16:00:00", false), ("16:00:01", false)] {
             let browser = Browser::of_ada().await;
 
             assert_eq!(browser.is_logged_in_at(time).await, expected, "{time}");
@@ -224,15 +220,15 @@ mod tests {
     async fn activity_keeps_a_session_open() {
         let browser = Browser::of_ada().await;
 
-        assert!(browser.is_logged_in_at(time!(15:00)).await);
-        assert!(browser.is_logged_in_at(time!(19:59)).await);
+        assert!(browser.is_logged_in_at("15:00:00").await);
+        assert!(browser.is_logged_in_at("19:59:00").await);
     }
 
     #[tokio::test]
     async fn the_8_hours_count_from_the_last_request() {
-        for (time, expected) in [(time!(16:59:59), true), (time!(17:00:01), false)] {
+        for (time, expected) in [("16:59:59", true), ("17:00:01", false)] {
             let browser = Browser::of_ada().await;
-            browser.is_logged_in_at(time!(09:00)).await;
+            browser.is_logged_in_at("09:00:00").await;
 
             assert_eq!(browser.is_logged_in_at(time).await, expected, "{time}");
         }
@@ -241,14 +237,14 @@ mod tests {
     #[tokio::test]
     async fn a_request_renews_the_last_activity_and_not_the_login_time() {
         let browser = Browser::of_ada().await;
-        browser.is_logged_in_at(time!(09:00)).await;
+        browser.is_logged_in_at("09:00:00").await;
 
-        browser.is_logged_in_at(time!(16:59:59)).await;
+        browser.is_logged_in_at("16:59:59").await;
 
         let session = Session {
             user_id: UserId::new(Uuid::from_u128(7)),
-            logged_in_at: today_at(time!(08:00)),
-            last_activity_at: today_at(time!(16:59:59)),
+            logged_in_at: today_at("08:00:00"),
+            last_activity_at: today_at("16:59:59"),
         };
         assert_eq!(browser.sessions.opened(), [session]);
     }
@@ -258,7 +254,7 @@ mod tests {
         let sessions = InMemorySessions::default();
         let of_nobody = open(&sessions, 404).await;
         let before = sessions.opened();
-        let clock = FakeClock::at(today_at(time!(09:00)));
+        let clock = FakeClock::at(today_at("09:00:00"));
         let identify = IdentifyCurrentUser::new(sessions.clone(), ada_and_bob(), clock);
 
         assert_eq!(identify.execute(&of_nobody).await, Ok(None));
@@ -267,16 +263,12 @@ mod tests {
 
     #[tokio::test]
     async fn a_session_expires_12_hours_after_the_login_even_when_it_is_used() {
-        for (time, expected) in [
-            (time!(19:59:59), true),
-            (time!(20:00:00), false),
-            (time!(20:00:01), false),
-        ] {
+        for (time, expected) in [("19:59:59", true), ("20:00:00", false), ("20:00:01", false)] {
             let browser = Browser::of_ada().await;
             for hour in 8..20 {
                 for minute in [0, 10, 20, 30, 40, 50] {
-                    let used_at = Time::from_hms(hour, minute, 0).unwrap();
-                    assert!(browser.is_logged_in_at(used_at).await, "{used_at}");
+                    let used_at = format!("{hour:02}:{minute:02}:00");
+                    assert!(browser.is_logged_in_at(&used_at).await, "{used_at}");
                 }
             }
 
@@ -287,16 +279,16 @@ mod tests {
     #[tokio::test]
     async fn an_expired_session_never_comes_back() {
         let browser = Browser::of_ada().await;
-        assert!(!browser.is_logged_in_at(time!(16:00:01)).await);
+        assert!(!browser.is_logged_in_at("16:00:01").await);
 
         // The renewal of a request received just before the expiry, written late.
         browser
             .sessions
-            .renew(&browser.identifier, today_at(time!(15:59:59)))
+            .renew(&browser.identifier, today_at("15:59:59"))
             .await
             .unwrap();
 
-        for time in [time!(16:00:02), time!(16:10), time!(19:00)] {
+        for time in ["16:00:02", "16:10:00", "19:00:00"] {
             assert!(!browser.is_logged_in_at(time).await, "{time}");
         }
         assert!(browser.sessions.opened().is_empty());
@@ -311,10 +303,10 @@ mod tests {
             sessions: browser_a.sessions.clone(),
             clock: browser_a.clock.clone(),
         };
-        assert!(browser_b.is_logged_in_at(time!(15:00)).await);
+        assert!(browser_b.is_logged_in_at("15:00:00").await);
 
-        assert!(!browser_a.is_logged_in_at(time!(16:00:01)).await);
+        assert!(!browser_a.is_logged_in_at("16:00:01").await);
 
-        assert!(browser_b.is_logged_in_at(time!(16:00:02)).await);
+        assert!(browser_b.is_logged_in_at("16:00:02").await);
     }
 }
