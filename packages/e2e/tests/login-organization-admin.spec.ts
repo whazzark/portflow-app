@@ -1,6 +1,13 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 
-import { type APIRequestContext, type Cookie, expect, type Page, test } from '@playwright/test'
+import {
+  type APIRequestContext,
+  type Browser,
+  type Cookie,
+  expect,
+  type Page,
+  test,
+} from '@playwright/test'
 
 import { STORYBOOK_URL } from '../constants.ts'
 import {
@@ -20,6 +27,8 @@ import { readOrganizationAdmin } from '../support/organization-admin.ts'
 // seed script (#204). The requests are sent by a page of Portflow, without its login form
 // (`login-page.spec.ts`), so that the browser itself adds the CSRF proof, keeps the cookie and
 // sends it back.
+// The last tests cover the sessions of several browsers and the replaced session (#231).
+// The expiry needs hours to pass, so no end-to-end test covers it.
 
 // A trace holds the body of every request, so the password: none is kept for this file.
 test.use({ trace: 'off' })
@@ -125,6 +134,22 @@ async function sessionCookie(page: Page): Promise<Cookie> {
 /** Reads the session from a client that sends only this cookie. */
 function readSessionWith(request: APIRequestContext, name: string, value: string) {
   return request.get(CURRENT_USER_PATH, { headers: { Cookie: `${name}=${value}` } })
+}
+
+/** A page of Portflow in another browser, which shares no cookie with the first one. */
+async function openOtherBrowser(browser: Browser): Promise<Page> {
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  await page.goto('/')
+
+  return page
+}
+
+async function expectSuccessfulLogin(page: Page): Promise<Cookie> {
+  const response = await logInFromPage(page, CREDENTIALS)
+  expect(response.status).toBe(204)
+
+  return sessionCookie(page)
 }
 
 test.beforeEach(async ({ page }) => {
@@ -308,4 +333,66 @@ test('keeps the session of the browser after a failed login', async ({ page }) =
   const after = await sessionCookie(page)
   expect(after.value === before.value, 'the session cookie is unchanged').toBe(true)
   await expectLoggedIn(page)
+})
+
+test('keeps both browsers logged in after a login on each', async ({ page, browser }) => {
+  const otherPage = await openOtherBrowser(browser)
+
+  const cookie = await expectSuccessfulLogin(page)
+  const otherCookie = await expectSuccessfulLogin(otherPage)
+
+  expect(otherCookie.value === cookie.value, 'two browsers share one session').toBe(false)
+  await expectLoggedIn(page)
+  await expectLoggedIn(otherPage)
+  await otherPage.context().close()
+})
+
+test('replaces the session of the browser at a new login, and no other session', async ({
+  page,
+  browser,
+  request,
+}) => {
+  const otherPage = await openOtherBrowser(browser)
+  await expectSuccessfulLogin(otherPage)
+  const { name, value: replaced } = await expectSuccessfulLogin(page)
+  expect((await readSessionWith(request, name, replaced)).status()).toBe(200)
+
+  const { value: current } = await expectSuccessfulLogin(page)
+
+  expect(current === replaced, 'the new login keeps the identifier').toBe(false)
+  await expectLoggedIn(page)
+  await expectLoggedIn(otherPage)
+
+  // The replaced session stays refused: replaying its cookie does not bring it back.
+  await expectProblem(await readSessionWith(request, name, replaced), 401, 'UNAUTHENTICATED')
+  await expectProblem(await readSessionWith(request, name, replaced), 401, 'UNAUTHENTICATED')
+  await expectLoggedIn(page)
+  await otherPage.context().close()
+})
+
+test('gives the same response to a missing, malformed, unknown or replaced session', async ({
+  page,
+  request,
+}) => {
+  const { name, value: replaced } = await expectSuccessfulLogin(page)
+  await expectSuccessfulLogin(page)
+
+  const missing = await request.get(CURRENT_USER_PATH)
+  await expectProblem(missing, 401, 'UNAUTHENTICATED')
+  const expected = await toComparable(missing)
+
+  const invalidSessions: ReadonlyArray<Readonly<{ title: string; value: string }>> = [
+    { title: 'empty', value: '' },
+    { title: 'too short', value: 'abc' },
+    { title: 'not in the alphabet of an identifier', value: '%00!*' },
+    { title: 'too long', value: 'a'.repeat(2048) },
+    { title: 'never issued', value: randomBytes(32).toString('base64url') },
+    { title: 'replaced', value: replaced },
+  ]
+
+  for (const { title, value } of invalidSessions) {
+    const response = await readSessionWith(request, name, value)
+
+    expect(await toComparable(response), `a session cookie that is ${title}`).toEqual(expected)
+  }
 })

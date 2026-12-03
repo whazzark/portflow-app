@@ -1,6 +1,6 @@
 use domain::auth::{
-    AuthPortError, CredentialsRepository, Password, PasswordError, PasswordVerifier, Session,
-    SessionIdentifier, SessionStore,
+    AuthPortError, Clock, CredentialsRepository, Password, PasswordError, PasswordVerifier,
+    Session, SessionIdentifier, SessionStore,
 };
 use domain::shared::UserId;
 use domain::users::{UserAccessStatus, UserEmail, UserEmailError};
@@ -8,10 +8,11 @@ use domain::users::{UserAccessStatus, UserEmail, UserEmailError};
 /// A login: an active user presents their user email and their password, and gets an
 /// authenticated session.
 #[derive(Debug, Clone)]
-pub struct LogIn<C, P, S> {
+pub struct LogIn<C, P, S, K> {
     credentials: C,
     passwords: P,
     sessions: S,
+    clock: K,
 }
 
 /// A login that succeeded. The identifier opens the session: it goes to the browser only.
@@ -52,28 +53,39 @@ pub enum FailedLogin {
     UserNotActive(UserId),
 }
 
-impl<C, P, S> LogIn<C, P, S>
+impl<C, P, S, K> LogIn<C, P, S, K>
 where
     C: CredentialsRepository,
     P: PasswordVerifier,
     S: SessionStore,
+    K: Clock,
 {
-    pub fn new(credentials: C, passwords: P, sessions: S) -> Self {
+    pub fn new(credentials: C, passwords: P, sessions: S, clock: K) -> Self {
         Self {
             credentials,
             passwords,
             sessions,
+            clock,
         }
     }
 
     /// Takes the credentials as they were typed. Every login whose credentials are
     /// checked costs exactly one verification of a hash, so that the response time does
     /// not say whether the user exists or is active.
-    pub async fn execute(&self, email: &str, password: String) -> Result<LoggedIn, LogInError> {
+    ///
+    /// `previous` is what the browser presents as its session, if anything. A login that
+    /// succeeds deletes that session, whoever it belongs to; another one leaves it as it is.
+    pub async fn execute(
+        &self,
+        email: &str,
+        password: String,
+        previous: Option<&SessionIdentifier>,
+    ) -> Result<LoggedIn, LogInError> {
         let (email, password) = read_credentials(email, password)?;
 
         let user_id = self.check(&email, &password).await?;
-        let session_identifier = self.sessions.open(&Session { user_id }).await?;
+        let session = Session::open(user_id, self.clock.now());
+        let session_identifier = self.sessions.open(&session, previous).await?;
 
         Ok(LoggedIn {
             user_id,
@@ -137,20 +149,25 @@ fn read_credentials(email: &str, password: String) -> Result<(UserEmail, Passwor
 
 #[cfg(test)]
 mod tests {
+    use chrono::{DateTime, Utc};
     use domain::auth::Credentials;
     use domain::users::UserAccessStatus;
     use uuid::Uuid;
 
     use super::*;
     use crate::auth::fakes::{
-        InMemoryCredentials, InMemorySessions, RecordingVerifier, dummy_hash, hash_of,
+        FakeClock, InMemoryCredentials, InMemorySessions, RecordingVerifier, dummy_hash, hash_of,
     };
 
     const ADA: Uuid = Uuid::from_u128(7);
 
-    /// The use case with Ada, whose password is `correct-horse`, and what it did.
+    fn login_time() -> DateTime<Utc> {
+        "2026-12-02T08:00:00Z".parse().unwrap()
+    }
+
+    /// The use case with Ada, whose password is `correct-horse`, at 08:00, and what it did.
     struct Scenario {
-        log_in: LogIn<InMemoryCredentials, RecordingVerifier, InMemorySessions>,
+        log_in: LogIn<InMemoryCredentials, RecordingVerifier, InMemorySessions, FakeClock>,
         verifier: RecordingVerifier,
         sessions: InMemorySessions,
     }
@@ -169,19 +186,46 @@ mod tests {
             let sessions = InMemorySessions::default();
 
             Self {
-                log_in: LogIn::new(credentials, verifier.clone(), sessions.clone()),
+                log_in: LogIn::new(
+                    credentials,
+                    verifier.clone(),
+                    sessions.clone(),
+                    FakeClock::at(login_time()),
+                ),
                 verifier,
                 sessions,
             }
         }
 
         async fn submit(&self, email: &str, password: &str) -> Result<LoggedIn, LogInError> {
-            self.log_in.execute(email, password.to_owned()).await
+            self.log_in.execute(email, password.to_owned(), None).await
+        }
+
+        /// Opens a session for Ada at 07:00, as if an earlier login had.
+        async fn open_earlier_session(&self) -> OpenedSession {
+            let opened_at = "2026-12-02T07:00:00Z".parse().unwrap();
+            let session = Session::open(UserId::new(ADA), opened_at);
+            let identifier = self.sessions.open(&session, None).await.unwrap();
+
+            OpenedSession {
+                identifier,
+                session,
+            }
+        }
+
+        async fn find(&self, identifier: &SessionIdentifier) -> Option<Session> {
+            self.sessions.find(identifier).await.unwrap()
         }
     }
 
+    /// A session of the store, with the identifier that its browser presents.
+    struct OpenedSession {
+        identifier: SessionIdentifier,
+        session: Session,
+    }
+
     #[tokio::test]
-    async fn an_active_user_with_their_password_gets_a_session() {
+    async fn an_active_user_with_their_password_gets_a_session_that_starts_at_their_login() {
         let scenario = Scenario::with_ada(UserAccessStatus::Active);
 
         let logged_in = scenario
@@ -191,7 +235,12 @@ mod tests {
 
         let ada = UserId::new(ADA);
         assert_eq!(logged_in.user_id, ada);
-        assert_eq!(scenario.sessions.opened(), [Session { user_id: ada }]);
+        let session = Session {
+            user_id: ada,
+            logged_in_at: login_time(),
+            last_activity_at: login_time(),
+        };
+        assert_eq!(scenario.sessions.opened(), [session]);
     }
 
     #[tokio::test]
@@ -255,6 +304,7 @@ mod tests {
             credentials,
             scenario.verifier.clone(),
             scenario.sessions.clone(),
+            FakeClock::at(login_time()),
         );
 
         let error = scenario.submit("ada@example.com", "nothing").await;
@@ -327,5 +377,62 @@ mod tests {
         }
 
         assert!(scenario.verifier.verified().is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_login_replaces_the_session_of_the_browser_and_no_other() {
+        let scenario = Scenario::with_ada(UserAccessStatus::Active);
+        let previous = scenario.open_earlier_session().await;
+        let other_browser = scenario.open_earlier_session().await;
+
+        let logged_in = scenario
+            .log_in
+            .execute(
+                "ada@example.com",
+                "correct-horse".to_owned(),
+                Some(&previous.identifier),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(scenario.find(&previous.identifier).await, None);
+        assert_eq!(
+            scenario.find(&other_browser.identifier).await,
+            Some(other_browser.session)
+        );
+        let new = scenario.find(&logged_in.session_identifier).await;
+        assert_eq!(new, Some(Session::open(UserId::new(ADA), login_time())));
+    }
+
+    #[tokio::test]
+    async fn a_login_that_does_not_succeed_keeps_the_session_of_the_browser() {
+        let long_password = "a".repeat(1025);
+
+        for (access_status, email, password) in [
+            (UserAccessStatus::Active, "ada@example.com", "wrong"),
+            (UserAccessStatus::Active, "nobody@example.com", "any"),
+            (
+                UserAccessStatus::Deactivated,
+                "ada@example.com",
+                "correct-horse",
+            ),
+            (UserAccessStatus::Active, "ada@example.com", ""),
+            (
+                UserAccessStatus::Active,
+                "ada@example.com",
+                long_password.as_str(),
+            ),
+        ] {
+            let scenario = Scenario::with_ada(access_status);
+            let previous = scenario.open_earlier_session().await;
+
+            let refused = scenario
+                .log_in
+                .execute(email, password.to_owned(), Some(&previous.identifier))
+                .await;
+
+            assert!(refused.is_err(), "{email} {access_status:?}");
+            assert_eq!(scenario.sessions.opened(), [previous.session]);
+        }
     }
 }

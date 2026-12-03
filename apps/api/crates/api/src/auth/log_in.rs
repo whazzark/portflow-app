@@ -1,6 +1,6 @@
 use application::auth::LogInError;
 use axum::extract::State;
-use axum::http::{StatusCode, header};
+use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{AppendHeaders, IntoResponse, Response};
 
 use crate::auth::{LoginRequest, error_mapping, security_log, session_cookie};
@@ -45,6 +45,7 @@ use crate::state::AppState;
 pub async fn log_in(
     State(state): State<AppState>,
     ClientAddress(client_address): ClientAddress,
+    headers: HeaderMap,
     body: Result<JsonBody<LoginRequest>, Problem>,
 ) -> Result<Response, Problem> {
     // The detail of Axum repeats the value it cannot read, which may be the password.
@@ -56,6 +57,7 @@ pub async fn log_in(
         .execute(
             &credentials.email.unwrap_or_default(),
             credentials.password.unwrap_or_default(),
+            session_cookie::read(&headers).as_ref(),
         )
         .await;
 
