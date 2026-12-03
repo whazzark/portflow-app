@@ -1,6 +1,7 @@
 //! The ports of the use cases, in memory.
 #![allow(clippy::unwrap_used)]
 
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use chrono::{DateTime, Utc};
@@ -90,35 +91,42 @@ impl PasswordVerifier for RecordingVerifier {
     }
 }
 
-/// The sessions, in the order they were opened: the identifier of each is its position. A
-/// deleted one leaves `None` in its place.
+/// The sessions, by the text of their identifier.
 #[derive(Clone, Default)]
-pub struct InMemorySessions {
-    sessions: Arc<Mutex<Vec<Option<Session>>>>,
+pub struct InMemorySessions(Arc<Mutex<SessionTable>>);
+
+#[derive(Default)]
+struct SessionTable {
+    /// How many sessions were ever opened: the next identifier.
+    issued: usize,
+    sessions: BTreeMap<String, Session>,
 }
 
 impl InMemorySessions {
     /// The sessions that were opened and not deleted.
     pub fn opened(&self) -> Vec<Session> {
-        let sessions = self.sessions.lock().unwrap();
+        let table = self.0.lock().unwrap();
 
-        sessions.iter().flatten().cloned().collect()
+        table.sessions.values().cloned().collect()
     }
 }
 
 impl SessionStore for InMemorySessions {
     async fn open(&self, session: &Session) -> Result<SessionIdentifier, AuthPortError> {
-        let mut sessions = self.sessions.lock().unwrap();
-        sessions.push(Some(session.clone()));
+        let mut table = self.0.lock().unwrap();
+        let identifier = SessionIdentifier::new(table.issued.to_string());
+        table.issued += 1;
+        table
+            .sessions
+            .insert(identifier.expose().to_owned(), session.clone());
 
-        Ok(SessionIdentifier::new((sessions.len() - 1).to_string()))
+        Ok(identifier)
     }
 
     async fn find(&self, identifier: &SessionIdentifier) -> Result<Option<Session>, AuthPortError> {
-        let position = identifier.expose().parse::<usize>().ok();
-        let sessions = self.sessions.lock().unwrap();
+        let table = self.0.lock().unwrap();
 
-        Ok(position.and_then(|position| sessions.get(position).cloned().flatten()))
+        Ok(table.sessions.get(identifier.expose()).cloned())
     }
 
     async fn renew(
@@ -126,8 +134,8 @@ impl SessionStore for InMemorySessions {
         identifier: &SessionIdentifier,
         last_activity_at: DateTime<Utc>,
     ) -> Result<(), AuthPortError> {
-        let position: usize = identifier.expose().parse().unwrap();
-        if let Some(session) = &mut self.sessions.lock().unwrap()[position] {
+        let mut table = self.0.lock().unwrap();
+        if let Some(session) = table.sessions.get_mut(identifier.expose()) {
             session.last_activity_at = last_activity_at;
         }
 
@@ -135,11 +143,7 @@ impl SessionStore for InMemorySessions {
     }
 
     async fn delete(&self, identifier: &SessionIdentifier) -> Result<(), AuthPortError> {
-        let position = identifier.expose().parse::<usize>().ok();
-        let mut sessions = self.sessions.lock().unwrap();
-        if let Some(session) = position.and_then(|position| sessions.get_mut(position)) {
-            *session = None;
-        }
+        self.0.lock().unwrap().sessions.remove(identifier.expose());
 
         Ok(())
     }
