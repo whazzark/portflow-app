@@ -61,15 +61,20 @@ fn assert_unauthenticated(response: &ApiResponse) {
     assert_eq!(response.headers[CACHE_CONTROL], "no-store");
 }
 
-/// Ada logs in on a browser that already holds a cookie, and gets this one.
-async fn log_in_again(pool: &PgPool, cookie: &str) -> String {
-    let body = json!({ "email": "ada@example.com", "password": "correct-horse" });
+/// Ada submits this password on a browser that already holds a cookie.
+async fn submit_with_cookie(pool: &PgPool, cookie: &str, password: &str) -> ApiResponse {
+    let body = json!({ "email": "ada@example.com", "password": password });
     let mut request = login_request(&body);
     request
         .headers_mut()
         .insert(COOKIE, cookie.parse().unwrap());
 
-    session_cookie(&call(pool.clone(), request).await)
+    call(pool.clone(), request).await
+}
+
+/// Ada logs in on a browser that already holds a cookie, and gets this one.
+async fn log_in_again(pool: &PgPool, cookie: &str) -> String {
+    session_cookie(&submit_with_cookie(pool, cookie, "correct-horse").await)
 }
 
 /// Moves the dates of every session back by a PostgreSQL interval, as if this time had
@@ -165,15 +170,8 @@ async fn every_login_creates_a_new_session_identifier(pool: PgPool) {
     let first = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
     let (name, _value) = first.split_once('=').unwrap();
     let never_issued = format!("{name}={}", "0".repeat(64));
-    let mut request = login_request(&json!({
-        "email": "ada@example.com",
-        "password": "correct-horse"
-    }));
-    request
-        .headers_mut()
-        .insert(COOKIE, never_issued.parse().unwrap());
 
-    let second = session_cookie(&call(pool.clone(), request).await);
+    let second = log_in_again(&pool, &never_issued).await;
 
     assert_ne!(second, never_issued);
     assert_ne!(second, first);
@@ -430,12 +428,8 @@ async fn every_failed_login_looks_the_same(pool: PgPool) {
 async fn a_failed_login_keeps_the_existing_session_of_the_browser(pool: PgPool) {
     users::create(&pool, &ADA).await;
     let cookie = session_cookie(&log_in(&pool, "ada@example.com", "correct-horse").await);
-    let mut request = login_request(&json!({ "email": "ada@example.com", "password": "wrong" }));
-    request
-        .headers_mut()
-        .insert(COOKIE, cookie.parse().unwrap());
 
-    let failed = call(pool.clone(), request).await;
+    let failed = submit_with_cookie(&pool, &cookie, "wrong").await;
 
     assert_failed_login(&failed);
     assert_eq!(read_session(&pool, &cookie).await.status, StatusCode::OK);
