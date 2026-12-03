@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { delay, http, HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import createClient from 'openapi-fetch'
 import { describe, expect, test, vi } from 'vitest'
 import { z } from 'zod'
@@ -230,10 +230,15 @@ describe('a form', () => {
 
   test('cannot be sent twice while its request runs', async () => {
     let requests = 0
+    // The response waits for the second click: after a real delay, a slow click comes too late.
+    let release!: () => void
+    const released = new Promise<void>((resolve) => {
+      release = resolve
+    })
     server.use(
       http.post(PATH, async () => {
         requests += 1
-        await delay(100)
+        await released
         return new HttpResponse(null, { status: 204 })
       }),
     )
@@ -242,6 +247,7 @@ describe('a form', () => {
     expect(isUnavailable(record)).toBe(true)
     expect(record).toHaveAttribute('aria-busy', 'true')
     await user.click(record)
+    release()
 
     await vi.waitFor(() => expect(isUnavailable(record)).toBe(false))
     expect(requests).toBe(1)

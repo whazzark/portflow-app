@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { z } from 'zod'
 
 import { useAppForm } from '@portflow/design-system/molecules/form/use-app-form'
@@ -353,4 +353,109 @@ test('a combobox can open on its first render', () => {
 
   expect(fields().door).toHaveAttribute('aria-expanded', 'true')
   expect(screen.getByRole('listbox', { name: 'Door' })).toBeVisible()
+})
+
+type LeftFormProps = Readonly<{ onLeft: () => void }>
+
+/** A combobox whose list is open, beside another control; `onLeft` is called when it is left. */
+function LeftForm({ onLeft }: LeftFormProps) {
+  const form = useAppForm({ defaultValues: { door: '' } })
+
+  return (
+    <form.AppForm>
+      <form.Form aria-label="Shift">
+        <form.AppField name="door" listeners={{ onBlur: onLeft }}>
+          {(field) => (
+            <field.Field>
+              <field.Label>Door</field.Label>
+              <field.Combobox defaultOpen>
+                <field.ComboboxTrigger>
+                  <field.ComboboxValue placeholder="Choose a door" />
+                </field.ComboboxTrigger>
+                <field.ComboboxContent label="Search a door">
+                  <field.ComboboxInput />
+                  <field.ComboboxList>
+                    <field.ComboboxItem value="d1">Door 1</field.ComboboxItem>
+                  </field.ComboboxList>
+                </field.ComboboxContent>
+              </field.Combobox>
+            </field.Field>
+          )}
+        </form.AppField>
+        <button type="button">Elsewhere</button>
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+/** Renders the form, and settles the timers of its opening: those left are of the closing. */
+function renderOpen() {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const onLeft = vi.fn<() => void>()
+  const { unmount } = render(<LeftForm onLeft={onLeft} />)
+  act(() => vi.runAllTimers())
+  expect(screen.getByRole('combobox', { name: 'Search a door' })).toHaveFocus()
+
+  return { onLeft, unmount }
+}
+
+function closeWithEscape() {
+  fireEvent.keyDown(screen.getByRole('combobox', { name: 'Search a door' }), { key: 'Escape' })
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+}
+
+describe('once its list closes, a combobox checks whether it has been left', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  // Radix gives the focus back in a timer of its own, which nothing cancels; the check of the
+  // field starts from there.
+  test('removed before the focus is given back, it starts no check', () => {
+    const { onLeft, unmount } = renderOpen()
+
+    closeWithEscape()
+    unmount()
+    vi.advanceTimersToNextTimer()
+
+    expect(vi.getTimerCount()).toBe(0)
+    vi.runAllTimers()
+    expect(onLeft).not.toHaveBeenCalled()
+  })
+
+  test('removed once the focus is given back, it cancels its check', () => {
+    const { onLeft, unmount } = renderOpen()
+
+    closeWithEscape()
+    act(() => vi.advanceTimersToNextTimer())
+    expect(screen.getByRole('combobox', { name: 'Door' })).toHaveFocus()
+    expect(vi.getTimerCount()).toBe(1)
+    unmount()
+
+    expect(vi.getTimerCount()).toBe(0)
+    vi.runAllTimers()
+    expect(onLeft).not.toHaveBeenCalled()
+  })
+
+  test('closed by a focus outside, it has been left', () => {
+    const { onLeft } = renderOpen()
+
+    const elsewhere = screen.getByRole('button', { name: 'Elsewhere' })
+    act(() => elsewhere.focus())
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    act(() => vi.runAllTimers())
+
+    expect(elsewhere).toHaveFocus()
+    expect(onLeft).toHaveBeenCalledOnce()
+  })
+
+  test('closed with the focus given back to it, it has not been left', () => {
+    const { onLeft } = renderOpen()
+
+    closeWithEscape()
+    act(() => vi.runAllTimers())
+
+    expect(screen.getByRole('combobox', { name: 'Door' })).toHaveFocus()
+    expect(onLeft).not.toHaveBeenCalled()
+  })
 })
