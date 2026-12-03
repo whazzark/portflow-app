@@ -34,7 +34,10 @@ export function AppShell({ children = <Outlet /> }: PropsWithChildren) {
   )
 }
 
-/** `AppShell` around the not-found state, which the router shows outside the layout route. */
+/**
+ * `AppShell` around the not-found state, which the router shows in place of the layout
+ * route, or in the root route for a path that matches no route.
+ */
 export function AppShellNotFound() {
   return (
     <AppShell>
