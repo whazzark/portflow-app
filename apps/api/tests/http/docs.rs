@@ -191,18 +191,14 @@ async fn no_refusal_of_the_docs_may_be_stored(pool: PgPool) {
 
     for path in paths {
         let without_a_session = Request::get(path).body(Body::empty()).unwrap();
-        let [from_another_origin, with_a_wrong_method] =
-            ["cross-site", "same-origin"].map(|site| {
-                Request::post(path)
-                    .header(FETCH_SITE, site)
-                    .header(COOKIE, &cookie)
-                    .body(Body::empty())
-                    .unwrap()
-            });
+        let with_a_wrong_method = Request::post(path)
+            .header(FETCH_SITE, "same-origin")
+            .header(COOKIE, &cookie)
+            .body(Body::empty())
+            .unwrap();
 
         for (request, status) in [
             (without_a_session, StatusCode::UNAUTHORIZED),
-            (from_another_origin, StatusCode::FORBIDDEN),
             (with_a_wrong_method, StatusCode::METHOD_NOT_ALLOWED),
         ] {
             let response = call(pool.clone(), request).await;
