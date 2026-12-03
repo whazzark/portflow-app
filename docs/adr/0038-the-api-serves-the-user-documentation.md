@@ -6,6 +6,10 @@ Completes ADR 0026, which left undecided whether the API or a reverse proxy chec
 session before `/docs` is served, and made that check wait for the hosting. The rest of
 ADR 0026 stands.
 
+Completes ADR 0015, whose consequences say that no route but those of the page of
+`/api/docs` is served outside the OpenAPI document: the files under `/docs` are a second
+exception.
+
 ## Context
 
 The user documentation is a static site, served under `/docs` on the same origin as the web
@@ -29,6 +33,16 @@ The sessions are in PostgreSQL, and the API turns the cookie into the current us
 - **It checks the session before it gives any file**: pages, assets and search index alike.
   The check is the one of the API's own sessions (ADR 0006), with no second mechanism for the
   documentation.
+- **The built site reaches the API as files beside its binary**, not inside it. The Rust and
+  Astro builds stay independent, and a page can be corrected without recompiling the API.
+  Inside the binary, there would be a single deliverable, always the version of the API; but
+  compiling the release API would need the site built first, and each correction would need a
+  recompilation.
+- **The files under `/docs` are served outside the OpenAPI document**, like the page of
+  `/api/docs`: they are not part of the contract of the API.
+- **The responses under `/docs` and under `/api/docs` carry `Cache-Control: no-store`.** A
+  shared cache in front of the API could otherwise give someone without a session a response
+  meant for a logged-in user.
 
 ## Consequences
 
@@ -36,13 +50,15 @@ The sessions are in PostgreSQL, and the API turns the cookie into the current us
   rest of the API.
 - A reverse proxy, if the hosting has one, forwards `/docs` to the API. It never serves the
   files of the site itself: that would bypass the check.
-- The API needs the built site of `apps/docs` where it runs. A change of the documentation
-  reaches the users with a new build of the site given to the API.
+- The deployment has to deliver the folder of the built site and tell the API where it is. The
+  folder can be forgotten, or its version can differ from the API's.
+- A change of the documentation reaches the users with a new build of the site given to the
+  API.
 - Each file requested under `/docs` costs the API a check of the session.
+- The browser downloads the files again at each page. The site is small: 1.4 MB built today.
+- #238 builds `Cache-Control: no-store` for `/docs`. The responses under `/api/docs` do not
+  carry it yet.
 
 ## Not decided here
 
 - The hosting, and whether it has a reverse proxy.
-- How the built site reaches the API: inside its binary, or as files beside it.
-- How the routes of `/docs` stand beside the OpenAPI document. The consequences of ADR 0015
-  say that no route but those of the page of `/api/docs` is served outside it.
