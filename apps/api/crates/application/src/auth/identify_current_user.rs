@@ -1,4 +1,4 @@
-use domain::auth::{AuthPortError, Clock, CurrentUser, Session, SessionIdentifier, SessionStore};
+use domain::auth::{AuthPortError, Clock, CurrentUser, SessionIdentifier, SessionStore};
 use domain::users::{UserRepository, UserRepositoryError};
 
 /// Tells which user a browser acts as, from the session identifier it presents. Every
@@ -32,16 +32,30 @@ where
         }
     }
 
-    /// Renews the session when it identifies a user.
+    /// Renews the session when it identifies a user, and deletes it when it has expired.
     ///
     /// `None` when the identifier opens no session, or one that has expired.
     pub async fn execute(
         &self,
         identifier: &SessionIdentifier,
     ) -> Result<Option<CurrentUser>, IdentifyCurrentUserError> {
-        let Some(session) = self.find_open_session(identifier).await? else {
-            return Ok(None);
+        let now = self.clock.now();
+
+        let session = loop {
+            let Some(mut session) = self.sessions.find(identifier).await? else {
+                return Ok(None);
+            };
+            if session.record_activity(now).is_ok() {
+                break session;
+            }
+            // Deleted, or a simultaneous request, received just before the expiry, could still
+            // renew it. When one has renewed it since it was read, it is kept, and read again:
+            // with its new activity, it may be open.
+            self.sessions
+                .delete_if_unused_since(identifier, session.last_activity_at)
+                .await?;
         };
+
         let Some(user) = self.users.find(session.user_id).await? else {
             return Ok(None);
         };
@@ -61,6 +75,7 @@ where
 #[cfg(test)]
 mod tests {
     use chrono::{DateTime, Utc};
+    use domain::auth::Session;
     use domain::shared::UserId;
     use domain::users::{Role, User, UserAccessStatus, UserEmail};
     use uuid::Uuid;
